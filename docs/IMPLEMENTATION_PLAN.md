@@ -51,45 +51,74 @@ pandora/
 
 ## Milestones
 
-### M0 — Foundation (this commit series)
+Status as of 2026-10-01. `[x]` done · `[~]` partly done · `[ ]` not started.
+
+### M0 — Foundation ✅
 - [x] Expo SDK 57 Android-only base, TS strict, typed routes, React Compiler.
 - [x] Design canvas mirrored into `docs/design/screens`.
-- [ ] Theme: tokens from the canvas (palettes for light/dark/AMOLED, 6 accents, radii,
+- [x] Theme: tokens from the canvas (palettes for light/dark/AMOLED, 6 accents, radii,
       spacing, type scale, spring presets), `ThemeProvider` + `useTheme()`.
-- [ ] Geist / Geist Mono loaded before first paint (splash held until ready).
-- [ ] Tabs Home / Files / Clean / Tools with the floating **glass dock** (64 px pill,
-      blurred, active pill slides with the *snappy* spring, label expands after landing).
-- [ ] `<Sheet>` wrapper on TrueSheet styled per the Actions artboard
-      (`#141417`, 1 px `#222228`, radius 32, 36×4 grabber).
-- [ ] `native-core`: POSIX directory listing (name, kind, size, mtime, hidden, symlink)
-      + stable sort (name natural/size/date/kind, folders first, asc/desc) + host tests.
-- [ ] `pandora-core` Nitro spec skeleton (`listDirectory`, `sortEntries`, `version`) with
-      nitrogen output and C++ HybridObject delegating to `native-core`.
-- [ ] `npm run typecheck`, `npm run test:native` green.
+- [x] Geist / Geist Mono embedded at build time (available on the first frame).
+- [x] Tabs Home / Files / Clean / Tools with the floating **glass dock**.
+- [x] `<Sheet>` wrapper on TrueSheet (lazy: mounts on present, unmounts on dismiss).
+- [x] `native-core`: POSIX listing + stable sort + host tests.
+- [x] `pandora-core` Nitro spec with nitrogen output and C++ HybridObject.
+- [x] `npm run typecheck`, `npm run test:native` green.
 
-### M1 — Browse
-Onboarding + storage access (`Welcome`, `Onboarding`, `ChooseFolders`, `StorageAccess`,
-`Restricted`), Files browser (`Browser`, `EmptyFolder`, `LoadingHuge`) backed by
-`pandora-core.listDirectory`, FlashList, "arrive" row motion, breadcrumbs, view options sheet.
+### M1 — Browse ✅
+- [x] Onboarding + storage access (`Welcome`, `Onboarding`, `ChooseFolders`, `NotifyPermission`,
+      `Restricted`) with the SAF (picker) fallback.
+- [x] Files browser (`Browser`, `EmptyFolder`, `LoadingHuge`): FlashList, "arrive" motion,
+      breadcrumbs, filters, sort chip, list / grid / gallery, image + video previews.
+- [x] View options sheet (per-folder or default), details sheet, New folder / file.
+- [x] Collapsing folder header on scroll (UI-thread, `useListScrollOffset`).
+- [x] Search (`SearchResults`) backed by an on-disk name index (`native-core/src/index.cpp`).
 
-### M2 — File operations
-Actions sheet, New folder, Rename, Batch rename, Delete/Trash/Undo, paste bar,
-destination picker, conflict sheet, operations queue + foreground service, job detail.
+### M2 — File operations (in progress)
+- [x] **Slice 1 — Selection + Actions** (`Selection`, `Actions`): long-press multi-select,
+      floating action bar replacing the dock, Actions sheet. `READY_ACTIONS` gates what's live.
+- [x] **Slice 2 — Rename** (`Rename`, `BatchRename`): native `renameEntry` / two-phase
+      `renameBatch`, extension lock, pattern tokens, clash detection.
+- [x] **Slice 3 — Delete, Trash, Undo** (`DeleteConfirm`, `Trash`, `TrashEmptyConfirm`,
+      `UndoSnackbar`): per-volume trash in `<volume>/.Pandora/Trash` (freedesktop
+      `files/` + `info/` layout), restore, auto-delete period, media rescans.
+- [ ] **Slice 4 — Copy & Move** (`PasteBar`, `DestinationPicker`, `Conflict`): native copy with
+      progress, same-volume move as rename, cross-volume move as copy + delete, conflict choices
+      (replace / skip / keep both), paste bar.
+- [ ] **Slice 5 — Operations queue** (`OperationsQueue`, `JobDetail`): long jobs keep running in a
+      foreground service with a progress notification (as previewed in onboarding).
 
-### M3 — Home & categories
-Storage summary, category tiles (Photos/Videos/Documents), chips, recents, pinned,
-selection grid, image/video/audio/PDF/text viewers, APK details, properties & checksums.
+### M3 — Home & categories (partly done)
+- [x] Storage summary, category tiles with latest-file previews, quick chips, pinned folders.
+- [~] Properties: details sheet done; checksums not yet.
+- [ ] Recents, real pinned folders (Pin action), selection grid.
+- [ ] Image / video / audio / PDF / text viewers ("Open with"), APK details.
 
 ### M4 — Clean & Tools
 Clean screen, analyzer treemap, duplicates (C++ hashing), large files, app manager,
-archives (compress/extract/browse/password).
+archives (compress/extract/browse/password). Tools hub and Trash are already in place.
 
 ### M5 — Network, Vault, Settings, AI
 SMB/SFTP/LAN discovery/host-key trust, Wi-Fi transfer, Vault (setup, recovery, browser),
-Settings (appearance, files, security), AI search/tags (on-device first, cloud consent).
+Settings (appearance ✅, files, security), AI search/tags (on-device first, cloud consent).
 
 ### M6 — Large screens & polish
 Tablet/foldable dual pane, accessibility pass, performance profiling on 10k+ folders.
+
+## Architecture notes
+- Code style and folder layout are a project rule in [`AGENTS.md`](../AGENTS.md): thin routes,
+  logic in hooks / pure utils / services, one documented component per file.
+- Every file action is listed in `FILE_ACTIONS` (`src/features/browse/constants.ts`); a slice
+  makes one live by adding it to `READY_ACTIONS` and passing a handler.
+- Trash: one per volume so trashing is a rename, never a copy; records survive app reinstalls.
+
+## Known follow-ups
+- The search index isn't updated by renames, trashes or restores; it catches up on its next
+  rebuild (stale after 10 minutes). Add incremental index updates.
+- The category scan counts files in the trash (they still use space); decide whether Home
+  should exclude them.
+- Share, Pin, Compress, Add tag and Open with still show "Soon" (M3 / M4).
+- `FolderBrowser.tsx` (~155 lines) is over the ~120-line target; split when slice 4 adds sheets.
 
 ## Conventions
 - Colours, radii, spacing come **only** from `src/theme` — no literal hex in components.
@@ -97,3 +126,4 @@ Tablet/foldable dual pane, accessibility pass, performance profiling on 10k+ fol
 - Every tap target ≥ 44 px. Respect `motion: reduced` (springs → instant/fade).
 - Native code: C++20, no exceptions across the JSI boundary (return errors as values).
 - Commits: Conventional Commits; local only until a remote is configured.
+- Work happens on feature branches, merged into `main` when a milestone slice is done.
