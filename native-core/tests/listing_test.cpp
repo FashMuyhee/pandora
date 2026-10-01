@@ -7,29 +7,15 @@
 #include <cstdlib>
 #include <string>
 
+#include "fs_helpers.hpp"
 #include "harness.hpp"
 #include "pandora/listing.hpp"
 
 using pandora::EntryKind;
+using test::TempDir;
+using test::writeFile;
 
 namespace {
-
-struct TempDir {
-  std::string path;
-  TempDir() {
-    char tmpl[] = "/tmp/pandora-core-XXXXXX";
-    path = mkdtemp(tmpl);
-  }
-  ~TempDir() { std::system(("rm -rf '" + path + "'").c_str()); }
-  std::string operator/(const std::string& name) const { return path + "/" + name; }
-};
-
-void writeFile(const std::string& path, size_t bytes) {
-  const int fd = open(path.c_str(), O_CREAT | O_WRONLY | O_TRUNC, 0644);
-  std::string data(bytes, 'x');
-  (void)!write(fd, data.data(), data.size());
-  close(fd);
-}
 
 const pandora::Entry* find(const pandora::ListResult& r, const std::string& name) {
   auto it = std::find_if(r.entries.begin(), r.entries.end(), [&](const auto& e) { return e.name == name; });
@@ -105,4 +91,23 @@ TEST(empty_directory_lists_nothing) {
   const auto r = pandora::listDirectory(dir.path);
   CHECK(r.ok());
   CHECK(r.entries.empty());
+}
+
+TEST(counts_children_of_folders_when_asked) {
+  TempDir dir;
+  mkdir((dir / "Camera").c_str(), 0755);
+  writeFile(dir / "Camera/a.jpg", 1);
+  writeFile(dir / "Camera/b.jpg", 1);
+  writeFile(dir / "Camera/.hidden", 1);
+  writeFile(dir / "file.txt", 1);
+
+  const auto plain = pandora::listDirectory(dir.path);
+  const auto* camera = find(plain, "Camera");
+  CHECK(camera != nullptr && camera->childCount == -1);
+
+  const auto counted = pandora::listDirectory(dir.path, {.includeHidden = false, .followSymlinks = true, .countChildren = true});
+  camera = find(counted, "Camera");
+  CHECK(camera != nullptr && camera->childCount == 2);
+  const auto* file = find(counted, "file.txt");
+  CHECK(file != nullptr && file->childCount == -1);
 }

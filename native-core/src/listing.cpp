@@ -34,6 +34,20 @@ void fill(Entry& entry, const struct stat& st) {
 
 }  // namespace
 
+int32_t countChildren(const std::string& path, bool includeHidden) {
+  DIR* dir = opendir(path.c_str());
+  if (dir == nullptr) return -1;
+  int32_t count = 0;
+  while (const dirent* ent = readdir(dir)) {
+    const char* name = ent->d_name;
+    if (std::strcmp(name, ".") == 0 || std::strcmp(name, "..") == 0) continue;
+    if (name[0] == '.' && !includeHidden) continue;
+    ++count;
+  }
+  closedir(dir);
+  return count;
+}
+
 ListResult listDirectory(const std::string& path, const ListOptions& options) {
   ListResult result;
   DIR* dir = opendir(path.c_str());
@@ -67,6 +81,9 @@ ListResult listDirectory(const std::string& path, const ListOptions& options) {
       entry.isSymlink = true;
       struct stat target {};
       if (options.followSymlinks && fstatat(fd, name, &target, 0) == 0) fill(entry, target);
+    }
+    if (options.countChildren && entry.kind == EntryKind::Directory) {
+      entry.childCount = countChildren(path + "/" + entry.name, options.includeHidden);
     }
     result.entries.push_back(std::move(entry));
     errno = 0;

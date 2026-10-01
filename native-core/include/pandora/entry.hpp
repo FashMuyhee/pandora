@@ -17,6 +17,8 @@ struct Entry {
   bool hidden = false;
   // True when the entry itself is a symlink, even if `kind` reports its target's kind.
   bool isSymlink = false;
+  // Direct children of a directory (hidden excluded unless requested); -1 when not counted.
+  int32_t childCount = -1;
 };
 
 }  // namespace pandora
