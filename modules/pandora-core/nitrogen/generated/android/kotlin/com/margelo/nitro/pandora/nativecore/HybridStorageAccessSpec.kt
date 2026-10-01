@@ -53,6 +53,10 @@ abstract class HybridStorageAccessSpec: HybridObject() {
   @DoNotStrip
   @Keep
   abstract fun videoThumbnail(path: String, maxSize: Double): Promise<String>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun scanPaths(paths: Array<String>): Unit
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {

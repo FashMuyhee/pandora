@@ -1,6 +1,7 @@
 import type { FileEntry } from 'pandora-core';
 import { useCallback, useMemo, useRef, useState } from 'react';
 
+import { useSnackbar } from '@/components/feedback/useSnackbar';
 import { useToast } from '@/components/feedback/useToast';
 import type { SheetHandle } from '@/components/sheet/Sheet';
 import { isRestrictedPath, joinPath } from '@/lib/files';
@@ -15,6 +16,7 @@ import { useCreateItem } from './useCreateItem';
 import { useDetailsSheet } from './useDetailsSheet';
 import { useFolderListing } from './useFolderListing';
 import { useFolderSelection } from './useFolderSelection';
+import { useDeleteFlow } from './useDeleteFlow';
 import { useRenameFlow } from './useRenameFlow';
 import { useViewOptions } from './useViewOptions';
 
@@ -25,7 +27,8 @@ import { useViewOptions } from './useViewOptions';
  * @param location - The folder to show.
  * @param title - Optional title override (e.g. "Internal storage" at the root).
  * @returns Grouped state and handlers (including `selection`), plus the sheet refs
- *   (`viewSheet`, `newSheet`, `infoSheet`, `actionsSheet`, `renameSheet`, `batchSheet`) as
+ *   (`viewSheet`, `newSheet`, `infoSheet`, `actionsSheet`, `renameSheet`, `batchSheet`,
+ *   `deleteSheet`) as
  *   top-level fields; every other
  *   group is plain render state or callbacks.
  */
@@ -46,7 +49,9 @@ export function useFolderBrowser(location: Location, title?: string) {
   const actionsSheet = useRef<SheetHandle>(null);
   const renameSheet = useRef<SheetHandle>(null);
   const batchSheet = useRef<SheetHandle>(null);
+  const deleteSheet = useRef<SheetHandle>(null);
   const toast = useToast();
+  const snackbar = useSnackbar();
   const create = useCreateItem(newSheet);
   const details = useDetailsSheet(infoSheet);
 
@@ -78,10 +83,12 @@ export function useFolderBrowser(location: Location, title?: string) {
     actionsSheet,
     renameSheet,
     batchSheet,
-    canRename: isPosix && readable,
+    deleteSheet,
+    canModify: isPosix && readable,
   });
-  const { selecting, toggle: toggleSelected, exit: exitSelection, renaming } = selection;
-  const { onRenamed, onBatchRenamed } = useRenameFlow({ renaming, reload, exitSelection, showToast: toast.show });
+  const { selecting, toggle: toggleSelected, exit: exitSelection, targets } = selection;
+  const { onRenamed, onBatchRenamed } = useRenameFlow({ targets, reload, exitSelection, showToast: toast.show });
+  const { onDeleted } = useDeleteFlow({ reload, exitSelection, showToast: toast.show, showSnackbar: snackbar.show });
 
   /** Tap: toggles while selecting; otherwise folders open and files show their details. */
   const openEntry = useCallback(
@@ -130,11 +137,12 @@ export function useFolderBrowser(location: Location, title?: string) {
     actionsSheet,
     renameSheet,
     batchSheet,
+    deleteSheet,
     create,
     details: details.details,
     selection,
-    rename: { entries: renaming, onRenamed, onBatchRenamed },
-    toast: toast.message,
+    operations: { targets, onRenamed, onBatchRenamed, onDeleted },
+    feedback: { toast: toast.message, snackbar: snackbar.snackbar, actSnackbar: snackbar.act },
     actions: { openEntry, longPressEntry: selection.handleLongPress, showFolderDetails },
   };
 }

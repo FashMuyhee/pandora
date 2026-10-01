@@ -33,4 +33,9 @@ export interface StorageAccess extends HybridObject<{ android: 'kotlin' }> {
    * library's thumbnail when it has one, otherwise the first frame. Newest requests run first.
    */
   videoThumbnail(path: string, maxSize: number): Promise<string>;
+  /**
+   * Asks the media scanner to re-check paths (fire and forget): removed files drop out of the
+   * gallery, restored ones come back.
+   */
+  scanPaths(paths: string[]): void;
 }

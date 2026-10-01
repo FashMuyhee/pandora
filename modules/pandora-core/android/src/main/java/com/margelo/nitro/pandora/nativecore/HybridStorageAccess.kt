@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
+import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
@@ -124,6 +125,11 @@ class HybridStorageAccess : HybridStorageAccessSpec() {
         -1.0
       }
     }
+
+  override fun scanPaths(paths: Array<String>) {
+    if (paths.isEmpty()) return
+    MediaScannerConnection.scanFile(context, paths, null, null)
+  }
 
   override fun videoThumbnail(path: String, maxSize: Double): Promise<String> {
     val promise = Promise<String>()

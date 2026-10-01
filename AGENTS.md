@@ -62,7 +62,8 @@ src/
   features/<feature>/
     components/           # UI for this feature
     hooks/                # stateful logic (useXxx.ts)
-    utils/                # pure functions, no React
+    utils/                # pure functions, no React, no side effects
+    services/             # async side effects (native calls, storage) without React
     constants.ts          # static config / copy for the feature
     types.ts              # shared types for the feature
   lib/                    # app-wide pure helpers and hooks (format, files, store, navigation)

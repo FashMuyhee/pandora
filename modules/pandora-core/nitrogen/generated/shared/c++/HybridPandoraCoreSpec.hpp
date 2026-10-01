@@ -29,6 +29,12 @@ namespace margelo::nitro::pandora { struct SearchOptions; }
 namespace margelo::nitro::pandora { struct CategoryScan; }
 // Forward declaration of `IndexInfo` to properly resolve imports.
 namespace margelo::nitro::pandora { struct IndexInfo; }
+// Forward declaration of `TrashMove` to properly resolve imports.
+namespace margelo::nitro::pandora { struct TrashMove; }
+// Forward declaration of `TrashRecord` to properly resolve imports.
+namespace margelo::nitro::pandora { struct TrashRecord; }
+// Forward declaration of `TrashRestore` to properly resolve imports.
+namespace margelo::nitro::pandora { struct TrashRestore; }
 
 #include <string>
 #include "ListResult.hpp"
@@ -42,6 +48,9 @@ namespace margelo::nitro::pandora { struct IndexInfo; }
 #include "SearchOptions.hpp"
 #include "CategoryScan.hpp"
 #include "IndexInfo.hpp"
+#include "TrashMove.hpp"
+#include "TrashRecord.hpp"
+#include "TrashRestore.hpp"
 
 namespace margelo::nitro::pandora {
 
@@ -84,6 +93,12 @@ namespace margelo::nitro::pandora {
       virtual bool isValidName(const std::string& name) = 0;
       virtual double renameEntry(const std::string& from, const std::string& to) = 0;
       virtual std::shared_ptr<Promise<std::vector<double>>> renameBatch(const std::vector<std::string>& from, const std::vector<std::string>& to) = 0;
+      virtual std::shared_ptr<Promise<std::vector<TrashMove>>> moveToTrash(const std::vector<std::string>& paths, const std::string& trashRoot) = 0;
+      virtual std::shared_ptr<Promise<std::vector<TrashRecord>>> listTrash(const std::string& trashRoot) = 0;
+      virtual std::shared_ptr<Promise<std::vector<TrashRestore>>> restoreFromTrash(const std::string& trashRoot, const std::vector<std::string>& ids) = 0;
+      virtual std::shared_ptr<Promise<std::vector<double>>> deleteFromTrash(const std::string& trashRoot, const std::vector<std::string>& ids) = 0;
+      virtual std::shared_ptr<Promise<double>> purgeTrash(const std::string& trashRoot, double cutoffMs) = 0;
+      virtual std::shared_ptr<Promise<std::vector<double>>> deletePermanently(const std::vector<std::string>& paths) = 0;
 
     protected:
       // Hybrid Setup

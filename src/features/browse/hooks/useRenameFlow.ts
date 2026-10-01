@@ -8,7 +8,7 @@ import { selectionNoun } from '../utils/selection';
 /** Inputs for `useRenameFlow`. */
 export interface RenameFlowInput {
   /** Entries the rename sheets were opened for. */
-  renaming: FileEntry[];
+  targets: FileEntry[];
   /** Re-lists the folder. */
   reload: () => void;
   /** Leaves selection mode. */
@@ -24,7 +24,7 @@ export interface RenameFlowInput {
  * @returns `onRenamed(newName)` for the Rename sheet and `onBatchRenamed(renamed, failed)` for
  *   the Batch rename sheet.
  */
-export function useRenameFlow({ renaming, reload, exitSelection, showToast }: RenameFlowInput) {
+export function useRenameFlow({ targets, reload, exitSelection, showToast }: RenameFlowInput) {
   const onRenamed = useCallback(
     (name: string) => {
       reload();
@@ -38,10 +38,10 @@ export function useRenameFlow({ renaming, reload, exitSelection, showToast }: Re
     (renamed: number, failed: number) => {
       reload();
       exitSelection();
-      const done = `Renamed ${plural(renamed, selectionNoun(renaming))}`;
+      const done = `Renamed ${plural(renamed, selectionNoun(targets))}`;
       showToast(failed ? `${done} · ${failed} couldn’t be renamed` : done);
     },
-    [reload, exitSelection, showToast, renaming],
+    [reload, exitSelection, showToast, targets],
   );
 
   return { onRenamed, onBatchRenamed };

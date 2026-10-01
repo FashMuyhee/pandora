@@ -25,6 +25,12 @@ namespace margelo::nitro::pandora {
       prototype.registerHybridMethod("isValidName", &HybridPandoraCoreSpec::isValidName);
       prototype.registerHybridMethod("renameEntry", &HybridPandoraCoreSpec::renameEntry);
       prototype.registerHybridMethod("renameBatch", &HybridPandoraCoreSpec::renameBatch);
+      prototype.registerHybridMethod("moveToTrash", &HybridPandoraCoreSpec::moveToTrash);
+      prototype.registerHybridMethod("listTrash", &HybridPandoraCoreSpec::listTrash);
+      prototype.registerHybridMethod("restoreFromTrash", &HybridPandoraCoreSpec::restoreFromTrash);
+      prototype.registerHybridMethod("deleteFromTrash", &HybridPandoraCoreSpec::deleteFromTrash);
+      prototype.registerHybridMethod("purgeTrash", &HybridPandoraCoreSpec::purgeTrash);
+      prototype.registerHybridMethod("deletePermanently", &HybridPandoraCoreSpec::deletePermanently);
     });
   }
 

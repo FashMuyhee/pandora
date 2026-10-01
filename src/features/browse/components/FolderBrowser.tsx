@@ -3,6 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { primaryRoot } from '@/features/access/utils/volumes';
 import { goBackToFolder, openSearch } from '@/lib/navigation';
+import { Snackbar } from '@/components/feedback/Snackbar';
 import { Toast } from '@/components/feedback/Toast';
 import { useTheme } from '@/theme';
 
@@ -20,7 +21,7 @@ import { SelectionTopBar } from './selection/SelectionTopBar';
 import { ActionsSheet } from './sheets/ActionsSheet';
 import { EntryInfoSheet } from './sheets/EntryInfoSheet';
 import { NewItemSheet } from './sheets/NewItemSheet';
-import { RenameSheets } from './sheets/rename/RenameSheets';
+import { FileOperationSheets } from './sheets/FileOperationSheets';
 import { ViewOptionsSheet } from './sheets/ViewOptionsSheet';
 import { folderBody } from './states/folderBody';
 
@@ -43,7 +44,7 @@ const goToAncestor = (path: string) => goBackToFolder(path, path === primaryRoot
 export function FolderBrowser({ location, isRoot, title }: FolderBrowserProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { key, isPosix, posixPath, view, listing, filter, labels, status, create, details, actions, selection, rename, toast, viewSheet, newSheet, infoSheet, actionsSheet, renameSheet, batchSheet } = useFolderBrowser(location, title);
+  const { key, isPosix, posixPath, view, listing, filter, labels, status, create, details, actions, selection, operations, feedback, viewSheet, newSheet, infoSheet, actionsSheet, renameSheet, batchSheet, deleteSheet } = useFolderBrowser(location, title);
   const columns = LAYOUT_COLUMNS[view.options.layout];
   const canCreate = isPosix && status.readable;
   const collapse = useCollapsingHeader(theme.reduceMotion);
@@ -136,19 +137,22 @@ export function FolderBrowser({ location, isRoot, title }: FolderBrowserProps) {
       {selection.selecting && <SelectionBar actions={selection.barActions} />}
       <ActionsSheet ref={actionsSheet} entries={selection.sheetEntries} folderPath={posixPath} handlers={selection.sheetHandlers} />
       {posixPath && (
-        <RenameSheets
+        <FileOperationSheets
           renameSheet={renameSheet}
           batchSheet={batchSheet}
-          entries={rename.entries}
+          deleteSheet={deleteSheet}
+          targets={operations.targets}
           folderPath={posixPath}
           folderName={labels.folderName}
           locationLabel={labels.locationLabel}
           existingNames={listing.existingNames}
-          onRenamed={rename.onRenamed}
-          onBatchRenamed={rename.onBatchRenamed}
+          onRenamed={operations.onRenamed}
+          onBatchRenamed={operations.onBatchRenamed}
+          onDeleted={operations.onDeleted}
         />
       )}
-      <Toast message={toast} />
+      <Toast message={feedback.toast} />
+      <Snackbar snackbar={feedback.snackbar} onAction={feedback.actSnackbar} />
       <EntryInfoSheet ref={infoSheet} target={details?.target ?? null} actions={details?.actions} />
     </View>
   );

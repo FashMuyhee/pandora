@@ -56,6 +56,8 @@ export const iconPaths = {
   bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 21h4',
   refresh: 'M20 11a8 8 0 1 0-2.3 5.7 M20 5v6h-6',
   copy: 'M9 9h11v11H9z M5 15H4V4h11v1',
+  undo: 'M9 14L4 9l5-5 M4 9h11a5 5 0 0 1 0 10h-3',
+  restore: 'M3 12a9 9 0 1 0 3-6.7 M3 4v5h5',
   move: 'M4 12h12 M12 7l5 5-5 5 M20 5v14',
   share: 'M12 3v12 M7 8l5-5 5 5 M5 14v6h14v-6',
   pin: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',

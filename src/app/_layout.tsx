@@ -29,6 +29,7 @@ function RootStack() {
         <BlankStack.Protected guard={onboarded}>
           <BlankStack.Screen name="(tabs)" />
           <BlankStack.Screen name="search" options={rise(theme)} />
+          <BlankStack.Screen name="trash" />
           <BlankStack.Screen name="settings/index" />
           <BlankStack.Screen name="settings/appearance" />
         </BlankStack.Protected>

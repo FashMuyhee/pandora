@@ -23,6 +23,15 @@ class HybridPandoraCore : public HybridPandoraCoreSpec {
   double renameEntry(const std::string& from, const std::string& to) override;
   std::shared_ptr<Promise<std::vector<double>>> renameBatch(const std::vector<std::string>& from,
                                                            const std::vector<std::string>& to) override;
+  std::shared_ptr<Promise<std::vector<TrashMove>>> moveToTrash(const std::vector<std::string>& paths,
+                                                               const std::string& trashRoot) override;
+  std::shared_ptr<Promise<std::vector<TrashRecord>>> listTrash(const std::string& trashRoot) override;
+  std::shared_ptr<Promise<std::vector<TrashRestore>>> restoreFromTrash(const std::string& trashRoot,
+                                                                       const std::vector<std::string>& ids) override;
+  std::shared_ptr<Promise<std::vector<double>>> deleteFromTrash(const std::string& trashRoot,
+                                                                const std::vector<std::string>& ids) override;
+  std::shared_ptr<Promise<double>> purgeTrash(const std::string& trashRoot, double cutoffMs) override;
+  std::shared_ptr<Promise<std::vector<double>>> deletePermanently(const std::vector<std::string>& paths) override;
 };
 
 }  // namespace margelo::nitro::pandora

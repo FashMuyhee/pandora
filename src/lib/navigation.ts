@@ -62,6 +62,11 @@ export function openSearch(params: SearchParams = {}): void {
   router.push({ pathname: '/search', params: { ...params } });
 }
 
+/** Opens the Trash screen. */
+export function openTrash(): void {
+  router.push('/trash');
+}
+
 /** Closes the current screen. */
 export function goBack(): void {
   router.back();

@@ -16,6 +16,9 @@ export type {
   SearchOptions,
   SearchResult,
   SortKey,
+  TrashMove,
+  TrashRecord,
+  TrashRestore,
 } from './specs/PandoraCore.nitro';
 export type { StorageAccess, StorageVolumeInfo } from './specs/StorageAccess.nitro';
 

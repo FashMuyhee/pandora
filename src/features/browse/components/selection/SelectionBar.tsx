@@ -1,9 +1,10 @@
 import { Pressable, StyleSheet } from 'react-native';
-import Animated, { FadeOutDown, SlideInDown } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
+import { bottomBarEntering, bottomBarExiting } from '@/lib/motion';
 import { useTheme } from '@/theme';
 
 import type { FileActionButton } from '../../utils/fileActions';
@@ -23,8 +24,8 @@ export function SelectionBar({ actions }: SelectionBarProps) {
   const insets = useSafeAreaInsets();
   return (
     <Animated.View
-      entering={theme.reduceMotion ? undefined : SlideInDown.springify().damping(26).stiffness(320)}
-      exiting={theme.reduceMotion ? undefined : FadeOutDown.duration(140)}
+      entering={bottomBarEntering(theme.reduceMotion)}
+      exiting={bottomBarExiting(theme.reduceMotion)}
       accessibilityRole="toolbar"
       style={[
         styles.bar,

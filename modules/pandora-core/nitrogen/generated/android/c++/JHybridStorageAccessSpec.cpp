@@ -133,5 +133,18 @@ namespace margelo::nitro::pandora {
       return __promise;
     }();
   }
+  void JHybridStorageAccessSpec::scanPaths(const std::vector<std::string>& paths) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<jni::JArrayClass<jni::JString>> /* paths */)>("scanPaths");
+    method(_javaPart, [&](auto&& __input) {
+      size_t __size = __input.size();
+      jni::local_ref<jni::JArrayClass<jni::JString>> __array = jni::JArrayClass<jni::JString>::newArray(__size);
+      for (size_t __i = 0; __i < __size; __i++) {
+        const auto& __element = __input[__i];
+        auto __elementJni = jni::make_jstring(__element);
+        __array->setElement(__i, *__elementJni);
+      }
+      return __array;
+    }(paths));
+  }
 
 } // namespace margelo::nitro::pandora

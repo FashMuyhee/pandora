@@ -80,6 +80,32 @@ export interface CategoryScan {
   folders: number;
 }
 
+/** An item in Pandora's trash (one trash per volume, under <volume>/.Pandora/Trash). */
+export interface TrashRecord {
+  id: string;
+  /** Name the item had before it was trashed. */
+  name: string;
+  originalPath: string;
+  deletedAtMs: number;
+  /** Bytes, recursive for folders, measured when trashed. */
+  size: number;
+  kind: EntryKind;
+}
+
+export interface TrashMove {
+  /** Trash id; empty when the move failed. */
+  id: string;
+  /** 0 or POSIX errno. */
+  error: number;
+}
+
+export interface TrashRestore {
+  /** 0 or POSIX errno. */
+  error: number;
+  /** Where it landed: the original path, or "name (1).ext" when that was taken. */
+  restoredPath: string;
+}
+
 export interface PandoraCore extends HybridObject<{ android: 'c++' }> {
   readonly version: string;
   /** Lists and sorts a directory on a background thread. */
@@ -114,4 +140,16 @@ export interface PandoraCore extends HybridObject<{ android: 'c++' }> {
    * batch. Resolves to one errno per item (0 = renamed); failed items keep their original name.
    */
   renameBatch(from: string[], to: string[]): Promise<number[]>;
+  /** Moves each path into `trashRoot` (same volume, so it is a rename). One result per path. */
+  moveToTrash(paths: string[], trashRoot: string): Promise<TrashMove[]>;
+  /** Everything in `trashRoot`, newest first. */
+  listTrash(trashRoot: string): Promise<TrashRecord[]>;
+  /** Puts items back where they came from (never overwriting). One result per id. */
+  restoreFromTrash(trashRoot: string, ids: string[]): Promise<TrashRestore[]>;
+  /** Permanently deletes trashed items. One errno per id. */
+  deleteFromTrash(trashRoot: string, ids: string[]): Promise<number[]>;
+  /** Permanently deletes items trashed before `cutoffMs`; resolves to how many were removed. */
+  purgeTrash(trashRoot: string, cutoffMs: number): Promise<number>;
+  /** Permanently deletes files or folders (recursively). One errno per path. */
+  deletePermanently(paths: string[]): Promise<number[]>;
 }

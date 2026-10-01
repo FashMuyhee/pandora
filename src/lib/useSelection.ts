@@ -1,12 +1,12 @@
 import { useCallback, useMemo, useState } from 'react';
 
 /**
- * Multi-select state for one folder, keyed by entry name.
+ * Multi-select state keyed by string ids (entry names in a folder, trash ids, ...).
  *
  * Selection mode starts with the first long-press and stays on (even at zero items, showing
  * "Select items") until `exit()`; names that disappear from the folder drop out automatically.
  *
- * @param available - Names currently listed (selections outside it are ignored).
+ * @param available - Ids currently listed (selections outside it are ignored).
  * @returns
  * - `selecting`: selection mode is on.
  * - `selected`: selected names that still exist (stable Set between unrelated renders).

@@ -15,6 +15,7 @@ export const keys = {
   viewPerFolder: 'view.folders',
   toolsView: 'view.default.tools',
   storageScan: 'storage.scan',
+  trashRetention: 'trash.retentionDays',
 } as const;
 
 /**

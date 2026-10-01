@@ -7,6 +7,10 @@
 #include <pandora/scan.hpp>
 #include <pandora/search.hpp>
 #include <pandora/sort.hpp>
+#include <pandora/trash.hpp>
+
+#include <chrono>
+#include <climits>
 
 namespace margelo::nitro::pandora {
 namespace core = ::pandora;
@@ -182,6 +186,68 @@ std::shared_ptr<Promise<std::vector<double>>> HybridPandoraCore::renameBatch(con
   return Promise<std::vector<double>>::async([from, to]() {
     const auto errs = core::renameBatch(from, to);
     return std::vector<double>(errs.begin(), errs.end());
+  });
+}
+
+namespace {
+int64_t nowMs() {
+  return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+}
+}  // namespace
+
+std::shared_ptr<Promise<std::vector<TrashMove>>> HybridPandoraCore::moveToTrash(const std::vector<std::string>& paths,
+                                                                                const std::string& trashRoot) {
+  return Promise<std::vector<TrashMove>>::async([paths, trashRoot]() {
+    std::vector<TrashMove> out;
+    for (const auto& m : core::moveToTrash(paths, trashRoot, nowMs())) out.emplace_back(m.id, static_cast<double>(m.error));
+    return out;
+  });
+}
+
+std::shared_ptr<Promise<std::vector<TrashRecord>>> HybridPandoraCore::listTrash(const std::string& trashRoot) {
+  return Promise<std::vector<TrashRecord>>::async([trashRoot]() {
+    std::vector<TrashRecord> out;
+    for (const auto& r : core::listTrash(trashRoot)) {
+      out.emplace_back(r.id, r.name, r.originalPath, static_cast<double>(r.deletedAtMs), static_cast<double>(r.size), toJs(r.kind));
+    }
+    return out;
+  });
+}
+
+std::shared_ptr<Promise<std::vector<TrashRestore>>> HybridPandoraCore::restoreFromTrash(const std::string& trashRoot,
+                                                                                        const std::vector<std::string>& ids) {
+  return Promise<std::vector<TrashRestore>>::async([trashRoot, ids]() {
+    std::vector<TrashRestore> out;
+    for (const auto& id : ids) {
+      const auto r = core::restoreFromTrash(trashRoot, id);
+      out.emplace_back(static_cast<double>(r.error), r.restoredPath);
+    }
+    return out;
+  });
+}
+
+std::shared_ptr<Promise<std::vector<double>>> HybridPandoraCore::deleteFromTrash(const std::string& trashRoot,
+                                                                                 const std::vector<std::string>& ids) {
+  return Promise<std::vector<double>>::async([trashRoot, ids]() {
+    std::vector<double> out;
+    for (const auto& id : ids) out.push_back(core::deleteFromTrash(trashRoot, id));
+    return out;
+  });
+}
+
+std::shared_ptr<Promise<double>> HybridPandoraCore::purgeTrash(const std::string& trashRoot, double cutoffMs) {
+  return Promise<double>::async([trashRoot, cutoffMs]() {
+    // JS numbers past int64 range (Infinity, Number.MAX_VALUE) mean "everything".
+    const int64_t cutoff = cutoffMs >= 9.2e18 ? INT64_MAX : static_cast<int64_t>(cutoffMs);
+    return static_cast<double>(core::purgeTrash(trashRoot, cutoff));
+  });
+}
+
+std::shared_ptr<Promise<std::vector<double>>> HybridPandoraCore::deletePermanently(const std::vector<std::string>& paths) {
+  return Promise<std::vector<double>>::async([paths]() {
+    std::vector<double> out;
+    for (const auto& p : paths) out.push_back(core::deletePermanently(p));
+    return out;
   });
 }
 

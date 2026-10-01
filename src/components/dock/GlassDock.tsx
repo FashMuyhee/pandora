@@ -1,9 +1,10 @@
 import { BlurView } from 'expo-blur';
 import type { ReactNode, RefObject } from 'react';
 import { StyleSheet, Text as RNText, View } from 'react-native';
-import Animated, { useAnimatedStyle, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, withDelay, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { DOCK_OUT_MS, DOCK_RETURN_DELAY_MS } from '@/lib/motion';
 import { useTheme } from '@/theme';
 
 import { DOCK } from './constants';
@@ -41,11 +42,17 @@ export function GlassDock({ blurTarget, tabs, children }: GlassDockProps) {
   };
   const hidden = useDockHidden();
   const offscreen = theme.size.dockHeight + theme.size.dockBottom + insets.bottom + 24;
+  // Leaves quickly (ease-in) so a bottom bar can take its place; comes back a beat after the
+  // bar has faded, with the dock spring.
   const hideStyle = useAnimatedStyle(() => {
-    const y = hidden ? offscreen : 0;
+    if (theme.reduceMotion) return { opacity: hidden ? 0 : 1, transform: [{ translateY: hidden ? offscreen : 0 }] };
+    if (hidden) {
+      const out = { duration: DOCK_OUT_MS, easing: Easing.in(Easing.cubic) };
+      return { opacity: withTiming(0, out), transform: [{ translateY: withTiming(offscreen * 0.6, out) }] };
+    }
     return {
-      opacity: withTiming(hidden ? 0 : 1, { duration: 160 }),
-      transform: [{ translateY: theme.reduceMotion ? y : withSpring(y, theme.springs.smooth) }],
+      opacity: withDelay(DOCK_RETURN_DELAY_MS, withTiming(1, { duration: 180 })),
+      transform: [{ translateY: withDelay(DOCK_RETURN_DELAY_MS, withSpring(0, theme.springs.dock)) }],
     };
   }, [hidden, offscreen, theme.reduceMotion]);
   const pillStyle = useAnimatedStyle(() => ({ transform: [{ translateX: to(pillX) }], width: to(pillW) }), [pillX, pillW, spring]);
