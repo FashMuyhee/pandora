@@ -6,7 +6,9 @@
 #include <unistd.h>
 
 #include <cerrno>
+#include <chrono>
 #include <cstdio>
+#include <thread>
 #include <vector>
 
 #include "pandora/trash.hpp"
@@ -86,6 +88,7 @@ int copyFile(const std::string& from, const std::string& to, const struct stat& 
   std::vector<char> buf(kChunk);
   int err = 0;
   while (true) {
+    while (ctl.paused.load() && !ctl.cancelled.load()) std::this_thread::sleep_for(std::chrono::milliseconds(100));
     if (ctl.cancelled.load()) {
       err = ECANCELED;
       break;

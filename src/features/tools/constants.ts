@@ -23,5 +23,5 @@ export const TOOLS: Tool[] = [
   { title: 'Wi-Fi transfer', sub: 'Share with a browser', icon: 'wifi' },
   { title: 'Vault', sub: 'Private files', icon: 'vault' },
   { title: 'Trash', sub: 'Recently deleted', icon: 'trash', href: '/trash' },
-  { title: 'Operations', sub: 'Copies and moves', icon: 'operations' },
+  { title: 'Operations', sub: 'Copies and moves', icon: 'operations', href: '/operations' },
 ];

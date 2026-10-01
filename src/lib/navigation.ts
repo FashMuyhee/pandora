@@ -67,6 +67,29 @@ export function openTrash(): void {
   router.push('/trash');
 }
 
+/** Opens the Operations screen (the transfer queue). */
+export function openOperations(): void {
+  router.push('/operations');
+}
+
+/**
+ * Opens one transfer job's detail.
+ *
+ * @param id - Job id from the native queue.
+ */
+export function openJob(id: string): void {
+  router.push({ pathname: '/operations/[id]', params: { id } });
+}
+
+/**
+ * Swaps the current job detail for another job (after Retry queues a new one).
+ *
+ * @param id - Job id from the native queue.
+ */
+export function replaceJob(id: string): void {
+  router.replace({ pathname: '/operations/[id]', params: { id } });
+}
+
 /** Closes the current screen. */
 export function goBack(): void {
   router.back();

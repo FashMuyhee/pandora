@@ -1,4 +1,4 @@
-import type { FileEntry, TransferMode } from 'pandora-core';
+import type { FileEntry, JobState, TransferMode } from 'pandora-core';
 
 /** Something on the clipboard: the entry plus where it lives. */
 export interface ClipboardItem {
@@ -31,4 +31,6 @@ export interface TransferProgress {
   itemsDone: number;
   itemsTotal: number;
   currentName: string;
+  /** Waiting behind another job, running or paused (from Operations). */
+  state: JobState;
 }

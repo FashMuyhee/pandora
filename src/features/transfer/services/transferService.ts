@@ -1,35 +1,50 @@
-/** Starts, polls and cancels native copy / move jobs, and reports what changed afterwards. */
+/** Thin wrappers over the native transfer queue, plus what to report once a job finishes. */
 
-import { getPandoraCore, type TransferItem, type TransferMode, type TransferStatus } from 'pandora-core';
+import { getPandoraCore, type TransferItem, type TransferJob, type TransferJobSpec, type TransferMode } from 'pandora-core';
 
 import { notifyFileChanges } from '@/features/storage/services/fileChanges';
 
 /**
- * Starts a background copy or move.
+ * Queues a copy or move. Jobs run natively, one at a time, in order.
  *
- * @param items - What goes where (conflicts already resolved).
- * @param mode - Copy or move.
- * @returns A job id for `transferStatus` / `cancelTransfer`.
+ * @param spec - Items (conflicts already resolved), mode and the labels shown in Operations.
+ * @returns The job id.
  */
-export function startTransfer(items: TransferItem[], mode: TransferMode): string {
-  return getPandoraCore().startTransfer(items, mode);
+export function enqueueTransfer(spec: TransferJobSpec): string {
+  return getPandoraCore().enqueueTransfer(spec);
+}
+
+/** @returns Every job the native queue knows, newest first. */
+export function listTransfers(): TransferJob[] {
+  return getPandoraCore().listTransfers();
 }
 
 /**
- * @param jobId - Job from `startTransfer`.
- * @returns Its live status.
+ * @param jobId - Job from `enqueueTransfer`.
+ * @returns The job, or undefined once removed.
  */
-export function transferStatus(jobId: string): TransferStatus {
-  return getPandoraCore().transferStatus(jobId);
+export function getTransfer(jobId: string): TransferJob | undefined {
+  return getPandoraCore().getTransfer(jobId);
 }
 
-/**
- * Asks a job to stop; the interrupted item is cleaned up natively.
- *
- * @param jobId - Job from `startTransfer`.
- */
+/** @param jobId - Running job (holds the queue) or waiting job (steps aside). */
+export function pauseTransfer(jobId: string): void {
+  getPandoraCore().pauseTransfer(jobId);
+}
+
+/** @param jobId - Paused job; it continues, or waits its turn if it never started. */
+export function resumeTransfer(jobId: string): void {
+  getPandoraCore().resumeTransfer(jobId);
+}
+
+/** @param jobId - Job to stop; the interrupted item is cleaned up natively. */
 export function cancelTransfer(jobId: string): void {
   getPandoraCore().cancelTransfer(jobId);
+}
+
+/** @param jobId - Waiting or finished job to forget. */
+export function removeTransfer(jobId: string): void {
+  getPandoraCore().removeTransfer(jobId);
 }
 
 /**
@@ -41,5 +56,6 @@ export function cancelTransfer(jobId: string): void {
  */
 export function rescanAfter(items: TransferItem[], errors: number[], mode: TransferMode): void {
   const ok = items.filter((_, i) => errors[i] === 0);
+  if (ok.length === 0) return;
   notifyFileChanges({ added: ok.map((i) => i.destination), removed: mode === 'move' ? ok.map((i) => i.source) : [] });
 }

@@ -23,6 +23,8 @@ enum class TransferMode : uint8_t { Copy, Move };
 // safe to read from another thread while the transfer runs.
 struct TransferControl {
   std::atomic<bool> cancelled{false};
+  // While true the worker waits between chunks (a paused job keeps its place).
+  std::atomic<bool> paused{false};
   std::atomic<uint64_t> bytesTotal{0};
   std::atomic<uint64_t> bytesDone{0};
   std::atomic<int> itemsDone{0};

@@ -35,12 +35,10 @@ namespace margelo::nitro::pandora { struct TrashMove; }
 namespace margelo::nitro::pandora { struct TrashRecord; }
 // Forward declaration of `TrashRestore` to properly resolve imports.
 namespace margelo::nitro::pandora { struct TrashRestore; }
-// Forward declaration of `TransferItem` to properly resolve imports.
-namespace margelo::nitro::pandora { struct TransferItem; }
-// Forward declaration of `TransferMode` to properly resolve imports.
-namespace margelo::nitro::pandora { enum class TransferMode; }
-// Forward declaration of `TransferStatus` to properly resolve imports.
-namespace margelo::nitro::pandora { struct TransferStatus; }
+// Forward declaration of `TransferJobSpec` to properly resolve imports.
+namespace margelo::nitro::pandora { struct TransferJobSpec; }
+// Forward declaration of `TransferJob` to properly resolve imports.
+namespace margelo::nitro::pandora { struct TransferJob; }
 
 #include <string>
 #include "ListResult.hpp"
@@ -57,9 +55,8 @@ namespace margelo::nitro::pandora { struct TransferStatus; }
 #include "TrashMove.hpp"
 #include "TrashRecord.hpp"
 #include "TrashRestore.hpp"
-#include "TransferItem.hpp"
-#include "TransferMode.hpp"
-#include "TransferStatus.hpp"
+#include "TransferJobSpec.hpp"
+#include "TransferJob.hpp"
 
 namespace margelo::nitro::pandora {
 
@@ -109,9 +106,13 @@ namespace margelo::nitro::pandora {
       virtual std::shared_ptr<Promise<std::vector<double>>> deleteFromTrash(const std::string& trashRoot, const std::vector<std::string>& ids) = 0;
       virtual std::shared_ptr<Promise<double>> purgeTrash(const std::string& trashRoot, double cutoffMs) = 0;
       virtual std::shared_ptr<Promise<std::vector<double>>> deletePermanently(const std::vector<std::string>& paths) = 0;
-      virtual std::string startTransfer(const std::vector<TransferItem>& items, TransferMode mode) = 0;
-      virtual TransferStatus transferStatus(const std::string& jobId) = 0;
+      virtual std::string enqueueTransfer(const TransferJobSpec& spec) = 0;
+      virtual std::vector<TransferJob> listTransfers() = 0;
+      virtual std::optional<TransferJob> getTransfer(const std::string& jobId) = 0;
+      virtual void pauseTransfer(const std::string& jobId) = 0;
+      virtual void resumeTransfer(const std::string& jobId) = 0;
       virtual void cancelTransfer(const std::string& jobId) = 0;
+      virtual void removeTransfer(const std::string& jobId) = 0;
 
     protected:
       // Hybrid Setup

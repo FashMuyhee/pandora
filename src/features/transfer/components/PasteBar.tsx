@@ -11,6 +11,10 @@ import { useTheme } from '@/theme';
 import type { Clipboard, TransferProgress } from '../types';
 import { ClipboardStack } from './ClipboardStack';
 
+/** "42%", or why the paste isn't moving ("Waiting", "Paused"). */
+const progressLabel = (p: TransferProgress) =>
+  p.state === 'queued' ? 'Waiting in queue' : p.state === 'paused' ? 'Paused' : `${Math.round(p.fraction * 100)}%`;
+
 /** Props for `PasteBar`. */
 export interface PasteBarProps {
   clipboard: Clipboard;
@@ -38,7 +42,7 @@ export function PasteBar({ clipboard, progress, destName, canPaste, onPaste, onC
   const move = clipboard.mode === 'move';
   const bytes = clipboard.items.reduce((s, i) => s + (i.entry.kind === 'file' ? i.entry.size : 0), 0);
   const title = progress ? `${move ? 'Moving' : 'Copying'} ${plural(n, 'item')}` : `${plural(n, 'item')} to ${move ? 'move' : 'copy'}`;
-  const sub = progress ? `${Math.round(progress.fraction * 100)}% · into ${destName}` : bytes > 0 ? formatBytes(bytes) : canPaste ? 'Open a folder, then paste' : 'Can’t paste into this folder';
+  const sub = progress ? `${progressLabel(progress)} · into ${destName}` : bytes > 0 ? formatBytes(bytes) : canPaste ? 'Open a folder, then paste' : 'Can’t paste into this folder';
 
   return (
     <BottomBar bottom={insets.bottom + theme.size.dockBottom + theme.size.dockHeight + 12} accessibilityLabel="Clipboard" style={styles.bar}>

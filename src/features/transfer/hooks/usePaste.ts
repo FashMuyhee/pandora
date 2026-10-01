@@ -7,6 +7,7 @@ import { plural } from '@/lib/format';
 import { rememberDestination } from '../services/recentDestinations';
 import type { Clipboard, Conflict, ConflictChoice } from '../types';
 import { buildTransferItems, findConflicts } from '../utils/conflicts';
+import { itemsLabel, prettyPath } from '../utils/jobs';
 import { setClipboard, useClipboard } from './useClipboard';
 import { useTransferJob } from './useTransferJob';
 
@@ -66,7 +67,13 @@ export function usePaste({ current, conflictSheet, reload, showToast }: PasteInp
       return;
     }
     const verb = clip.mode === 'move' ? 'Moved' : 'Copied';
-    const result = await job.run(items, clip.mode);
+    const result = await job.run({
+      items,
+      mode: clip.mode,
+      title: itemsLabel(clip.items.map((i) => i.path)),
+      from: prettyPath(clip.fromFolder),
+      to: prettyPath(dest.folder),
+    });
     setClipboard(null);
     rememberDestination(dest.folder);
     reload();

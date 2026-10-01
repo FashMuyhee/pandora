@@ -30,6 +30,8 @@ function RootStack() {
           <BlankStack.Screen name="(tabs)" />
           <BlankStack.Screen name="search" options={rise(theme)} />
           <BlankStack.Screen name="trash" />
+          <BlankStack.Screen name="operations/index" />
+          <BlankStack.Screen name="operations/[id]" />
           <BlankStack.Screen name="settings/index" />
           <BlankStack.Screen name="settings/appearance" />
         </BlankStack.Protected>

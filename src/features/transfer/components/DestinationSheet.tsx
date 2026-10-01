@@ -7,7 +7,7 @@ import { SheetHeader } from '@/components/sheet/SheetHeader';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
-import { displayPath, volumeFor } from '@/features/access/utils/volumes';
+import { volumeFor } from '@/features/access/utils/volumes';
 import { basename } from '@/lib/files';
 import { formatBytes, plural } from '@/lib/format';
 import { keys, readPersisted } from '@/lib/store';
@@ -15,6 +15,7 @@ import { useTheme } from '@/theme';
 
 import { useFolderTree } from '../hooks/useFolderTree';
 import type { Clipboard } from '../types';
+import { prettyPath } from '../utils/jobs';
 import { destinationProblem } from '../utils/tree';
 import { FolderTreeRow, TREE_ROW_HEIGHT } from './FolderTreeRow';
 import { RecentDestinations } from './RecentDestinations';
@@ -30,9 +31,6 @@ export interface DestinationSheetProps {
   /** Put the items on the clipboard and browse instead. */
   onBrowse: () => void;
 }
-
-/** Friendly "Internal / Download / Invoices" for a folder. */
-const pretty = (path: string) => displayPath(path).replace(/\//g, ' / ');
 
 /** Destination picker (DestinationPicker artboard): recents, volumes and a folder tree. */
 export function DestinationSheet({ ref, draft, onConfirm, onBrowse }: DestinationSheetProps) {
@@ -88,7 +86,7 @@ export function DestinationSheet({ ref, draft, onConfirm, onBrowse }: Destinatio
         <View style={styles.body}>
           <SheetHeader
             title={`${move ? 'Move' : 'Copy'} ${plural(n, 'item')}`}
-            subtitle={`${bytes > 0 ? `${formatBytes(bytes)} · ` : ''}from ${pretty(draft.fromFolder)}`}
+            subtitle={`${bytes > 0 ? `${formatBytes(bytes)} · ` : ''}from ${prettyPath(draft.fromFolder)}`}
             monoSubtitle
           />
           <ScrollView ref={scroll} style={styles.scroll} contentContainerStyle={styles.content} nestedScrollEnabled>
@@ -113,7 +111,7 @@ export function DestinationSheet({ ref, draft, onConfirm, onBrowse }: Destinatio
           </ScrollView>
           <View style={[styles.footer, { borderTopColor: theme.colors.separator }]}>
             <Text variant="caption" tone={problem ? undefined : 'secondary'} color={problem ? theme.colors.danger : undefined} numberOfLines={1}>
-              {problem ?? (dest ? `Into ${pretty(dest)}` : 'Choose a folder')}
+              {problem ?? (dest ? `Into ${prettyPath(dest)}` : 'Choose a folder')}
             </Text>
             <Button
               label={move ? 'Move here' : 'Copy here'}

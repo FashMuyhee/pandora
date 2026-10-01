@@ -116,18 +116,39 @@ export interface TransferItem {
   overwrite: boolean;
 }
 
-export type TransferState = 'running' | 'done' | 'cancelled';
+/** Lifecycle of a queued transfer job. */
+export type JobState = 'queued' | 'running' | 'paused' | 'done' | 'cancelled';
 
-/** Live progress of a transfer job. */
-export interface TransferStatus {
-  state: TransferState;
+/** What a job does, plus the labels the Operations screen and notification show. */
+export interface TransferJobSpec {
+  items: TransferItem[];
+  mode: TransferMode;
+  /** "Copy 12 photos". */
+  title: string;
+  /** "DCIM / Camera". */
+  from: string;
+  /** "SD card / Backup". */
+  to: string;
+}
+
+/** A job in the native queue, as of the call. */
+export interface TransferJob {
+  id: string;
+  spec: TransferJobSpec;
+  state: JobState;
   bytesDone: number;
   bytesTotal: number;
   itemsDone: number;
-  itemsTotal: number;
   /** File being copied right now; empty when idle. */
   currentName: string;
-  /** One errno per item once finished (0 = done); empty while running. */
+  queuedAtMs: number;
+  /** 0 until it starts. */
+  startedAtMs: number;
+  /** 0 until it finishes. */
+  finishedAtMs: number;
+  /** Bytes per second while running (pauses excluded). */
+  speed: number;
+  /** One errno per item once finished (0 = done); empty before. */
   errors: number[];
 }
 
@@ -183,12 +204,19 @@ export interface PandoraCore extends HybridObject<{ android: 'c++' }> {
   /** Permanently deletes files or folders (recursively). One errno per path. */
   deletePermanently(paths: string[]): Promise<number[]>;
   /**
-   * Starts copying or moving items on a background thread. Returns a job id to poll with
-   * `transferStatus` and stop with `cancelTransfer`.
+   * Queues a copy or move. Jobs run one at a time on a background thread, in order, and keep
+   * running while the app is in the background. Returns the job id.
    */
-  startTransfer(items: TransferItem[], mode: TransferMode): string;
-  /** Progress of a job (cheap; safe to poll several times a second). */
-  transferStatus(jobId: string): TransferStatus;
-  /** Asks a job to stop; the interrupted item is cleaned up. */
+  enqueueTransfer(spec: TransferJobSpec): string;
+  /** Every job (queued, running, paused, finished), newest first. */
+  listTransfers(): TransferJob[];
+  /** One job, or undefined when unknown (removed). */
+  getTransfer(jobId: string): TransferJob | undefined;
+  /** Pauses the running job (it holds the queue) or a waiting one (it steps aside). */
+  pauseTransfer(jobId: string): void;
+  resumeTransfer(jobId: string): void;
+  /** Stops a job; the interrupted item is cleaned up. */
   cancelTransfer(jobId: string): void;
+  /** Forgets a waiting or finished job. */
+  removeTransfer(jobId: string): void;
 }

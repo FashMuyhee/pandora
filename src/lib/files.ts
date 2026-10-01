@@ -128,7 +128,7 @@ export function isRestrictedPath(path: string): boolean {
 }
 
 /** POSIX error numbers the native core returns that the UI explains to the user. */
-export const ERRNO = { EPERM: 1, ENOENT: 2, EACCES: 13, EEXIST: 17 } as const;
+export const ERRNO = { EPERM: 1, ENOENT: 2, EACCES: 13, EEXIST: 17, ECANCELED: 125 } as const;
 
 /**
  * True when an errno means "not allowed" (EACCES or EPERM).
