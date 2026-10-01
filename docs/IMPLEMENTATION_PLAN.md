@@ -129,8 +129,10 @@ Tablet/foldable dual pane, accessibility pass, performance profiling on 10k+ fol
 - Destination picker takes ~2 s to open the first time (native sheet setup); prefetch the tree.
 - Moving to an SD card (cross-volume copy + delete) is untested on a device with a card.
 - Deep links (`pandora://files/folder?path=…`) aren't handled in the dev build yet.
-- Pause / Resume / Cancel from the notification share the queue calls tested in-app, but weren't
-  tapped on a device (test copies finished in ~5 s). Try with a multi-GB job.
+- The notification shows byte progress, which reads oddly for many tiny files ("6.9 kB of 79 kB");
+  consider items ("1,059 of 8,000") when the average file is small.
+- Cancel keeps the files already copied (only the in-flight temp file is removed); decide whether
+  a cancelled copy should offer "Remove copied files".
 - Android 15 caps `dataSync` services at ~6 h a day; on timeout the service stops but the job
   keeps going only while the app stays alive.
 
