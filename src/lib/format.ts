@@ -1,6 +1,14 @@
-const UNITS = ['B', 'KB', 'MB', 'GB', 'TB'] as const;
+/** Display formatting for sizes, counts, dates and labels. Pure functions, no React. */
 
-/** Decimal (SI) sizes like the design: "83.4 GB", "248 KB", "3.2 MB". */
+const UNITS = ['B', 'KB', 'MB', 'GB', 'TB'] as const;
+const DAY_MS = 86_400_000;
+
+/**
+ * Formats a byte count with decimal (SI) units, like the design: "83.4 GB", "248 KB", "3.2 MB".
+ *
+ * @param bytes - Size in bytes. Non-finite or non-positive values format as "0 B".
+ * @returns The human-readable size, with one decimal under 100 of a unit.
+ */
 export function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
   let value = bytes;
@@ -13,30 +21,97 @@ export function formatBytes(bytes: number): string {
   return `${value.toFixed(digits).replace(/\.0$/, '')} ${UNITS[unit]}`;
 }
 
-/** Splits a size into number and unit for the large storage figure. */
+/**
+ * Splits a size into its number and unit, for the large storage figure on Home.
+ *
+ * @param bytes - Size in bytes.
+ * @returns `{ value: "83.4", unit: "GB" }`.
+ */
 export function splitBytes(bytes: number): { value: string; unit: string } {
   const [value, unit] = formatBytes(bytes).split(' ');
   return { value: value ?? '0', unit: unit ?? 'B' };
 }
 
-/** "09:14" today, "Yesterday", else "28 Sep" (Browser artboard). */
+/**
+ * Short relative date used in file rows: "09:14" today, "Yesterday", else "28 Sep".
+ *
+ * @param ms - Timestamp in milliseconds.
+ * @param now - Reference "now" (injectable for tests).
+ * @returns The formatted date label.
+ */
 export function formatDate(ms: number, now = Date.now()): string {
-  const day = 86_400_000;
   const startOfToday = new Date(now).setHours(0, 0, 0, 0);
   if (ms >= startOfToday) {
     const d = new Date(ms);
     return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   }
-  if (ms >= startOfToday - day) return 'Yesterday';
+  if (ms >= startOfToday - DAY_MS) return 'Yesterday';
   return new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }
 
-/** Converts a file:// URI from expo-file-system into a POSIX path for pandora-core. */
-export function uriToPath(uri: string): string {
-  return decodeURIComponent(uri.replace(/^file:\/\//, '')).replace(/\/$/, '');
+/**
+ * Long date and time for the details sheet: "1 Oct 2026, 09:14".
+ *
+ * @param ms - Timestamp in milliseconds.
+ * @returns The formatted date and time.
+ */
+export function formatDateTime(ms: number): string {
+  return new Date(ms).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
 }
 
-/** "48,210" */
+/**
+ * Coarse "how long ago" label: "just now", "4 min ago", "3 h ago", "2 d ago".
+ *
+ * @param at - Past timestamp in milliseconds.
+ * @param now - Reference "now" (injectable for tests).
+ * @returns The relative time label.
+ */
+export function timeAgo(at: number, now = Date.now()): string {
+  const mins = Math.round((now - at) / 60000);
+  if (mins < 1) return 'just now';
+  if (mins < 60) return `${mins} min ago`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return `${hours} h ago`;
+  return `${Math.round(hours / 24)} d ago`;
+}
+
+/**
+ * Formats a count with thousands separators: 48210 → "48,210".
+ *
+ * @param n - The number to format (rounded to an integer).
+ * @returns The formatted count.
+ */
 export function formatCount(n: number): string {
   return Math.round(n).toLocaleString('en-US');
+}
+
+/**
+ * Count plus a noun that agrees with it: "1 item", "24 items", "1,204 folders".
+ *
+ * @param n - The count.
+ * @param noun - Singular noun; an "s" is appended when `n !== 1`.
+ * @returns The formatted phrase.
+ */
+export function plural(n: number, noun: string): string {
+  return `${formatCount(n)} ${noun}${n === 1 ? '' : 's'}`;
+}
+
+/**
+ * Upper-cases the first letter: "iris" → "Iris".
+ *
+ * @param s - Any string.
+ * @returns The string with its first character capitalised.
+ */
+export function capitalize(s: string): string {
+  return s.length ? s[0]!.toUpperCase() + s.slice(1) : s;
+}
+
+/**
+ * Converts a `file://` URI from expo-file-system into a POSIX path for pandora-core.
+ *
+ * @param uri - A `file://` URI (percent-encoded).
+ * @returns The decoded absolute path, without a trailing slash.
+ */
+export function uriToPath(uri: string): string {
+  return decodeURIComponent(uri.replace(/^file:\/\//, '')).replace(/\/$/, '');
 }

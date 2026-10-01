@@ -1,0 +1,78 @@
+import type { FileEntry, ListResult, SortKey } from 'pandora-core';
+
+import type { IconName } from '@/components/ui/Icon';
+
+/** A folder the browser can show: a real path, or a folder granted through the system picker. */
+export type Location = { kind: 'posix'; path: string } | { kind: 'saf'; uri: string; name: string };
+
+/** A listing plus the sort signature it arrived in (`null`: unsorted, from a picker folder). */
+export interface Listing {
+  result: ListResult;
+  sortSig: string | null;
+}
+
+/** Quick filter chips above the list. */
+export type EntryFilter = 'all' | 'images' | 'docs';
+
+/** How entries are drawn. */
+export type Layout = 'list' | 'grid' | 'gallery';
+/** Section grouping of the list. */
+export type GroupBy = 'none' | 'date' | 'type' | 'size';
+/** First or second segment of the Order control; its meaning depends on the sort key. */
+export type Order = 'a' | 'b';
+
+/** Per-folder (or default) view settings from the View options sheet. */
+export interface ViewOptions {
+  layout: Layout;
+  sort: SortKey;
+  order: Order;
+  group: GroupBy;
+  foldersFirst: boolean;
+  showHidden: boolean;
+}
+
+/** A flattened list row: a section header or an entry. */
+export type Row = { type: 'header'; key: string; title: string } | { type: 'entry'; key: string; entry: FileEntry };
+
+/** What the details sheet describes. */
+export interface DetailsTarget {
+  entry: FileEntry;
+  /** Absolute path, when known (POSIX folders). */
+  path?: string;
+  /** Where it lives, shown instead of the parent of `path` (e.g. picker folders). */
+  location?: string;
+  /** What a folder holds, when it has been listed (the folder on screen). */
+  contents?: FolderStats;
+}
+
+/** A menu action in the details sheet. */
+export interface DetailsAction {
+  label: string;
+  icon: IconName;
+  onPress: () => void;
+  /** Trailing note, e.g. the current state of a toggle. */
+  hint?: string;
+}
+
+/** Subject and actions of the details sheet. */
+export interface Details {
+  target: DetailsTarget;
+  actions: DetailsAction[];
+}
+
+/** Totals for the entries of one folder. */
+export interface FolderStats {
+  folders: number;
+  files: number;
+  /** Sum of file sizes directly inside (not recursive). */
+  bytes: number;
+}
+
+/** What the New item sheet creates. */
+export type NewKind = 'folder' | 'file';
+
+/** A breadcrumb; `target` is the ancestor path to jump to (absent for non-tappable crumbs). */
+export interface Crumb {
+  label: string;
+  target?: string;
+}

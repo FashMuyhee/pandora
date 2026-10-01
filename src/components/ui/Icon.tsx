@@ -57,15 +57,21 @@ export const iconPaths = {
   eye: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
 } as const;
 
+/** Name of any icon in `iconPaths`. */
 export type IconName = keyof typeof iconPaths;
 
+/** Props for `Icon`. */
 export interface IconProps {
   name: IconName;
+  /** Rendered edge in px (default 20). */
   size?: number;
+  /** Stroke colour. */
   color: string;
+  /** Stroke width in viewBox units (default 1.8). */
   strokeWidth?: number;
 }
 
+/** Stroke icon drawn from `iconPaths` with react-native-svg. */
 export function Icon({ name, size = 20, color, strokeWidth = 1.8 }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">

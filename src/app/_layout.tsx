@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { BlankStack } from 'react-native-screen-transitions/expo-router';
 
-import { useOnboarded } from '@/features/onboarding/finish';
+import { useOnboarded } from '@/features/onboarding/hooks/useOnboarded';
 import { rise, slide } from '@/lib/transitions';
 import { ThemeProvider, useTheme } from '@/theme';
 
@@ -13,6 +13,7 @@ import { ThemeProvider, useTheme } from '@/theme';
 // available on the first frame; the splash only waits for the first layout.
 SplashScreen.preventAutoHideAsync();
 
+/** Root stack: the app when onboarded, onboarding otherwise. Also syncs system bars to the theme. */
 function RootStack() {
   const theme = useTheme();
   const onboarded = useOnboarded();
@@ -39,6 +40,7 @@ function RootStack() {
   );
 }
 
+/** App entry: gesture root, theme provider, and the splash hidden after the first layout. */
 export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }} onLayout={() => SplashScreen.hideAsync()}>

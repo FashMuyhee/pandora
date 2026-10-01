@@ -1,0 +1,73 @@
+import { FlashList, type ListRenderItem } from '@shopify/flash-list';
+import type { FileEntry } from 'pandora-core';
+import { useCallback, type ReactElement, type ReactNode } from 'react';
+import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { joinPath } from '@/lib/files';
+import { useTheme } from '@/theme';
+
+import type { Row } from '../types';
+import { rowKey, rowType, spanHeaders } from '../utils/groupRows';
+import { EntryRow } from './entries/EntryRow';
+import { EntryTile } from './entries/EntryTile';
+import { SectionHeader } from './entries/SectionHeader';
+
+const NO_ROWS: Row[] = [];
+
+/** Props for `FolderEntryList`. */
+export interface FolderEntryListProps {
+  rows: Row[];
+  /** 1 (list), 2 (gallery) or 3 (grid). */
+  columns: number;
+  /** Folder path for thumbnails; undefined for picker folders. */
+  folderPath?: string;
+  header: ReactElement;
+  /** A state (loading, empty, error) shown instead of the rows. */
+  body: ReactNode;
+  /** True when `body` should line up with the title (everything but the skeleton). */
+  insetBody: boolean;
+  onOpen: (entry: FileEntry) => void;
+  onLongPress: (entry: FileEntry) => void;
+}
+
+/**
+ * Virtualised folder contents (FlashList) for every layout. Rows, tiles and section headers
+ * recycle separately; the header scrolls with the list.
+ */
+export function FolderEntryList({ rows, columns, folderPath, header, body, insetBody, onOpen, onLongPress }: FolderEntryListProps) {
+  const theme = useTheme();
+  const insets = useSafeAreaInsets();
+  // Tiles carry their own 6 px padding, so the grid's gutter shrinks to keep edges aligned.
+  const gutter = columns > 1 ? theme.space.gutter - 6 : theme.space.gutter;
+  const inset = theme.space.gutter - gutter;
+  const dockClearance = insets.bottom + theme.size.dockBottom + theme.size.dockHeight + 32;
+  const staggerCap = theme.motion.staggerCap;
+
+  const renderItem: ListRenderItem<Row> = useCallback(
+    ({ item, index }) => {
+      if (item.type === 'header') return <SectionHeader title={item.title} inset={inset} />;
+      const path = folderPath ? joinPath(folderPath, item.entry.name) : undefined;
+      const arriveIndex = index < staggerCap ? index : undefined;
+      if (columns === 1) return <EntryRow entry={item.entry} path={path} onOpen={onOpen} onLongPress={onLongPress} arriveIndex={arriveIndex} />;
+      return <EntryTile entry={item.entry} path={path} onOpen={onOpen} onLongPress={onLongPress} gallery={columns === 2} arriveIndex={arriveIndex} />;
+    },
+    [columns, folderPath, inset, onLongPress, onOpen, staggerCap],
+  );
+
+  return (
+    <FlashList
+      key={`cols-${columns}`}
+      data={body ? NO_ROWS : rows}
+      keyExtractor={rowKey}
+      numColumns={columns}
+      getItemType={rowType}
+      overrideItemLayout={spanHeaders}
+      ListHeaderComponent={<View style={{ paddingHorizontal: inset }}>{header}</View>}
+      // The skeleton sits where the rows will, so it skips the inset that lines text up with the title.
+      ListFooterComponent={body ? <View style={{ paddingHorizontal: insetBody ? inset : 0 }}>{body}</View> : null}
+      contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: dockClearance }}
+      renderItem={renderItem}
+    />
+  );
+}

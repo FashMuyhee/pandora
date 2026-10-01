@@ -1,0 +1,33 @@
+import { router } from 'expo-router';
+import { Pressable, StyleSheet } from 'react-native';
+
+import { useTheme } from '@/theme';
+
+import { Icon } from './Icon';
+
+/** Props for `BackButton`. */
+export interface BackButtonProps {
+  /** Defaults to `router.back()`. */
+  onPress?: () => void;
+  /** Spoken label (default "Back"). */
+  accessibilityLabel?: string;
+}
+
+/** 44 px round back chevron used at the top-left of stacked screens. */
+export function BackButton({ onPress = router.back, accessibilityLabel = 'Back' }: BackButtonProps) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      onPress={onPress}
+      style={({ pressed }) => [styles.button, { backgroundColor: pressed ? theme.colors.pressed : 'transparent' }]}
+    >
+      <Icon name="back" size={22} color={theme.colors.text} strokeWidth={1.9} />
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  button: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+});

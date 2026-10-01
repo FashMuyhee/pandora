@@ -12,6 +12,7 @@ export const space = {
   gutter: 20,
 } as const;
 
+/** Corner radii in px. */
 export const radius = {
   sm: 8,
   md: 12,
@@ -24,6 +25,7 @@ export const radius = {
   pill: 999,
 } as const;
 
+/** Fixed component sizes in px. */
 export const size = {
   /** Minimum touch target. */
   touch: 44,
@@ -36,6 +38,7 @@ export const size = {
   iconLg: 22,
 } as const;
 
+/** Loaded font family names (Geist, Geist Mono). */
 export const fontFamily = {
   regular: 'Geist_400Regular',
   medium: 'Geist_500Medium',
@@ -45,6 +48,7 @@ export const fontFamily = {
   monoMedium: 'GeistMono_500Medium',
 } as const;
 
+/** One entry of the type ramp. */
 export interface TextVariant {
   fontFamily: string;
   fontSize: number;
@@ -52,6 +56,7 @@ export interface TextVariant {
   letterSpacing?: number;
 }
 
+/** Type ramp measured from the design canvas; rendered through `Text` `variant`. */
 export const type = {
   /** Storage figure on Home. */
   display: { fontFamily: fontFamily.semibold, fontSize: 56, lineHeight: 56, letterSpacing: -2.4 },
@@ -69,6 +74,7 @@ export const type = {
   mono: { fontFamily: fontFamily.mono, fontSize: 12, lineHeight: 16 },
 } satisfies Record<string, TextVariant>;
 
+/** Name of a type ramp entry (`Text` `variant`). */
 export type TypeVariant = keyof typeof type;
 
 /**
@@ -84,6 +90,7 @@ export const springs = {
   dock: { damping: 35, stiffness: 380, mass: 1 },
 } as const;
 
+/** Timing tokens for list arrival and short transitions. */
 export const motion = {
   /** Delay between arriving rows. */
   stagger: 24,

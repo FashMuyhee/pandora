@@ -1,0 +1,36 @@
+import type { FileEntry } from 'pandora-core';
+import { useState } from 'react';
+
+import { kindOf, type FileKind } from '@/lib/files';
+import { useVideoThumb } from '@/lib/videoThumbs';
+
+/** What to draw for an entry's thumbnail. */
+export interface EntryPreview {
+  kind: FileKind;
+  /** True when a picture or video frame should be shown instead of the icon. */
+  show: boolean;
+  video: boolean;
+  /** Image URI; null while a video frame is still being made. */
+  uri: string | null;
+  /** Call when the image fails to decode, to fall back to the icon. */
+  fail: () => void;
+}
+
+/**
+ * Decides how an entry previews: images load straight from the file; videos use a JPEG the
+ * native layer extracts, so long recordings never get decoded on the UI path.
+ *
+ * @param entry - The listed entry.
+ * @param path - Its absolute path; without one (picker folders) only icons are shown.
+ * @returns The preview decision (see `EntryPreview`).
+ */
+export function useEntryPreview(entry: FileEntry, path: string | undefined): EntryPreview {
+  const kind = kindOf(entry);
+  const video = kind === 'video';
+  const [failed, setFailed] = useState<string | null>(null);
+  const thumb = useVideoThumb(video ? path : undefined);
+
+  const show = !!path && (kind === 'image' || video) && failed !== path && !thumb.failed;
+  const uri = !show ? null : video ? thumb.uri : `file://${path}`;
+  return { kind, show, video, uri, fail: () => setFailed(path ?? null) };
+}

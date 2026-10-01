@@ -6,10 +6,14 @@ import { keys, usePersisted } from '@/lib/store';
 import { accents, palettes, type AccentName, type Palette, type SchemeName } from './palettes';
 import { motion, radius, size, space, springs, type } from './tokens';
 
+/** User's theme choice; "system" follows the OS light/dark setting. */
 export type ThemePreference = 'system' | 'light' | 'dark' | 'amoled';
+/** Full springs, or short fades only (Reduced). */
 export type MotionPreference = 'full' | 'reduced';
+/** List row height: 62 px comfortable, 48 px compact. */
 export type Density = 'comfortable' | 'compact';
 
+/** Persisted appearance settings (Settings › Appearance). */
 export interface ThemeSettings {
   theme: ThemePreference;
   accent: AccentName;
@@ -17,6 +21,7 @@ export interface ThemeSettings {
   density: Density;
 }
 
+/** Resolved theme every component reads via `useTheme()`: colours, tokens and motion flags. */
 export interface Theme {
   scheme: SchemeName;
   isDark: boolean;
@@ -50,6 +55,13 @@ export const defaultThemeSettings: ThemeSettings = {
   density: 'comfortable',
 };
 
+/**
+ * Resolves palette, accent and tokens into a `Theme`.
+ *
+ * @param scheme - Concrete colour scheme (system already resolved).
+ * @param settings - User appearance settings.
+ * @returns The theme object.
+ */
 export function buildTheme(scheme: SchemeName, settings: ThemeSettings): Theme {
   const palette = palettes[scheme];
   const accent = accents[settings.accent];
@@ -98,16 +110,25 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   return <ThemeContext value={value}>{children}</ThemeContext>;
 }
 
+/** Reads the theme context, failing loudly outside the provider. */
 function useThemeContext(): ThemeContextValue {
   const ctx = use(ThemeContext);
   if (!ctx) throw new Error('useTheme must be used inside <ThemeProvider>');
   return ctx;
 }
 
+/**
+ * @returns The current theme. Must be called inside `<ThemeProvider>`.
+ */
 export function useTheme(): Theme {
   return useThemeContext().theme;
 }
 
+/**
+ * Appearance settings with an updater that saves instantly.
+ *
+ * @returns `[settings, update(patch)]`.
+ */
 export function useThemeSettings() {
   const { settings, updateSettings } = useThemeContext();
   return [settings, updateSettings] as const;

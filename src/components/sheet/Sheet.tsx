@@ -10,6 +10,8 @@ export interface SheetHandle {
   dismiss: () => void;
 }
 
+/** Props for `Sheet`. */
+/** Props for `Sheet`: TrueSheet props minus the ones the design system fixes. */
 export interface SheetProps
   extends Omit<TrueSheetProps, 'backgroundColor' | 'cornerRadius' | 'grabberOptions' | 'initialDetentIndex'> {
   ref?: Ref<SheetHandle>;

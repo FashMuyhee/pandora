@@ -39,3 +39,63 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Code Style & Architecture (project rule — always follow)
+
+Code must be modular, reusable and easy to read and debug. Apply these rules to every new or touched file.
+
+### Keep components small and dumb
+
+- A component renders UI. Keep it short (aim for under ~120 lines, hard limit ~200). If it grows past that, split it.
+- No business logic in JSX files. Move state, effects, data loading and derived values into a **custom hook** (`useXxx.ts`), and pure transforms into **utils** (`xxx.ts`).
+- One exported component per file, named like the file (`FolderTopBar.tsx` exports `FolderTopBar`). Tiny private helpers in the same file are fine if they are only used there.
+- Screens in `src/app/` are thin: read route params, call feature hooks, compose feature components. No layout-heavy JSX or logic there.
+- Repeated UI (2+ places) becomes a shared component in `src/components/ui/`. Repeated logic becomes a shared hook or util in `src/lib/`.
+
+### Folder layout
+
+```
+src/
+  app/                    # routes only (Expo Router)
+  components/ui/          # app-wide primitives: Button, Chip, IconWell, BackButton, ...
+  components/<area>/      # app-wide composite pieces (dock, sheet, layout)
+  features/<feature>/
+    components/           # UI for this feature
+    hooks/                # stateful logic (useXxx.ts)
+    utils/                # pure functions, no React
+    constants.ts          # static config / copy for the feature
+    types.ts              # shared types for the feature
+  lib/                    # app-wide pure helpers and hooks (format, files, store, navigation)
+  theme/                  # tokens, palettes, ThemeProvider
+```
+
+- Navigation targets go through `src/lib/navigation.ts` helpers instead of hand-written `router.push({ pathname, params })` calls.
+- Import across features through the specific file (`@/features/access/hooks/useStorageAccess`), never by relative paths that climb out of a feature.
+
+### Doc comments (required)
+
+Every exported function, hook, component, type and constant gets a JSDoc block that says:
+
+1. **What it does** — one or two summary lines (the why, if it isn't obvious).
+2. **`@param`** — each argument / prop that isn't self-explanatory. For components, document props on the props interface fields.
+3. **`@returns`** — what comes back (skip for components that just render, and for `void`).
+
+```ts
+/**
+ * Formats a byte count with decimal (SI) units, like the design: "83.4 GB", "248 KB".
+ *
+ * @param bytes - Size in bytes; non-finite or negative values format as "0 B".
+ * @returns The human-readable size string.
+ */
+export function formatBytes(bytes: number): string { ... }
+```
+
+- Inside function bodies, comment only non-obvious decisions (perf workarounds, platform quirks, ordering constraints). Don't narrate obvious code.
+- Keep comments true: update them when behaviour changes.
+
+### General
+
+- Name things for what they are: `useFolderListing`, `buildBreadcrumbs`, `FolderEmptyState`.
+- Prefer `StyleSheet.create` for static styles; inline only theme-dependent values.
+- Stable callbacks (`useCallback`) and `memo` for list rows; keep list `renderItem` light.
+- Run `npx tsc --noEmit` and `npx expo lint` before declaring work done.

@@ -4,6 +4,7 @@ import { useTheme } from '@/theme';
 
 import { Icon, type IconName } from './Icon';
 
+/** Props for `IconButton`. */
 export interface IconButtonProps extends Omit<PressableProps, 'children'> {
   icon: IconName;
   /** Required: icon-only buttons need a spoken label. */

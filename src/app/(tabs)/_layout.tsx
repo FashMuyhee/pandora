@@ -8,6 +8,7 @@ import { DockItem, GlassDock, type DockTab } from '@/components/dock/GlassDock';
 import type { IconName } from '@/components/ui/Icon';
 import { useTheme } from '@/theme';
 
+/** Dock tabs in order. */
 const TABS: (DockTab & { icon: IconName; href: Href })[] = [
   { name: 'index', label: 'Home', icon: 'home', href: '/' },
   { name: 'files', label: 'Files', icon: 'folder', href: '/files' },
@@ -15,6 +16,7 @@ const TABS: (DockTab & { icon: IconName; href: Href })[] = [
   { name: 'tools', label: 'Tools', icon: 'tools', href: '/tools' },
 ];
 
+/** Tab navigator with the floating glass dock; the dock blurs the tab content behind it. */
 export default function TabsLayout() {
   const theme = useTheme();
   const blurTarget = useRef<View>(null);

@@ -1,0 +1,62 @@
+import { useFocusEffect } from 'expo-router';
+import type { StorageVolumeInfo } from 'pandora-core';
+import { useCallback, useState } from 'react';
+
+import { useStorageAccess } from '@/features/access/hooks/useStorageAccess';
+import { getVolumes } from '@/features/access/utils/volumes';
+
+import type { CachedScan } from '../types';
+import { isScanFresh, loadSearchIndex, readCachedScan, scanStorage } from '../utils/storageIndex';
+
+/**
+ * Volume totals (StatFs) plus per-category sizes from the native scan. The cached scan shows
+ * instantly; a fresh one starts on focus when the cache is stale.
+ *
+ * @returns
+ * - `primary`: internal storage volume (undefined if unavailable).
+ * - `used`: bytes used on it.
+ * - `removable`: other volumes (SD cards, USB).
+ * - `scan`: category totals, or null without All files access / before the first scan.
+ * - `scannedAt`: when `scan` was taken (ms) or null.
+ * - `scanning`: true while a walk runs.
+ */
+export function useStorageScan() {
+  const { allFiles } = useStorageAccess();
+  const [volumes, setVolumes] = useState<StorageVolumeInfo[]>(getVolumes);
+  const [cached, setCached] = useState<CachedScan | null>(readCachedScan);
+  const [scanning, setScanning] = useState(false);
+
+  useFocusEffect(
+    useCallback(() => {
+      const vols = getVolumes();
+      setVolumes(vols);
+      const primary = vols.find((v) => v.isPrimary);
+      if (!allFiles || !primary) return;
+      // Warm the search index early so the first search doesn't wait on disk.
+      void loadSearchIndex();
+      const current = readCachedScan();
+      // Pick up a scan that finished while this screen was away.
+      if (current) setCached((prev) => (prev?.at === current.at ? prev : current));
+      if (isScanFresh(current, primary.path)) {
+        setScanning(false);
+        return;
+      }
+      setScanning(true);
+      // Not cancelled on blur: the tab stays mounted and the result is worth keeping.
+      scanStorage(primary.path)
+        .then(setCached)
+        .finally(() => setScanning(false));
+    }, [allFiles]),
+  );
+
+  const primary = volumes.find((v) => v.isPrimary);
+  const used = primary ? Math.max(primary.totalBytes - primary.freeBytes, 0) : 0;
+  return {
+    primary,
+    used,
+    removable: volumes.filter((v) => !v.isPrimary),
+    scan: allFiles ? (cached?.scan ?? null) : null,
+    scannedAt: cached?.at ?? null,
+    scanning,
+  };
+}

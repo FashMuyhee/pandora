@@ -5,8 +5,10 @@
  */
 
 export type SchemeName = 'light' | 'dark' | 'amoled';
+/** Accent colour choices. */
 export type AccentName = 'iris' | 'sky' | 'mint' | 'lime' | 'amber' | 'coral';
 
+/** Every colour role for one scheme. */
 export interface Palette {
   /** Screen background. */
   ground: string;
@@ -65,6 +67,7 @@ export interface Palette {
   };
 }
 
+/** File kinds that have their own icon tint (`Palette.kinds`). */
 export type FileKindTone = 'folder' | 'pdf' | 'sheet' | 'apk' | 'archive' | 'audio' | 'doc' | 'image' | 'video' | 'other';
 
 const darkKinds: Palette['kinds'] = {
@@ -106,6 +109,7 @@ const category = {
   free: '#1F1F24',
 };
 
+/** Palettes per colour scheme. */
 export const palettes: Record<SchemeName, Palette> = {
   dark: {
     ground: '#0A0A0C',
@@ -219,6 +223,7 @@ export const palettes: Record<SchemeName, Palette> = {
   },
 };
 
+/** One accent in light and dark variants (base, soft background, ink). */
 export interface Accent {
   /** Accent on dark/AMOLED grounds. */
   dark: string;
