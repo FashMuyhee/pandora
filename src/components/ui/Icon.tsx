@@ -38,6 +38,7 @@ export const iconPaths = {
   newFile: 'M6 3h8l4 4v14H6z M14 3v4h4 M12 11v6 M9 14h6',
   folderCheck: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M9 13l2 2 4-4',
   plus: 'M12 5v14 M5 12h14',
+  minus: 'M5 12h14',
   more: 'M5 12h.01 M12 12h.01 M19 12h.01',
   viewOptions: 'M4 7h16 M7 12h10 M10 17h4',
   arrowDown: 'M12 5v14 M6 13l6 6 6-6',

@@ -175,4 +175,14 @@ double HybridPandoraCore::createFile(const std::string& path) { return core::cre
 
 bool HybridPandoraCore::isValidName(const std::string& name) { return core::isValidName(name); }
 
+double HybridPandoraCore::renameEntry(const std::string& from, const std::string& to) { return core::renameEntry(from, to); }
+
+std::shared_ptr<Promise<std::vector<double>>> HybridPandoraCore::renameBatch(const std::vector<std::string>& from,
+                                                                             const std::vector<std::string>& to) {
+  return Promise<std::vector<double>>::async([from, to]() {
+    const auto errs = core::renameBatch(from, to);
+    return std::vector<double>(errs.begin(), errs.end());
+  });
+}
+
 }  // namespace margelo::nitro::pandora

@@ -115,3 +115,21 @@ export function capitalize(s: string): string {
 export function uriToPath(uri: string): string {
   return decodeURIComponent(uri.replace(/^file:\/\//, '')).replace(/\/$/, '');
 }
+
+/**
+ * Compact date range: "14 Sep", "14–16 Sep", or "28 Aug – 16 Sep".
+ *
+ * @param fromMs - Earliest timestamp.
+ * @param toMs - Latest timestamp.
+ * @returns The range label (same-day ranges collapse to one date).
+ */
+export function formatDateRange(fromMs: number, toMs: number): string {
+  const a = new Date(fromMs);
+  const b = new Date(toMs);
+  const dayMonth = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  if (a.toDateString() === b.toDateString()) return dayMonth(a);
+  if (a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth()) {
+    return `${a.getDate()}–${dayMonth(b)}`;
+  }
+  return `${dayMonth(a)} – ${dayMonth(b)}`;
+}

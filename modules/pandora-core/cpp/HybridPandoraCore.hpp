@@ -20,6 +20,9 @@ class HybridPandoraCore : public HybridPandoraCoreSpec {
   double createFolder(const std::string& path) override;
   double createFile(const std::string& path) override;
   bool isValidName(const std::string& name) override;
+  double renameEntry(const std::string& from, const std::string& to) override;
+  std::shared_ptr<Promise<std::vector<double>>> renameBatch(const std::vector<std::string>& from,
+                                                           const std::vector<std::string>& to) override;
 };
 
 }  // namespace margelo::nitro::pandora

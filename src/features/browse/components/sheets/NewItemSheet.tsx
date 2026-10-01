@@ -2,6 +2,7 @@ import { useRef, type RefObject } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
 import { Sheet, type SheetHandle } from '@/components/sheet/Sheet';
+import { SheetFooterButtons } from '@/components/sheet/SheetFooterButtons';
 import { Button } from '@/components/ui/Button';
 import { Segmented } from '@/components/ui/Segmented';
 import { Text } from '@/components/ui/Text';
@@ -59,14 +60,9 @@ export function NewItemSheet({ ref, parentPath, locationLabel, existingNames, ki
           <NameField ref={input} value={form.name} onChange={form.setName} onSubmit={submit} kind={kind} tone={form.check.tone} />
           <NameHint check={form.check} length={form.name.length} />
         </View>
-        <View style={styles.buttons}>
-          <View style={styles.cancel}>
-            <Button label="Cancel" variant="secondary" onPress={() => ref.current?.dismiss()} />
-          </View>
-          <View style={styles.create}>
-            <Button label="Create" disabled={form.check.tone !== 'ok'} onPress={submit} />
-          </View>
-        </View>
+        <SheetFooterButtons onCancel={() => ref.current?.dismiss()}>
+          <Button label="Create" disabled={form.check.tone !== 'ok'} onPress={submit} />
+        </SheetFooterButtons>
       </View>
     </Sheet>
   );
@@ -75,7 +71,4 @@ export function NewItemSheet({ ref, parentPath, locationLabel, existingNames, ki
 const styles = StyleSheet.create({
   body: { gap: 16 },
   field: { gap: 8 },
-  buttons: { flexDirection: 'row', gap: 8 },
-  cancel: { flex: 1 },
-  create: { flex: 2 },
 });

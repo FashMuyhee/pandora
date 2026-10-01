@@ -82,6 +82,8 @@ namespace margelo::nitro::pandora {
       virtual double createFolder(const std::string& path) = 0;
       virtual double createFile(const std::string& path) = 0;
       virtual bool isValidName(const std::string& name) = 0;
+      virtual double renameEntry(const std::string& from, const std::string& to) = 0;
+      virtual std::shared_ptr<Promise<std::vector<double>>> renameBatch(const std::vector<std::string>& from, const std::vector<std::string>& to) = 0;
 
     protected:
       // Hybrid Setup

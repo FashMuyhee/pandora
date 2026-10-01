@@ -3,6 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { primaryRoot } from '@/features/access/utils/volumes';
 import { goBackToFolder, openSearch } from '@/lib/navigation';
+import { Toast } from '@/components/feedback/Toast';
 import { useTheme } from '@/theme';
 
 import { LAYOUT_COLUMNS } from '../constants';
@@ -19,6 +20,7 @@ import { SelectionTopBar } from './selection/SelectionTopBar';
 import { ActionsSheet } from './sheets/ActionsSheet';
 import { EntryInfoSheet } from './sheets/EntryInfoSheet';
 import { NewItemSheet } from './sheets/NewItemSheet';
+import { RenameSheets } from './sheets/rename/RenameSheets';
 import { ViewOptionsSheet } from './sheets/ViewOptionsSheet';
 import { folderBody } from './states/folderBody';
 
@@ -41,7 +43,7 @@ const goToAncestor = (path: string) => goBackToFolder(path, path === primaryRoot
 export function FolderBrowser({ location, isRoot, title }: FolderBrowserProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { key, isPosix, posixPath, view, listing, filter, labels, status, create, details, actions, selection, viewSheet, newSheet, infoSheet, actionsSheet } = useFolderBrowser(location, title);
+  const { key, isPosix, posixPath, view, listing, filter, labels, status, create, details, actions, selection, rename, toast, viewSheet, newSheet, infoSheet, actionsSheet, renameSheet, batchSheet } = useFolderBrowser(location, title);
   const columns = LAYOUT_COLUMNS[view.options.layout];
   const canCreate = isPosix && status.readable;
   const collapse = useCollapsingHeader(theme.reduceMotion);
@@ -133,6 +135,20 @@ export function FolderBrowser({ location, isRoot, title }: FolderBrowserProps) {
       )}
       {selection.selecting && <SelectionBar actions={selection.barActions} />}
       <ActionsSheet ref={actionsSheet} entries={selection.sheetEntries} folderPath={posixPath} handlers={selection.sheetHandlers} />
+      {posixPath && (
+        <RenameSheets
+          renameSheet={renameSheet}
+          batchSheet={batchSheet}
+          entries={rename.entries}
+          folderPath={posixPath}
+          folderName={labels.folderName}
+          locationLabel={labels.locationLabel}
+          existingNames={listing.existingNames}
+          onRenamed={rename.onRenamed}
+          onBatchRenamed={rename.onBatchRenamed}
+        />
+      )}
+      <Toast message={toast} />
       <EntryInfoSheet ref={infoSheet} target={details?.target ?? null} actions={details?.actions} />
     </View>
   );

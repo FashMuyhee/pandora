@@ -1,6 +1,6 @@
 import { useFocusEffect } from 'expo-router';
 import type { FileEntry } from 'pandora-core';
-import { useCallback, useMemo, type RefObject } from 'react';
+import { useCallback, useMemo, useState, type RefObject } from 'react';
 import { BackHandler } from 'react-native';
 
 import { useHideDock } from '@/components/dock/DockVisibility';
@@ -29,6 +29,11 @@ export interface FolderSelectionInput {
   showDetails: (target: DetailsTarget, actions?: DetailsAction[]) => void;
   /** Ref of the `<ActionsSheet>`; "More" presents it. */
   actionsSheet: RefObject<SheetHandle | null>;
+  /** Refs of the rename sheets; Rename presents one (POSIX folders only). */
+  renameSheet: RefObject<SheetHandle | null>;
+  batchSheet: RefObject<SheetHandle | null>;
+  /** Whether the folder supports renaming (real paths, readable). */
+  canRename: boolean;
 }
 
 /**
@@ -41,9 +46,20 @@ export interface FolderSelectionInput {
  * @param input - Folder entries and the details-sheet opener.
  * @returns Selection state, `count`/`bytes`/`allSelected`, `toggleAll()`, `exit()`,
  *   `handleLongPress(entry)`, `barActions` for the selection bar, `sheetEntries` and
- *   `sheetHandlers` for the Actions sheet.
+ *   `sheetHandlers` for the Actions sheet, and `renaming` (entries the rename sheets show).
  */
-export function useFolderSelection({ entries, visible, names, childPath, safName, showDetails, actionsSheet }: FolderSelectionInput) {
+export function useFolderSelection({
+  entries,
+  visible,
+  names,
+  childPath,
+  safName,
+  showDetails,
+  actionsSheet,
+  renameSheet,
+  batchSheet,
+  canRename,
+}: FolderSelectionInput) {
   const { selecting, selected, start, toggle, selectAll, exit } = useSelection(names);
 
   useHideDock(selecting);
@@ -61,6 +77,9 @@ export function useFolderSelection({ entries, visible, names, childPath, safName
   );
   useFocusEffect(useCallback(() => exit, [exit]));
 
+  // What the rename sheets show, captured when they open so it survives exiting selection.
+  const [renaming, setRenaming] = useState<FileEntry[]>([]);
+
   const chosen = useMemo(() => selectedEntries(entries, selected), [entries, selected]);
   const allSelected = visible.length > 0 && visible.every((e) => selected.has(e.name));
 
@@ -76,6 +95,13 @@ export function useFolderSelection({ entries, visible, names, childPath, safName
 
   const single = chosen.length === 1 ? chosen[0]! : null;
   const sheetHandlers: FileActionHandlers = {
+    rename:
+      canRename && chosen.length > 0
+        ? () => {
+            setRenaming(chosen);
+            (chosen.length === 1 ? renameSheet : batchSheet).current?.present();
+          }
+        : undefined,
     details: single
       ? () => {
           const path = childPath(single);
@@ -100,5 +126,6 @@ export function useFolderSelection({ entries, visible, names, childPath, safName
     barActions: SELECTION_BAR_ACTIONS.map((key) => resolveAction(key, barHandlers)),
     sheetEntries: chosen,
     sheetHandlers,
+    renaming,
   };
 }

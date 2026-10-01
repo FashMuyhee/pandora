@@ -2,8 +2,8 @@
 
 import type { FileEntry } from 'pandora-core';
 
-import { extensionOf } from '@/lib/files';
-import { formatBytes, formatDate, plural } from '@/lib/format';
+import { extensionOf, kindOf } from '@/lib/files';
+import { formatBytes, formatDate, formatDateRange, plural } from '@/lib/format';
 
 /**
  * Entries whose names are selected, in listing order.
@@ -59,4 +59,33 @@ export function selectionMeta(entries: FileEntry[]): string {
   if (e.kind === 'directory') return `${e.childCount >= 0 ? plural(e.childCount, 'item') : 'Folder'}${date}`;
   const ext = extensionOf(e.name).toUpperCase();
   return `${formatBytes(e.size)}${ext ? ` · ${ext}` : ''}${date}`;
+}
+
+/**
+ * Noun for a group of entries, for titles like "Rename 24 photos".
+ *
+ * @param entries - The entries.
+ * @returns "photo", "video", "folder", "file" or "item" (singular).
+ */
+export function selectionNoun(entries: FileEntry[]): string {
+  const kinds = new Set(entries.map((e) => kindOf(e)));
+  if (kinds.size === 1) {
+    const only = [...kinds][0];
+    if (only === 'image') return 'photo';
+    if (only === 'video') return 'video';
+    if (only === 'folder') return 'folder';
+  }
+  return entries.every((e) => e.kind !== 'directory') ? 'file' : 'item';
+}
+
+/**
+ * Modified-date range of some entries.
+ *
+ * @param entries - The entries (dates of 0 are ignored).
+ * @returns e.g. "14–16 Sep", or '' when no entry has a date.
+ */
+export function selectionDateRange(entries: FileEntry[]): string {
+  const times = entries.map((e) => e.modifiedMs).filter((t) => t > 0);
+  if (times.length === 0) return '';
+  return formatDateRange(Math.min(...times), Math.max(...times));
 }

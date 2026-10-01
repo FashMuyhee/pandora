@@ -23,6 +23,8 @@ namespace margelo::nitro::pandora {
       prototype.registerHybridMethod("createFolder", &HybridPandoraCoreSpec::createFolder);
       prototype.registerHybridMethod("createFile", &HybridPandoraCoreSpec::createFile);
       prototype.registerHybridMethod("isValidName", &HybridPandoraCoreSpec::isValidName);
+      prototype.registerHybridMethod("renameEntry", &HybridPandoraCoreSpec::renameEntry);
+      prototype.registerHybridMethod("renameBatch", &HybridPandoraCoreSpec::renameBatch);
     });
   }
 

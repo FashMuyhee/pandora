@@ -104,4 +104,14 @@ export interface PandoraCore extends HybridObject<{ android: 'c++' }> {
   createFile(path: string): number;
   /** Rejects names with / \\ : * ? " < > |, control chars, trailing dot/space, "." and "..". */
   isValidName(name: string): boolean;
+  /**
+   * Renames `from` to `to` (full paths), never replacing an existing entry; a case-only change
+   * is allowed. Returns 0 or the POSIX errno (17 = target taken, 2 = source missing).
+   */
+  renameEntry(from: string, to: string): number;
+  /**
+   * Renames from[i] -> to[i] on a background thread, in two phases so names can swap within the
+   * batch. Resolves to one errno per item (0 = renamed); failed items keep their original name.
+   */
+  renameBatch(from: string[], to: string[]): Promise<number[]>;
 }

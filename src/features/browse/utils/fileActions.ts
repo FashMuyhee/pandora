@@ -48,7 +48,7 @@ export function buildSheetActions(count: number, handlers: FileActionHandlers): 
   const rows = rowKeys.map((key): DetailsAction => {
     const action = resolveAction(key, handlers);
     return {
-      label: key === 'delete' ? 'Move to Trash' : action.label,
+      label: key === 'delete' ? 'Move to Trash' : key === 'rename' && count > 1 ? 'Batch rename' : action.label,
       icon: action.icon,
       onPress: action.onPress,
       destructive: action.destructive,

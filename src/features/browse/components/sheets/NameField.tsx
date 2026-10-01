@@ -1,7 +1,8 @@
 import type { Ref } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, TextInput } from 'react-native';
 
 import { ClearButton } from '@/components/ui/ClearButton';
+import { FieldBox } from '@/components/ui/FieldBox';
 import { IconWell } from '@/components/ui/IconWell';
 import { useTheme } from '@/theme';
 
@@ -27,9 +28,8 @@ export interface NameFieldProps {
 export function NameField({ ref, value, onChange, onSubmit, kind, tone }: NameFieldProps) {
   const theme = useTheme();
   const tile = kind === 'folder' ? theme.colors.kinds.folder : theme.colors.kinds.doc;
-  const ring = tone === 'bad' ? theme.colors.danger : theme.colors.accent;
   return (
-    <View style={[styles.box, { backgroundColor: theme.colors.control, borderColor: ring, boxShadow: `0 0 0 4px ${ring}${tone === 'bad' ? '29' : '24'}` }]}>
+    <FieldBox invalid={tone === 'bad'}>
       <IconWell icon={kind === 'folder' ? 'folder' : 'document'} size={32} radius={10} iconSize={18} background={tile.bg} color={tile.fg} />
       <TextInput
         ref={ref}
@@ -48,11 +48,10 @@ export function NameField({ ref, value, onChange, onSubmit, kind, tone }: NameFi
         style={[theme.type.body, styles.input, { color: theme.colors.text }]}
       />
       {value.length > 0 && <ClearButton accessibilityLabel="Clear name" background={theme.colors.border} onPress={() => onChange('')} />}
-    </View>
+    </FieldBox>
   );
 }
 
 const styles = StyleSheet.create({
-  box: { height: 54, borderRadius: 16, borderWidth: 1.5, flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 12, paddingRight: 8 },
   input: { flex: 1, fontSize: 16, padding: 0 },
 });
