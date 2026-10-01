@@ -15,8 +15,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "dev.pandora.app",
-      "edgeToEdgeEnabled": true
+      "package": "dev.pandora.app"
     },
     "plugins": [
       "expo-router",
