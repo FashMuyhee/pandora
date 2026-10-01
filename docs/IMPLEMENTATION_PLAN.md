@@ -51,7 +51,7 @@ pandora/
 
 ## Milestones
 
-Status as of 2026-10-01. `[x]` done · `[~]` partly done · `[ ]` not started.
+Status as of 2026-10-02. `[x]` done · `[~]` partly done · `[ ]` not started.
 
 ### M0 — Foundation ✅
 - [x] Expo SDK 57 Android-only base, TS strict, typed routes, React Compiler.
@@ -82,11 +82,13 @@ Status as of 2026-10-01. `[x]` done · `[~]` partly done · `[ ]` not started.
 - [x] **Slice 3 — Delete, Trash, Undo** (`DeleteConfirm`, `Trash`, `TrashEmptyConfirm`,
       `UndoSnackbar`): per-volume trash in `<volume>/.Pandora/Trash` (freedesktop
       `files/` + `info/` layout), restore, auto-delete period, media rescans.
-- [ ] **Slice 4 — Copy & Move** (`PasteBar`, `DestinationPicker`, `Conflict`): native copy with
-      progress, same-volume move as rename, cross-volume move as copy + delete, conflict choices
-      (replace / skip / keep both), paste bar.
-- [ ] **Slice 5 — Operations queue** (`OperationsQueue`, `JobDetail`): long jobs keep running in a
-      foreground service with a progress notification (as previewed in onboarding).
+- [x] **Slice 4 — Copy & Move** (`PasteBar`, `DestinationPicker`, `Conflict`): native transfer
+      jobs (copy via `.pandora-part` temp files, same-volume move as rename, cross-volume move as
+      copy + delete, cancel cleanup), destination picker, clipboard + paste bar, conflict sheet.
+      Search and galleries update immediately for every in-app change (`notifyFileChanges`).
+- [ ] **Slice 5 — Operations queue** (`OperationsQueue`, `JobDetail`) ← next: long jobs keep
+      running in a foreground service with a progress notification (as previewed in onboarding),
+      a queue screen with pause / resume / cancel, and job details.
 
 ### M3 — Home & categories (partly done)
 - [x] Storage summary, category tiles with latest-file previews, quick chips, pinned folders.
@@ -111,14 +113,20 @@ Tablet/foldable dual pane, accessibility pass, performance profiling on 10k+ fol
 - Every file action is listed in `FILE_ACTIONS` (`src/features/browse/constants.ts`); a slice
   makes one live by adding it to `READY_ACTIONS` and passing a handler.
 - Trash: one per volume so trashing is a rename, never a copy; records survive app reinstalls.
+- Transfers run as native jobs on a background thread; JS polls `transferStatus` (slice 5 moves
+  them into a foreground service so they survive the app going to the background).
+- Floating bottom bars use `BottomBar` (entrance after the dock leaves); conditional animated
+  overlays sit in `OverlaySlot`s to avoid Fabric mount-index crashes.
 
 ## Known follow-ups
-- The search index isn't updated by renames, trashes or restores; it catches up on its next
-  rebuild (stale after 10 minutes). Add incremental index updates.
+- Changes made outside Pandora still reach search only on the next index rebuild (stale after
+  10 minutes). Consider a file observer or rebuild on app resume.
 - The category scan counts files in the trash (they still use space); decide whether Home
   should exclude them.
 - Share, Pin, Compress, Add tag and Open with still show "Soon" (M3 / M4).
-- `FolderBrowser.tsx` (~155 lines) is over the ~120-line target; split when slice 4 adds sheets.
+- Destination picker takes ~2 s to open the first time (native sheet setup); prefetch the tree.
+- Moving to an SD card (cross-volume copy + delete) is untested on a device with a card.
+- Deep links (`pandora://files/folder?path=…`) aren't handled in the dev build yet.
 
 ## Conventions
 - Colours, radii, spacing come **only** from `src/theme` — no literal hex in components.
