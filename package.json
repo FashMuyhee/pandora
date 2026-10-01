@@ -37,7 +37,8 @@
     "start": "expo start --dev-client",
     "android": "expo run:android",
     "lint": "expo lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:native": "cmake -S native-core -B native-core/build -DCMAKE_BUILD_TYPE=Debug && cmake --build native-core/build && ./native-core/build/native_core_tests"
   },
   "private": true
 }

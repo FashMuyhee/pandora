@@ -1,0 +1,82 @@
+#include "pandora/listing.hpp"
+
+#include <dirent.h>
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+#include <cerrno>
+#include <cstring>
+
+namespace pandora {
+namespace {
+
+int64_t toMillis(const struct stat& st) {
+#if defined(__APPLE__)
+  return static_cast<int64_t>(st.st_mtimespec.tv_sec) * 1000 + st.st_mtimespec.tv_nsec / 1000000;
+#else
+  return static_cast<int64_t>(st.st_mtim.tv_sec) * 1000 + st.st_mtim.tv_nsec / 1000000;
+#endif
+}
+
+EntryKind kindOf(mode_t mode) {
+  if (S_ISREG(mode)) return EntryKind::File;
+  if (S_ISDIR(mode)) return EntryKind::Directory;
+  if (S_ISLNK(mode)) return EntryKind::Symlink;
+  return EntryKind::Other;
+}
+
+void fill(Entry& entry, const struct stat& st) {
+  entry.kind = kindOf(st.st_mode);
+  entry.size = entry.kind == EntryKind::File ? static_cast<uint64_t>(st.st_size) : 0;
+  entry.modifiedMs = toMillis(st);
+}
+
+}  // namespace
+
+ListResult listDirectory(const std::string& path, const ListOptions& options) {
+  ListResult result;
+  DIR* dir = opendir(path.c_str());
+  if (dir == nullptr) {
+    result.errorCode = errno;
+    result.error = std::strerror(errno);
+    return result;
+  }
+  const int fd = dirfd(dir);
+
+  errno = 0;
+  while (const dirent* ent = readdir(dir)) {
+    const char* name = ent->d_name;
+    if (std::strcmp(name, ".") == 0 || std::strcmp(name, "..") == 0) continue;
+    const bool hidden = name[0] == '.';
+    if (hidden && !options.includeHidden) continue;
+
+    Entry entry;
+    entry.name = name;
+    entry.hidden = hidden;
+
+    struct stat st {};
+    if (fstatat(fd, name, &st, AT_SYMLINK_NOFOLLOW) != 0) {
+      // Vanished between readdir and stat, or unreadable: keep the name, unknown kind.
+      result.entries.push_back(std::move(entry));
+      errno = 0;
+      continue;
+    }
+    fill(entry, st);
+    if (S_ISLNK(st.st_mode)) {
+      entry.isSymlink = true;
+      struct stat target {};
+      if (options.followSymlinks && fstatat(fd, name, &target, 0) == 0) fill(entry, target);
+    }
+    result.entries.push_back(std::move(entry));
+    errno = 0;
+  }
+  if (errno != 0) {
+    result.errorCode = errno;
+    result.error = std::strerror(errno);
+  }
+  closedir(dir);
+  return result;
+}
+
+}  // namespace pandora
