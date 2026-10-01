@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Image viewer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#000000;color:#F5F5F7}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#8E8CFF}a:hover{color:#B7B6FF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #000000; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #F5F5F7">
+<button aria-label="{{chromeLabel}}" onClick="{{toggleChrome}}" style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; display: block">
+<img src="{{photo.src}}" alt="{{photo.alt}}" style="position: absolute; left: 0; top: {{imgTop}}px; width: 390px; height: {{imgH}}px; object-fit: cover; transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+</button>
+<button aria-label="Previous photo" onClick="{{prev}}" style="position: absolute; left: 0; top: 150px; width: 72px; height: 390px; pointer-events: {{navPe}}"></button>
+<button aria-label="Next photo" onClick="{{next}}" style="position: absolute; right: 0; top: 150px; width: 72px; height: 390px; pointer-events: {{navPe}}"></button>
+
+<div style="position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 6px; padding: 18px 12px 0 8px; opacity: {{chromeO}}; transform: translateY({{topY}}px); pointer-events: {{chromePe}}; transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<a href="Browser.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="flex-grow: 1; display: flex; flex-direction: column">
+<span style="font-size: 15px; font-weight: 600">{{photo.name}}</span>
+<span style="font-size: 12px; color: #A1A1AA">{{photo.date}}</span>
+</div>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #A1A1AA">{{position}}</span>
+</div>
+
+<div style="position: absolute; left: 20px; right: 20px; top: 568px; display: flex; flex-wrap: wrap; gap: 6px; opacity: {{chromeO}}; pointer-events: {{chromePe}}; transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="4">
+<span style="height: 28px; padding: 0 10px; border-radius: 14px; background: #141417; border: 1px solid #222228; display: flex; align-items: center; font-family: 'Geist Mono', monospace; font-size: 11px; color: #D4D4D8">{{c}}</span>
+</sc-for>
+</div>
+
+<div style="position: absolute; left: 0; right: 0; top: 640px; display: flex; gap: 6px; align-items: center; justify-content: center; opacity: {{chromeO}}; pointer-events: {{chromePe}}; transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<sc-for list="{{strip}}" as="s" hint-placeholder-count="7">
+<button aria-label="{{s.label}}" aria-current="{{s.current}}" onClick="{{s.go}}" style="width: {{s.w}}px; height: 44px; border-radius: 10px; flex-shrink: 0; transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<img src="{{s.src}}" alt="" style="width: {{s.w}}px; height: 44px; object-fit: cover; border-radius: 10px; display: block; opacity: {{s.o}}; outline: {{s.outline}}; outline-offset: 2px; transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+</button>
+</sc-for>
+</div>
+
+<div style="position: absolute; left: 16px; right: 16px; bottom: 24px; height: 64px; border-radius: 32px; background: rgba(23,23,27,0.86); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.07); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; opacity: {{chromeO}}; transform: translateY({{barY}}px); pointer-events: {{chromePe}}; transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<sc-for list="{{actions}}" as="a" hint-placeholder-count="5">
+<sc-if value="{{a.isLink}}" hint-placeholder-val="{{ true }}">
+<a href="{{a.href}}" aria-label="{{a.label}}" style="height: 48px; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{a.color}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{a.icon}}"></path></svg>
+</a>
+</sc-if>
+<sc-if value="{{a.isToggle}}" hint-placeholder-val="{{ false }}">
+<button aria-label="{{a.label}}" aria-pressed="{{a.pressed}}" onClick="{{a.act}}" style="height: 48px; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="{{a.fill}}" stroke="{{a.color}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="transform: scale({{a.scale}}); transition: all 220ms cubic-bezier(.2,.8,.2,1)"><path d="{{a.icon}}"></path></svg>
+</button>
+</sc-if>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { i: 3, chrome: true, fav: [] };
+  }
+  renderVals() {
+    const P = [
+      { id: '820e18eeea106d07aeba3d1db724db42', name: 'tabby.jpg', alt: 'Tabby cat looking at the camera', date: '22 Sep 2026 · 08:05', chips: ['3024 × 3024', '2.1 MB', 'JPEG', 'f/1.8 · 1/120 s'] },
+      { id: 'd76b86d429f8559de79b0728c8ee11df', name: 'IMG_2291.jpg', alt: 'Espresso cup on a saucer', date: '23 Sep 2026 · 09:12', chips: ['3024 × 3024', '4.1 MB', 'JPEG', 'f/1.8 · 1/60 s'] },
+      { id: '8e03ba8a1a7cce0074fcd4d57164457c', name: 'summer-palace.jpg', alt: 'Temple by a lake', date: '24 Sep 2026 · 16:30', chips: ['3024 × 3024', '3.2 MB', 'JPEG', 'f/2.2 · 1/500 s'] },
+      { id: '6b5d0702e05cc9fd33130e76e9c728f1', name: 'dahlia.jpg', alt: 'Orange dahlia in bloom', date: '25 Sep 2026 · 17:42', chips: ['3024 × 3024', '2.7 MB', 'JPEG', 'f/1.8 · 1/250 s'] },
+      { id: 'd457e0f6f5630211100497077edc8011', name: 'dahlia-close.jpg', alt: 'Close-up of dahlia petals', date: '25 Sep 2026 · 17:43', chips: ['3024 × 3024', '2.4 MB', 'JPEG', 'f/2.4 · 1/320 s'] },
+      { id: '4ea345fe961cf0ea1c55bfbbf160f261', name: 'astronaut.jpg', alt: 'Astronaut portrait', date: '26 Sep 2026 · 11:20', chips: ['3000 × 3000', '1.9 MB', 'JPEG', 'Edited'] },
+      { id: '2add6adbf6da0ca3a1dd2e20e9ea429b', name: 'rocket-launch.jpg', alt: 'Rocket on the launch pad at dusk', date: '27 Sep 2026 · 19:58', chips: ['3024 × 3024', '5.1 MB', 'JPEG', 'f/1.6 · 1/30 s'] }
+    ];
+    const st = this.state;
+    const n = P.length;
+    const cur = P[st.i];
+    const on = st.chrome;
+    const isFav = st.fav.indexOf(st.i) >= 0;
+    const go = (i) => this.setState({ i: (i + n) % n });
+    const link = (label, icon, href, color) => ({ label, icon, href, color: color || '#F5F5F7', isLink: true, isToggle: false, fill: 'none', pressed: 'false', scale: 1, act: null });
+    return {
+      photo: { src: '/_blob/' + cur.id, alt: cur.alt, name: cur.name, date: cur.date },
+      position: (st.i + 6) + ' / 112',
+      chips: cur.chips,
+      imgTop: on ? 150 : 227, imgH: on ? 390 : 390,
+      chromeO: on ? 1 : 0, chromePe: on ? 'auto' : 'none', topY: on ? 0 : -16, barY: on ? 0 : 24,
+      navPe: 'auto',
+      chromeLabel: on ? 'Hide controls' : 'Show controls',
+      toggleChrome: () => this.setState({ chrome: !on }),
+      prev: () => go(st.i - 1),
+      next: () => go(st.i + 1),
+      strip: P.map((p, i) => {
+        const c = i === st.i;
+        return { src: '/_blob/' + p.id, label: 'Show ' + p.name, current: c ? 'true' : 'false', w: c ? 60 : 36, o: c ? 1 : 0.55, outline: c ? '2px solid #F5F5F7' : '2px solid transparent', go: () => go(i) };
+      }),
+      actions: [
+        link('Share', 'M12 3v12 M7 8l5-5 5 5 M5 14v6h14v-6', 'Actions.dc.html'),
+        { label: isFav ? 'Remove from favourites' : 'Add to favourites', icon: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z', href: '', isLink: false, isToggle: true,
+          color: isFav ? '#FF8A9C' : '#F5F5F7', fill: isFav ? '#FF8A9C' : 'none', pressed: isFav ? 'true' : 'false', scale: isFav ? 1.12 : 1,
+          act: () => this.setState({ fav: isFav ? st.fav.filter((x) => x !== st.i) : st.fav.concat([st.i]) }) },
+        link('Open with', 'M14 4h6v6 M20 4l-9 9 M18 14v6H4V6h6', 'Actions.dc.html'),
+        link('Details', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 11v5 M12 8h.01', 'Properties.dc.html'),
+        link('Delete', 'M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13', 'DeleteConfirm.dc.html', '#FF6B6B')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

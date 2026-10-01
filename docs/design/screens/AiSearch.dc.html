@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Natural-language search, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#0A0A0C;color:#F5F5F7}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#8E8CFF}a:hover{color:#B7B6FF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0A0C; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #F5F5F7">
+<div style="display: flex; align-items: center; gap: 6px; padding: 16px 12px 0 8px">
+<a href="Main.dc.html" aria-label="Close search" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></a>
+<div style="flex-grow: 1; height: 50px; border-radius: 25px; background: #17171B; border: 1px solid {{fieldLine}}; display: flex; align-items: center; gap: 10px; padding: 0 8px 0 14px; box-sizing: border-box; transition: border-color 220ms cubic-bezier(.2,.8,.2,1)">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8E8CFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"></path></svg>
+<input type="search" aria-label="Search" placeholder="Ask for any file" value="{{query}}" style="flex-grow: 1; min-width: 0; background: none; border: 0; outline: none; color: #F5F5F7; font: inherit; font-size: 15px">
+<sc-if value="{{hasQuery}}" hint-placeholder-val="{{ true }}">
+<button aria-label="Clear" onClick="{{clear}}" style="width: 32px; height: 32px; border-radius: 16px; background: #26262C; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12 M18 6L6 18"></path></svg></button>
+</sc-if>
+</div>
+</div><sc-if value="{{hasQuery}}" hint-placeholder-val="{{ true }}">
+<div style="padding: 16px 20px 0; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 12px; color: #7E7E89">Understood as</span><span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: #A1A1AA"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10H7z M10 10h4v4h-4z M10 3v4 M14 3v4 M10 17v4 M14 17v4 M3 10h4 M3 14h4 M17 10h4 M17 14h4"></path></svg>On-device</span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="3">
+<span style="height: 34px; padding: 0 6px 0 12px; border-radius: 17px; background: #1D1D33; border: 1px solid #2E2E52; display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 500; color: #F5F5F7">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{c.color}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{c.icon}}"></path></svg>
+<span style="font-family: {{c.font}}">{{c.label}}</span>
+<button aria-label="{{c.aria}}" onClick="{{c.remove}}" style="width: 24px; height: 24px; border-radius: 12px; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12 M18 6L6 18"></path></svg></button>
+</span>
+</sc-for>
+</div>
+</div>
+</sc-if><sc-if value="{{showBest}}" hint-placeholder-val="{{ true }}">
+<div style="padding: 22px 20px 0; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 20px; font-weight: 600; letter-spacing: -0.4px">1 match</span><span style="font-size: 12px; color: #7E7E89">{{bestMeta}}</span></div>
+<a href="AiTags.dc.html" style="position: relative; display: block; height: 250px; border-radius: 24px; overflow: hidden; color: #F5F5F7; text-decoration: none">
+<img src="/_blob/820e18eeea106d07aeba3d1db724db42" alt="Tabby cat looking at the camera" style="position: absolute; width: 100%; height: 100%; object-fit: cover">
+<span style="position: absolute; left: 0; right: 0; bottom: 0; height: 110px; background: linear-gradient(to top, rgba(10,10,12,0.9), rgba(10,10,12,0))"></span>
+<span style="position: absolute; left: 12px; top: 12px; font-size: 11px; font-weight: 600; color: #0A0A0C; background: #8E8CFF; border-radius: 10px; padding: 4px 10px">Best match</span>
+<span style="position: absolute; left: 16px; right: 16px; bottom: 14px; display: flex; justify-content: space-between; align-items: flex-end">
+<span style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 600">IMG_1180.jpg</span><span style="font-size: 12px; color: #D4D4D8">Camera · <span style="font-family: 'Geist Mono', monospace">14 Jul 2026</span></span></span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #D4D4D8">cat 0.97</span>
+</span>
+</a>
+</div>
+</sc-if><sc-if value="{{hasQuery}}" hint-placeholder-val="{{ true }}">
+<div style="padding: {{gridPad}}px 20px 0; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: {{gridSize}}px; font-weight: 600; letter-spacing: -0.3px">{{gridTitle}}</span><span style="font-size: 12px; color: #7E7E89">{{gridMeta}}</span></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="6">
+<span style="position: relative; display: block; height: {{tileH}}px; border-radius: 12px; overflow: hidden; transition: height 220ms cubic-bezier(.2,.8,.2,1)"><img src="{{t.src}}" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block"><span style="position: absolute; left: 6px; bottom: 6px; font-family: 'Geist Mono', monospace; font-size: 10px; background: rgba(10,10,12,0.7); border-radius: 6px; padding: 2px 5px">{{t.date}}</span></span>
+</sc-for>
+</div>
+</div>
+</sc-if><sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 28px 20px 0; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; color: #7E7E89">Recent</span>
+<button onClick="{{restore}}" style="display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 14px; border-radius: 16px; background: #111114; border: 1px solid #26262C; text-align: left; font-size: 15px; font-weight: 500"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M12 9v4l2.5 1.5 M10 2h4"></path></svg><span style="flex-grow: 1">photos of my cat from summer</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7E7E89" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7 M9 7h8v8"></path></svg></button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 13px; color: #7E7E89">Try asking</span>
+<span style="font-size: 15px; color: #A1A1AA">"PDFs I downloaded last week"</span>
+<span style="font-size: 15px; color: #A1A1AA">"big videos I never opened"</span>
+<span style="font-size: 15px; color: #A1A1AA">"receipts from September"</span>
+</div>
+</div>
+</sc-if><div style="position: absolute; left: 20px; right: 20px; bottom: 24px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12px; color: #7E7E89"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7E7E89" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"></path></svg>Searched on this phone. Nothing was sent.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {"cleared": false, "chips": {"photos": true, "cat": true, "summer": true}, "sw": {}, "seg": {}};
+  }
+
+  renderVals() {
+    const st = this.state;
+    const OPTS = {};
+    const sw = {};
+    Object.keys(st.sw).forEach((k) => {
+      const on = !!st.sw[k];
+      sw[k] = {
+        on, checked: on ? 'true' : 'false',
+        track: on ? '#8E8CFF' : '#1F1F24', border: on ? '#8E8CFF' : '#2E2E35',
+        knob: on ? '#0A0A0C' : '#7E7E89', x: on ? 20 : 0,
+        toggle: () => { const n = Object.assign({}, this.state.sw); n[k] = !n[k]; this.setState({ sw: n }); }
+      };
+    });
+    const seg = {};
+    Object.keys(OPTS).forEach((k) => {
+      seg[k] = OPTS[k].map((label, i) => {
+        const on = st.seg[k] === i;
+        return {
+          label, pressed: on ? 'true' : 'false',
+          bg: on ? '#F5F5F7' : 'transparent', color: on ? '#0A0A0C' : '#A1A1AA', weight: on ? 600 : 500,
+          pick: () => { const n = Object.assign({}, this.state.seg); n[k] = i; this.setState({ seg: n }); }
+        };
+      });
+    });
+    const x = (() => { 
+      const c = st.chips, q = !st.cleared;
+      const P = { photos: 'M4 5h16v14H4z M4 16l5-5 4 4 3-3 4 4 M15 9h.01', cat: 'M3 12V4h8l10 10-8 8z M7.5 7.5h.01', summer: 'M4 6h16v14H4z M4 10h16 M8 3v4 M16 3v4' };
+      const DEF = [
+        { k: 'photos', label: 'Photos', color: '#6FD39B', font: 'inherit' },
+        { k: 'cat', label: 'Cat', color: '#8E8CFF', font: 'inherit' },
+        { k: 'summer', label: 'Jun–Aug 2026', color: '#A1A1AA', font: "'Geist Mono', monospace" }
+      ];
+      const remove = (k) => {
+        const n = Object.assign({}, this.state.chips); n[k] = false;
+        const any = n.photos || n.cat || n.summer;
+        this.setState(any ? { chips: n } : { chips: n, cleared: true });
+      };
+      const chips = DEF.filter((d) => c[d.k]).map((d) => ({ label: d.label, color: d.color, font: d.font, icon: P[d.k], aria: 'Remove ' + d.label, remove: () => remove(d.k) }));
+      const B = (id, date) => ({ src: '/_blob/' + id, date });
+      const summer = [B('33db4c86d681602c3d623f9b0d4275d5', '3 Aug'), B('6b5d0702e05cc9fd33130e76e9c728f1', '19 Jul'), B('8e03ba8a1a7cce0074fcd4d57164457c', '28 Jun'), B('d457e0f6f5630211100497077edc8011', '19 Jul'), B('9d7200ddd6e34ce29fe99c7a4c1dc056', '28 Jun'), B('d76b86d429f8559de79b0728c8ee11df', '2 Jun')];
+      const later = [B('2add6adbf6da0ca3a1dd2e20e9ea429b', '21 Sep'), B('c344e4502bc12116a2331ee2ab5c888b', '29 Sep'), B('65a2a72b9ea97b057110f79ad47c9333', '12 Sep')];
+      const cat = B('820e18eeea106d07aeba3d1db724db42', '14 Jul');
+      const showBest = q && c.cat;
+      let title, meta, tiles;
+      if (c.cat) {
+        title = c.summer ? 'More from summer' : 'Other photos';
+        meta = 'no cat found · ' + (c.summer ? '212' : '8,411');
+        tiles = c.summer ? summer : later.concat(summer.slice(0, 3));
+      } else {
+        title = c.summer ? '213 from summer' : (c.photos ? '8,412 photos' : '14,906 files');
+        meta = 'newest first';
+        const S12 = [B('4ea345fe961cf0ea1c55bfbbf160f261', '30 Aug'), B('6b5d0702e05cc9fd33130e76e9c728f1', '24 Aug'), B('8e03ba8a1a7cce0074fcd4d57164457c', '17 Aug'), B('7e30fedae4c00d95d1d6bb00d4f750bd', '11 Aug'), B('33db4c86d681602c3d623f9b0d4275d5', '3 Aug'), B('d76b86d429f8559de79b0728c8ee11df', '27 Jul'), B('d457e0f6f5630211100497077edc8011', '19 Jul'), cat, B('9d7200ddd6e34ce29fe99c7a4c1dc056', '6 Jul'), B('7206665a90c052ee3f3bc016c3e39f66', '28 Jun'), B('4c1f7f5aef537145d3174b4c49defd37', '21 Jun'), B('22e540bfa8409aa58062a847c74ee88e', '12 Jun')];
+        tiles = c.summer ? S12 : [later[1], later[0], later[2]].concat(S12.slice(0, 9));
+      }
+      const words = [c.photos ? 'photos' : 'files', c.cat ? 'of my cat' : '', c.summer ? 'from summer' : ''].filter(Boolean).join(' ');
+      return {
+        query: q ? words : '', hasQuery: q, isEmpty: !q, fieldLine: q ? '#3A3A58' : '#26262C',
+        chips, showBest, bestMeta: 'in 8,412 photos · 38 ms',
+        gridTitle: title, gridMeta: meta, tiles,
+        gridPad: showBest ? 24 : 22, gridSize: showBest ? 15 : 20, tileH: showBest ? 108 : 120,
+        clear: () => this.setState({ cleared: true }),
+        restore: () => this.setState({ cleared: false, chips: { photos: true, cat: true, summer: true } })
+      }; })();
+    return Object.assign({ sw, seg }, x);
+  }
+}
+</script>
+</body>
+</html>

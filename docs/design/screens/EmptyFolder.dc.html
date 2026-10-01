@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Empty folder, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#0A0A0C;color:#F5F5F7}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#8E8CFF}a:hover{color:#B7B6FF}
+@keyframes arrive{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0A0C; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #F5F5F7">
+<div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; padding-bottom: 120px; box-sizing: border-box">
+
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 12px 0 8px; height: 48px">
+<a href="Browser.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="display: flex; gap: 6px">
+<button aria-label="Search in folder" style="width: 40px; height: 40px; border-radius: 20px; background: #17171B; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round"><path d="M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14z M20 20l-4-4"></path></svg>
+</button>
+<button aria-label="View options" style="width: 40px; height: 40px; border-radius: 20px; background: #17171B; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16 M7 12h10 M10 17h4"></path></svg>
+</button>
+<button aria-label="More" style="width: 40px; height: 40px; border-radius: 20px; background: #17171B; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h.01 M12 12h.01 M19 12h.01"></path></svg>
+</button>
+</div>
+</div>
+
+<div style="padding: 10px 20px 0">
+<nav aria-label="Path" style="font-size: 13px; color: #7E7E89; display: flex; gap: 6px">
+<a href="Main.dc.html" style="color: #7E7E89; text-decoration: none">Internal</a><span>/</span><a href="Browser.dc.html" style="color: #7E7E89; text-decoration: none">Documents</a><span>/</span><span style="color: #A1A1AA">Receipts</span>
+</nav>
+<h1 style="margin: 4px 0 0; font-size: 34px; font-weight: 600; letter-spacing: -1.2px">Receipts</h1>
+<div style="font-size: 13px; color: #A1A1AA; margin-top: 2px">{{sub}} <span style="font-family: 'Geist Mono', monospace">{{subMono}}</span></div>
+</div>
+
+<sc-if value="{{isEmpty}}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: 0; right: 0; top: 230px; padding: 0 40px; display: flex; flex-direction: column; align-items: center; text-align: center">
+<div aria-hidden="true" style="position: relative; width: 150px; height: 120px">
+<span style="position: absolute; left: 10px; top: 16px; width: 130px; height: 96px; border-radius: 24px; border: 1.5px dashed #3A3A42; box-sizing: border-box"></span>
+<span style="position: absolute; left: 35px; top: 18px; width: 80px; height: 80px; border-radius: 26px; background: #1F1A10; display: flex; align-items: center; justify-content: center; box-shadow: 0 16px 36px rgba(0,0,0,0.5)">
+<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#F5C04A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+</span>
+</div>
+<h2 style="margin: 18px 0 0; font-size: 22px; font-weight: 600; letter-spacing: -0.5px">This folder is empty</h2>
+<p style="margin: 8px 0 0; font-size: 15px; line-height: 22px; color: #A1A1AA">{{emptyText}}</p>
+
+<div style="margin-top: 26px; display: flex; flex-direction: column; gap: 10px; width: 100%">
+<button onClick="{{newFolder}}" style="height: 52px; border-radius: 26px; background: #F5F5F7; color: #0A0A0C; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0A0A0C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M12 10v6 M9 13h6"></path></svg>
+New folder
+</button>
+<sc-if value="{{canPaste}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column">
+<button onClick="{{paste}}" style="height: 52px; border-radius: 26px; background: #17171B; border: 1px solid #26262C; color: #F5F5F7; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6v3H9z M8 5H6v15h12V5h-2"></path></svg>
+Paste 3 items
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; font-weight: 500; color: #7E7E89">11.4 MB</span>
+</button>
+</div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{hasItems}}" hint-placeholder-val="{{ false }}">
+<ul style="list-style: none; margin: 0; padding: 14px 20px 0">
+<sc-for list="{{items}}" as="r" hint-placeholder-count="3">
+<li style="display: flex; align-items: center; gap: 14px; height: 62px; border-bottom: 1px solid #16161A; animation: arrive 360ms cubic-bezier(.2,.8,.2,1) both; animation-delay: {{r.delay}}ms">
+<sc-if value="{{r.img}}" hint-placeholder-val="{{ true }}">
+<img src="{{r.img}}" alt="" style="width: 42px; height: 42px; border-radius: 12px; object-fit: cover; flex-shrink: 0">
+</sc-if>
+<sc-if value="{{r.folder}}" hint-placeholder-val="{{ false }}">
+<span style="width: 42px; height: 42px; flex-shrink: 0; border-radius: 12px; background: #1F1A10; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5C04A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+</span>
+</sc-if>
+<span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.name}}</span>
+<span style="font-size: 12px; color: #7E7E89; font-family: 'Geist Mono', monospace">{{r.meta}}</span>
+</span>
+<button aria-label="{{r.removeLabel}}" onClick="{{r.remove}}" style="width: 40px; height: 40px; border-radius: 20px; display: flex; align-items: center; justify-content: center">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7E7E89" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12 M18 6L6 18"></path></svg>
+</button>
+</li>
+</sc-for>
+</ul>
+</sc-if>
+
+</div>
+
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: absolute; left: 20px; right: 20px; bottom: 104px; height: 52px; border-radius: 26px; background: #F5F5F7; color: #0A0A0C; display: flex; align-items: center; padding: 0 8px 0 18px; gap: 10px; box-shadow: 0 16px 40px rgba(0,0,0,0.55); animation: arrive 300ms cubic-bezier(.2,.8,.2,1) both">
+<span style="flex-grow: 1; font-size: 14px; font-weight: 500">{{toast}}</span>
+<button onClick="{{undo}}" style="height: 40px; padding: 0 14px; border-radius: 20px; font-size: 14px; font-weight: 600; color: #5B55F0">Undo</button>
+</div>
+</sc-if>
+
+<nav aria-label="Main" style="position: absolute; left: 20px; bottom: 24px; height: 64px; padding: 0 8px; border-radius: 32px; background: rgba(23,23,27,0.84); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.07); box-shadow: 0 16px 40px rgba(0,0,0,0.55); display: flex; align-items: center; gap: 4px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+<a href="{{t.href}}" aria-label="{{t.label}}" style="height: 48px; min-width: 48px; padding: 0 {{t.pad}}px; border-radius: 24px; background: {{t.bg}}; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; color: {{t.color}}; font-size: 14px; font-weight: 600; box-sizing: border-box">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{t.color}}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{t.icon}}"></path></svg>
+<sc-if value="{{t.active}}" hint-placeholder-val="{{ false }}"><span>{{t.label}}</span></sc-if>
+</a>
+</sc-for>
+</nav>
+<button aria-label="New folder" onClick="{{newFolder}}" style="position: absolute; right: 20px; bottom: 24px; width: 64px; height: 64px; border-radius: 32px; background: #8E8CFF; box-shadow: 0 16px 36px rgba(142,140,255,0.35); display: flex; align-items: center; justify-content: center">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0A0A0C" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14 M5 12h14"></path></svg>
+</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { items: [], pasted: false, folders: 0, toast: '', prev: null };
+  }
+  renderVals() {
+    const st = this.state;
+    const PASTE = [
+      { name: 'IMG_2291.jpg', img: '/_blob/d76b86d429f8559de79b0728c8ee11df', folder: false, meta: '4.1 MB · 29 Sep', mb: 4.1 },
+      { name: 'IMG_2292.jpg', img: '/_blob/22e540bfa8409aa58062a847c74ee88e', folder: false, meta: '3.6 MB · 29 Sep', mb: 3.6 },
+      { name: 'IMG_2294.jpg', img: '/_blob/820e18eeea106d07aeba3d1db724db42', folder: false, meta: '3.7 MB · 29 Sep', mb: 3.7 }
+    ];
+    const snapshot = { items: st.items, pasted: st.pasted, folders: st.folders };
+    const items = st.items.map((it, i) => Object.assign({}, it, {
+      delay: it.fresh ? (it.order || 0) * 40 : 0,
+      removeLabel: 'Remove ' + it.name,
+      remove: () => this.setState({ items: st.items.filter((x) => x.name !== it.name), toast: '', prev: null })
+    }));
+    const n = st.items.length;
+    const mb = st.items.reduce((a, x) => a + (x.mb || 0), 0);
+    return {
+      items,
+      isEmpty: n === 0,
+      hasItems: n > 0,
+      canPaste: !st.pasted,
+      emptyText: st.pasted ? 'Everything here was removed. Make a new folder to get started.' : 'Make a folder inside it, or paste the 3 photos you copied from Camera.',
+      sub: n === 0 ? 'Empty · created today at' : n + (n === 1 ? ' item' : ' items') + ' ·',
+      subMono: n === 0 ? '09:31' : mb ? mb.toFixed(1) + ' MB' : '0 B',
+      paste: () => this.setState({ prev: snapshot, pasted: true, toast: 'Moved 3 items here', items: PASTE.map((x, i) => Object.assign({ fresh: true, order: i }, x)).concat(st.items.map((x) => Object.assign({}, x, { fresh: false }))) }),
+      newFolder: () => {
+        const k = st.folders + 1;
+        const name = k === 1 ? 'New folder' : 'New folder (' + k + ')';
+        this.setState({ prev: snapshot, folders: k, toast: 'Created “' + name + '”', items: [{ name, img: '', folder: true, meta: 'Empty · just now', mb: 0, fresh: true, order: 0 }].concat(st.items.map((x) => Object.assign({}, x, { fresh: false }))) });
+      },
+      toast: st.toast,
+      undo: () => this.setState(Object.assign({ toast: '', prev: null }, st.prev || {})),
+      tabs: [
+        { label: 'Home', icon: 'M4 11l8-7 8 7v9H4z', href: 'Main.dc.html', active: false, pad: 0, bg: 'transparent', color: '#A1A1AA' },
+        { label: 'Files', icon: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', href: 'Browser.dc.html', active: true, pad: 18, bg: '#F5F5F7', color: '#0A0A0C' },
+        { label: 'Clean', icon: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z', href: 'Clean.dc.html', active: false, pad: 0, bg: 'transparent', color: '#A1A1AA' },
+        { label: 'Tools', icon: 'M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z', href: 'Tools.dc.html', active: false, pad: 0, bg: 'transparent', color: '#A1A1AA' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Huge folder loading, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#0A0A0C;color:#F5F5F7}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#8E8CFF}a:hover{color:#B7B6FF}
+@keyframes shimmer{0%{background-position:-240px 0}100%{background-position:240px 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0A0C; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #F5F5F7">
+
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 12px 0 8px; height: 48px">
+<a href="Browser.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="display: flex; gap: 6px">
+<button aria-label="Search in folder" style="width: 40px; height: 40px; border-radius: 20px; background: #17171B; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round"><path d="M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14z M20 20l-4-4"></path></svg>
+</button>
+<button aria-label="View options" style="width: 40px; height: 40px; border-radius: 20px; background: #17171B; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16 M7 12h10 M10 17h4"></path></svg>
+</button>
+<button aria-label="More" style="width: 40px; height: 40px; border-radius: 20px; background: #17171B; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h.01 M12 12h.01 M19 12h.01"></path></svg>
+</button>
+</div>
+</div>
+
+<div style="padding: 10px 20px 0">
+<nav aria-label="Path" style="font-size: 13px; color: #7E7E89; display: flex; gap: 6px">
+<a href="Main.dc.html" style="color: #7E7E89; text-decoration: none">Internal</a><span>/</span><span style="color: #A1A1AA">WhatsApp</span>
+</nav>
+<h1 style="margin: 4px 0 0; font-size: 34px; font-weight: 600; letter-spacing: -1.2px">WhatsApp Images</h1>
+<div style="font-size: 13px; color: #A1A1AA; margin-top: 2px; display: flex; align-items: center; gap: 8px">
+<sc-if value="{{h.busy}}" hint-placeholder-val="{{ true }}">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8E8CFF" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="animation: spin 900ms linear infinite; animation-play-state: {{h.play}}"><path d="M12 3a9 9 0 1 0 9 9"></path></svg>
+</sc-if>
+<span>{{h.pre}} <span style="font-family: 'Geist Mono', monospace; color: #F5F5F7">{{h.n}}</span>{{h.mid}}<span style="font-family: 'Geist Mono', monospace">{{h.total}}</span>{{h.post}}</span>
+</div>
+<div aria-hidden="true" style="margin-top: 10px; height: 3px; border-radius: 2px; background: #1D1D33; overflow: hidden; opacity: {{h.barOp}}; transition: opacity 400ms cubic-bezier(.2,.8,.2,1)"><div style="width: {{h.pct}}%; height: 3px; border-radius: 2px; background: {{h.barColor}}; transition: width 500ms cubic-bezier(.2,.8,.2,1), background 220ms cubic-bezier(.2,.8,.2,1)"></div></div>
+</div>
+
+<div style="display: flex; gap: 8px; padding: 14px 20px 6px; opacity: {{chipOp}}; transition: opacity 300ms cubic-bezier(.2,.8,.2,1)">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="4">
+<button onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" style="flex-shrink: 0; height: 34px; padding: 0 14px; border-radius: 17px; background: {{c.bg}}; border: 1px solid {{c.border}}; box-sizing: border-box; color: {{c.color}}; font-size: 13px; font-weight: {{c.weight}}; transition: all 220ms cubic-bezier(.2,.8,.2,1)">{{c.label}}</button>
+</sc-for>
+</div>
+
+<div style="padding: 10px 20px 8px; display: flex; justify-content: space-between; font-size: 13px">
+<span style="font-weight: 600">Today</span><span style="color: #7E7E89">{{sectionNote}}</span>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding: 0 3px">
+<sc-for list="{{loaded}}" as="t" hint-placeholder-count="6">
+<span style="position: relative; height: 126px; border-radius: 6px; overflow: hidden; display: block">
+<img src="{{t}}" alt="" style="position: absolute; width: 100%; height: 100%; object-fit: cover">
+</span>
+</sc-for>
+<sc-for list="{{skeletons}}" as="k" hint-placeholder-count="12">
+<span style="position: relative; height: 126px; border-radius: 6px; overflow: hidden; display: block; background: linear-gradient(90deg, #17171B 0%, #1F1F24 40%, #17171B 80%); background-size: 480px 126px; animation: shimmer 1.4s ease-in-out infinite; animation-delay: {{k.delay}}ms">
+<img src="{{k.src}}" alt="" style="position: absolute; width: 100%; height: 100%; object-fit: cover; opacity: {{k.op}}; transition: opacity 420ms cubic-bezier(.2,.8,.2,1)">
+</span>
+</sc-for>
+</div>
+
+<div aria-hidden="true" style="position: absolute; right: 4px; top: 420px; display: flex; align-items: center; gap: 8px">
+<span style="height: 30px; padding: 0 12px; border-radius: 15px; background: #F5F5F7; color: #0A0A0C; font-family: 'Geist Mono', monospace; font-size: 12px; font-weight: 600; display: flex; align-items: center">Sep 2026</span>
+<span style="width: 4px; height: 56px; border-radius: 2px; background: #8E8CFF"></span>
+</div>
+
+<div role="status" style="position: absolute; left: 50%; bottom: 104px; transform: translateX(-50%); height: 40px; padding: 0 4px 0 14px; border-radius: 20px; background: rgba(23,23,27,0.84); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.07); display: flex; align-items: center; gap: 8px; font-size: 12px; color: #A1A1AA; white-space: nowrap; transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 3px; background: {{pill.dot}}"></span>
+{{pill.text}}
+<button onClick="{{pill.act}}" style="height: 32px; padding: 0 12px; border-radius: 16px; background: #1F1F24; color: #F5F5F7; font-size: 12px; font-weight: 600">{{pill.btn}}</button>
+</div>
+
+<nav aria-label="Main" style="position: absolute; left: 20px; bottom: 24px; height: 64px; padding: 0 8px; border-radius: 32px; background: rgba(23,23,27,0.84); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.07); box-shadow: 0 16px 40px rgba(0,0,0,0.55); display: flex; align-items: center; gap: 4px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+<a href="{{t.href}}" aria-label="{{t.label}}" style="height: 48px; min-width: 48px; padding: 0 {{t.pad}}px; border-radius: 24px; background: {{t.bg}}; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; color: {{t.color}}; font-size: 14px; font-weight: 600; box-sizing: border-box">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{t.color}}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{t.icon}}"></path></svg>
+<sc-if value="{{t.active}}" hint-placeholder-val="{{ false }}"><span>{{t.label}}</span></sc-if>
+</a>
+</sc-for>
+</nav>
+<a href="NewFolder.dc.html" aria-label="New" style="position: absolute; right: 20px; bottom: 24px; width: 64px; height: 64px; border-radius: 32px; background: #8E8CFF; box-shadow: 0 16px 36px rgba(142,140,255,0.35); display: flex; align-items: center; justify-content: center">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0A0A0C" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14 M5 12h14"></path></svg>
+</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.total = 48210;
+    this.state = { n: 31904, paused: false, filter: 'all' };
+    this.start();
+  }
+  start() {
+    try {
+      clearInterval(this.timer);
+      this.timer = setInterval(() => {
+        if (this.state.paused) return;
+        const next = Math.min(this.total, this.state.n + 1000);
+        this.setState({ n: next });
+        if (next >= this.total) clearInterval(this.timer);
+      }, 900);
+    } catch (e) { this.timer = null; }
+  }
+  componentWillUnmount() { try { clearInterval(this.timer); } catch (e) {} }
+  renderVals() {
+    const st = this.state;
+    const ids = ['820e18eeea106d07aeba3d1db724db42', 'd76b86d429f8559de79b0728c8ee11df', '6b5d0702e05cc9fd33130e76e9c728f1', '8e03ba8a1a7cce0074fcd4d57164457c', '2add6adbf6da0ca3a1dd2e20e9ea429b', '33db4c86d681602c3d623f9b0d4275d5', '4ea345fe961cf0ea1c55bfbbf160f261', '22e540bfa8409aa58062a847c74ee88e', 'd457e0f6f5630211100497077edc8011', '65a2a72b9ea97b057110f79ad47c9333', 'c344e4502bc12116a2331ee2ab5c888b', '7e30fedae4c00d95d1d6bb00d4f750bd', '4c1f7f5aef537145d3174b4c49defd37', '5b0beebf728462e990aa63af2f9bcef1', '7206665a90c052ee3f3bc016c3e39f66', '9d7200ddd6e34ce29fe99c7a4c1dc056', '820e18eeea106d07aeba3d1db724db42', 'd76b86d429f8559de79b0728c8ee11df'];
+    const done = st.n >= this.total;
+    const pct = Math.round((st.n / this.total) * 100);
+    const start = 31904;
+    const frac = (st.n - start) / (this.total - start);
+    const fmt = (x) => x.toLocaleString('en-US');
+    const chip = (key, label) => {
+      const on = st.filter === key;
+      return { label, pressed: on ? 'true' : 'false', bg: on ? '#F5F5F7' : 'transparent', border: on ? '#F5F5F7' : '#26262C', color: on ? '#0A0A0C' : '#A1A1AA', weight: on ? 600 : 500, pick: () => { if (done) this.setState({ filter: key }); } };
+    };
+    return {
+      h: done
+        ? { busy: false, play: 'paused', pre: '', n: fmt(this.total), mid: ' items · ', total: '21.4 GB', post: '', pct: 100, barOp: 0, barColor: '#4ADE80' }
+        : { busy: true, play: st.paused ? 'paused' : 'running', pre: st.paused ? 'Paused at' : 'Counting', n: fmt(st.n), mid: ' of ~', total: fmt(this.total), post: ' items', pct, barOp: 1, barColor: st.paused ? '#5A5A64' : '#8E8CFF' },
+      chipOp: done ? 1 : 0.5,
+      chips: [chip('all', 'All'), chip('photos', 'Photos'), chip('gifs', 'GIFs'), chip('date', 'Date taken')],
+      sectionNote: done ? 'Sorted by date' : 'Newest shown first',
+      loaded: ids.slice(0, 6).map((id) => '/_blob/' + id),
+      skeletons: [0, 60, 120, 60, 120, 180, 120, 180, 240, 180, 240, 300].map((d, i) => ({ delay: d, src: '/_blob/' + ids[6 + i], op: done || frac > (i + 1) / 13 ? 1 : 0 })),
+      pill: done
+        ? { dot: '#4ADE80', text: 'All ' + fmt(this.total) + ' items loaded', btn: 'Reload', act: () => { this.setState({ n: start, paused: false, filter: 'all' }); this.start(); } }
+        : st.paused
+          ? { dot: '#5A5A64', text: 'Counting paused · scroll anytime', btn: 'Resume', act: () => this.setState({ paused: false }) }
+          : { dot: '#8E8CFF', text: 'Large folder · sorting on device', btn: 'Pause', act: () => this.setState({ paused: true }) },
+      tabs: [
+        { label: 'Home', icon: 'M4 11l8-7 8 7v9H4z', href: 'Main.dc.html', active: false, pad: 0, bg: 'transparent', color: '#A1A1AA' },
+        { label: 'Files', icon: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', href: 'Browser.dc.html', active: true, pad: 18, bg: '#F5F5F7', color: '#0A0A0C' },
+        { label: 'Clean', icon: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z', href: 'Clean.dc.html', active: false, pad: 0, bg: 'transparent', color: '#A1A1AA' },
+        { label: 'Tools', icon: 'M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z', href: 'Tools.dc.html', active: false, pad: 0, bg: 'transparent', color: '#A1A1AA' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Actions sheet, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#0A0A0C;color:#F5F5F7}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#8E8CFF}a:hover{color:#B7B6FF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0A0C; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #F5F5F7">
+<div style="padding: 70px 20px 0; display: flex; flex-direction: column; gap: 0; transform: scale({{pageScale}}); transform-origin: top center; opacity: {{pageO}}; transition: all 320ms cubic-bezier(.2,.8,.2,1)">
+<div style="font-size: 34px; font-weight: 600; letter-spacing: -1.2px; margin-bottom: 14px">Download</div>
+<div aria-hidden="true" style="display: flex; align-items: center; gap: 14px; height: 62px; border-bottom: 1px solid #16161A">
+<span style="width: 42px; height: 42px; border-radius: 12px; background: #1F1A10; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5C04A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg></span>
+<span style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 500">Invoices</span><span style="font-size: 12px; color: #7E7E89">24 items</span></span>
+</div>
+<div aria-hidden="true" style="display: flex; align-items: center; gap: 14px; height: 62px; border-bottom: 1px solid #16161A">
+<span style="width: 42px; height: 42px; border-radius: 12px; background: #1F1A10; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5C04A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg></span>
+<span style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 500">Wallpapers</span><span style="font-size: 12px; color: #7E7E89">112 items</span></span>
+</div>
+<button aria-label="summer-palace.jpg, show actions" onClick="{{openSheet}}" style="display: flex; align-items: center; gap: 14px; height: 62px; margin: 0 -8px; padding: 0 8px; border-radius: 14px; background: #1D1D33; text-align: left">
+<img src="/_blob/8e03ba8a1a7cce0074fcd4d57164457c" alt="" style="width: 42px; height: 42px; border-radius: 12px; object-fit: cover; flex-shrink: 0">
+<span style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 500">summer-palace.jpg</span><span style="font-size: 12px; color: #7E7E89">3.2 MB · 28 Sep</span></span>
+</button>
+<div aria-hidden="true" style="display: flex; align-items: center; gap: 14px; height: 62px; border-bottom: 1px solid #16161A">
+<span style="width: 42px; height: 42px; border-radius: 12px; background: #172012; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A8E07A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h14v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z M7 10a5 5 0 0 1 10 0"></path></svg></span>
+<span style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 500">pandora-0.1.0.apk</span><span style="font-size: 12px; color: #7E7E89">38.2 MB · Yesterday</span></span>
+</div>
+<div aria-hidden="true" style="display: flex; align-items: center; gap: 14px; height: 62px; border-bottom: 1px solid #16161A">
+<span style="width: 42px; height: 42px; border-radius: 12px; background: #1F1C12; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E0C98F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v4H4z M5 8h14v12H5z M10 12h4"></path></svg></span>
+<span style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 500">photos-september.zip</span><span style="font-size: 12px; color: #7E7E89">1.4 GB · 28 Sep</span></span>
+</div>
+<div aria-hidden="true" style="display: flex; align-items: center; gap: 14px; height: 62px; border-bottom: 1px solid #16161A">
+<span style="width: 42px; height: 42px; border-radius: 12px; background: #12201A; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7EDC9A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5z M5 9h14 M5 14h14 M10 4v16"></path></svg></span>
+<span style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 500">budget-2026.xlsx</span><span style="font-size: 12px; color: #7E7E89">86 KB · 27 Sep</span></span>
+</div>
+<div aria-hidden="true" style="display: flex; align-items: center; gap: 14px; height: 62px; border-bottom: 1px solid #16161A">
+<span style="width: 42px; height: 42px; border-radius: 12px; background: #231314; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF8F87" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z M14 3v4h4 M9 14h6"></path></svg></span>
+<span style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 500">boarding-pass-LOS.pdf</span><span style="font-size: 12px; color: #7E7E89">248 KB · 26 Sep</span></span>
+</div>
+</div>
+<button aria-label="Close sheet" onClick="{{closeSheet}}" style="position: absolute; left: 0; right: 0; top: 0; bottom: 0; width: 100%; background: rgba(0,0,0,0.5); opacity: {{scrimO}}; pointer-events: {{scrimPe}}; transition: all 220ms cubic-bezier(.2,.8,.2,1)"></button>
+
+<section aria-label="File actions" aria-hidden="{{sheetHidden}}" style="position: absolute; left: 8px; right: 8px; bottom: 8px; background: #141417; border: 1px solid #222228; border-radius: 32px; padding: 10px 16px 18px; display: flex; flex-direction: column; gap: 16px; transform: translateY({{sheetY}}); pointer-events: {{scrimPe}}; transition: all 320ms cubic-bezier(.2,.8,.2,1)">
+<button aria-label="Close sheet" onClick="{{closeSheet}}" style="align-self: center; width: 60px; height: 14px; margin: -5px 0; display: flex; align-items: center; justify-content: center"><span style="width: 36px; height: 4px; border-radius: 2px; background: #3A3A42"></span></button>
+
+<div style="display: flex; align-items: center; gap: 14px">
+<img src="/_blob/8e03ba8a1a7cce0074fcd4d57164457c" alt="" style="width: 56px; height: 56px; border-radius: 16px; object-fit: cover">
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 17px; font-weight: 600; letter-spacing: -0.2px">summer-palace.jpg</span>
+<span style="font-size: 12px; color: {{metaColor}}; font-family: 'Geist Mono', monospace; transition: all 220ms cubic-bezier(.2,.8,.2,1)">{{meta}}</span>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{quick}}" as="q" hint-placeholder-count="4">
+<sc-if value="{{q.isLink}}" hint-placeholder-val="{{ true }}">
+<a href="{{q.href}}" style="display: flex; flex-direction: column; align-items: center; gap: 8px; text-decoration: none">
+<span style="width: 56px; height: 56px; border-radius: 28px; background: #1F1F24; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{q.icon}}"></path></svg>
+</span>
+<span style="font-size: 12px; color: #D4D4D8">{{q.label}}</span>
+</a>
+</sc-if>
+<sc-if value="{{q.isToggle}}" hint-placeholder-val="{{ false }}">
+<button aria-pressed="{{q.pressed}}" onClick="{{q.act}}" style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+<span style="width: 56px; height: 56px; border-radius: 28px; background: {{q.bg}}; display: flex; align-items: center; justify-content: center; transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="{{q.fill}}" stroke="{{q.stroke}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{q.icon}}"></path></svg>
+</span>
+<span style="font-size: 12px; color: {{q.labelColor}}; transition: all 220ms cubic-bezier(.2,.8,.2,1)">{{q.label}}</span>
+</button>
+</sc-if>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-direction: column; background: #111114; border-radius: 20px; padding: 4px 0">
+<sc-for list="{{items}}" as="it" hint-placeholder-count="6">
+<a href="{{it.href}}" style="display: flex; align-items: center; gap: 14px; height: 50px; padding: 0 16px; text-align: left; text-decoration: none; color: {{it.color}}">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{it.color}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{it.icon}}"></path></svg>
+<span style="flex-grow: 1; font-size: 15px; font-weight: 500">{{it.label}}</span>
+<span style="font-size: 12px; color: #7E7E89">{{it.hint}}</span>
+</a>
+</sc-for>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { open: true, pinned: false, shared: false };
+  }
+  renderVals() {
+    const st = this.state;
+    const it = (label, icon, href, hint, color) => ({ label, icon, href, hint: hint || '', color: color || '#F5F5F7' });
+    const link = (label, icon, href) => ({ label, icon, href, isLink: true, isToggle: false, pressed: 'false', bg: '', fill: 'none', stroke: '', labelColor: '', act: null });
+    const toggle = (label, onLabel, icon, on, act, fillOn) => ({ label: on ? onLabel : label, icon, href: '', isLink: false, isToggle: true, pressed: on ? 'true' : 'false',
+      bg: on ? '#1D1D33' : '#1F1F24', fill: on && fillOn ? '#8E8CFF' : 'none', stroke: on ? '#8E8CFF' : '#F5F5F7', labelColor: on ? '#B7B6FF' : '#D4D4D8', act });
+    const o = st.open;
+    return {
+      pageScale: o ? 0.94 : 1, pageO: o ? 0.45 : 1,
+      scrimO: o ? 1 : 0, scrimPe: o ? 'auto' : 'none', sheetY: o ? '0' : 'calc(100% + 16px)', sheetHidden: o ? 'false' : 'true',
+      openSheet: () => this.setState({ open: true }),
+      closeSheet: () => this.setState({ open: false }),
+      meta: st.shared ? 'Link copied · share to an app' : st.pinned ? 'Pinned to Home · 3.2 MB' : '3.2 MB · JPEG · 28 Sep',
+      metaColor: st.shared || st.pinned ? '#B7B6FF' : '#A1A1AA',
+      quick: [
+        toggle('Share', 'Shared', 'M12 3v12 M7 8l5-5 5 5 M5 14v6h14v-6', st.shared, () => this.setState({ shared: !st.shared, pinned: false }), false),
+        link('Copy', 'M9 9h11v11H9z M5 15H4V4h11v1', 'DestinationPicker.dc.html'),
+        link('Move', 'M4 12h12 M12 7l5 5-5 5 M20 5v14', 'DestinationPicker.dc.html'),
+        toggle('Pin', 'Pinned', 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z', st.pinned, () => this.setState({ pinned: !st.pinned, shared: false }), true)
+      ],
+      items: [
+        it('Rename', 'M4 20h4L19 9l-4-4L4 16z M13 7l4 4', 'Rename.dc.html'),
+        it('Open with', 'M14 4h6v6 M20 4l-9 9 M18 14v6H4V6h6', 'Viewer.dc.html'),
+        it('Compress', 'M4 4h16v4H4z M5 8h14v12H5z M10 12h4', 'Compress.dc.html', 'zip · 7z'),
+        it('Add tag', 'M3 12V4h8l10 10-8 8z M7.5 7.5h.01', 'AiTags.dc.html'),
+        it('Details & checksums', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 11v5 M12 8h.01', 'Properties.dc.html'),
+        it('Move to Trash', 'M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13', 'DeleteConfirm.dc.html', '30 days', '#FF6B6B')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Videos category, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#0A0A0C;color:#F5F5F7}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#8E8CFF}a:hover{color:#B7B6FF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0A0C; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #F5F5F7">
+
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 12px 0 8px; height: 48px">
+<a href="Main.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="display: flex; gap: 6px">
+<a href="SearchResults.dc.html" aria-label="Search videos" style="width: 40px; height: 40px; border-radius: 20px; background: #17171B; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round"><path d="M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14z M20 20l-4-4"></path></svg>
+</a>
+<button aria-label="{{densityLabel}}" onClick="{{toggleDensity}}" style="width: 40px; height: 40px; border-radius: 20px; background: #17171B; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z"></path></svg>
+</button>
+<button aria-label="More" style="width: 40px; height: 40px; border-radius: 20px; background: #17171B; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h.01 M12 12h.01 M19 12h.01"></path></svg>
+</button>
+</div>
+</div>
+
+<div style="padding: 10px 20px 0">
+<nav aria-label="Path" style="font-size: 13px; color: #7E7E89; display: flex; gap: 6px">
+<a href="Main.dc.html" style="color: #7E7E89; text-decoration: none">Home</a><span>/</span><span style="color: #A1A1AA">Categories</span>
+</nav>
+<h1 style="margin: 4px 0 0; font-size: 34px; font-weight: 600; letter-spacing: -1.2px">Videos</h1>
+<div style="font-size: 13px; color: #A1A1AA; margin-top: 2px; font-variant-numeric: tabular-nums">316 videos · 18 GB</div>
+</div>
+
+<div style="display: flex; gap: 8px; padding: 16px 20px 4px; overflow: hidden">
+<button onClick="{{cycleSort}}" aria-label="{{sortAria}}" style="flex-shrink: 0; height: 34px; padding: 0 12px; border-radius: 17px; background: #17171B; border: 1px solid #26262C; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 6px">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16 M4 17l3 3 3-3 M17 20V4 M14 7l3-3 3 3"></path></svg>
+{{sortLabel}}
+<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+<span aria-hidden="true" style="flex-shrink: 0; width: 1px; height: 20px; background: #26262C; align-self: center"></span>
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="3">
+<button aria-pressed="{{c.pressed}}" onClick="{{c.pick}}" style="flex-shrink: 0; height: 34px; padding: 0 14px; border-radius: 17px; background: {{c.bg}}; border: 1px solid {{c.border}}; box-sizing: border-box; color: {{c.color}}; font-size: 13px; font-weight: {{c.weight}}; transition: all 220ms cubic-bezier(.2,.8,.2,1)">{{c.label}}</button>
+</sc-for>
+</div>
+
+<sc-if value="{{week.show}}" hint-placeholder-val="{{ true }}">
+<section style="padding: 0 20px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding: 14px 0 10px; font-size: 13px">
+<span style="font-weight: 600">{{week.title}}</span><span style="color: #7E7E89; font-family: 'Geist Mono', monospace; font-size: 12px">{{week.meta}}</span>
+</div>
+<div style="display: grid; grid-template-columns: {{grid.cols}}; gap: {{grid.gap}}; transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<sc-for list="{{week.items}}" as="v" hint-placeholder-count="4">
+<a href="Viewer.dc.html" style="display: flex; flex-direction: column; gap: 7px; text-decoration: none; color: #F5F5F7; min-width: 0">
+<span style="position: relative; display: block; height: {{grid.h}}px; border-radius: {{grid.r}}px; transition: height 260ms cubic-bezier(.2,.8,.2,1), border-radius 260ms cubic-bezier(.2,.8,.2,1); overflow: hidden; background: #111114">
+<img src="{{v.img}}" alt="" style="position: absolute; width: 100%; height: 100%; object-fit: cover">
+<span style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: linear-gradient(to top, rgba(10,10,12,0.7), rgba(10,10,12,0))"></span>
+<span style="position: absolute; left: 8px; bottom: 8px; width: 24px; height: 24px; border-radius: 12px; background: rgba(245,245,247,0.9); display: {{grid.play}}; align-items: center; justify-content: center">
+<svg width="10" height="10" viewBox="0 0 24 24" fill="#0A0A0C"><path d="M7 4l13 8-13 8z"></path></svg>
+</span>
+<span style="position: absolute; right: 8px; bottom: 8px; font-family: 'Geist Mono', monospace; font-size: 11px; font-weight: 500; background: rgba(10,10,12,0.7); border-radius: 8px; padding: 2px 6px">{{v.dur}}</span>
+<sc-if value="{{v.badge}}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; left: 8px; top: 8px; font-family: 'Geist Mono', monospace; font-size: 10px; font-weight: 600; background: rgba(10,10,12,0.7); border-radius: 6px; padding: 2px 5px">{{v.badge}}</span>
+</sc-if>
+</span>
+<span style="display: {{grid.text}}; flex-direction: column; gap: 2px; min-width: 0">
+<span style="font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{v.name}}</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #7E7E89">{{v.meta}}</span>
+</span>
+</a>
+</sc-for>
+</div>
+</section>
+</sc-if>
+<sc-if value="{{earlier.show}}" hint-placeholder-val="{{ true }}">
+<section style="padding: 0 20px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding: 14px 0 10px; font-size: 13px">
+<span style="font-weight: 600">{{earlier.title}}</span><span style="color: #7E7E89; font-family: 'Geist Mono', monospace; font-size: 12px">{{earlier.meta}}</span>
+</div>
+<div style="display: grid; grid-template-columns: {{grid.cols}}; gap: {{grid.gap}}; transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<sc-for list="{{earlier.items}}" as="v" hint-placeholder-count="4">
+<a href="Viewer.dc.html" style="display: flex; flex-direction: column; gap: 7px; text-decoration: none; color: #F5F5F7; min-width: 0">
+<span style="position: relative; display: block; height: {{grid.h}}px; border-radius: {{grid.r}}px; transition: height 260ms cubic-bezier(.2,.8,.2,1), border-radius 260ms cubic-bezier(.2,.8,.2,1); overflow: hidden; background: #111114">
+<img src="{{v.img}}" alt="" style="position: absolute; width: 100%; height: 100%; object-fit: cover">
+<span style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: linear-gradient(to top, rgba(10,10,12,0.7), rgba(10,10,12,0))"></span>
+<span style="position: absolute; left: 8px; bottom: 8px; width: 24px; height: 24px; border-radius: 12px; background: rgba(245,245,247,0.9); display: {{grid.play}}; align-items: center; justify-content: center">
+<svg width="10" height="10" viewBox="0 0 24 24" fill="#0A0A0C"><path d="M7 4l13 8-13 8z"></path></svg>
+</span>
+<span style="position: absolute; right: 8px; bottom: 8px; font-family: 'Geist Mono', monospace; font-size: 11px; font-weight: 500; background: rgba(10,10,12,0.7); border-radius: 8px; padding: 2px 6px">{{v.dur}}</span>
+<sc-if value="{{v.badge}}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; left: 8px; top: 8px; font-family: 'Geist Mono', monospace; font-size: 10px; font-weight: 600; background: rgba(10,10,12,0.7); border-radius: 6px; padding: 2px 5px">{{v.badge}}</span>
+</sc-if>
+</span>
+<span style="display: {{grid.text}}; flex-direction: column; gap: 2px; min-width: 0">
+<span style="font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{v.name}}</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #7E7E89">{{v.meta}}</span>
+</span>
+</a>
+</sc-for>
+</div>
+</section>
+</sc-if>
+
+<nav aria-label="Main" style="position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); height: 64px; padding: 0 8px; border-radius: 32px; background: rgba(23,23,27,0.84); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.07); box-shadow: 0 16px 40px rgba(0,0,0,0.55); display: flex; align-items: center; gap: 4px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+<a href="{{t.href}}" aria-label="{{t.label}}" style="height: 48px; min-width: 48px; padding: 0 {{t.pad}}px; border-radius: 24px; background: {{t.bg}}; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; color: {{t.color}}; font-size: 14px; font-weight: 600; box-sizing: border-box">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{t.color}}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{t.icon}}"></path></svg>
+<sc-if value="{{t.active}}" hint-placeholder-val="{{ false }}"><span>{{t.label}}</span></sc-if>
+</a>
+</sc-for>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { src: 'all', sort: 0, cols: 2 };
+  }
+  renderVals() {
+    const v = (name, id, dur, size, day, src, badge) => ({ name, img: '/_blob/' + id, dur, size, day, src, badge: badge || '', meta: size + ' · ' + day + ' Sep', secs: dur.split(':').reduce((a, x) => a * 60 + Number(x), 0) });
+    const WEEK = [
+      v('VID_20260929_184212.mp4', 'c344e4502bc12116a2331ee2ab5c888b', '2:13', '188 MB', 29, 'camera', '4K'),
+      v('launch-day.mp4', '2add6adbf6da0ca3a1dd2e20e9ea429b', '0:48', '96 MB', 28, 'download'),
+      v('cat-zoomies.mp4', '820e18eeea106d07aeba3d1db724db42', '0:32', '41 MB', 27, 'camera'),
+      v('espresso-timelapse.mp4', 'd76b86d429f8559de79b0728c8ee11df', '0:21', '28 MB', 26, 'camera'),
+      v('Screen_Recording_0925.mp4', '4c1f7f5aef537145d3174b4c49defd37', '0:57', '38 MB', 25, 'screen')
+    ];
+    const EARLIER = [
+      v('summer-palace-walk.mp4', '9d7200ddd6e34ce29fe99c7a4c1dc056', '4:41', '612 MB', 14, 'camera', '4K'),
+      v('Screen_Recording_0912.mp4', '5b0beebf728462e990aa63af2f9bcef1', '1:05', '64 MB', 12, 'screen'),
+      v('dahlia-slowmo.mp4', 'd457e0f6f5630211100497077edc8011', '0:14', '52 MB', 8, 'camera'),
+      v('interview-cut-02.mp4', '4ea345fe961cf0ea1c55bfbbf160f261', '12:08', '1.2 GB', 3, 'download'),
+      v('galaxy-timelapse.mp4', '65a2a72b9ea97b057110f79ad47c9333', '3:30', '240 MB', 2, 'download')
+    ];
+    const SORTS = [['Newest', (a, b) => b.day - a.day], ['Oldest', (a, b) => a.day - b.day], ['Longest', (a, b) => b.secs - a.secs]];
+    const sort = SORTS[this.state.sort];
+    const pick = (list) => list.filter((x) => this.state.src === 'all' || x.src === this.state.src).sort(sort[1]).slice(0, this.state.cols === 2 ? 4 : 9);
+    const w = pick(WEEK), e = pick(EARLIER);
+    const cnt = (list) => { const n = list.filter((x) => this.state.src === 'all' || x.src === this.state.src).length; return n + (n === 1 ? ' video' : ' videos'); };
+    const sec = (title, list, meta) => ({ title, items: list, show: list.length > 0, meta });
+    const secs = [sec('This week', w, cnt(WEEK)), sec('Earlier in September', e, cnt(EARLIER))];
+    if (this.state.sort === 1) secs.reverse();
+    const chip = (key, label) => {
+      const on = this.state.src === key;
+      return { label, pressed: on ? 'true' : 'false', bg: on ? '#F5F5F7' : 'transparent', border: on ? '#F5F5F7' : '#26262C', color: on ? '#0A0A0C' : '#A1A1AA', weight: on ? 600 : 500, pick: () => this.setState({ src: key }) };
+    };
+    const two = this.state.cols === 2;
+    return {
+      week: secs[0],
+      earlier: secs[1],
+      chips: [chip('all', 'All'), chip('camera', 'Camera'), chip('screen', 'Screen recordings'), chip('download', 'Downloads')],
+      sortLabel: sort[0],
+      sortAria: 'Sort: ' + sort[0] + '. Tap to change',
+      cycleSort: () => this.setState({ sort: (this.state.sort + 1) % SORTS.length }),
+      grid: two ? { cols: 'repeat(2, minmax(0, 1fr))', gap: '14px 10px', h: 104, r: 16, text: 'flex', play: 'flex' } : { cols: 'repeat(3, minmax(0, 1fr))', gap: '4px', h: 112, r: 8, text: 'none', play: 'none' },
+      densityLabel: two ? 'Show smaller tiles' : 'Show larger tiles',
+      toggleDensity: () => this.setState({ cols: two ? 3 : 2 }),
+      tabs: [
+        { label: 'Home', icon: 'M4 11l8-7 8 7v9H4z', href: 'Main.dc.html', active: true, pad: 18, bg: '#F5F5F7', color: '#0A0A0C' },
+        { label: 'Files', icon: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', href: 'Browser.dc.html', active: false, pad: 0, bg: 'transparent', color: '#A1A1AA' },
+        { label: 'Clean', icon: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z', href: 'Clean.dc.html', active: false, pad: 0, bg: 'transparent', color: '#A1A1AA' },
+        { label: 'Tools', icon: 'M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z', href: 'Tools.dc.html', active: false, pad: 0, bg: 'transparent', color: '#A1A1AA' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

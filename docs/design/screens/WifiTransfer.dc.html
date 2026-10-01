@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wi-Fi transfer, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#0A0A0C;color:#F5F5F7}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#8E8CFF}a:hover{color:#B7B6FF}
+@keyframes pLive{0%{box-shadow:0 0 0 0 rgba(74,222,128,0.5)}100%{box-shadow:0 0 0 8px rgba(74,222,128,0)}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0A0C; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #F5F5F7">
+
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 12px 0 8px; height: 48px">
+<a href="Tools.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<button aria-label="Transfer settings" style="width: 40px; height: 40px; border-radius: 20px; background: #17171B; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h10 M18 7h2 M4 17h2 M10 17h10 M16 5v4 M8 15v4"></path></svg>
+</button>
+</div>
+
+<div style="padding: 10px 20px 0">
+<h1 style="margin: 0; font-size: 34px; font-weight: 600; letter-spacing: -1.2px">Wi-Fi transfer</h1>
+<div aria-live="polite" style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #A1A1AA; margin-top: 4px">
+<span style="width: 8px; height: 8px; border-radius: 4px; background: {{dot}}; animation: {{dotAnim}}; transition: background 220ms cubic-bezier(.2,.8,.2,1)"></span>{{status}}
+</div>
+</div>
+
+<section aria-label="How to connect" style="margin: 18px 20px 0; padding: 16px; border-radius: 24px; background: #111114; border: 1px solid #26262C; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; gap: 16px">
+<figure aria-label="QR code for the transfer address" style="margin: 0; width: 165px; height: 165px; flex-shrink: 0; box-sizing: border-box; padding: 10px; border-radius: 16px; background: #FFFFFF; opacity: {{qrOp}}; filter: blur({{qrBlur}}px); transition: opacity 220ms cubic-bezier(.2,.8,.2,1), filter 220ms cubic-bezier(.2,.8,.2,1)">
+<div style="display: grid; grid-template-columns: repeat(29, 5px); grid-auto-rows: 5px">
+<sc-for list="{{qr}}" as="q" hint-placeholder-count="841">
+<span style="background: {{q.c}}"></span>
+</sc-for>
+</div>
+</figure>
+<div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 4px 0">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 12px; color: #7E7E89">PIN</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 26px; font-weight: 500; letter-spacing: 1px; opacity: {{qrOp}}">{{pin}}</span>
+<span style="font-size: 12px; color: #7E7E89; line-height: 16px">Asked once per browser</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 12px; color: #7E7E89">Network</span>
+<span style="font-size: 14px; font-weight: 500">Home-5G</span>
+</div>
+</div>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 6px 0 14px; border-radius: 16px; background: #17171B">
+<span style="flex-grow: 1; font-family: 'Geist Mono', monospace; font-size: 15px; font-weight: 500; color: {{urlColor}}; text-decoration: {{urlDeco}}">http://192.168.1.24:8080</span>
+<button aria-label="Copy address" onClick="{{copy}}" style="height: 36px; padding: 0 12px; border-radius: 18px; background: #1F1F24; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 6px">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{copyIcon}}"></path></svg>{{copyLabel}}</button>
+</div>
+</section>
+
+<sc-if value="{{running}}" hint-placeholder-val="{{ true }}">
+<div style="margin: 12px 20px 0; height: 62px; padding: 0 16px; border-radius: 20px; background: #111114; border: 1px solid #26262C; display: flex; align-items: center; gap: 14px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v10H5z M3 19h18"></path></svg>
+<span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 15px; font-weight: 500">Chrome on Chris-MacBook</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #7E7E89">192.168.1.8 · 4 min</span>
+</span>
+<span style="width: 8px; height: 8px; border-radius: 4px; background: #4ADE80"></span>
+</div>
+</sc-if>
+
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding: 18px 20px 2px">
+<span style="font-size: 20px; font-weight: 600; letter-spacing: -0.4px">Activity</span>
+<span style="font-size: 12px; color: #7E7E89">This session</span>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0 20px">
+<sc-for list="{{log}}" as="l" hint-placeholder-count="3">
+<li style="display: flex; align-items: center; gap: 14px; height: 56px; border-bottom: 1px solid #16161A">
+<span style="width: 34px; height: 34px; border-radius: 17px; background: #17171B; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{l.fg}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{l.icon}}"></path></svg>
+</span>
+<span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px">
+<span style="font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{l.name}}</span>
+<sc-if value="{{l.active}}" hint-placeholder-val="{{ false }}">
+<span style="height: 4px; border-radius: 2px; background: #1D1D33; overflow: hidden"><span style="display: block; height: 4px; width: {{l.pct}}%; background: #8E8CFF; border-radius: 2px; transition: width 220ms cubic-bezier(.2,.8,.2,1)"></span></span>
+</sc-if>
+</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #A1A1AA; text-align: right; flex-shrink: 0">{{l.meta}}</span>
+</li>
+</sc-for>
+</ul>
+
+<button onClick="{{toggle}}" style="position: absolute; left: 20px; right: 20px; bottom: 28px; height: 56px; border-radius: 28px; background: #F5F5F7; color: #0A0A0C; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="#0A0A0C"><path d="{{toggleIcon}}"></path></svg>{{toggleLabel}}
+</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { running: true, pct: 62, copied: false };
+    this.timer = null;
+  }
+  tick() {
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => {
+      if (!this.state.running || this.state.pct >= 100) return;
+      this.setState({ pct: Math.min(100, this.state.pct + 6) });
+      this.tick();
+    }, 700);
+  }
+  buildQr() {
+    const N = 29;
+    const m = [];
+    for (let r = 0; r < N; r++) { m.push([]); for (let c = 0; c < N; c++) m[r].push(null); }
+    const finder = (r0, c0) => {
+      for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
+        const rr = r0 + r, cc = c0 + c;
+        if (rr < 0 || cc < 0 || rr >= N || cc >= N) continue;
+        const ring = Math.max(Math.abs(r - 3), Math.abs(c - 3));
+        m[rr][cc] = r >= 0 && r <= 6 && c >= 0 && c <= 6 && ring !== 2;
+      }
+    };
+    finder(0, 0); finder(0, N - 7); finder(N - 7, 0);
+    for (let i = 8; i < N - 8; i++) { m[6][i] = i % 2 === 0; m[i][6] = i % 2 === 0; }
+    for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) m[22 + r][22 + c] = Math.max(Math.abs(r), Math.abs(c)) !== 1;
+    m[N - 8][8] = true;
+    let seed = 19216812;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const out = [];
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      const v = m[r][c] === null ? rnd() < 0.48 : m[r][c];
+      out.push({ c: v ? '#0A0A0C' : '#FFFFFF' });
+    }
+    return out;
+  }
+  renderVals() {
+    if (!this.qr) { this.qr = this.buildQr(); this.tick(); }
+    const s = this.state;
+    const on = s.running;
+    const done = s.pct >= 100;
+    const DOWN = 'M12 4v12 M7 11l5 5 5-5 M5 20h14';
+    const UP = 'M12 20V8 M7 13l5-5 5 5 M5 4h14';
+    return {
+      qr: this.qr,
+      running: on,
+      status: on ? 'Running · open it on the same Wi-Fi' : 'Stopped · the address is closed',
+      dot: on ? '#4ADE80' : '#5A5A64',
+      dotAnim: on ? 'pLive 1.6s ease-out infinite' : 'none',
+      qrOp: on ? 1 : 0.25,
+      qrBlur: on ? 0 : 3,
+      pin: on ? '482 916' : '––– –––',
+      urlColor: on ? '#F5F5F7' : '#7E7E89',
+      urlDeco: on ? 'none' : 'line-through',
+      copyLabel: s.copied ? 'Copied' : 'Copy',
+      copyIcon: s.copied ? 'M5 12l5 5L20 7' : 'M9 9h11v11H9z M5 15H4V4h11v1',
+      copy: () => { this.setState({ copied: true }); setTimeout(() => this.setState({ copied: false }), 1600); },
+      log: [
+        { name: 'VID_2289.mp4', meta: done ? 'Sent · 212 MB' : s.pct + '%', icon: UP, fg: done ? '#4ADE80' : '#8E8CFF', active: !done && on, pct: s.pct },
+        { name: 'invoice-september.pdf', meta: 'Received · 248 KB', icon: DOWN, fg: '#A1A1AA', active: false, pct: 0 },
+        { name: 'summer-palace.jpg', meta: 'Sent · 3.2 MB', icon: UP, fg: '#A1A1AA', active: false, pct: 0 }
+      ],
+      toggleLabel: on ? 'Stop server' : 'Start server',
+      toggleIcon: on ? 'M6 6h12v12H6z' : 'M7 4l13 8-13 8z',
+      toggle: () => {
+        if (on) { clearTimeout(this.timer); this.setState({ running: false }); }
+        else { this.setState({ running: true }); this.tick(); }
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>APK details</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#0A0A0C;color:#F5F5F7}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#8E8CFF}a:hover{color:#B7B6FF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0A0C; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #F5F5F7">
+<div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; overflow-y: auto; padding-bottom: 130px; box-sizing: border-box">
+
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 12px 0 8px; height: 48px">
+<a href="Browser.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="display: flex; gap: 6px">
+<a href="Actions.dc.html" aria-label="Share APK" style="width: 40px; height: 40px; border-radius: 20px; background: #17171B; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12 M7 8l5-5 5 5 M5 14v6h14v-6"></path></svg>
+</a>
+<a href="Actions.dc.html" aria-label="More" style="width: 40px; height: 40px; border-radius: 20px; background: #17171B; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h.01 M12 12h.01 M19 12h.01"></path></svg>
+</a>
+</div>
+</div>
+
+<div style="padding: 14px 20px 0; display: flex; align-items: center; gap: 16px">
+<span aria-hidden="true" style="width: 68px; height: 68px; flex-shrink: 0; border-radius: 18px; background: #8E8CFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 28px rgba(142,140,255,0.25)">
+<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#0A0A0C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-4 8 4-8 4z M4 12l8 4 8-4 M4 16l8 4 8-4"></path></svg>
+</span>
+<div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -1px; line-height: 32px">Pandora</h1>
+<span style="font-family: 'Geist Mono', monospace; font-size: 13px; color: #A1A1AA">app.pandora.files</span>
+<span style="font-size: 12px; color: #7E7E89">pandora-0.1.0.apk · Download</span>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 6px; padding: 16px 20px 0">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="4">
+<span style="height: 28px; padding: 0 8px; border-radius: 14px; background: #141417; border: 1px solid #222228; display: flex; align-items: center; font-family: 'Geist Mono', monospace; font-size: 11px; color: #D4D4D8">{{c}}</span>
+</sc-for>
+</div>
+
+<section aria-label="Permissions" style="margin: 18px 20px 0; background: #111114; border: 1px solid #26262C; border-radius: 24px; padding: 6px 0 4px; overflow: hidden">
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding: 10px 16px 6px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">Permissions</h2>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #7E7E89">11 requested · 2 sensitive</span>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0">
+<sc-for list="{{perms}}" as="p" hint-placeholder-count="5">
+<li style="border-top: 1px solid #16161A">
+<button aria-expanded="{{p.expanded}}" onClick="{{p.toggle}}" style="width: 100%; display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 8px 16px; box-sizing: border-box; text-align: left; background: {{p.bg}}; transition: background 220ms cubic-bezier(.2,.8,.2,1)">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{p.ic}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="{{p.icon}}"></path></svg>
+<span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 15px; font-weight: 500">{{p.name}}</span>
+<span style="font-size: 12px; color: #7E7E89">{{p.desc}}</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 10.5px; color: #A1A1AA; word-break: break-all; max-height: {{p.maxH}}px; opacity: {{p.detailO}}; overflow: hidden; transition: all 220ms cubic-bezier(.2,.8,.2,1)">{{p.constant}}</span>
+</span>
+<sc-if value="{{p.sensitive}}" hint-placeholder-val="{{ false }}">
+<span style="height: 22px; padding: 0 8px; border-radius: 11px; background: #2A2210; color: #FBBF24; font-size: 11px; font-weight: 600; display: flex; align-items: center; flex-shrink: 0">Sensitive</span>
+</sc-if>
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7E7E89" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; transform: rotate({{p.rot}}deg); transition: transform 220ms cubic-bezier(.2,.8,.2,1)"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+</li>
+</sc-for>
+</ul>
+<button onClick="{{toggleAll}}" aria-expanded="{{allExpanded}}" style="width: 100%; display: flex; align-items: center; justify-content: space-between; height: 44px; padding: 0 16px; border-top: 1px solid #16161A; box-sizing: border-box; font-size: 14px; font-weight: 600; color: #8E8CFF">{{allLabel}}
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E8CFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate({{allRot}}deg); transition: transform 220ms cubic-bezier(.2,.8,.2,1)"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+</section>
+
+<section aria-label="Signature" style="margin: 12px 20px 0; background: #111114; border: 1px solid #26262C; border-radius: 24px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">Signature</h2>
+<span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #4ADE80">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>
+Matches installed 0.0.9
+</span>
+</div>
+<div style="display: flex; align-items: flex-start; gap: 10px">
+<div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 12px; color: #7E7E89">SHA-256 · v2 + v3 scheme · CN=Chris</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; line-height: 18px; color: #D4D4D8; word-break: break-all">a2152a52bd69a9a052bdfb3500fce6df00fab3c2558f71566de82bdad06fa754</span>
+</div>
+<button aria-label="{{copyAria}}" onClick="{{copy}}" style="height: 36px; min-width: 36px; padding: 0 {{copyPad}}px; flex-shrink: 0; border-radius: 18px; background: {{copyBg}}; color: #0A0A0C; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{copyFg}}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{copyIcon}}"></path></svg>
+<sc-if value="{{copied}}" hint-placeholder-val="{{ false }}"><span>Copied</span></sc-if>
+</button>
+</div>
+</section>
+</div>
+
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 120px; background: linear-gradient(to top, #0A0A0C 60%, rgba(10,10,12,0)); pointer-events: none"></div>
+
+<output style="position: absolute; left: 20px; right: 20px; bottom: 96px; height: 48px; border-radius: 24px; background: rgba(23,23,27,0.94); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.07); display: flex; align-items: center; padding: 0 16px; gap: 10px; font-size: 13px; opacity: {{toastO}}; transform: translateY({{toastY}}px); transition: all 220ms cubic-bezier(.2,.8,.2,1); pointer-events: none">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>
+<span style="flex-grow: 1">{{toast}}</span>
+</output>
+
+<div style="position: absolute; left: 20px; right: 20px; bottom: 24px; display: flex; gap: 10px">
+<button onClick="{{extract}}" style="height: 56px; padding: 0 22px; border-radius: 28px; border: 1px solid #26262C; background: #111114; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11 M7 10l5 5 5-5 M5 20h14"></path></svg>
+Extract
+</button>
+<sc-if value="{{notDone}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{install}}" style="flex-grow: 1; height: 56px; border-radius: 28px; background: {{ctaBg}}; color: {{ctaFg}}; font-size: 16px; font-weight: 600; position: relative; overflow: hidden; transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<span aria-hidden="true" style="position: absolute; left: 0; top: 0; bottom: 0; width: {{prog}}%; background: #8E8CFF; opacity: 0.35; transition: width 220ms cubic-bezier(.2,.8,.2,1)"></span>
+<span style="position: relative">{{ctaLabel}}</span>
+</button>
+</sc-if>
+<sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+<a href="Main.dc.html" style="flex-grow: 1; height: 56px; border-radius: 28px; background: #F5F5F7; color: #0A0A0C; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0A0A0C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg>
+Open Pandora</a>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { all: false, open: [0], copied: false, phase: 'idle', prog: 0, toast: '' };
+  }
+  flash(msg) {
+    this.setState({ toast: msg });
+    clearTimeout(this._toastT);
+    this._toastT = setTimeout(() => this.setState({ toast: '' }), 2200);
+  }
+  renderVals() {
+    const s = this.state;
+    const FOLDER = 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z';
+    const SHIELD = 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z';
+    const list = [
+      ['All files access', 'Read and change every file on storage', FOLDER, true, 'android.permission.MANAGE_EXTERNAL_STORAGE'],
+      ['Install other apps', 'Open APKs you tap in Pandora', 'M5 10h14v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z M7 10a5 5 0 0 1 10 0 M9.5 7l-1-1.5 M14.5 7l1-1.5', true, 'android.permission.REQUEST_INSTALL_PACKAGES'],
+      ['Photos and videos', 'Thumbnails and the media index', 'M4 5h16v14H4z M4 16l5-5 4 4 3-3 4 4 M15 9h.01', false, 'android.permission.READ_MEDIA_IMAGES, READ_MEDIA_VIDEO'],
+      ['Notifications', 'Copy, move and transfer progress', 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z M10 21h4', false, 'android.permission.POST_NOTIFICATIONS'],
+      ['Local network', 'Wi-Fi transfer and SMB shares', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M3 12h18 M12 3a14 14 0 0 1 0 18 M12 3a14 14 0 0 0 0 18', false, 'android.permission.INTERNET, ACCESS_WIFI_STATE'],
+      ['Music and audio', 'Album art and the audio player', 'M9 18V6l10-2v12 M9 18a3 3 0 1 1-6 0a3 3 0 0 1 6 0 M19 16a3 3 0 1 1-6 0a3 3 0 0 1 6 0', false, 'android.permission.READ_MEDIA_AUDIO'],
+      ['Run in background', 'Finish long copies with the screen off', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3 2', false, 'android.permission.FOREGROUND_SERVICE_DATA_SYNC'],
+      ['Start at boot', 'Resume the media indexer after restart', 'M12 3v9 M6.3 6.3a8 8 0 1 0 11.4 0', false, 'android.permission.RECEIVE_BOOT_COMPLETED'],
+      ['Query installed apps', 'App manager and APK updates', 'M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z', false, 'android.permission.QUERY_ALL_PACKAGES'],
+      ['Biometric unlock', 'Open the Vault with your fingerprint', SHIELD, false, 'android.permission.USE_BIOMETRIC'],
+      ['Keep awake', 'Stay on during Wi-Fi transfer', 'M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z', false, 'android.permission.WAKE_LOCK']
+    ];
+    const shown = s.all ? list : list.slice(0, 5);
+    const perms = shown.map((p, i) => {
+      const on = s.open.indexOf(i) >= 0;
+      return {
+        name: p[0], desc: p[1], icon: p[2], sensitive: p[3], constant: p[4].replace('android.permission.', ''),
+        ic: p[3] ? '#FBBF24' : '#A1A1AA',
+        expanded: on ? 'true' : 'false', maxH: on ? 40 : 0, detailO: on ? 1 : 0, rot: on ? 180 : 0, bg: on ? '#17171B' : 'transparent',
+        toggle: () => this.setState({ open: on ? s.open.filter((x) => x !== i) : s.open.concat([i]) })
+      };
+    });
+    const busy = s.phase === 'installing';
+    return {
+      chips: ['v0.1.0 (12)', '38.2 MB', 'Android 10+', 'arm64-v8a'],
+      perms,
+      allLabel: s.all ? 'Show fewer' : 'Show all 11',
+      allExpanded: s.all ? 'true' : 'false',
+      allRot: s.all ? 180 : 0,
+      toggleAll: () => this.setState({ all: !s.all }),
+      copied: s.copied,
+      copyAria: s.copied ? 'Copied' : 'Copy SHA-256 fingerprint',
+      copyBg: s.copied ? '#4ADE80' : '#17171B',
+      copyFg: s.copied ? '#0A0A0C' : '#F5F5F7',
+      copyPad: s.copied ? 12 : 0,
+      copyIcon: s.copied ? 'M5 12l5 5L20 7' : 'M9 9h11v11H9z M5 15H4V4h11v1',
+      copy: () => {
+        this.setState({ copied: true });
+        clearTimeout(this._copyT);
+        this._copyT = setTimeout(() => this.setState({ copied: false }), 1800);
+      },
+      toast: s.toast,
+      toastO: s.toast ? 1 : 0,
+      toastY: s.toast ? 0 : 12,
+      extract: () => this.flash('Extracted to Download/pandora-0.1.0'),
+      done: s.phase === 'done',
+      notDone: s.phase !== 'done',
+      prog: s.prog,
+      ctaBg: busy ? '#1F1F24' : '#F5F5F7',
+      ctaFg: busy ? '#F5F5F7' : '#0A0A0C',
+      ctaLabel: busy ? 'Installing ' + s.prog + '%' : 'Install',
+      install: () => {
+        if (s.phase !== 'idle') return;
+        this.setState({ phase: 'installing', prog: 0 });
+        clearInterval(this._iv);
+        this._iv = setInterval(() => {
+          const p = Math.min(100, this.state.prog + 7);
+          if (p >= 100) { clearInterval(this._iv); this.setState({ prog: 100, phase: 'done' }); this.flash('Pandora 0.1.0 installed'); }
+          else this.setState({ prog: p });
+        }, 160);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

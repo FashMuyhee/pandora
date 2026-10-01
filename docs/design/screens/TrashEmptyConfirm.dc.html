@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Empty trash confirm, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#0A0A0C;color:#F5F5F7}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#8E8CFF}a:hover{color:#B7B6FF}
+@keyframes arrive{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(0.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+@keyframes collapse{from{opacity:1}to{opacity:0;transform:translateX(-24px)}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0A0C; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #F5F5F7">
+
+<div style="transform: scale({{page.scale}}); transform-origin: top center; opacity: {{page.op}}; transition: all 320ms cubic-bezier(.2,.8,.2,1)">
+<div style="display: flex; align-items: center; padding: 16px 12px 0 8px; height: 48px">
+<a href="Trash.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+</div>
+<div style="padding: 10px 20px 0">
+<div style="font-size: 13px; color: #7E7E89">Tools / Trash</div>
+<h1 style="margin: 4px 0 0; font-size: 34px; font-weight: 600; letter-spacing: -1.2px">Trash</h1>
+</div>
+<div style="margin: 16px 20px 0; padding: 16px; border-radius: 24px; background: #111114; border: 1px solid #26262C; display: flex; align-items: center; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 40px; font-weight: 600; letter-spacing: -1.6px; line-height: 42px; font-variant-numeric: tabular-nums">{{page.big}}</span>
+<span style="font-size: 12px; color: #7E7E89; font-family: 'Geist Mono', monospace">{{page.count}}</span>
+</div>
+<sc-if value="{{page.canEmpty}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{openSheet}}" style="height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid #4A2426; color: #FF6B6B; font-size: 14px; font-weight: 600">Empty trash</button>
+</sc-if>
+</div>
+<ul style="list-style: none; margin: 12px 0 0; padding: 0 20px">
+<sc-for list="{{list}}" as="r" hint-placeholder-count="7">
+<li style="display: flex; align-items: center; gap: 14px; height: 68px; border-bottom: 1px solid #16161A; animation: {{r.anim}}">
+<sc-if value="{{r.img}}" hint-placeholder-val="{{ true }}">
+<img src="{{r.img}}" alt="" style="width: 44px; height: 44px; border-radius: 12px; object-fit: cover">
+</sc-if>
+<sc-if value="{{r.noimg}}" hint-placeholder-val="{{ false }}">
+<span style="width: 44px; height: 44px; border-radius: 12px; background: {{r.tile}}; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{r.fg}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{r.icon}}"></path></svg>
+</span>
+</sc-if>
+<span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 15px; font-weight: 500">{{r.name}}</span>
+<span style="font-size: 12px; color: #7E7E89">{{r.path}} · <span style="font-family: 'Geist Mono', monospace">{{r.size}}</span></span>
+</span>
+</li>
+</sc-for>
+</ul>
+<sc-if value="{{page.emptied}}" hint-placeholder-val="{{ false }}">
+<div style="margin-top: 60px; text-align: center; color: #A1A1AA; font-size: 15px; animation: arrive 320ms cubic-bezier(.2,.8,.2,1) both">Trash is empty</div>
+</sc-if>
+</div>
+
+<sc-if value="{{open}}" hint-placeholder-val="{{ true }}">
+<button aria-label="Cancel" onClick="{{close}}" style="position: absolute; left: 0; right: 0; top: 0; bottom: 0; background: rgba(0,0,0,0.55); cursor: default"></button>
+
+<section role="alertdialog" aria-label="Empty trash" style="position: absolute; left: 8px; right: 8px; bottom: 8px; background: #141417; border: 1px solid #222228; border-radius: 32px; padding: 10px 20px 20px; box-sizing: border-box; animation: arrive 320ms cubic-bezier(.2,.8,.2,1) both">
+<div style="width: 36px; height: 4px; border-radius: 2px; background: #3A3A42; margin: 0 auto"></div>
+
+<sc-if value="{{asking}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 16px; padding-top: 14px">
+<div style="display: flex; align-items: flex-start; gap: 14px">
+<span style="width: 48px; height: 48px; border-radius: 16px; background: #2A1616; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FF6B6B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v6 M14 11v6"></path></svg>
+</span>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.5px">Empty trash?</h2>
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: #A1A1AA">{{sheet.lead}} This cannot be undone.</p>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<div style="padding: 12px 14px; border-radius: 18px; background: #1A1A1E; display: flex; flex-direction: column; gap: 2px">
+<span style="font-family: 'Geist Mono', monospace; font-size: 22px; font-weight: 500; letter-spacing: -0.4px">{{sheet.count}}</span>
+<span style="font-size: 12px; color: #7E7E89">items deleted forever</span>
+</div>
+<div style="padding: 12px 14px; border-radius: 18px; background: #1A1A1E; display: flex; flex-direction: column; gap: 2px">
+<span style="font-family: 'Geist Mono', monospace; font-size: 22px; font-weight: 500; letter-spacing: -0.4px; color: #4ADE80">{{sheet.size}}</span>
+<span style="font-size: 12px; color: #7E7E89">space freed</span>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 6px">
+<sc-for list="{{thumbs}}" as="t" hint-placeholder-count="5">
+<img src="{{t}}" alt="" style="width: 44px; height: 44px; border-radius: 12px; object-fit: cover">
+</sc-for>
+<span style="height: 44px; min-width: 44px; padding: 0 8px; box-sizing: border-box; border-radius: 12px; background: #1F1F24; display: flex; align-items: center; justify-content: center; font-family: 'Geist Mono', monospace; font-size: 12px; color: #A1A1AA">+{{sheet.more}}</span>
+</div>
+<span style="font-size: 12px; color: #7E7E89">{{sheet.mix}}</span>
+</div>
+
+<button aria-pressed="{{sheet.sdPressed}}" onClick="{{toggleSd}}" style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px; border-radius: 16px; background: #1A1A1E; text-align: left">
+<span style="flex-grow: 1; display: flex; flex-direction: column; gap: 1px">
+<span style="font-size: 14px; font-weight: 500">Include SD card Trash</span>
+<span style="font-size: 12px; color: #7E7E89"><span style="font-family: 'Geist Mono', monospace">4</span> items · <span style="font-family: 'Geist Mono', monospace">214 MB</span></span>
+</span>
+<span aria-hidden="true" style="width: 44px; height: 26px; border-radius: 13px; background: {{sheet.track}}; position: relative; transition: background 220ms cubic-bezier(.2,.8,.2,1); flex-shrink: 0">
+<span style="position: absolute; top: 3px; left: {{sheet.knob}}px; width: 20px; height: 20px; border-radius: 10px; background: #F5F5F7; transition: left 260ms cubic-bezier(0.34, 1.56, 0.64, 1)"></span>
+</span>
+</button>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<button onClick="{{confirm}}" style="height: 56px; border-radius: 28px; background: #FF6B6B; color: #0A0A0C; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0A0A0C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13"></path></svg>
+Empty trash
+</button>
+<button onClick="{{close}}" style="height: 52px; border-radius: 26px; background: #1F1F24; font-size: 15px; font-weight: 500">Cancel</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{busy}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display: flex; flex-direction: column; gap: 14px; padding: 24px 0 8px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<span style="font-size: 17px; font-weight: 600">Emptying trash</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 13px; color: #A1A1AA">{{progress.label}}</span>
+</div>
+<div aria-hidden="true" style="height: 6px; border-radius: 3px; background: #2A1616; overflow: hidden"><div style="height: 6px; width: {{progress.pct}}%; border-radius: 3px; background: #FF6B6B; transition: width 180ms linear"></div></div>
+<span style="font-size: 13px; color: #7E7E89">Removing files from Internal storage{{progress.sd}}</span>
+</div>
+</sc-if>
+
+<sc-if value="{{finished}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 20px 0 4px">
+<span style="width: 72px; height: 72px; border-radius: 36px; background: #10241A; display: flex; align-items: center; justify-content: center; animation: pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both">
+<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg>
+</span>
+<h2 style="margin: 6px 0 0; font-size: 22px; font-weight: 600; letter-spacing: -0.5px">Trash emptied</h2>
+<p style="margin: 0; font-size: 14px; color: #A1A1AA"><span style="font-family: 'Geist Mono', monospace; color: #4ADE80">{{sheet.size}}</span> freed · <span style="font-family: 'Geist Mono', monospace">{{sheet.count}}</span> items removed</p>
+<div style="width: 100%; display: flex; flex-direction: column; gap: 8px; margin-top: 12px">
+<a href="Main.dc.html" style="height: 56px; border-radius: 28px; background: #F5F5F7; color: #0A0A0C; font-size: 16px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center">Back to Home</a>
+<button onClick="{{close}}" style="height: 50px; border-radius: 25px; background: #1F1F24; font-size: 15px; font-weight: 500">Done</button>
+</div>
+</div>
+</sc-if>
+</section>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { open: true, sd: false, phase: 'ask', p: 0 };
+  }
+  componentWillUnmount() { try { clearInterval(this.timer); } catch (e) {} }
+  renderVals() {
+    const st = this.state;
+    const b = (id) => '/_blob/' + id;
+    const K = {
+      pdf: ['M6 3h8l4 4v14H6z M14 3v4h4 M9 14h6', '#FF8F87', '#231314'],
+      archive: ['M4 4h16v4H4z M5 8h14v12H5z M10 12h4', '#E0C98F', '#1F1C12']
+    };
+    const LIST = [
+      { name: 'IMG_2214.jpg', img: b('7206665a90c052ee3f3bc016c3e39f66'), path: 'DCIM / Camera', size: '3.9 MB' },
+      { name: 'IMG_2215.jpg', img: b('d457e0f6f5630211100497077edc8011'), path: 'DCIM / Camera', size: '3.5 MB' },
+      { name: 'VID_20260918_0932.mp4', img: b('2add6adbf6da0ca3a1dd2e20e9ea429b'), path: 'DCIM / Camera', size: '96 MB' },
+      { name: 'old-invoice-0812.pdf', kind: 'pdf', path: 'Download', size: '312 KB' },
+      { name: 'espresso-edit.jpg', img: b('22e540bfa8409aa58062a847c74ee88e'), path: 'Pictures / Snapseed', size: '2.2 MB' },
+      { name: 'photos-august.zip', kind: 'archive', path: 'Download', size: '1.1 GB' },
+      { name: 'cat-blur.jpg', img: b('820e18eeea106d07aeba3d1db724db42'), path: 'DCIM / Camera', size: '2.9 MB' }
+    ];
+    const done = st.phase === 'done';
+    const count = st.sd ? 14 : 10;
+    const size = st.sd ? '1.4 GB' : '1.2 GB';
+    const finish = () => this.setState({ phase: 'done', p: 100 });
+    return {
+      page: {
+        scale: st.open ? 0.94 : 1, op: st.open ? 0.45 : 1,
+        big: done ? '0 MB' : '1.2 GB', count: done ? 'Nothing in Trash' : '10 items · Internal storage',
+        canEmpty: !done && !st.open, emptied: done
+      },
+      list: done ? [] : LIST.map((x) => {
+        const k = x.kind ? K[x.kind] : null;
+        return { name: x.name, path: x.path, size: x.size, img: x.img || '', noimg: !x.img, icon: k ? k[0] : '', fg: k ? k[1] : '', tile: k ? k[2] : '', anim: st.phase === 'busy' ? 'collapse 600ms cubic-bezier(.2,.8,.2,1) both' : 'none' };
+      }),
+      open: st.open,
+      openSheet: () => this.setState({ open: true, phase: 'ask' }),
+      close: () => { try { clearInterval(this.timer); } catch (e) {} this.setState({ open: false, phase: st.phase === 'busy' ? 'ask' : st.phase, p: 0 }); },
+      asking: st.phase === 'ask', busy: st.phase === 'busy', finished: done,
+      sheet: {
+        lead: count + ' items in Trash will be deleted permanently' + (st.sd ? ', including 4 on the SD card.' : '.'),
+        count, size,
+        more: count - 5,
+        mix: st.sd ? '9 photos · 2 videos · 3 files' : '6 photos · 1 video · 3 files',
+        sdPressed: st.sd ? 'true' : 'false',
+        track: st.sd ? '#8E8CFF' : '#3A3A42', knob: st.sd ? 21 : 3
+      },
+      thumbs: ['7206665a90c052ee3f3bc016c3e39f66', 'd457e0f6f5630211100497077edc8011', '2add6adbf6da0ca3a1dd2e20e9ea429b', '22e540bfa8409aa58062a847c74ee88e', '820e18eeea106d07aeba3d1db724db42'].map(b),
+      toggleSd: () => this.setState({ sd: !st.sd }),
+      progress: { pct: Math.round(st.p), label: Math.round((st.p / 100) * count) + ' / ' + count, sd: st.sd ? ' and SD card' : '' },
+      confirm: () => {
+        this.setState({ phase: 'busy', p: 0 });
+        try {
+          clearInterval(this.timer);
+          this.timer = setInterval(() => {
+            const p = this.state.p + 10;
+            if (p >= 100) { clearInterval(this.timer); finish(); } else this.setState({ p });
+          }, 120);
+        } catch (e) { finish(); }
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

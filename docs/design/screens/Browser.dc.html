@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Browser list, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#0A0A0C;color:#F5F5F7}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#8E8CFF}a:hover{color:#B7B6FF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0A0C; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #F5F5F7">
+
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 12px 0 8px; height: 48px">
+<a href="Main.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="display: flex; gap: 6px">
+<a href="AiSearch.dc.html" aria-label="Search in folder" style="width: 40px; height: 40px; border-radius: 20px; background: #17171B; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round"><path d="M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14z M20 20l-4-4"></path></svg>
+</a>
+<button aria-label="View options" style="width: 40px; height: 40px; border-radius: 20px; background: #17171B; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16 M7 12h10 M10 17h4"></path></svg>
+</button>
+<a href="FilesSettings.dc.html" aria-label="More" style="width: 40px; height: 40px; border-radius: 20px; background: #17171B; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h.01 M12 12h.01 M19 12h.01"></path></svg>
+</a>
+</div>
+</div>
+
+<div style="padding: 10px 20px 0">
+<nav aria-label="Path" style="font-size: 13px; color: #7E7E89; display: flex; gap: 6px">
+<a href="Main.dc.html" style="color: #7E7E89; text-decoration: none">Internal</a><span>/</span><span style="color: #A1A1AA">Download</span>
+</nav>
+<h1 style="margin: 4px 0 0; font-size: 34px; font-weight: 600; letter-spacing: -1.2px">Download</h1>
+<div style="font-size: 13px; color: {{summaryColor}}; margin-top: 2px; font-variant-numeric: tabular-nums; transition: all 220ms cubic-bezier(.2,.8,.2,1)">{{summary}}</div>
+</div>
+
+<div style="display: flex; gap: 8px; padding: 16px 20px 6px">
+<sc-for list="{{filters}}" as="f" hint-placeholder-count="3">
+<button aria-pressed="{{f.pressed}}" onClick="{{f.pick}}" style="height: 34px; padding: 0 14px; border-radius: 17px; box-sizing: border-box; background: {{f.bg}}; border: 1px solid {{f.border}}; color: {{f.color}}; font-size: 13px; font-weight: {{f.weight}}; transition: all 220ms cubic-bezier(.2,.8,.2,1)">{{f.label}}</button>
+</sc-for>
+<button aria-label="{{sortLabel}}" onClick="{{flipSort}}" style="height: 34px; padding: 0 14px; border-radius: 17px; box-sizing: border-box; border: 1px solid #26262C; font-size: 13px; color: #A1A1AA; display: flex; align-items: center; gap: 6px">Recent
+<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate({{sortRot}}deg); transition: all 220ms cubic-bezier(.2,.8,.2,1)"><path d="M12 5v14 M6 13l6 6 6-6"></path></svg>
+</button>
+</div>
+
+<ul style="list-style: none; margin: 0; padding: 0 20px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="9">
+<li style="display: flex; align-items: center; gap: 14px; height: 62px; border-bottom: 1px solid #16161A; margin: 0 -8px; padding: 0 8px; background: {{r.rowBg}}; transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<button aria-pressed="{{r.pressed}}" aria-label="{{r.selLabel}}" onClick="{{r.toggle}}" style="position: relative; width: 42px; height: 42px; flex-shrink: 0; border-radius: 12px">
+<sc-if value="{{r.img}}" hint-placeholder-val="{{ false }}">
+<img src="{{r.img}}" alt="" style="width: 42px; height: 42px; border-radius: 12px; object-fit: cover; display: block; opacity: {{r.thumbO}}; transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+</sc-if>
+<sc-if value="{{r.noimg}}" hint-placeholder-val="{{ true }}">
+<span style="width: 42px; height: 42px; border-radius: 12px; background: {{r.bg}}; display: flex; align-items: center; justify-content: center; opacity: {{r.thumbO}}; transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{r.fg}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{r.icon}}"></path></svg>
+</span>
+</sc-if>
+<span aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 42px; height: 42px; border-radius: 12px; background: #8E8CFF; display: flex; align-items: center; justify-content: center; opacity: {{r.checkO}}; transform: scale({{r.checkS}}); transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A0A0C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg>
+</span>
+</button>
+<a href="{{r.href}}" style="flex-grow: 1; min-width: 0; height: 62px; display: flex; flex-direction: column; justify-content: center; gap: 3px; text-decoration: none; color: #F5F5F7">
+<span style="font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.name}}</span>
+<span style="font-size: 12px; color: #7E7E89; font-variant-numeric: tabular-nums">{{r.meta}}</span>
+</a>
+<sc-if value="{{r.tag}}" hint-placeholder-val="{{ false }}">
+<span aria-label="Tagged" style="width: 8px; height: 8px; border-radius: 4px; background: #8E8CFF"></span>
+</sc-if>
+</li>
+</sc-for>
+</ul>
+
+<div aria-hidden="true" style="position: absolute; right: 6px; top: 300px; width: 4px; height: 56px; border-radius: 2px; background: #3A3A42"></div>
+
+<nav aria-label="Main" style="position: absolute; left: 20px; bottom: 24px; height: 64px; padding: 0 8px; border-radius: 32px; background: rgba(23,23,27,0.84); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.07); box-shadow: 0 16px 40px rgba(0,0,0,0.55); display: flex; align-items: center; gap: 4px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+<a href="{{t.href}}" aria-label="{{t.label}}" style="height: 48px; min-width: 48px; padding: 0 {{t.pad}}px; border-radius: 24px; background: {{t.bg}}; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; color: {{t.color}}; font-size: 14px; font-weight: 600; box-sizing: border-box; transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{t.color}}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{t.icon}}"></path></svg>
+<sc-if value="{{t.active}}" hint-placeholder-val="{{ false }}"><span>{{t.label}}</span></sc-if>
+</a>
+</sc-for>
+</nav>
+<div role="menu" aria-label="Create" aria-hidden="{{menuHidden}}" style="position: absolute; right: 20px; bottom: 100px; width: 212px; padding: 6px; border-radius: 24px; background: rgba(23,23,27,0.94); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.07); box-shadow: 0 16px 40px rgba(0,0,0,0.55); display: flex; flex-direction: column; transform-origin: bottom right; opacity: {{menuO}}; transform: translateY({{menuY}}px) scale({{menuS}}); pointer-events: {{menuPe}}; transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<sc-for list="{{create}}" as="m" hint-placeholder-count="3">
+<a href="{{m.href}}" role="menuitem" style="height: 48px; padding: 0 12px; border-radius: 18px; display: flex; align-items: center; gap: 12px; text-decoration: none; color: #F5F5F7; font-size: 15px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{m.fg}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{m.icon}}"></path></svg>
+{{m.label}}
+</a>
+</sc-for>
+</div>
+<button aria-label="{{fabLabel}}" aria-expanded="{{menuOpen}}" onClick="{{toggleMenu}}" style="position: absolute; right: 20px; bottom: 24px; width: 64px; height: 64px; border-radius: 32px; background: #8E8CFF; box-shadow: 0 16px 36px rgba(142,140,255,0.35); display: flex; align-items: center; justify-content: center">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0A0A0C" stroke-width="2.2" stroke-linecap="round" style="transform: rotate({{fabRot}}deg); transition: all 220ms cubic-bezier(.2,.8,.2,1)"><path d="M12 5v14 M5 12h14"></path></svg>
+</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { filter: 'all', asc: false, sel: [], menu: false };
+  }
+  renderVals() {
+    const I = {
+      folder: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+      pdf: 'M6 3h8l4 4v14H6z M14 3v4h4 M9 14h6',
+      sheet: 'M5 4h14v16H5z M5 10h14 M5 15h14 M11 4v16',
+      apk: 'M5 10h14v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z M7 10a5 5 0 0 1 10 0 M9.5 7l-1-1.5 M14.5 7l1-1.5',
+      archive: 'M4 4h16v4H4z M5 8h14v12H5z M10 12h4',
+      audio: 'M9 18V6l10-2v12 M9 18a3 3 0 1 1-6 0a3 3 0 0 1 6 0 M19 16a3 3 0 1 1-6 0a3 3 0 0 1 6 0',
+      home: 'M4 11l8-7 8 7v9H4z',
+      clean: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z',
+      tools: 'M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z',
+      newFolder: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M12 10v6 M9 13h6',
+      newFile: 'M6 3h8l4 4v14H6z M14 3v4h4 M12 11v6 M9 14h6',
+      scan: 'M4 8V5a1 1 0 0 1 1-1h3 M16 4h3a1 1 0 0 1 1 1v3 M20 16v3a1 1 0 0 1-1 1h-3 M8 20H5a1 1 0 0 1-1-1v-3 M8 12h8'
+    };
+    const T = { folder: ['#F5C04A', '#1F1A10'], pdf: ['#FF8F87', '#231314'], sheet: ['#7EDC9A', '#12201A'], apk: ['#A8E07A', '#172012'], archive: ['#E0C98F', '#1F1C12'], audio: ['#D5A6F0', '#1D1623'] };
+    const H = { folder: 'Browser.dc.html', pdf: 'PdfViewer.dc.html', sheet: 'Actions.dc.html', apk: 'ApkDetails.dc.html', archive: 'ArchiveBrowser.dc.html', audio: 'AudioPlayer.dc.html' };
+    const f = (name, meta, kind, mb, tag) => ({ name, meta, kind, mb, icon: I[kind], fg: T[kind][0], bg: T[kind][1], img: '', noimg: true, tag: !!tag, href: H[kind] });
+    const p = (name, meta, img, mb) => ({ name, meta, kind: 'image', mb, img, noimg: false, tag: false, icon: '', fg: '', bg: '', href: 'Viewer.dc.html' });
+    const tab = (label, icon, href, active) => ({ label, icon, href, active, pad: active ? 18 : 0, bg: active ? '#F5F5F7' : 'transparent', color: active ? '#0A0A0C' : '#A1A1AA' });
+    const all = [
+      f('Invoices', '24 items', 'folder', 0),
+      f('Wallpapers', '112 items', 'folder', 0),
+      f('boarding-pass-LOS.pdf', '248 KB · 09:14', 'pdf', 0.25, true),
+      p('IMG_2291.jpg', '4.1 MB · Yesterday', '/_blob/d76b86d429f8559de79b0728c8ee11df', 4.1),
+      f('pandora-0.1.0.apk', '38.2 MB · Yesterday', 'apk', 38.2),
+      p('summer-palace.jpg', '3.2 MB · 28 Sep', '/_blob/8e03ba8a1a7cce0074fcd4d57164457c', 3.2),
+      f('photos-september.zip', '1.4 GB · 28 Sep', 'archive', 1400),
+      f('budget-2026.xlsx', '86 KB · 27 Sep', 'sheet', 0.09),
+      p('dahlia.jpg', '2.7 MB · 25 Sep', '/_blob/6b5d0702e05cc9fd33130e76e9c728f1', 2.7)
+    ];
+    const st = this.state;
+    const keep = { all: () => true, images: (r) => r.kind === 'image', docs: (r) => r.kind === 'pdf' || r.kind === 'sheet' }[st.filter];
+    let list = all.filter(keep);
+    if (st.asc) list = list.slice().reverse();
+    const rows = list.map((r) => {
+      const on = st.sel.indexOf(r.name) >= 0;
+      return Object.assign({}, r, {
+        pressed: on ? 'true' : 'false',
+        selLabel: (on ? 'Deselect ' : 'Select ') + r.name,
+        rowBg: on ? '#1D1D33' : 'transparent',
+        thumbO: on ? 0 : 1, checkO: on ? 1 : 0, checkS: on ? 1 : 0.6,
+        toggle: () => this.setState({ sel: on ? st.sel.filter((n) => n !== r.name) : st.sel.concat([r.name]) })
+      });
+    });
+    const selMb = all.filter((r) => st.sel.indexOf(r.name) >= 0).reduce((s, r) => s + r.mb, 0);
+    const fmt = (mb) => mb >= 1000 ? (mb / 1000).toFixed(1) + ' GB' : mb >= 1 ? mb.toFixed(1) + ' MB' : Math.round(mb * 1000) + ' KB';
+    const fl = (key, label) => {
+      const on = st.filter === key;
+      return { label, pressed: on ? 'true' : 'false', bg: on ? '#F5F5F7' : 'transparent', border: on ? '#F5F5F7' : '#26262C', color: on ? '#0A0A0C' : '#A1A1AA', weight: on ? 600 : 500, pick: () => this.setState({ filter: key }) };
+    };
+    const m = st.menu;
+    return {
+      summary: st.sel.length ? st.sel.length + ' selected · ' + fmt(selMb) : '287 items · 3.9 GB',
+      summaryColor: st.sel.length ? '#B7B6FF' : '#A1A1AA',
+      filters: [fl('all', 'All'), fl('images', 'Images'), fl('docs', 'Docs')],
+      sortLabel: st.asc ? 'Sorted oldest first' : 'Sorted newest first',
+      sortRot: st.asc ? 180 : 0,
+      flipSort: () => this.setState({ asc: !st.asc }),
+      rows,
+      menuOpen: m ? 'true' : 'false', menuHidden: m ? 'false' : 'true',
+      menuO: m ? 1 : 0, menuY: m ? 0 : 12, menuS: m ? 1 : 0.92, menuPe: m ? 'auto' : 'none',
+      fabRot: m ? 45 : 0, fabLabel: m ? 'Close menu' : 'New',
+      toggleMenu: () => this.setState({ menu: !m }),
+      create: [
+        { label: 'New folder', icon: I.newFolder, fg: '#F5C04A', href: 'Rename.dc.html' },
+        { label: 'New text file', icon: I.newFile, fg: '#8AB8FF', href: 'TextViewer.dc.html' },
+        { label: 'Scan document', icon: I.scan, fg: '#8E8CFF', href: 'PdfViewer.dc.html' }
+      ],
+      tabs: [tab('Home', I.home, 'Main.dc.html', false), tab('Files', I.folder, 'Browser.dc.html', true), tab('Clean', I.clean, 'Clean.dc.html', false), tab('Tools', I.tools, 'Tools.dc.html', false)]
+    };
+  }
+}
+</script>
+</body>
+</html>

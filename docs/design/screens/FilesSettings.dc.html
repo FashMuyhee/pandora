@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Files and trash settings, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#0A0A0C;color:#F5F5F7}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#8E8CFF}a:hover{color:#B7B6FF}
+</style>
+</helmet>
+<div style="width: 390px; height: 1050px; box-sizing: border-box; background: #0A0A0C; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #F5F5F7">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 12px 0 8px; height: 48px">
+<a href="Settings.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="display: flex; gap: 6px; align-items: center"></div>
+</div><div style="padding: 10px 20px 0">
+<nav aria-label="Path" style="font-size: 13px; color: #7E7E89; display: flex; gap: 6px"><a href="Settings.dc.html" style="color: #7E7E89; text-decoration: none">Settings</a></nav>
+<div style="display: flex; align-items: center; gap: 10px; margin-top: 4px"><h1 style="margin: 0; font-size: 34px; font-weight: 600; letter-spacing: -1.2px">Files &amp; trash</h1></div>
+
+</div><div style="padding: 22px 20px 40px; display: flex; flex-direction: column; gap: 22px"><section aria-label="Trash"><h2 style="margin: 0 4px 8px; font-size: 13px; font-weight: 500; color: #7E7E89">Trash</h2><div style="background: #111114; border: 1px solid #26262C; border-radius: 24px; overflow: hidden; "><div style="display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 10px 16px; box-sizing: border-box; border-bottom: 1px solid #1B1B20; text-decoration: none; color: #F5F5F7; "><span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">Use trash</span><span style="font-size: 12px; color: #7E7E89; line-height: 16px">{{trashSub}}</span></span><button role="switch" aria-checked="{{sw.useTrash.checked}}" aria-label="Use trash" onClick="{{sw.useTrash.toggle}}" style="position: relative; flex-shrink: 0; width: 50px; height: 30px; border-radius: 15px; background: {{sw.useTrash.track}}; border: 1px solid {{sw.useTrash.border}}; box-sizing: border-box; transition: background 220ms cubic-bezier(.2,.8,.2,1), border-color 220ms cubic-bezier(.2,.8,.2,1)"><span style="position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 11px; background: {{sw.useTrash.knob}}; transform: translateX({{sw.useTrash.x}}px); transition: transform 220ms cubic-bezier(.2,.8,.2,1), background 220ms cubic-bezier(.2,.8,.2,1)"></span></button></div><div style="padding: 14px 16px 16px; border-bottom: 1px solid #1B1B20; display: flex; flex-direction: column; gap: 12px; opacity: {{daysOp}}; transition: opacity 220ms cubic-bezier(.2,.8,.2,1)"><span style="font-size: 15px; font-weight: 500">Empty automatically after</span><div role="group" aria-label="Auto-purge" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; padding: 3px; border-radius: 21px; background: #17171B; border: 1px solid #26262C"><sc-for list="{{seg.days}}" as="o" hint-placeholder-count="4"><button aria-pressed="{{o.pressed}}" onClick="{{o.pick}}" style="height: 36px; border-radius: 18px; font-size: 13px; background: {{o.bg}}; color: {{o.color}}; font-weight: {{o.weight}}; transition: background 220ms cubic-bezier(.2,.8,.2,1), color 220ms cubic-bezier(.2,.8,.2,1)">{{o.label}}</button></sc-for></div></div><a href="#" style="display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 10px 16px; box-sizing: border-box; text-decoration: none; color: #F5F5F7; "><span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">Open trash</span><span style="font-size: 12px; color: #7E7E89; line-height: 16px"><span style="font-family: 'Geist Mono', monospace">64 items · 1.2 GB</span></span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7E7E89" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></a></div></section>
+<section aria-label="Browsing"><h2 style="margin: 0 4px 8px; font-size: 13px; font-weight: 500; color: #7E7E89">Browsing</h2><div style="background: #111114; border: 1px solid #26262C; border-radius: 24px; overflow: hidden; "><div style="display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 10px 16px; box-sizing: border-box; border-bottom: 1px solid #1B1B20; text-decoration: none; color: #F5F5F7; "><span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">Show hidden files</span><span style="font-size: 12px; color: #7E7E89; line-height: 16px">Names starting with a dot</span></span><button role="switch" aria-checked="{{sw.hidden.checked}}" aria-label="Show hidden files" onClick="{{sw.hidden.toggle}}" style="position: relative; flex-shrink: 0; width: 50px; height: 30px; border-radius: 15px; background: {{sw.hidden.track}}; border: 1px solid {{sw.hidden.border}}; box-sizing: border-box; transition: background 220ms cubic-bezier(.2,.8,.2,1), border-color 220ms cubic-bezier(.2,.8,.2,1)"><span style="position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 11px; background: {{sw.hidden.knob}}; transform: translateX({{sw.hidden.x}}px); transition: transform 220ms cubic-bezier(.2,.8,.2,1), background 220ms cubic-bezier(.2,.8,.2,1)"></span></button></div><div style="display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 10px 16px; box-sizing: border-box; border-bottom: 1px solid #1B1B20; text-decoration: none; color: #F5F5F7; "><span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">Folders first</span></span><button role="switch" aria-checked="{{sw.foldersFirst.checked}}" aria-label="Folders first" onClick="{{sw.foldersFirst.toggle}}" style="position: relative; flex-shrink: 0; width: 50px; height: 30px; border-radius: 15px; background: {{sw.foldersFirst.track}}; border: 1px solid {{sw.foldersFirst.border}}; box-sizing: border-box; transition: background 220ms cubic-bezier(.2,.8,.2,1), border-color 220ms cubic-bezier(.2,.8,.2,1)"><span style="position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 11px; background: {{sw.foldersFirst.knob}}; transform: translateX({{sw.foldersFirst.x}}px); transition: transform 220ms cubic-bezier(.2,.8,.2,1), background 220ms cubic-bezier(.2,.8,.2,1)"></span></button></div><div style="display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 10px 16px; box-sizing: border-box; border-bottom: 1px solid #1B1B20; text-decoration: none; color: #F5F5F7; "><span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">Confirm before delete</span><span style="font-size: 12px; color: #7E7E89; line-height: 16px">Ask even when trash is on</span></span><button role="switch" aria-checked="{{sw.confirm.checked}}" aria-label="Confirm before delete" onClick="{{sw.confirm.toggle}}" style="position: relative; flex-shrink: 0; width: 50px; height: 30px; border-radius: 15px; background: {{sw.confirm.track}}; border: 1px solid {{sw.confirm.border}}; box-sizing: border-box; transition: background 220ms cubic-bezier(.2,.8,.2,1), border-color 220ms cubic-bezier(.2,.8,.2,1)"><span style="position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 11px; background: {{sw.confirm.knob}}; transform: translateX({{sw.confirm.x}}px); transition: transform 220ms cubic-bezier(.2,.8,.2,1), background 220ms cubic-bezier(.2,.8,.2,1)"></span></button></div><div style="padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px"><span style="font-size: 15px; font-weight: 500">Default sort</span><div role="group" aria-label="Default sort" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; padding: 3px; border-radius: 21px; background: #17171B; border: 1px solid #26262C"><sc-for list="{{seg.sort}}" as="o" hint-placeholder-count="3"><button aria-pressed="{{o.pressed}}" onClick="{{o.pick}}" style="height: 36px; border-radius: 18px; font-size: 13px; background: {{o.bg}}; color: {{o.color}}; font-weight: {{o.weight}}; transition: background 220ms cubic-bezier(.2,.8,.2,1), color 220ms cubic-bezier(.2,.8,.2,1)">{{o.label}}</button></sc-for></div></div></div></section>
+<section aria-label="Thumbnails"><h2 style="margin: 0 4px 8px; font-size: 13px; font-weight: 500; color: #7E7E89">Thumbnails</h2><div style="background: #111114; border: 1px solid #26262C; border-radius: 24px; overflow: hidden; padding: 16px; "><div style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 15px; font-weight: 500">Thumbnail cache</span><span style="font-family: 'Geist Mono', monospace; font-size: 13px; color: #F5F5F7">{{cache.size}} <span style="color: #7E7E89">/ 1 GB</span></span></div>
+<span style="height: 6px; border-radius: 3px; background: #1F1F24; overflow: hidden; display: block"><span style="display: block; width: {{cache.pct}}%; height: 6px; background: #8E8CFF; border-radius: 3px; transition: width 220ms cubic-bezier(.2,.8,.2,1)"></span></span>
+<div style="display: flex; gap: 6px; align-items: center; min-height: 44px">
+<sc-if value="{{cache.has}}" hint-placeholder-val="{{ true }}">
+<img src="/_blob/820e18eeea106d07aeba3d1db724db42" alt="" style="width: 44px; height: 44px; border-radius: 10px; object-fit: cover">
+<img src="/_blob/6b5d0702e05cc9fd33130e76e9c728f1" alt="" style="width: 44px; height: 44px; border-radius: 10px; object-fit: cover">
+<img src="/_blob/2add6adbf6da0ca3a1dd2e20e9ea429b" alt="" style="width: 44px; height: 44px; border-radius: 10px; object-fit: cover">
+<img src="/_blob/33db4c86d681602c3d623f9b0d4275d5" alt="" style="width: 44px; height: 44px; border-radius: 10px; object-fit: cover">
+</sc-if>
+<sc-if value="{{cache.empty}}" hint-placeholder-val="{{ false }}">
+<span style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #4ADE80"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg>Freed 412 MB</span>
+</sc-if>
+<span style="flex-grow: 1"></span>
+<button onClick="{{cache.clear}}" aria-disabled="{{cache.disabled}}" style="height: 44px; padding: 0 16px; border-radius: 22px; background: #1F1F24; color: {{cache.btnFg}}; font-size: 13px; font-weight: 600; transition: color 220ms cubic-bezier(.2,.8,.2,1)">{{cache.btn}}</button>
+</div>
+<span style="font-size: 12px; color: #7E7E89">{{cache.note}}</span>
+</div></div><div style="height: 10px"></div><div style="background: #111114; border: 1px solid #26262C; border-radius: 24px; overflow: hidden; "><div style="display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 10px 16px; box-sizing: border-box; text-decoration: none; color: #F5F5F7; "><span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">Video thumbnails</span><span style="font-size: 12px; color: #7E7E89; line-height: 16px">Uses a little more battery</span></span><button role="switch" aria-checked="{{sw.videoThumbs.checked}}" aria-label="Video thumbnails" onClick="{{sw.videoThumbs.toggle}}" style="position: relative; flex-shrink: 0; width: 50px; height: 30px; border-radius: 15px; background: {{sw.videoThumbs.track}}; border: 1px solid {{sw.videoThumbs.border}}; box-sizing: border-box; transition: background 220ms cubic-bezier(.2,.8,.2,1), border-color 220ms cubic-bezier(.2,.8,.2,1)"><span style="position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 11px; background: {{sw.videoThumbs.knob}}; transform: translateX({{sw.videoThumbs.x}}px); transition: transform 220ms cubic-bezier(.2,.8,.2,1), background 220ms cubic-bezier(.2,.8,.2,1)"></span></button></div></div></section></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1050}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {"cleared": false, "sw": {"useTrash": true, "hidden": false, "foldersFirst": true, "confirm": true, "videoThumbs": true}, "seg": {"days": 1, "sort": 0}};
+  }
+
+  renderVals() {
+    const st = this.state;
+    const OPTS = {"days": ["7 days", "30 days", "60 days", "Never"], "sort": ["Name", "Date", "Size"]};
+    const sw = {};
+    Object.keys(st.sw).forEach((k) => {
+      const on = !!st.sw[k];
+      sw[k] = {
+        on, checked: on ? 'true' : 'false',
+        track: on ? '#8E8CFF' : '#1F1F24', border: on ? '#8E8CFF' : '#2E2E35',
+        knob: on ? '#0A0A0C' : '#7E7E89', x: on ? 20 : 0,
+        toggle: () => { const n = Object.assign({}, this.state.sw); n[k] = !n[k]; this.setState({ sw: n }); }
+      };
+    });
+    const seg = {};
+    Object.keys(OPTS).forEach((k) => {
+      seg[k] = OPTS[k].map((label, i) => {
+        const on = st.seg[k] === i;
+        return {
+          label, pressed: on ? 'true' : 'false',
+          bg: on ? '#F5F5F7' : 'transparent', color: on ? '#0A0A0C' : '#A1A1AA', weight: on ? 600 : 500,
+          pick: () => { const n = Object.assign({}, this.state.seg); n[k] = i; this.setState({ seg: n }); }
+        };
+      });
+    });
+    const x = (() => { 
+      const c = st.cleared, t = st.sw.useTrash;
+      return {
+        trashSub: t ? 'Deleted files can be restored' : 'Off: deletes are permanent',
+        daysOp: t ? 1 : 0.35,
+        cache: {
+          size: c ? '0 MB' : '412 MB', pct: c ? 0 : 41, has: !c, empty: c,
+          btn: c ? 'Cleared' : 'Clear cache', btnFg: c ? '#7E7E89' : '#F5F5F7', disabled: c ? 'true' : 'false',
+          note: c ? 'Thumbnails rebuild as you browse.' : '9,104 thumbnails. They rebuild as you browse.',
+          clear: () => this.setState({ cleared: true })
+        }
+      }; })();
+    return Object.assign({ sw, seg }, x);
+  }
+}
+</script>
+</body>
+</html>

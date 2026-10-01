@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Onboarding storage access, light</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#F7F7F8;color:#0A0A0C}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#5B55F0}a:hover{color:#3F38D6}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F7F7F8; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #0A0A0C; padding: 28px 24px 28px; display: flex; flex-direction: column">
+
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #6B6B75">{{counter}}</span>
+<a href="Main.dc.html" style="height: 36px; padding: 0 12px; font-size: 14px; color: #52525B; text-decoration: none; display: flex; align-items: center">Skip</a>
+</div>
+
+<div aria-hidden="true" style="position: relative; height: 300px; margin-top: 8px">
+<img src="/_blob/820e18eeea106d07aeba3d1db724db42" alt="" style="position: absolute; left: 18px; top: 60px; width: 150px; height: 190px; object-fit: cover; border-radius: 24px; transform: rotate({{rotL}}deg); box-shadow: 0 18px 40px rgba(10,10,12,0.18); transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<img src="/_blob/8e03ba8a1a7cce0074fcd4d57164457c" alt="" style="position: absolute; left: 186px; top: 50px; width: 150px; height: 190px; object-fit: cover; border-radius: 24px; transform: rotate({{rotR}}deg); box-shadow: 0 18px 40px rgba(10,10,12,0.18); transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<img src="/_blob/6b5d0702e05cc9fd33130e76e9c728f1" alt="" style="position: absolute; left: 96px; top: 24px; width: 150px; height: 200px; object-fit: cover; border-radius: 26px; box-shadow: 0 24px 48px rgba(10,10,12,0.25)">
+<div style="position: absolute; left: 118px; top: 200px; width: 108px; height: 108px; border-radius: 32px; background: {{badgeBg}}; display: flex; align-items: center; justify-content: center; box-shadow: 0 20px 40px rgba(10,10,12,0.3); transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{badgeIcon}}"></path></svg>
+</div>
+</div>
+
+<h1 style="margin: 40px 0 0; font-size: 32px; line-height: 36px; font-weight: 600; letter-spacing: -1.2px">{{title}}</h1>
+<p style="margin: 12px 0 0; font-size: 16px; line-height: 24px; color: #52525B">{{body}}</p>
+
+<ul style="list-style: none; margin: 20px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{nevers}}" as="n" hint-placeholder-count="3">
+<li style="display: flex; gap: 10px; align-items: center; font-size: 14px; color: #0A0A0C">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B55F0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg>
+{{n}}
+</li>
+</sc-for>
+</ul>
+
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 6px">
+<sc-if value="{{primaryIsLink}}" hint-placeholder-val="{{ false }}">
+<a href="Main.dc.html" style="height: 58px; border-radius: 29px; background: #0A0A0C; color: #FFFFFF; font-size: 16px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center">{{primary}}</a>
+</sc-if>
+<sc-if value="{{primaryIsButton}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{advance}}" style="height: 58px; border-radius: 29px; background: #0A0A0C; color: #FFFFFF; font-size: 16px; font-weight: 600">{{primary}}</button>
+</sc-if>
+<sc-if value="{{granted}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="height: 48px; border-radius: 24px; background: #E8F8EE; color: #15803D; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg>
+All files access is on
+</div>
+</sc-if>
+<sc-if value="{{secondaryIsLink}}" hint-placeholder-val="{{ true }}">
+<a href="{{secondaryHref}}" style="height: 48px; border-radius: 24px; color: #0A0A0C; font-size: 15px; font-weight: 500; text-decoration: none; display: flex; align-items: center; justify-content: center">{{secondary}}</a>
+</sc-if>
+<sc-if value="{{secondaryIsButton}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{back}}" style="height: 48px; border-radius: 24px; color: #0A0A0C; font-size: 15px; font-weight: 500">{{secondary}}</button>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { step: 1, granted: false };
+  }
+  renderVals() {
+    const st = this.state;
+    const layers = 'M4 8l8-4 8 4-8 4z M4 12l8 4 8-4 M4 16l8 4 8-4';
+    const folderCheck = 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M9 13l2 2 4-4';
+    const sparkle = 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z';
+    const steps = [
+      { title: 'Meet Pandora.', body: 'A quiet, fast file manager for everything on this phone and your SD card.', icon: layers, bg: '#5B55F0', rotL: -6, rotR: 6,
+        nevers: ['Browse, copy and move in two taps', 'Find big and duplicate files', 'Lock private files in the Vault'] },
+      { title: 'Every file, one calm place.', body: 'Pandora needs “All files access” to browse, copy and clean every folder on this phone and your SD card.', icon: folderCheck, bg: '#0A0A0C', rotL: -10, rotR: 9,
+        nevers: ['Nothing leaves your phone unless you send it', 'No ads, no tracking, no accounts', 'Deletes go to Trash first'] },
+      { title: 'Room to breathe.', body: 'Each week Pandora can point out what is safe to clean. Change it any time in Settings.', icon: sparkle, bg: '#5B55F0', rotL: -14, rotR: 13,
+        nevers: ['Weekly clean-up tips, never automatic', 'Counts files, never reads them', 'Everything goes to Trash for 30 days'] }
+    ];
+    const s = steps[st.step];
+    const go = (n) => this.setState({ step: Math.max(0, Math.min(2, n)) });
+    let primary, secondary, secondaryHref = '', primaryIsLink = false, secondaryIsLink = false;
+    if (st.step === 0) { primary = 'Get started'; secondary = 'I have used Pandora before'; secondaryIsLink = true; secondaryHref = 'Main.dc.html'; }
+    else if (st.step === 1) { primary = st.granted ? 'Continue' : 'Allow all files access'; secondary = 'Choose folders instead'; secondaryIsLink = !st.granted; secondaryHref = 'ChooseFolders.dc.html'; }
+    else { primary = 'Open Pandora'; primaryIsLink = true; secondary = 'Back'; }
+    return {
+      counter: (st.step + 1) + ' / 3',
+      title: s.title, body: s.body, nevers: s.nevers, badgeIcon: st.step === 1 && st.granted ? 'M5 12l5 5L20 7' : s.icon,
+      badgeBg: st.step === 1 && st.granted ? '#16A34A' : s.bg, rotL: s.rotL, rotR: s.rotR,
+      granted: st.step === 1 && st.granted,
+      primary, primaryIsLink, primaryIsButton: !primaryIsLink,
+      secondary, secondaryHref, secondaryIsLink, secondaryIsButton: !secondaryIsLink && !(st.step === 1 && st.granted),
+      advance: () => {
+        if (st.step === 1 && !st.granted) this.setState({ granted: true });
+        else go(st.step + 1);
+      },
+      back: () => go(st.step - 1)
+    };
+  }
+}
+</script>
+</body>
+</html>

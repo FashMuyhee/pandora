@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Large files, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#0A0A0C;color:#F5F5F7}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#8E8CFF}a:hover{color:#B7B6FF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0A0C; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #F5F5F7">
+
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 12px 0 8px; height: 48px">
+<a href="Tools.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="display: flex; gap: 6px">
+<button aria-label="Sort" style="height: 40px; padding: 0 14px; border-radius: 20px; background: #17171B; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14 M6 13l6 6 6-6"></path></svg>Size
+</button>
+<button onClick="{{clear}}" style="height: 40px; padding: 0 14px; border-radius: 20px; background: #17171B; font-size: 13px; font-weight: 500">Clear</button>
+</div>
+</div>
+
+<div style="padding: 10px 20px 0">
+<nav aria-label="Path" style="font-size: 13px; color: #7E7E89; display: flex; gap: 6px">
+<a href="Clean.dc.html" style="color: #7E7E89; text-decoration: none">Clean</a><span>/</span><span style="color: #A1A1AA">Large files</span>
+</nav>
+<h1 style="margin: 4px 0 0; font-size: 34px; font-weight: 600; letter-spacing: -1.2px">Large files</h1>
+<div style="font-size: 13px; color: #A1A1AA; margin-top: 2px; font-variant-numeric: tabular-nums">18 files over 100 MB · 11.4 GB</div>
+</div>
+
+<div style="display: flex; gap: 8px; padding: 16px 20px 10px">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="4">
+<button aria-pressed="{{c.pressed}}" onClick="{{c.pick}}" style="height: 34px; padding: 0 14px; border-radius: 17px; background: {{c.bg}}; border: 1px solid {{c.border}}; color: {{c.color}}; font-size: 13px; font-weight: {{c.weight}}; box-sizing: border-box">{{c.label}}</button>
+</sc-for>
+</div>
+
+<ul style="list-style: none; margin: 0; padding: 0 12px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+<li>
+<button aria-pressed="{{r.pressed}}" aria-label="{{r.aria}}" onClick="{{r.toggle}}" style="width: 100%; display: flex; align-items: center; gap: 12px; height: 66px; padding: 0 8px; box-sizing: border-box; border-radius: 16px; background: {{r.rowBg}}; text-align: left; transition: background 220ms cubic-bezier(.2,.8,.2,1)">
+<sc-if value="{{r.img}}" hint-placeholder-val="{{ false }}">
+<span style="position: relative; width: 42px; height: 42px; flex-shrink: 0">
+<img src="{{r.img}}" alt="" style="width: 42px; height: 42px; border-radius: 12px; object-fit: cover; display: block">
+<span style="position: absolute; left: 13px; top: 13px; width: 16px; height: 16px; border-radius: 8px; background: rgba(245,245,247,0.9); display: flex; align-items: center; justify-content: center">
+<svg width="8" height="8" viewBox="0 0 24 24" fill="#0A0A0C"><path d="M7 4l13 8-13 8z"></path></svg>
+</span>
+</span>
+</sc-if>
+<sc-if value="{{r.noimg}}" hint-placeholder-val="{{ true }}">
+<span style="width: 42px; height: 42px; flex-shrink: 0; border-radius: 12px; background: {{r.bg}}; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{r.fg}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{r.icon}}"></path></svg>
+</span>
+</sc-if>
+<span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px">
+<span style="font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.name}}</span>
+<span style="display: flex; align-items: center; gap: 8px">
+<span style="flex-grow: 1; height: 4px; border-radius: 2px; background: #1F1F24; overflow: hidden"><span style="display: block; width: {{r.pct}}%; height: 4px; border-radius: 2px; background: {{r.fg}}"></span></span>
+<span style="font-size: 11px; color: #7E7E89; white-space: nowrap">{{r.where}}</span>
+</span>
+</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 13px; font-weight: 500; width: 58px; text-align: right; flex-shrink: 0">{{r.size}}</span>
+<span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 12px; border: 2px solid {{r.ring}}; background: {{r.dot}}; box-sizing: border-box; flex-shrink: 0; display: flex; align-items: center; justify-content: center">
+<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="{{r.check}}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg>
+</span>
+</button>
+</li>
+</sc-for>
+</ul>
+
+<div style="position: absolute; left: 16px; right: 16px; bottom: 24px; height: 72px; border-radius: 36px; background: rgba(23,23,27,0.86); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.07); box-shadow: 0 16px 40px rgba(0,0,0,0.6); display: flex; align-items: center; padding: 0 10px 0 22px; gap: 12px">
+<span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums">{{count}} selected</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #A1A1AA">{{total}}</span>
+</span>
+<button aria-disabled="{{noneStr}}" style="height: 52px; padding: 0 20px; border-radius: 26px; background: {{ctaBg}}; color: {{ctaColor}}; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{ctaColor}}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13"></path></svg>Move to Trash
+</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sel: [1, 4], filter: 'all' };
+  }
+  renderVals() {
+    const I = {
+      archive: 'M4 4h16v4H4z M5 8h14v12H5z M10 12h4',
+      audio: 'M9 18V6l10-2v12 M9 18a3 3 0 1 1-6 0a3 3 0 0 1 6 0 M19 16a3 3 0 1 1-6 0a3 3 0 0 1 6 0',
+      apk: 'M5 10h14v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z M7 10a5 5 0 0 1 10 0 M9.5 7l-1-1.5 M14.5 7l1-1.5',
+      unknown: 'M6 3h8l4 4v14H6z M14 3v4h4',
+      video: 'M4 6h12v12H4z M16 10l4-2v8l-4-2'
+    };
+    const T = { video: ['#FF8A9C', '#231419'], archive: ['#E0C98F', '#1F1C12'], audio: ['#D5A6F0', '#1D1623'], apk: ['#A8E07A', '#172012'], unknown: ['#B8B8C0', '#18181C'] };
+    const F = [
+      { name: 'VID_20260914_launch.mp4', mb: 3820, kind: 'video', where: 'DCIM/Camera', img: '/_blob/2add6adbf6da0ca3a1dd2e20e9ea429b' },
+      { name: 'phone-backup-2026-08.tar', mb: 2140, kind: 'archive', where: 'Backups' },
+      { name: 'photos-september.zip', mb: 1410, kind: 'archive', where: 'Download' },
+      { name: 'VID_20260902_garage.mp4', mb: 1090, kind: 'video', where: 'DCIM/Camera', img: '/_blob/c344e4502bc12116a2331ee2ab5c888b' },
+      { name: 'ubuntu-26.04-desktop.iso', mb: 980, kind: 'unknown', where: 'Download' },
+      { name: 'podcast-ep41-raw.wav', mb: 612, kind: 'audio', where: 'Recordings' },
+      { name: 'pandora-0.1.0-debug.apk', mb: 186, kind: 'apk', where: 'Download' },
+      { name: 'VID_20260821_milo.mp4', mb: 164, kind: 'video', where: 'DCIM/Camera', img: '/_blob/820e18eeea106d07aeba3d1db724db42' }
+    ];
+    const fmt = (mb) => mb >= 1000 ? (mb / 1000).toFixed(2) + ' GB' : mb + ' MB';
+    const fmtShort = (mb) => mb >= 1000 ? (mb / 1000).toFixed(1) + ' GB' : mb + ' MB';
+    const sel = this.state.sel, filter = this.state.filter;
+    const max = F[0].mb;
+    const match = (f) => filter === 'all' || (filter === 'video' && f.kind === 'video') || (filter === 'archive' && f.kind === 'archive') || (filter === 'other' && f.kind !== 'video' && f.kind !== 'archive');
+    const rows = [];
+    F.forEach((f, i) => {
+      if (!match(f)) return;
+      const on = sel.indexOf(i) >= 0;
+      rows.push({
+        name: f.name, where: f.where, size: fmtShort(f.mb),
+        pct: Math.max(3, Math.round((f.mb / max) * 100)),
+        img: f.img || '', noimg: !f.img, icon: I[f.kind], fg: T[f.kind][0], bg: T[f.kind][1],
+        rowBg: on ? '#1D1D33' : 'transparent',
+        ring: on ? '#8E8CFF' : '#3A3A42', dot: on ? '#8E8CFF' : 'transparent', check: on ? '#0A0A0C' : 'transparent',
+        pressed: on ? 'true' : 'false',
+        aria: f.name + ', ' + fmtShort(f.mb) + ', ' + f.where,
+        toggle: () => this.setState({ sel: on ? sel.filter((x) => x !== i) : sel.concat([i]) })
+      });
+    });
+    const chip = (label, key) => {
+      const on = filter === key;
+      return { label, pressed: on ? 'true' : 'false', bg: on ? '#F5F5F7' : 'transparent', border: on ? '#F5F5F7' : '#26262C', color: on ? '#0A0A0C' : '#A1A1AA', weight: on ? 600 : 500, pick: () => this.setState({ filter: key }) };
+    };
+    const total = sel.reduce((s, i) => s + F[i].mb, 0);
+    const none = sel.length === 0;
+    return {
+      rows,
+      chips: [chip('All', 'all'), chip('Videos', 'video'), chip('Archives', 'archive'), chip('Other', 'other')],
+      count: sel.length,
+      total: none ? 'Tap files to select' : fmt(total),
+      noneStr: none ? "true" : "false",
+      ctaBg: none ? '#1F1F24' : '#F5F5F7',
+      ctaColor: none ? '#7E7E89' : '#0A0A0C',
+      clear: () => this.setState({ sel: [] })
+    };
+  }
+}
+</script>
+</body>
+</html>

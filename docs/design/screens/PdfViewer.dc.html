@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PDF viewer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#0A0A0C;color:#F5F5F7}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#8E8CFF}a:hover{color:#B7B6FF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0A0C; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #F5F5F7">
+
+<div style="display: flex; align-items: center; gap: 6px; padding: 16px 12px 0 8px; height: 48px">
+<a href="Browser.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column">
+<span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">lease-agreement-2026.pdf</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #A1A1AA">12 pages · 1.8 MB</span>
+</div>
+<a href="Actions.dc.html" aria-label="Share" style="width: 40px; height: 40px; border-radius: 20px; background: #17171B; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12 M7 8l5-5 5 5 M5 14v6h14v-6"></path></svg>
+</a>
+<button aria-label="{{searchAria}}" aria-pressed="{{searchPressed}}" onClick="{{toggleSearch}}" style="width: 40px; height: 40px; border-radius: 20px; background: {{searchBtnBg}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background 220ms cubic-bezier(.2,.8,.2,1)">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{searchBtnFg}}" stroke-width="1.9" stroke-linecap="round"><path d="M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14z M20 20l-4-4"></path></svg>
+</button>
+</div>
+
+<div style="display: flex; align-items: center; gap: 6px; padding: 12px 20px 0; height: 44px; opacity: {{searchOpacity}}; pointer-events: {{searchPe}}; transform: translateY({{searchShift}}px); transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<label style="flex-grow: 1; min-width: 0; height: 44px; border-radius: 22px; background: #17171B; border: 1px solid {{fieldBorder}}; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 0 14px; position: relative">
+<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14z M20 20l-4-4"></path></svg>
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search in document</span>
+<input type="search" value="{{query}}" onInput="{{onQuery}}" onChange="{{onQuery}}" placeholder="Find in document" style="flex-grow: 1; min-width: 0; background: transparent; border: 0; outline: none; color: #F5F5F7; font: inherit; font-size: 15px; font-weight: 500">
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: {{countColor}}; white-space: nowrap">{{countText}}</span>
+</label>
+<button aria-label="Previous match" onClick="{{prevMatch}}" style="width: 40px; height: 40px; border-radius: 20px; background: #17171B; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"></path></svg>
+</button>
+<button aria-label="Next match" onClick="{{nextMatch}}" style="width: 40px; height: 40px; border-radius: 20px; background: #17171B; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+</div>
+
+<article aria-label="{{pageAria}}" style="position: absolute; left: 20px; top: {{pageTop}}px; width: 350px; height: 495px; box-sizing: border-box; background: #FFFFFF; border-radius: 4px; box-shadow: 0 12px 32px rgba(0,0,0,0.5); padding: 30px 28px; color: #1F1F24; font-size: 9.5px; line-height: 14.5px; overflow: hidden; transition: top 220ms cubic-bezier(.2,.8,.2,1)">
+<div style="display: flex; justify-content: space-between; font-size: 8px; color: #7E7E89; margin-bottom: 18px">
+<span>Tenancy Agreement · 14 Admiralty Way, Lekki</span><span>Ref. LA-2026-0914</span>
+</div>
+<sc-for list="{{blocks}}" as="b" hint-placeholder-count="9">
+<p style="margin: 0 0 {{b.mb}}px; font-size: {{b.fs}}px; font-weight: {{b.fw}}; line-height: {{b.lh}}px; text-align: {{b.ta}}"><sc-for list="{{b.segs}}" as="g" hint-placeholder-count="1"><span style="background: {{g.bg}}; color: {{g.fg}}; box-shadow: {{g.sh}}; border-radius: 2px; transition: all 220ms cubic-bezier(.2,.8,.2,1)">{{g.s}}</span></sc-for></p>
+</sc-for>
+<div style="position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font-size: 8px; color: #7E7E89">{{page}}</div>
+</article>
+
+<div style="position: absolute; left: 0; right: 0; top: {{pillTop}}px; display: flex; justify-content: center; transition: top 220ms cubic-bezier(.2,.8,.2,1)">
+<span style="height: 32px; padding: 0 14px; border-radius: 16px; background: rgba(23,23,27,0.84); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.07); display: flex; align-items: center; font-family: 'Geist Mono', monospace; font-size: 12px; font-variant-numeric: tabular-nums"><span style="color: #F5F5F7">{{page}}</span><span style="color: #7E7E89">&#160;/ 12</span></span>
+</div>
+
+<nav aria-label="Pages" style="position: absolute; left: 16px; right: 16px; bottom: 24px; height: 96px; border-radius: 32px; background: rgba(23,23,27,0.84); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.07); box-shadow: 0 16px 40px rgba(0,0,0,0.55); overflow: hidden">
+<div style="display: flex; align-items: center; gap: 8px; height: 96px; padding: 0 16px; transform: translateX({{stripShift}}px); transition: transform 320ms cubic-bezier(.2,.8,.2,1)">
+<sc-for list="{{thumbs}}" as="p" hint-placeholder-count="12">
+<button aria-label="{{p.label}}" aria-current="{{p.current}}" onClick="{{p.go}}" style="display: flex; flex-direction: column; align-items: center; gap: 5px; flex-shrink: 0; opacity: {{p.o}}; transition: opacity 220ms cubic-bezier(.2,.8,.2,1); position: relative">
+<span style="width: 36px; height: 50px; box-sizing: border-box; border-radius: 4px; background: #FFFFFF; padding: 6px 5px; display: flex; flex-direction: column; gap: 3px; outline: {{p.outline}}; outline-offset: 2px">
+<span style="height: 3px; width: 70%; background: #3A3A42; border-radius: 1px"></span>
+<span style="height: 2px; background: #C8C8CE; border-radius: 1px"></span>
+<span style="height: 2px; background: #C8C8CE; border-radius: 1px"></span>
+<span style="height: 2px; width: 80%; background: #C8C8CE; border-radius: 1px"></span>
+<span style="height: 2px; background: #C8C8CE; border-radius: 1px"></span>
+<span style="height: 2px; width: 60%; background: #C8C8CE; border-radius: 1px"></span>
+<span style="height: 2px; background: #C8C8CE; border-radius: 1px"></span>
+</span>
+<span aria-hidden="true" style="position: absolute; right: -3px; top: -3px; width: 8px; height: 8px; border-radius: 4px; background: #8E8CFF; opacity: {{p.hit}}; transition: opacity 220ms cubic-bezier(.2,.8,.2,1)"></span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 10px; color: {{p.c}}">{{p.n}}</span>
+</button>
+</sc-for>
+</div>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { page: 3, query: 'deposit', match: 2, search: true };
+  }
+  doc() {
+    const H = (s) => ({ k: 'h', s });
+    const P = (s) => ({ k: 'p', s });
+    return [
+      [{ k: 't', s: 'Tenancy Agreement' }, P('This agreement is made on 14 September 2026 between Adaeze Okafor (the Landlord) and Chris (the Tenant) for the flat at 14 Admiralty Way, Lekki, Lagos.'), P('Summary: one-year term from 1 October 2026, rent of ₦2,400,000 per annum, a security deposit of ₦400,000, and two months notice to end the tenancy.'), P('Please read every clause before signing. Both parties keep a signed copy.')],
+      [H('1. Parties and premises'), P('1.1 The Landlord lets the premises to the Tenant for use as a private residence.'), P('1.2 The premises include one parking space, the fitted kitchen and the items listed in Schedule A.'), H('2. Term'), P('2.1 The tenancy runs for twelve months from 1 October 2026.'), P('2.2 Either party may renew by written notice at least 60 days before the end of the term.')],
+      [H('3. Rent and deposit'), P('3.1 The Tenant shall pay rent of ₦2,400,000 per annum, payable in advance on or before 1 October 2026 and on each anniversary of that date.'), P('3.2 On signing, the Tenant shall pay a security deposit of ₦400,000. The deposit is held by the Landlord for the full term and does not earn interest.'), P('3.3 The Landlord may deduct from the deposit the reasonable cost of repairing damage beyond fair wear and tear, and any rent unpaid at the end of the term.'), P('3.4 The balance shall be returned within 30 days of the Tenant vacating the premises and returning all keys.'), H('4. Use of the premises'), P('4.1 The premises shall be used as a private residence for the Tenant and immediate family only.'), P('4.2 The Tenant shall not sublet or assign the premises without prior written consent.')],
+      [H('5. Repairs'), P('5.1 The Landlord keeps the structure, roof, plumbing and wiring in good repair.'), P('5.2 The Tenant reports any needed repair within 7 days and allows access on 24 hours notice.'), H('6. Utilities'), P('6.1 The Tenant pays electricity, water, internet and waste charges from the start date.')],
+      [H('7. Service charge'), P('7.1 The estate service charge of ₦180,000 per year covers security, cleaning of shared areas and the generator.'), P('7.2 The Landlord shares the yearly statement of estate costs on request.')],
+      [H('8. Insurance'), P('8.1 The Landlord insures the building. The Tenant is responsible for insuring their own belongings.')],
+      [H('9. Pets and smoking'), P('9.1 Small pets are allowed with written consent. No smoking inside the flat.')],
+      [H('10. Access'), P('10.1 The Landlord may inspect the premises twice a year with 48 hours notice.')],
+      [H('11. Ending the tenancy'), P('11.1 Either party may end the tenancy with two months written notice after the first six months.'), P('11.2 On leaving, the Tenant returns the keys and the Landlord refunds the deposit as set out in clause 3.')],
+      [H('12. Disputes'), P('12.1 The parties will first try to settle any dispute by discussion, then by mediation in Lagos.')],
+      [H('Schedule A: inventory'), P('Fridge, cooker, washing machine, two air conditioners, bed frame, wardrobe, dining table and four chairs.')],
+      [H('Signatures'), P('Signed by the Landlord: Adaeze Okafor, 14 Sep 2026.'), P('Signed by the Tenant: Chris, 14 Sep 2026.')]
+    ];
+  }
+  renderVals() {
+    const s = this.state;
+    const D = this.doc();
+    const q = (s.search ? s.query : '').trim().toLowerCase();
+    const matches = [];
+    D.forEach((pg, pi) => pg.forEach((b, bi) => {
+      if (!q) return;
+      const low = b.s.toLowerCase();
+      let at = low.indexOf(q);
+      while (at >= 0) { matches.push({ p: pi + 1, b: bi, at }); at = low.indexOf(q, at + q.length); }
+    }));
+    const mi = matches.length ? Math.min(s.match, matches.length - 1) : -1;
+    const cur = mi >= 0 ? matches[mi] : null;
+    const blocks = D[s.page - 1].map((b, bi) => {
+      const segs = [];
+      const low = b.s.toLowerCase();
+      let i = 0;
+      if (q) {
+        let at = low.indexOf(q);
+        while (at >= 0) {
+          if (at > i) segs.push({ s: b.s.slice(i, at), bg: 'transparent', fg: 'inherit', sh: 'none' });
+          const isCur = cur && cur.p === s.page && cur.b === bi && cur.at === at;
+          segs.push({ s: b.s.slice(at, at + q.length), bg: isCur ? '#8E8CFF' : 'rgba(142,140,255,0.28)', fg: isCur ? '#0A0A0C' : 'inherit', sh: isCur ? '0 0 0 1.5px #5B55F0' : 'none' });
+          i = at + q.length;
+          at = low.indexOf(q, i);
+        }
+      }
+      if (i < b.s.length) segs.push({ s: b.s.slice(i), bg: 'transparent', fg: 'inherit', sh: 'none' });
+      const t = b.k === 't';
+      const h = b.k === 'h';
+      return { segs, fs: t ? 18 : h ? 12 : 9.5, fw: t || h ? 700 : 400, lh: t ? 24 : h ? 16 : 14.5, mb: t ? 14 : h ? 6 : 8, ta: 'left' };
+    });
+    const hitPages = {};
+    matches.forEach((m) => { hitPages[m.p] = true; });
+    const thumbs = D.map((_, i) => {
+      const n = i + 1;
+      const on = n === s.page;
+      return { n, label: 'Page ' + n, current: on ? 'page' : 'false', o: on ? 1 : 0.55, outline: on ? '2px solid #F5F5F7' : 'none', c: on ? '#F5F5F7' : '#7E7E89', hit: hitPages[n] ? 1 : 0, go: () => this.setState({ page: n }) };
+    });
+    const jump = (d) => {
+      if (!matches.length) return;
+      const k = (mi + d + matches.length) % matches.length;
+      this.setState({ match: k, page: matches[k].p });
+    };
+    const shift = Math.max(0, Math.min(194, (s.page - 4) * 44));
+    return {
+      blocks,
+      thumbs,
+      page: s.page,
+      pageAria: 'Page ' + s.page + ' of 12',
+      query: s.query,
+      countText: q ? (matches.length ? (mi + 1) + ' of ' + matches.length : 'No matches') : '',
+      countColor: q && !matches.length ? '#FF6B6B' : '#A1A1AA',
+      fieldBorder: s.search ? '#8E8CFF' : '#26262C',
+      searchOpacity: s.search ? 1 : 0,
+      searchPe: s.search ? 'auto' : 'none',
+      searchShift: s.search ? 0 : -8,
+      searchPressed: s.search ? 'true' : 'false',
+      searchAria: s.search ? 'Close search' : 'Search in document',
+      searchBtnBg: s.search ? '#F5F5F7' : '#17171B',
+      searchBtnFg: s.search ? '#0A0A0C' : '#F5F5F7',
+      pageTop: s.search ? 132 : 100,
+      pillTop: s.search ? 644 : 612,
+      stripShift: -shift,
+      onQuery: (e) => { const v = e && e.target ? e.target.value : ''; this.setState({ query: v, match: 0 }); },
+      prevMatch: () => jump(-1),
+      nextMatch: () => jump(1),
+      toggleSearch: () => this.setState({ search: !s.search })
+    };
+  }
+}
+</script>
+</body>
+</html>

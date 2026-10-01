@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Restricted folder, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#0A0A0C;color:#F5F5F7}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#8E8CFF}a:hover{color:#B7B6FF}
+@keyframes arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0A0C; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #F5F5F7">
+<div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; padding-bottom: 120px; box-sizing: border-box">
+
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 12px 0 8px; height: 48px">
+<a href="Browser.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="display: flex; gap: 6px">
+<button aria-label="More" style="width: 40px; height: 40px; border-radius: 20px; background: #17171B; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h.01 M12 12h.01 M19 12h.01"></path></svg>
+</button>
+</div>
+</div>
+
+<div style="padding: 10px 20px 0">
+<nav aria-label="Path" style="font-size: 13px; color: #7E7E89; display: flex; gap: 6px">
+<a href="Main.dc.html" style="color: #7E7E89; text-decoration: none">Internal</a><span>/</span><a href="Browser.dc.html" style="color: #7E7E89; text-decoration: none">Android</a><span>/</span><span style="color: #A1A1AA">data</span>
+</nav>
+<h1 style="margin: 4px 0 0; font-size: 34px; font-weight: 600; letter-spacing: -1.2px">data</h1>
+<div style="margin-top: 8px; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 13px; background: #231D0C; color: #FBBF24; font-size: 12px; font-weight: 600">
+<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11h14v9H5z M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+Restricted by Android
+</div>
+<p style="margin: 14px 0 0; font-size: 15px; line-height: 22px; color: #A1A1AA">Android keeps each app's data folder private, even with All files access. There are two ways to open it.</p>
+</div>
+
+<section aria-label="Ways to get access" style="margin: 18px 20px 0; border-radius: 24px; background: #111114; border: 1px solid {{card.border}}; overflow: hidden; transition: border-color 220ms cubic-bezier(.2,.8,.2,1)">
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 12px; border-bottom: 1px solid #1B1B20">
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="width: 42px; height: 42px; border-radius: 12px; background: {{card.tile}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background 220ms cubic-bezier(.2,.8,.2,1)">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{card.glyph}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4z M8 10l3 2-3 2 M13 15h3"></path></svg>
+</span>
+<span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+<span style="display: flex; align-items: center; gap: 8px"><span style="font-size: 16px; font-weight: 600">Use Shizuku</span><span style="font-size: 11px; font-weight: 600; color: #8E8CFF; background: #1D1D33; border-radius: 8px; padding: 2px 8px">Recommended</span></span>
+<span style="font-size: 12px; color: #7E7E89">Full read and write · data and obb</span>
+</span>
+</div>
+<sc-if value="{{setup.closed}}" hint-placeholder-val="{{ true }}">
+<p style="margin: 0; font-size: 13px; line-height: 19px; color: #A1A1AA">A free helper app that lets Pandora use Android's own shell. Start it once with wireless debugging; it stays on until you restart the phone.</p>
+</sc-if>
+<sc-if value="{{setup.open}}" hint-placeholder-val="{{ false }}">
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{steps}}" as="st" hint-placeholder-count="3">
+<li>
+<button aria-pressed="{{st.pressed}}" onClick="{{st.toggle}}" style="width: 100%; min-height: 44px; display: flex; align-items: center; gap: 12px; text-align: left; padding: 6px 8px; margin-left: -8px; border-radius: 14px; background: {{st.bg}}; transition: background 220ms cubic-bezier(.2,.8,.2,1)">
+<span style="width: 24px; height: 24px; border-radius: 12px; border: 2px solid {{st.ring}}; background: {{st.fill}}; box-sizing: border-box; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 260ms cubic-bezier(0.34, 1.56, 0.64, 1)">
+<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="{{st.check}}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg>
+</span>
+<span style="display: flex; flex-direction: column; gap: 1px">
+<span style="font-size: 14px; font-weight: 500; color: {{st.color}}">{{st.title}}</span>
+<span style="font-size: 12px; color: #7E7E89">{{st.sub}}</span>
+</span>
+</button>
+</li>
+</sc-for>
+</ol>
+</sc-if>
+<div style="display: flex; align-items: center; justify-content: space-between">
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: {{status.color}}; display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 3px; background: {{status.color}}"></span>{{status.text}}</span>
+<sc-if value="{{setup.ready}}" hint-placeholder-val="{{ false }}">
+<a href="Browser.dc.html" style="height: 44px; padding: 0 20px; border-radius: 22px; background: #F5F5F7; color: #0A0A0C; font-size: 14px; font-weight: 600; text-decoration: none; display: flex; align-items: center">Open data</a>
+</sc-if>
+<sc-if value="{{setup.notReady}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{toggleSetup}}" style="height: 44px; padding: 0 20px; border-radius: 22px; background: {{setup.btnBg}}; color: {{setup.btnColor}}; font-size: 14px; font-weight: 600; transition: all 220ms cubic-bezier(.2,.8,.2,1)">{{setup.btn}}</button>
+</sc-if>
+</div>
+</div>
+
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="width: 42px; height: 42px; border-radius: 12px; background: #1F1F24; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M9 13l2 2 4-4"></path></svg>
+</span>
+<span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 16px; font-weight: 600">Grant with folder picker</span>
+<span style="font-size: 12px; color: #7E7E89">One app folder at a time</span>
+</span>
+<sc-if value="{{setup.open}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{tryPicker}}" style="height: 40px; padding: 0 14px; border-radius: 20px; background: #1F1F24; font-size: 13px; font-weight: 600">Try</button>
+</sc-if>
+</div>
+<sc-if value="{{picker.show}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 14px; background: #231D0C; font-size: 13px; line-height: 18px; color: #FBBF24; animation: arrive 260ms cubic-bezier(.2,.8,.2,1) both">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 1px"><path d="M12 4l9 16H3z M12 10v4 M12 17h.01"></path></svg>
+<span style="flex-grow: 1">Android 15 blocked this folder in the picker. Shizuku is the way in on this phone.</span>
+<button onClick="{{dismissPicker}}" aria-label="Dismiss" style="width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12 M18 6L6 18"></path></svg>
+</button>
+</div>
+</sc-if>
+<sc-if value="{{setup.closed}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-size: 13px; line-height: 19px; color: #A1A1AA">Uses the system picker. Works on some phones only; Android 13 and later usually block it.</p>
+<div style="display: flex; justify-content: flex-end">
+<button onClick="{{tryPicker}}" style="height: 44px; padding: 0 20px; border-radius: 22px; background: #1F1F24; color: #F5F5F7; font-size: 14px; font-weight: 600">Try folder picker</button>
+</div>
+</div>
+</sc-if>
+</div>
+</section>
+
+<div style="margin: 16px 20px 0; display: flex; align-items: center; gap: 10px; font-size: 13px; color: #A1A1AA">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7E7E89" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 11v5 M12 8h.01"></path></svg>
+<span>Only want to clear app caches? <a href="AppManager.dc.html" style="text-decoration: none; font-weight: 500">Open App manager</a></span>
+</div>
+
+</div>
+
+<nav aria-label="Main" style="position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); height: 64px; padding: 0 8px; border-radius: 32px; background: rgba(23,23,27,0.84); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.07); box-shadow: 0 16px 40px rgba(0,0,0,0.55); display: flex; align-items: center; gap: 4px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+<a href="{{t.href}}" aria-label="{{t.label}}" style="height: 48px; min-width: 48px; padding: 0 {{t.pad}}px; border-radius: 24px; background: {{t.bg}}; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; color: {{t.color}}; font-size: 14px; font-weight: 600; box-sizing: border-box">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{t.color}}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{t.icon}}"></path></svg>
+<sc-if value="{{t.active}}" hint-placeholder-val="{{ false }}"><span>{{t.label}}</span></sc-if>
+</a>
+</sc-for>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { open: false, done: [false, false, false], picker: false };
+  }
+  renderVals() {
+    const st = this.state;
+    const all = st.done.every(Boolean);
+    const count = st.done.filter(Boolean).length;
+    const STEPS = [
+      ['Install Shizuku', 'Free on Google Play'],
+      ['Start it with wireless debugging', 'Shizuku walks you through pairing'],
+      ['Allow Pandora in Shizuku', 'One tap on the prompt']
+    ];
+    return {
+      card: { border: st.open ? '#3A3A6E' : '#26262C', tile: all ? '#10241A' : '#1D1D33', glyph: all ? '#4ADE80' : '#8E8CFF' },
+      setup: {
+        open: st.open, closed: !st.open, ready: all, notReady: !all,
+        btn: st.open ? 'Hide steps' : 'Set up Shizuku',
+        btnBg: st.open ? '#1F1F24' : '#F5F5F7', btnColor: st.open ? '#F5F5F7' : '#0A0A0C'
+      },
+      status: all ? { text: 'Running', color: '#4ADE80' } : count ? { text: 'Setup: ' + count + ' of 3 done', color: '#8E8CFF' } : { text: 'Not installed', color: '#7E7E89' },
+      steps: STEPS.map((x, i) => {
+        const on = st.done[i];
+        return { title: x[0], sub: x[1], pressed: on ? 'true' : 'false', bg: on ? '#15152A' : 'transparent', ring: on ? '#8E8CFF' : '#3A3A42', fill: on ? '#8E8CFF' : 'transparent', check: on ? '#0A0A0C' : 'transparent', color: on ? '#A1A1AA' : '#F5F5F7',
+          toggle: () => this.setState({ done: st.done.map((d, j) => (j === i ? !d : d)) }) };
+      }),
+      toggleSetup: () => this.setState({ open: !st.open, picker: false }),
+      picker: { show: st.picker },
+      tryPicker: () => this.setState({ picker: true }),
+      dismissPicker: () => this.setState({ picker: false }),
+      tabs: [
+        { label: 'Home', icon: 'M4 11l8-7 8 7v9H4z', href: 'Main.dc.html', active: false, pad: 0, bg: 'transparent', color: '#A1A1AA' },
+        { label: 'Files', icon: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', href: 'Browser.dc.html', active: true, pad: 18, bg: '#F5F5F7', color: '#0A0A0C' },
+        { label: 'Clean', icon: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z', href: 'Clean.dc.html', active: false, pad: 0, bg: 'transparent', color: '#A1A1AA' },
+        { label: 'Tools', icon: 'M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z', href: 'Tools.dc.html', active: false, pad: 0, bg: 'transparent', color: '#A1A1AA' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

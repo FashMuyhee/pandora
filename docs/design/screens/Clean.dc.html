@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clean, light</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#F7F7F8;color:#0A0A0C}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#5B55F0}a:hover{color:#3F38D6}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F7F7F8; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #0A0A0C">
+<div style="padding: 24px 20px 120px; display: flex; flex-direction: column; gap: 18px">
+
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 13px; color: {{labelColor}}; transition: all 220ms cubic-bezier(.2,.8,.2,1)">{{label}}</span>
+<div style="display: flex; align-items: baseline; gap: 8px">
+<span style="font-size: 56px; font-weight: 600; letter-spacing: -2.4px; line-height: 58px; font-variant-numeric: tabular-nums">{{total}}</span>
+<span style="font-size: 20px; font-weight: 500; color: #52525B">{{unit}}</span>
+</div>
+<div style="display: flex; gap: 3px; height: 6px; margin-top: 8px">
+<sc-for list="{{bar}}" as="b" hint-placeholder-count="5">
+<div style="flex-grow: {{b.grow}}; flex-basis: 0; background: {{b.color}}; border-radius: 3px; transition: all 220ms cubic-bezier(.2,.8,.2,1)"></div>
+</sc-for>
+</div>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #E4E4E8; border-radius: 24px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<button aria-pressed="{{dup.pressed}}" aria-label="{{dup.aria}}" onClick="{{dup.toggle}}" style="display: flex; justify-content: space-between; align-items: baseline; opacity: {{dup.o}}; text-align: left; transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<span style="font-size: 16px; font-weight: 600">Duplicates</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 13px; color: #52525B; text-decoration: {{dup.strike}}">1.3 GB</span>
+</button>
+<div style="opacity: {{dup.o}}; transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<div style="display: flex; gap: 8px">
+<div style="position: relative; flex-grow: 1">
+<img src="/_blob/8e03ba8a1a7cce0074fcd4d57164457c" alt="" style="width: 100%; height: 92px; object-fit: cover; border-radius: 14px; display: block">
+<span style="position: absolute; left: 6px; top: 6px; font-size: 11px; font-weight: 600; background: #FFFFFF; border-radius: 8px; padding: 2px 7px">Keep</span>
+</div>
+<div style="position: relative; flex-grow: 1">
+<img src="/_blob/7206665a90c052ee3f3bc016c3e39f66" alt="" style="width: 100%; height: 92px; object-fit: cover; border-radius: 14px; display: block; opacity: 0.55">
+<span style="position: absolute; right: 6px; top: 6px; width: 22px; height: 22px; border-radius: 11px; background: #5B55F0; display: flex; align-items: center; justify-content: center">
+<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg>
+</span>
+</div>
+<div style="position: relative; flex-grow: 1">
+<img src="/_blob/8e03ba8a1a7cce0074fcd4d57164457c" alt="" style="width: 100%; height: 92px; object-fit: cover; border-radius: 14px; display: block; opacity: 0.55">
+<span style="position: absolute; right: 6px; top: 6px; width: 22px; height: 22px; border-radius: 11px; background: #5B55F0; display: flex; align-items: center; justify-content: center">
+<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg>
+</span>
+</div>
+</div>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-size: 13px; color: #52525B">214 copies in 96 groups</span>
+<a href="Duplicates.dc.html" style="height: 40px; padding: 0 18px; border-radius: 20px; background: #0A0A0C; color: #FFFFFF; font-size: 14px; font-weight: 600; text-decoration: none; display: flex; align-items: center">Review</a>
+</div>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #E4E4E8; border-radius: 24px; overflow: hidden">
+<sc-for list="{{cards}}" as="c" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; height: 68px; border-bottom: {{c.sep}}">
+<button aria-pressed="{{c.pressed}}" aria-label="{{c.aria}}" onClick="{{c.toggle}}" style="flex-grow: 1; min-width: 0; height: 68px; display: flex; align-items: center; gap: 14px; padding: 0 0 0 16px; text-align: left; opacity: {{c.o}}; transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<span style="width: 40px; height: 40px; border-radius: 12px; background: #F1F1F3; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A0A0C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{c.icon}}"></path></svg>
+</span>
+<span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 15px; font-weight: 600">{{c.title}}</span>
+<span style="font-size: 12px; color: #6B6B75">{{c.sub}}</span>
+</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 13px; color: #52525B; text-decoration: {{c.strike}}">{{c.size}}</span>
+</button>
+<a href="{{c.href}}" aria-label="{{c.review}}" style="width: 44px; height: 68px; display: flex; align-items: center; justify-content: center; margin-left: -2px">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"></path></svg>
+</a>
+</div>
+</sc-for>
+</div>
+
+<button onClick="{{clean}}" aria-live="polite" style="height: 54px; border-radius: 27px; background: {{cta.bg}}; color: {{cta.color}}; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<sc-if value="{{cta.done}}" hint-placeholder-val="{{ false }}">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg>
+</sc-if>
+{{cta.label}}
+</button>
+</div>
+
+<nav aria-label="Main" style="position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); height: 64px; padding: 0 8px; border-radius: 32px; background: rgba(255,255,255,0.86); backdrop-filter: blur(24px); border: 1px solid #E4E4E8; box-shadow: 0 16px 40px rgba(10,10,12,0.12); display: flex; align-items: center; gap: 4px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+<a href="{{t.href}}" aria-label="{{t.label}}" style="height: 48px; min-width: 48px; padding: 0 {{t.pad}}px; border-radius: 24px; background: {{t.bg}}; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; color: {{t.color}}; font-size: 14px; font-weight: 600; box-sizing: border-box; transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{t.color}}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{t.icon}}"></path></svg>
+<sc-if value="{{t.active}}" hint-placeholder-val="{{ false }}"><span>{{t.label}}</span></sc-if>
+</a>
+</sc-for>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { off: [], done: false, freed: 0 };
+  }
+  renderVals() {
+    const I = {
+      home: 'M4 11l8-7 8 7v9H4z',
+      folder: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+      clean: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z',
+      tools: 'M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z'
+    };
+    const tab = (label, icon, href, active) => ({ label, icon, href, active, pad: active ? 18 : 0, bg: active ? '#0A0A0C' : 'transparent', color: active ? '#FFFFFF' : '#52525B' });
+    const st = this.state;
+    const sep = '1px solid #EFEFF2';
+    const MB = { dup: 1300, large: 1900, old: 860, apk: 412, shots: 338 };
+    const isOn = (k) => st.off.indexOf(k) < 0;
+    const flip = (k) => () => this.setState({ done: false, off: isOn(k) ? st.off.concat([k]) : st.off.filter((x) => x !== k) });
+    const sel = Object.keys(MB).filter(isOn).reduce((s, k) => s + MB[k], 0);
+    const gb = (mb) => mb >= 1000 ? (mb / 1000).toFixed(1) + ' GB' : mb + ' MB';
+    const shown = st.done ? st.freed : sel;
+    const card = (k, title, sub, size, icon, href, last) => {
+      const on = isOn(k);
+      return { title, sub, size, icon, href, sep: last ? 'none' : sep, pressed: on ? 'true' : 'false', o: on ? 1 : 0.42, strike: on ? 'none' : 'line-through',
+        aria: (on ? 'Included: ' : 'Excluded: ') + title + ', ' + size, review: 'Review ' + title.toLowerCase(), toggle: flip(k) };
+    };
+    const dupOn = isOn('dup');
+    const bar = st.done
+      ? [{ grow: 0, color: '#5B55F0' }, { grow: 0, color: '#8E8CFF' }, { grow: 0, color: '#B7B6FF' }, { grow: 0, color: '#D9D8FF' }, { grow: 100, color: '#E4E4E8' }]
+      : [
+        { grow: isOn('dup') ? 13 : 0, color: '#5B55F0' },
+        { grow: isOn('large') ? 19 : 0, color: '#8E8CFF' },
+        { grow: isOn('old') ? 9 : 0, color: '#B7B6FF' },
+        { grow: (isOn('apk') ? 4 : 0) + (isOn('shots') ? 3 : 0), color: '#D9D8FF' },
+        { grow: 52 + (isOn('dup') ? 0 : 13) + (isOn('large') ? 0 : 19) + (isOn('old') ? 0 : 9) + (isOn('apk') ? 0 : 4) + (isOn('shots') ? 0 : 3), color: '#E4E4E8' }
+      ];
+    return {
+      label: st.done ? 'Freed just now' : 'Ready to free',
+      labelColor: st.done ? '#15803D' : '#6B6B75',
+      total: shown >= 1000 ? (shown / 1000).toFixed(1) : String(shown),
+      unit: shown >= 1000 ? 'GB' : 'MB',
+      bar,
+      dup: { pressed: dupOn ? 'true' : 'false', o: dupOn ? 1 : 0.42, strike: dupOn ? 'none' : 'line-through', aria: (dupOn ? 'Included: ' : 'Excluded: ') + 'Duplicates, 1.3 GB', toggle: flip('dup') },
+      cards: [
+        card('large', 'Large files', '18 files over 100 MB', '1.9 GB', 'M4 20h16 M6 16V9 M12 16V4 M18 16v-5', 'LargeFiles.dc.html'),
+        card('old', 'Old downloads', 'Untouched for 90 days', '860 MB', 'M12 4v11 M7 10l5 5 5-5 M5 20h14', 'Browser.dc.html'),
+        card('apk', 'Installed APKs', '9 apps already installed', '412 MB', 'M5 10h14v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z M7 10a5 5 0 0 1 10 0', 'AppManager.dc.html'),
+        card('shots', 'Screenshots', 'Older than 30 days', '338 MB', 'M4 5h16v14H4z M4 16l5-5 4 4 3-3 4 4', 'Selection.dc.html', true)
+      ],
+      cta: st.done
+        ? { label: 'Done · ' + gb(st.freed) + ' in Trash', bg: '#E8F8EE', color: '#15803D', done: true }
+        : sel > 0
+          ? { label: 'Clean ' + gb(sel), bg: '#0A0A0C', color: '#FFFFFF', done: false }
+          : { label: 'Pick something to clean', bg: '#E9E9EC', color: '#6B6B75', done: false },
+      clean: () => {
+        if (st.done) this.setState({ done: false, off: [], freed: 0 });
+        else if (sel > 0) this.setState({ done: true, freed: sel });
+      },
+      tabs: [tab('Home', I.home, 'Main.dc.html', false), tab('Files', I.folder, 'Browser.dc.html', false), tab('Clean', I.clean, 'Clean.dc.html', true), tab('Tools', I.tools, 'Tools.dc.html', false)]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Code viewer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#0A0A0C;color:#F5F5F7}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#8E8CFF}a:hover{color:#B7B6FF}
+@keyframes caretBlink{0%,49%{opacity:1}50%,100%{opacity:0}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0A0C; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #F5F5F7">
+
+<div style="display: flex; align-items: center; gap: 6px; padding: 16px 12px 0 8px; height: 48px">
+<a href="Browser.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column">
+<span style="font-size: 15px; font-weight: 600">BootReceiver.kt</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: {{subColor}}; transition: color 220ms cubic-bezier(.2,.8,.2,1)">{{sub}}</span>
+</div>
+<button aria-label="Find in file" aria-pressed="{{findPressed}}" onClick="{{toggleFind}}" style="width: 40px; height: 40px; border-radius: 20px; background: {{findBg}}; transition: background 220ms cubic-bezier(.2,.8,.2,1); display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{findFg}}" stroke-width="1.9" stroke-linecap="round"><path d="M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14z M20 20l-4-4"></path></svg>
+</button>
+<a href="Actions.dc.html" aria-label="Share" style="width: 40px; height: 40px; border-radius: 20px; background: #17171B; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12 M7 8l5-5 5 5 M5 14v6h14v-6"></path></svg>
+</a>
+<a href="Actions.dc.html" aria-label="More" style="width: 40px; height: 40px; border-radius: 20px; background: #17171B; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h.01 M12 12h.01 M19 12h.01"></path></svg>
+</a>
+</div>
+
+<div style="display: flex; gap: 8px; padding: 14px 20px 12px; align-items: center">
+<button aria-pressed="{{wrapPressed}}" onClick="{{toggleWrap}}" style="height: 34px; padding: 0 14px; border-radius: 17px; background: {{wrapBg}}; border: 1px solid {{wrapBorder}}; box-sizing: border-box; color: {{wrapFg}}; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{wrapFg}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16 M4 12h13a3 3 0 0 1 0 6h-4 M15 16l-2 2 2 2 M4 18h5"></path></svg>
+Wrap
+</button>
+<button style="height: 34px; padding: 0 14px; border-radius: 17px; border: 1px solid #26262C; font-size: 13px; color: #A1A1AA">Kotlin</button>
+<button style="height: 34px; padding: 0 14px; border-radius: 17px; border: 1px solid #26262C; font-size: 13px; color: #A1A1AA; display: flex; align-items: center; gap: 6px">UTF-8
+<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+<span style="margin-left: auto; font-family: 'Geist Mono', monospace; font-size: 11px; color: #7E7E89">LF</span>
+</div>
+
+<div style="margin: 0 12px; border-top: 1px solid #16161A; padding-top: 10px; font-family: 'Geist Mono', monospace; font-size: 11px; line-height: 17px; overflow: hidden">
+<sc-for list="{{lines}}" as="ln" hint-placeholder-count="28">
+<div style="display: flex; gap: 10px; background: {{ln.bg}}; border-radius: 6px; transition: background 220ms cubic-bezier(.2,.8,.2,1)">
+<button aria-label="{{ln.label}}" onClick="{{ln.select}}" style="width: 24px; flex-shrink: 0; align-self: flex-start; text-align: right; color: {{ln.nc}}; font-family: 'Geist Mono', monospace; font-size: 11px; line-height: 17px; font-variant-numeric: tabular-nums; user-select: none">{{ln.n}}</button>
+<span style="flex-grow: 1; min-width: 0; white-space: {{ws}}; overflow-wrap: anywhere; overflow: hidden; padding-left: 4ch; text-indent: -4ch"><sc-for list="{{ln.toks}}" as="t" hint-placeholder-count="6"><span style="color: {{t.c}}; font-style: {{t.fs}}; background: {{t.bg}}; border-radius: 2px">{{t.s}}</span></sc-for><span aria-hidden="true" style="display: {{ln.caret}}; width: 2px; height: 14px; margin-left: 1px; vertical-align: -2px; background: #8E8CFF; animation: caretBlink 1s steps(1) infinite"></span></span>
+</div>
+</sc-for>
+</div>
+
+<div style="position: absolute; left: 20px; bottom: 24px; height: 56px; padding: 0 18px; border-radius: 28px; background: rgba(23,23,27,0.84); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.07); box-shadow: 0 16px 40px rgba(0,0,0,0.55); display: flex; align-items: center; gap: 8px; font-family: 'Geist Mono', monospace; font-size: 12px; color: #A1A1AA">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="{{statusIc}}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{statusIcon}}"></path></svg>
+{{status}}
+</div>
+<button onClick="{{toggleEdit}}" style="position: absolute; right: 20px; bottom: 24px; height: 56px; padding: 0 24px; border-radius: 28px; background: #F5F5F7; transition: all 220ms cubic-bezier(.2,.8,.2,1); color: #0A0A0C; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; box-shadow: 0 16px 40px rgba(0,0,0,0.55)">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0A0A0C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{editIcon}}"></path></svg>
+{{editLabel}}
+</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { wrap: true, line: 11, edit: false, find: false };
+  }
+  renderVals() {
+    const src = [
+      'package app.pandora.index',
+      '',
+      'import android.content.BroadcastReceiver',
+      'import android.content.Context',
+      'import android.content.Intent',
+      'import androidx.work.*',
+      'import java.util.concurrent.TimeUnit',
+      '',
+      '/** Re-queues the media indexer after a reboot. */',
+      'class BootReceiver : BroadcastReceiver() {',
+      '',
+      '    override fun onReceive(context: Context, intent: Intent) {',
+      '        if (intent.action != Intent.ACTION_BOOT_COMPLETED) return',
+      '',
+      '        val constraints = Constraints.Builder()',
+      '            .setRequiresBatteryNotLow(true)',
+      '            .setRequiresStorageNotLow(true)',
+      '            .build()',
+      '',
+      '        val request = PeriodicWorkRequestBuilder<IndexWorker>(6, TimeUnit.HOURS)',
+      '            .setConstraints(constraints)',
+      '            .addTag("pandora-index") // Settings > Storage > Indexing',
+      '            .build()',
+      '',
+      '        WorkManager.getInstance(context)',
+      '            .enqueueUniquePeriodicWork("index", ExistingPeriodicWorkPolicy.KEEP, request)',
+      '    }',
+      '}'
+    ];
+    const KW = ['package', 'import', 'class', 'override', 'fun', 'if', 'return', 'val', 'var', 'true', 'false', 'null', 'object'];
+    const C = { kw: '#D5A6F0', str: '#6FD39B', num: '#FFAE70', com: '#7E7E89', type: '#8AB8FF', fn: '#6FE0CF', plain: '#E4E4E8', punct: '#A1A1AA' };
+    const re = /(\/\/.*$|\/\*\*.*\*\/|"[^"]*"|\b\d+\b|\b[A-Za-z_]\w*\b|\s+|.)/g;
+    const lines = src.map((line, i) => {
+      const toks = [];
+      const isImport = /^(package|import)\b/.test(line);
+      let m;
+      re.lastIndex = 0;
+      while ((m = re.exec(line)) !== null) {
+        const s = m[0];
+        let c = C.plain; let fs = 'normal';
+        if (s.indexOf('//') === 0 || s.indexOf('/**') === 0) { c = C.com; fs = 'italic'; }
+        else if (s[0] === '"') c = C.str;
+        else if (/^\d/.test(s)) c = C.num;
+        else if (KW.indexOf(s) >= 0) c = C.kw;
+        else if (isImport && /^\w/.test(s)) c = C.plain;
+        else if (/^[A-Z]/.test(s)) c = /^[A-Z_]+$/.test(s) ? C.num : C.type;
+        else if (/^[a-z_]\w*$/.test(s) && line[re.lastIndex] === '(') c = C.fn;
+        else if (/^[^\w\s]$/.test(s)) c = C.punct;
+        toks.push({ s, c, fs });
+      }
+      if (toks.length === 0) toks.push({ s: ' ', c: C.plain, fs: 'normal' });
+      const st = this.state;
+      const cur = i === st.line;
+      toks.forEach((t) => { t.bg = st.find && t.s === 'WorkManager' || st.find && /Work/.test(t.s) && t.c === C.type ? 'rgba(142,140,255,0.3)' : 'transparent'; });
+      return { n: i + 1, toks, bg: cur ? '#1D1D33' : 'transparent', nc: cur ? '#F5F5F7' : '#56565F', caret: cur && st.edit ? 'inline-block' : 'none', label: 'Go to line ' + (i + 1), select: () => this.setState({ line: i }) };
+    });
+    const st = this.state;
+    const wrap = st.wrap;
+    const hits = lines.reduce((a, l) => a + l.toks.filter((t) => t.bg !== 'transparent').length, 0);
+    return {
+      sub: st.edit ? 'Editing · unsaved' : st.find ? 'Find: Work · ' + hits + ' matches' : '28 lines · 1.1 KB',
+      subColor: st.edit ? '#FBBF24' : '#A1A1AA',
+      findPressed: st.find ? 'true' : 'false',
+      findBg: st.find ? '#F5F5F7' : '#17171B',
+      findFg: st.find ? '#0A0A0C' : '#F5F5F7',
+      toggleFind: () => this.setState({ find: !st.find }),
+      status: (st.edit ? 'Editing' : 'Read-only') + ' · Ln ' + (st.line + 1),
+      statusIc: st.edit ? '#8E8CFF' : '#A1A1AA',
+      statusIcon: st.edit ? 'M4 20h4L19 9l-4-4L4 16z M13 7l4 4' : 'M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4',
+      editLabel: st.edit ? 'Save' : 'Edit',
+      editIcon: st.edit ? 'M5 12l5 5L20 7' : 'M4 20h4L19 9l-4-4L4 16z M13 7l4 4',
+      toggleEdit: () => this.setState({ edit: !st.edit }),
+      lines,
+      ws: wrap ? 'pre-wrap' : 'pre',
+      wrapPressed: wrap ? 'true' : 'false',
+      wrapBg: wrap ? '#F5F5F7' : 'transparent',
+      wrapBorder: wrap ? '#F5F5F7' : '#26262C',
+      wrapFg: wrap ? '#0A0A0C' : '#A1A1AA',
+      toggleWrap: () => this.setState({ wrap: !wrap })
+    };
+  }
+}
+</script>
+</body>
+</html>

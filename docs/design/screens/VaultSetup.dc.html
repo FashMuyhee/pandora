@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vault setup, AMOLED</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#000000;color:#F5F5F7}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#8E8CFF}a:hover{color:#B7B6FF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #000000; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #F5F5F7">
+
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 0 8px; height: 48px">
+<a href="Tools.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<span style="display: flex; gap: 4px" aria-label="Step 1 of 2">
+<span style="width: 22px; height: 4px; border-radius: 2px; background: #F5F5F7"></span>
+<span style="width: 22px; height: 4px; border-radius: 2px; background: #19191D"></span>
+</span>
+</div>
+
+<div style="padding: 12px 20px 0">
+<h1 style="margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -1px; line-height: 32px">Create your vault</h1>
+<p aria-live="polite" style="margin: 6px 0 0; min-height: 44px; font-size: 15px; line-height: 22px; color: {{hintColor}}">{{hint}}</p>
+</div>
+
+<div aria-label="{{dotsLabel}}" style="display: flex; justify-content: center; gap: 16px; padding: 22px 0 20px">
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="6">
+<span style="width: 14px; height: 14px; border-radius: 7px; box-sizing: border-box; border: 1.5px solid {{d.line}}; background: {{d.fill}}; transform: scale({{d.scale}}); transition: all 220ms cubic-bezier(.2,.8,.2,1)"></span>
+</sc-for>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0 40px">
+<sc-for list="{{keys}}" as="k" hint-placeholder-count="12">
+<button aria-label="{{k.aria}}" onClick="{{k.press}}" style="height: 54px; border-radius: 27px; background: {{k.bg}}; border: 1px solid {{k.line}}; font-size: {{k.fs}}px; font-weight: 500; font-variant-numeric: tabular-nums; display: flex; align-items: center; justify-content: center; visibility: {{k.vis}}; transition: background 220ms cubic-bezier(.2,.8,.2,1)">
+<sc-if value="{{k.isBack}}" hint-placeholder-val="{{ false }}">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11v14H9l-6-7z M12 9l6 6 M18 9l-6 6"></path></svg>
+</sc-if>{{k.label}}</button>
+</sc-for>
+</div>
+
+<div style="margin: 20px 20px 0; border-radius: 24px; background: #0B0B0D; border: 1px solid #1E1E23">
+<button role="switch" aria-checked="{{bioChecked}}" onClick="{{toggleBio}}" style="width: 100%; display: flex; align-items: center; gap: 14px; height: 60px; padding: 0 16px; text-align: left; border-bottom: 1px solid #111114">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8E8CFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11v4 M8.5 9.5a4 4 0 0 1 7 2.5v3 M5.5 12a6.5 6.5 0 0 1 13 0v2 M8.5 13v2a3.5 3.5 0 0 0 5 3.2 M7 4.5A9 9 0 0 1 17 4.5"></path></svg>
+<span style="flex-grow: 1; font-size: 15px; font-weight: 500">Unlock with fingerprint</span>
+<span aria-hidden="true" style="width: 46px; height: 28px; border-radius: 14px; background: {{trackBg}}; position: relative; transition: background 220ms cubic-bezier(.2,.8,.2,1)">
+<span style="position: absolute; top: 3px; left: {{knobX}}px; width: 22px; height: 22px; border-radius: 11px; background: {{knobBg}}; transition: all 220ms cubic-bezier(.2,.8,.2,1)"></span>
+</span>
+</button>
+<ul style="list-style: none; margin: 0; padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{facts}}" as="f" hint-placeholder-count="3">
+<li style="display: flex; gap: 12px; align-items: flex-start; font-size: 13px; line-height: 18px; color: #A1A1AA">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7E7E89" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 1px"><path d="{{f.icon}}"></path></svg>
+<span>{{f.text}}</span>
+</li>
+</sc-for>
+</ul>
+</div>
+
+<a href="{{nextHref}}" aria-disabled="{{notReady}}" style="position: absolute; left: 20px; right: 20px; bottom: 28px; height: 56px; border-radius: 28px; background: {{ctaBg}}; color: {{ctaColor}}; text-decoration: none; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; transition: background 220ms cubic-bezier(.2,.8,.2,1)">{{ctaLabel}}</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { code: '4829', bio: true };
+  }
+  renderVals() {
+    const code = this.state.code, bio = this.state.bio;
+    const full = code.length === 6;
+    const dots = [0, 1, 2, 3, 4, 5].map((i) => {
+      const on = i < code.length;
+      return { fill: on ? '#F5F5F7' : 'transparent', line: on ? '#F5F5F7' : '#3A3A42', scale: on ? 1.1 : 1 };
+    });
+    const add = (d) => () => { if (this.state.code.length < 6) this.setState({ code: this.state.code + d }); };
+    const key = (label) => ({ label, aria: label, press: add(label), isBack: false, vis: 'visible', bg: '#0B0B0D', line: '#1E1E23', fs: 24 });
+    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(key);
+    keys.push({ label: '', aria: 'Clear', press: () => this.setState({ code: '' }), isBack: false, vis: code.length ? 'visible' : 'hidden', bg: 'transparent', line: 'transparent', fs: 14 });
+    keys.push(key('0'));
+    keys.push({ label: '', aria: 'Delete digit', press: () => this.setState({ code: this.state.code.slice(0, -1) }), isBack: true, vis: 'visible', bg: 'transparent', line: 'transparent', fs: 24 });
+    keys[9].label = code.length ? 'Clear' : '';
+    return {
+      dots, keys,
+      dotsLabel: code.length + ' of 6 digits entered',
+      hint: full ? 'Passcode set. You can change it later in Settings.' : 'Choose a 6-digit passcode. It unlocks the vault when fingerprint is unavailable.',
+      hintColor: full ? '#4ADE80' : '#A1A1AA',
+      bioChecked: bio ? 'true' : 'false',
+      trackBg: bio ? '#8E8CFF' : '#19191D',
+      knobBg: bio ? '#0A0A0C' : '#7E7E89',
+      knobX: bio ? 21 : 3,
+      toggleBio: () => this.setState({ bio: !bio }),
+      facts: [
+        { icon: 'M6 11h12v10H6z M8 11V8a4 4 0 0 1 8 0v3', text: 'Each file is encrypted with AES-256-GCM. Names too.' },
+        { icon: 'M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z', text: 'The key lives in Android Keystore and never leaves this phone.' },
+        { icon: 'M3 12s4-6 9-6 9 6 9 6-4 6-9 6-9-6-9-6z M3 3l18 18', text: 'Hidden from the gallery and other apps. Screenshots blocked.' }
+      ],
+      nextHref: full ? 'VaultRecovery.dc.html' : '#',
+      notReady: full ? 'false' : 'true',
+      ctaBg: full ? '#F5F5F7' : '#19191D',
+      ctaColor: full ? '#0A0A0C' : '#7E7E89',
+      ctaLabel: full ? 'Continue' : (6 - code.length) + (code.length === 5 ? ' more digit' : ' more digits')
+    };
+  }
+}
+</script>
+</body>
+</html>

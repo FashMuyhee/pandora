@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Audio player</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#0A0A0C;color:#F5F5F7}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#8E8CFF}a:hover{color:#B7B6FF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0A0C; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #F5F5F7">
+<img src="{{t.art}}" alt="" aria-hidden="true" style="position: absolute; left: -60px; top: -60px; width: 510px; height: 560px; object-fit: cover; filter: blur(60px); opacity: 0.28; transition: opacity 220ms cubic-bezier(.2,.8,.2,1)">
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; height: 844px; background: linear-gradient(to bottom, rgba(10,10,12,0.2), #0A0A0C 62%)"></div>
+
+<div style="position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 16px 12px 0 8px">
+<a href="Browser.dc.html" aria-label="Collapse player" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+</a>
+<div style="display: flex; flex-direction: column; align-items: center">
+<span style="font-size: 12px; color: #A1A1AA">Playing from folder</span>
+<span style="font-size: 14px; font-weight: 600">Music / Summer 2026</span>
+</div>
+<a href="Actions.dc.html" aria-label="More" style="width: 40px; height: 40px; border-radius: 20px; background: #17171B; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h.01 M12 12h.01 M19 12h.01"></path></svg>
+</a>
+</div>
+
+<button aria-label="{{playLabel}}" onClick="{{togglePlay}}" style="position: absolute; left: 40px; top: 84px; width: 310px; height: 310px; border-radius: 24px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.6); transform: scale({{artScale}}); transition: transform 320ms cubic-bezier(.2,.8,.2,1)">
+<img src="{{t.art}}" alt="{{t.artAlt}}" style="width: 310px; height: 310px; object-fit: cover; display: block">
+</button>
+
+<div style="position: absolute; left: 20px; right: 20px; top: 418px; display: flex; align-items: center; gap: 12px">
+<div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 22px; font-weight: 600; letter-spacing: -0.5px">{{t.name}}</span>
+<span style="font-size: 15px; color: #A1A1AA">{{t.artist}}</span>
+</div>
+<button aria-label="Favorite" aria-pressed="{{favPressed}}" onClick="{{toggleFav}}" style="width: 44px; height: 44px; border-radius: 22px; background: {{favBg}}; display: flex; align-items: center; justify-content: center; transition: background 220ms cubic-bezier(.2,.8,.2,1)">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="{{favFill}}" stroke="{{favStroke}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>
+</button>
+</div>
+
+<div style="position: absolute; left: 20px; right: 20px; top: 488px; display: flex; flex-direction: column; gap: 8px">
+<div style="height: 44px; display: flex; align-items: center; gap: 2px; position: relative">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="58">
+<button aria-label="{{b.label}}" onClick="{{b.jump}}" style="flex-grow: 1; flex-basis: 0; height: 44px; display: flex; align-items: center">
+<span style="width: 100%; height: {{b.h}}px; border-radius: 2px; background: {{b.c}}; transition: background 220ms cubic-bezier(.2,.8,.2,1)"></span>
+</button>
+</sc-for>
+<span aria-hidden="true" style="position: absolute; left: calc({{pct}}% - 1px); top: -2px; width: 2px; height: 48px; border-radius: 1px; background: #F5F5F7; pointer-events: none; transition: left 220ms cubic-bezier(.2,.8,.2,1)"></span>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; font-family: 'Geist Mono', monospace; font-size: 12px; font-variant-numeric: tabular-nums">
+<span style="color: #F5F5F7">{{cur}}</span>
+<span style="color: #7E7E89; font-size: 11px">{{t.fmt}}</span>
+<span style="color: #A1A1AA">{{left}}</span>
+</div>
+</div>
+
+<div style="position: absolute; left: 20px; right: 20px; top: 578px; display: flex; align-items: center; justify-content: space-between">
+<button aria-label="Shuffle" aria-pressed="{{shufPressed}}" onClick="{{toggleShuffle}}" style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; position: relative">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{shufColor}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h4v4 M4 20L20 4 M20 16v4h-4 M14 14l6 6 M4 4l5 5"></path></svg>
+<span aria-hidden="true" style="position: absolute; bottom: 6px; width: 4px; height: 4px; border-radius: 2px; background: #8E8CFF; opacity: {{shufDot}}; transition: opacity 220ms cubic-bezier(.2,.8,.2,1)"></span>
+</button>
+<button aria-label="Previous track" onClick="{{prev}}" style="width: 52px; height: 52px; display: flex; align-items: center; justify-content: center">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="#F5F5F7" stroke="#F5F5F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5L8 12l10 7z M5 5v14"></path></svg>
+</button>
+<button aria-label="{{playLabel}}" onClick="{{togglePlay}}" style="width: 72px; height: 72px; border-radius: 36px; background: #F5F5F7; display: flex; align-items: center; justify-content: center">
+<sc-if value="{{playing}}" hint-placeholder-val="{{ true }}">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0A0A0C" stroke-width="3" stroke-linecap="round"><path d="M8 5v14 M16 5v14"></path></svg>
+</sc-if>
+<sc-if value="{{paused}}" hint-placeholder-val="{{ false }}">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="#0A0A0C" stroke="#0A0A0C" stroke-width="1.8" stroke-linejoin="round"><path d="M8 5l11 7-11 7z"></path></svg>
+</sc-if>
+</button>
+<button aria-label="Next track" onClick="{{next}}" style="width: 52px; height: 52px; display: flex; align-items: center; justify-content: center">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="#F5F5F7" stroke="#F5F5F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5l10 7-10 7z M19 5v14"></path></svg>
+</button>
+<button aria-label="Repeat folder" aria-pressed="{{repPressed}}" onClick="{{toggleRepeat}}" style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; position: relative">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{repColor}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4 M3 11v-1a4 4 0 0 1 4-4h14 M7 22l-4-4 4-4 M21 13v1a4 4 0 0 1-4 4H3"></path></svg>
+<span aria-hidden="true" style="position: absolute; bottom: 6px; width: 4px; height: 4px; border-radius: 2px; background: #8E8CFF; opacity: {{repDot}}; transition: opacity 220ms cubic-bezier(.2,.8,.2,1)"></span>
+</button>
+</div>
+
+<section aria-label="Up next" style="position: absolute; left: 8px; right: 8px; bottom: 8px; background: rgba(23,23,27,0.84); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.07); border-radius: 32px; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px">
+<div style="align-self: center; width: 36px; height: 4px; border-radius: 2px; background: #3A3A42"></div>
+<div style="display: flex; align-items: baseline; justify-content: space-between; padding: 2px 8px">
+<span style="font-size: 16px; font-weight: 600">Up next</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #7E7E89">{{queueMeta}}</span>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+<sc-for list="{{queue}}" as="q" hint-placeholder-count="2">
+<li>
+<button aria-label="{{q.label}}" onClick="{{q.play}}" style="width: 100%; display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 8px; border-radius: 16px; text-align: left; box-sizing: border-box">
+<img src="{{q.art}}" alt="" style="width: 42px; height: 42px; border-radius: 12px; object-fit: cover; flex-shrink: 0">
+<span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 15px; font-weight: 500">{{q.name}}</span>
+<span style="font-size: 12px; color: #7E7E89">{{q.artist}}</span>
+</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #A1A1AA">{{q.dur}}</span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="#A1A1AA" stroke="#A1A1AA" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M8 5l11 7-11 7z"></path></svg>
+</button>
+</li>
+</sc-for>
+</ul>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { playing: true, track: 0, pos: 84, fav: false, shuffle: false, repeat: true };
+    this._tick = setInterval(() => {
+      const s = this.state;
+      if (!s.playing) return;
+      const d = this.tracks()[s.track].secs;
+      if (s.pos + 1 >= d) this.go(1); else this.setState({ pos: s.pos + 1 });
+    }, 1000);
+  }
+  tracks() {
+    return [
+      { name: 'Golden Hour', artist: 'Lagos Tapes · Summer Reels', secs: 235, art: '/_blob/6b5d0702e05cc9fd33130e76e9c728f1', artAlt: 'Album art: orange dahlia', fmt: 'FLAC · 24-bit · 48 kHz' },
+      { name: 'Harbour Lights', artist: 'Lagos Tapes · Summer Reels', secs: 242, art: '/_blob/33db4c86d681602c3d623f9b0d4275d5', artAlt: 'Album art: lake with trees', fmt: 'FLAC · 24-bit · 48 kHz' },
+      { name: 'Slow Espresso', artist: 'Noon Club · Mornings', secs: 198, art: '/_blob/d76b86d429f8559de79b0728c8ee11df', artAlt: 'Album art: espresso cup', fmt: 'MP3 · 320 kbps' },
+      { name: 'Summer Palace', artist: 'Noon Club · Mornings', secs: 271, art: '/_blob/8e03ba8a1a7cce0074fcd4d57164457c', artAlt: 'Album art: temple by a lake', fmt: 'AAC · 256 kbps' },
+      { name: 'Launch Window', artist: 'Orbit Kids · Countdown', secs: 224, art: '/_blob/2add6adbf6da0ca3a1dd2e20e9ea429b', artAlt: 'Album art: rocket at dusk', fmt: 'FLAC · 16-bit · 44.1 kHz' }
+    ];
+  }
+  go(step) {
+    const n = this.tracks().length;
+    const s = this.state;
+    let t = s.shuffle && step > 0 ? (s.track + 2) % n : s.track + step;
+    if (t >= n) t = s.repeat ? 0 : n - 1;
+    if (t < 0) t = s.repeat ? n - 1 : 0;
+    this.setState({ track: t, pos: 0 });
+  }
+  renderVals() {
+    const T = this.tracks();
+    const s = this.state;
+    const t = T[s.track];
+    const fmt = (x) => { x = Math.max(0, Math.round(x)); const m = Math.floor(x / 60); const r = x % 60; return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r; };
+    const n = 58;
+    const frac = s.pos / t.secs;
+    const bars = [];
+    for (let i = 0; i < n; i++) {
+      const v = 0.35 + 0.35 * Math.abs(Math.sin(i * 0.61 + s.track)) + 0.3 * Math.abs(Math.sin(i * 1.7 + 1.3 + s.track * 2));
+      const at = Math.round(((i + 0.5) / n) * t.secs);
+      bars.push({ h: Math.max(6, Math.round(v * 40)), c: (i + 0.5) / n <= frac ? '#8E8CFF' : '#3A3A42', label: 'Jump to ' + fmt(at), jump: () => this.setState({ pos: at }) });
+    }
+    const queue = [1, 2].map((k) => {
+      const idx = (s.track + k) % T.length;
+      const q = T[idx];
+      return { name: q.name, artist: q.artist.split(' · ')[0], dur: fmt(q.secs), art: q.art, label: 'Play ' + q.name, play: () => this.setState({ track: idx, pos: 0, playing: true }) };
+    });
+    let rest = t.secs - s.pos;
+    for (let k = 1; k < T.length; k++) rest += T[(s.track + k) % T.length].secs;
+    return {
+      t,
+      bars,
+      queue,
+      queueMeta: (s.track + 1) + ' of ' + T.length + ' · ' + fmt(rest) + ' left',
+      pct: (frac * 100).toFixed(2),
+      cur: fmt(s.pos),
+      left: '-' + fmt(t.secs - s.pos),
+      playing: s.playing,
+      paused: !s.playing,
+      playLabel: s.playing ? 'Pause' : 'Play',
+      artScale: s.playing ? 1 : 0.9,
+      favPressed: s.fav ? 'true' : 'false',
+      favBg: s.fav ? '#1D1D33' : '#17171B',
+      favFill: s.fav ? '#8E8CFF' : 'none',
+      favStroke: s.fav ? '#8E8CFF' : '#F5F5F7',
+      shufPressed: s.shuffle ? 'true' : 'false',
+      shufColor: s.shuffle ? '#8E8CFF' : '#A1A1AA',
+      shufDot: s.shuffle ? 1 : 0,
+      repPressed: s.repeat ? 'true' : 'false',
+      repColor: s.repeat ? '#8E8CFF' : '#A1A1AA',
+      repDot: s.repeat ? 1 : 0,
+      togglePlay: () => this.setState({ playing: !s.playing }),
+      toggleFav: () => this.setState({ fav: !s.fav }),
+      toggleShuffle: () => this.setState({ shuffle: !s.shuffle }),
+      toggleRepeat: () => this.setState({ repeat: !s.repeat }),
+      prev: () => { if (s.pos > 3) this.setState({ pos: 0 }); else this.go(-1); },
+      next: () => this.go(1)
+    };
+  }
+}
+</script>
+</body>
+</html>

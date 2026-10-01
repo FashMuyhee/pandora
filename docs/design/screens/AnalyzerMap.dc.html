@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Storage analyzer, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#0A0A0C;color:#F5F5F7}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#8E8CFF}a:hover{color:#B7B6FF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0A0C; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #F5F5F7">
+
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 12px 0 8px; height: 48px">
+<a href="Tools.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="display: flex; gap: 6px">
+<button aria-label="Rescan" style="width: 40px; height: 40px; border-radius: 20px; background: #17171B; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6 M20 4v5h-5"></path></svg>
+</button>
+<button aria-label="More" style="width: 40px; height: 40px; border-radius: 20px; background: #17171B; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h.01 M12 12h.01 M19 12h.01"></path></svg>
+</button>
+</div>
+</div>
+
+<div style="padding: 10px 20px 0">
+<div style="font-size: 13px; color: #7E7E89">Scanned 2 h ago · 212,480 files</div>
+<h1 style="margin: 4px 0 0; font-size: 34px; font-weight: 600; letter-spacing: -1.2px">Analyzer</h1>
+</div>
+
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 20px 12px">
+<nav aria-label="Folder path" style="display: flex; align-items: center; gap: 4px; font-size: 14px; min-width: 0">
+<button onClick="{{goRoot}}" style="height: 32px; padding: 0 10px; border-radius: 16px; background: {{crumbBg}}; color: {{crumbColor}}; font-weight: 500">Internal</button>
+<sc-if value="{{inSub}}" hint-placeholder-val="{{ true }}">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7E7E89" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"></path></svg>
+<span aria-current="page" style="height: 32px; padding: 0 10px; border-radius: 16px; background: #1F1F24; display: flex; align-items: center; font-weight: 600">{{levelName}}</span>
+</sc-if>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #A1A1AA; margin-left: 6px">{{levelSize}}</span>
+</nav>
+<div style="display: flex; padding: 3px; border-radius: 18px; background: #17171B">
+<button aria-pressed="true" aria-label="Treemap" style="width: 34px; height: 30px; border-radius: 15px; background: #F5F5F7; display: flex; align-items: center; justify-content: center">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0A0A0C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h9v9H4z M15 4h5v5h-5z M15 11h5v9h-5z M4 15h9v5H4z"></path></svg>
+</button>
+<button aria-pressed="false" aria-label="Sunburst" style="width: 34px; height: 30px; border-radius: 15px; display: flex; align-items: center; justify-content: center">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M12 3v5 M20 15l-4.5-1.8"></path></svg>
+</button>
+</div>
+</div>
+
+<div style="position: relative; margin: 0 20px; width: 350px; height: 420px">
+<sc-for list="{{blocks}}" as="b" hint-placeholder-count="11">
+<button aria-label="{{b.aria}}" aria-pressed="{{b.pressed}}" onClick="{{b.pick}}" style="position: absolute; left: {{b.x}}px; top: {{b.y}}px; width: {{b.w}}px; height: {{b.h}}px; box-sizing: border-box; border-radius: {{b.r}}px; background: {{b.fill}}; border: 1px solid {{b.edge}}; box-shadow: {{b.ring}}; padding: {{b.pad}}px; text-align: left; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<sc-if value="{{b.showLabel}}" hint-placeholder-val="{{ true }}">
+<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<span style="font-size: {{b.fs}}px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{b.name}}</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: {{b.color}}">{{b.size}}</span>
+</span>
+</sc-if>
+<sc-if value="{{b.showPct}}" hint-placeholder-val="{{ true }}">
+<span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #A1A1AA">{{b.pct}}</span>
+</sc-if>
+</button>
+</sc-for>
+</div>
+
+<div style="margin: 12px 20px 0; padding: 12px 12px 12px 16px; border-radius: 20px; background: #111114; border: 1px solid #26262C; display: flex; align-items: center; gap: 12px">
+<span style="width: 10px; height: 10px; border-radius: 5px; background: {{selColor}}; flex-shrink: 0"></span>
+<span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 15px; font-weight: 600">{{selName}}</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #A1A1AA">{{selMeta}}</span>
+</span>
+<sc-if value="{{selCanDrill}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{drill}}" style="height: 40px; padding: 0 16px; border-radius: 20px; background: #F5F5F7; color: #0A0A0C; font-size: 14px; font-weight: 600">Open</button>
+</sc-if>
+<sc-if value="{{selNoDrill}}" hint-placeholder-val="{{ false }}">
+<a href="Browser.dc.html" style="height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid #26262C; color: #F5F5F7; text-decoration: none; font-size: 14px; font-weight: 600; display: flex; align-items: center">Show in Files</a>
+</sc-if>
+</div>
+
+<ul aria-label="Legend" style="list-style: none; margin: 14px 20px 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; row-gap: 8px">
+<sc-for list="{{legend}}" as="l" hint-placeholder-count="8">
+<li style="display: flex; align-items: center; gap: 8px; font-size: 13px">
+<span style="width: 8px; height: 8px; border-radius: 4px; background: {{l.color}}"></span>
+<span style="flex-grow: 1; color: #A1A1AA">{{l.label}}</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px">{{l.size}}</span>
+</li>
+</sc-for>
+</ul>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { level: 'root', sel: 'DCIM' };
+  }
+  renderVals() {
+    const TYPES = {
+      image: ['Images', '#6FD39B', '111,211,155'],
+      video: ['Videos', '#FF8A9C', '255,138,156'],
+      apk: ['Apps', '#A8E07A', '168,224,122'],
+      doc: ['Documents', '#8AB8FF', '138,184,255'],
+      audio: ['Audio', '#D5A6F0', '213,166,240'],
+      archive: ['Archives', '#E0C98F', '224,201,143'],
+      data: ['App data', '#6FE0CF', '111,224,207'],
+      other: ['System & other', '#B8B8C0', '184,184,192']
+    };
+    const DATA = {
+      root: { name: 'Internal', path: 'Internal', items: [
+        { n: 'DCIM', v: 24.1, t: 'image', kids: true },
+        { n: 'Movies', v: 12.6, t: 'video' },
+        { n: 'Apps', v: 11.8, t: 'apk' },
+        { n: 'Android', v: 11.8, t: 'data' },
+        { n: 'Documents', v: 6.0, t: 'doc' },
+        { n: 'Music', v: 4.3, t: 'audio' },
+        { n: 'Download', v: 3.9, t: 'archive' },
+        { n: 'System', v: 3.4, t: 'other' },
+        { n: 'WhatsApp', v: 3.1, t: 'image' },
+        { n: 'Podcasts', v: 1.2, t: 'audio' },
+        { n: 'Other', v: 1.2, t: 'other' }
+      ] },
+      DCIM: { name: 'DCIM', path: 'Internal / DCIM', items: [
+        { n: 'Camera', v: 15.8, t: 'image' },
+        { n: 'Camera videos', v: 5.1, t: 'video' },
+        { n: 'Screenshots', v: 1.8, t: 'image' },
+        { n: 'Screen recordings', v: 0.8, t: 'video' },
+        { n: '.thumbnails', v: 0.4, t: 'other' },
+        { n: 'Edited', v: 0.2, t: 'image' }
+      ] }
+    };
+    const W = 350, H = 420;
+    const level = DATA[this.state.level];
+    const total = level.items.reduce((s, i) => s + i.v, 0);
+    const fmt = (gb) => gb >= 1 ? gb.toFixed(1) + ' GB' : Math.round(gb * 1000) + ' MB';
+
+    const squarify = (items, x, y, w, h) => {
+      const scale = (w * h) / items.reduce((s, i) => s + i.v, 0);
+      let rest = items.map((i) => Object.assign({}, i, { a: i.v * scale }));
+      const out = [];
+      while (rest.length) {
+        const side = Math.min(w, h);
+        const worst = (row) => {
+          const s = row.reduce((acc, q) => acc + q.a, 0);
+          const mx = Math.max.apply(null, row.map((q) => q.a));
+          const mn = Math.min.apply(null, row.map((q) => q.a));
+          return Math.max((side * side * mx) / (s * s), (s * s) / (side * side * mn));
+        };
+        const row = [rest[0]];
+        let k = 1;
+        while (k < rest.length && worst(row.concat([rest[k]])) <= worst(row)) { row.push(rest[k]); k++; }
+        const s = row.reduce((acc, q) => acc + q.a, 0);
+        if (w >= h) {
+          const cw = s / h; let cy = y;
+          row.forEach((q) => { const rh = q.a / cw; out.push(Object.assign({}, q, { x, y: cy, w: cw, h: rh })); cy += rh; });
+          x += cw; w -= cw;
+        } else {
+          const rh = s / w; let cx = x;
+          row.forEach((q) => { const rw = q.a / rh; out.push(Object.assign({}, q, { x: cx, y, w: rw, h: rh })); cx += rw; });
+          y += rh; h -= rh;
+        }
+        rest = rest.slice(k);
+      }
+      return out;
+    };
+
+    const sel = this.state.sel;
+    const blocks = squarify(level.items, 0, 0, W, H).map((q) => {
+      const T = TYPES[q.t];
+      const on = q.n === sel;
+      const w = q.w - 4, h = q.h - 4;
+      const big = w > 90 && h > 70;
+      return {
+        x: (q.x + 2).toFixed(1), y: (q.y + 2).toFixed(1), w: w.toFixed(1), h: h.toFixed(1),
+        r: big ? 14 : 8, pad: big ? (w > 110 ? 12 : 9) : 6, fs: big ? (w > 110 ? 15 : 13) : 11,
+        fill: 'rgba(' + T[2] + ',' + (on ? 0.3 : 0.16) + ')',
+        edge: on ? T[1] : 'rgba(' + T[2] + ',0.3)',
+        ring: on ? '0 0 0 2px #0A0A0C, 0 0 0 4px ' + T[1] : 'none',
+        name: q.n, size: fmt(q.v), color: T[1],
+        pct: Math.round((q.v / total) * 100) + '%',
+        showLabel: w > 56 && h > 38,
+        showPct: big && h > 110,
+        pressed: on ? 'true' : 'false',
+        aria: q.n + ', ' + fmt(q.v),
+        pick: () => q.kids ? this.setState({ level: q.n, sel: DATA[q.n].items[0].n }) : this.setState({ sel: q.n })
+      };
+    });
+
+    const s = level.items.filter((i) => i.n === sel)[0] || level.items[0];
+    const byType = {};
+    level.items.forEach((i) => { byType[i.t] = (byType[i.t] || 0) + i.v; });
+    const legend = Object.keys(byType).sort((a, b) => byType[b] - byType[a]).map((k) => ({ label: TYPES[k][0], color: TYPES[k][1], size: fmt(byType[k]) }));
+    const inSub = this.state.level !== 'root';
+
+    return {
+      blocks, legend, inSub,
+      levelName: level.name,
+      levelSize: fmt(total),
+      crumbBg: inSub ? 'transparent' : '#1F1F24',
+      crumbColor: inSub ? '#A1A1AA' : '#F5F5F7',
+      goRoot: () => this.setState({ level: 'root', sel: 'DCIM' }),
+      selName: s.n,
+      selColor: TYPES[s.t][1],
+      selMeta: fmt(s.v) + ' · ' + Math.round((s.v / total) * 100) + '% of ' + level.name,
+      selCanDrill: !!s.kids,
+      selNoDrill: !s.kids,
+      drill: () => { if (s.kids) this.setState({ level: s.n, sel: DATA[s.n].items[0].n }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

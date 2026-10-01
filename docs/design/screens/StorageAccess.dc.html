@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Storage access, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#0A0A0C;color:#F5F5F7}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#8E8CFF}a:hover{color:#B7B6FF}
+</style>
+</helmet>
+<div style="width: 390px; height: 1200px; box-sizing: border-box; background: #0A0A0C; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #F5F5F7">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 12px 0 8px; height: 48px">
+<a href="Settings.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="display: flex; gap: 6px; align-items: center"></div>
+</div><div style="padding: 10px 20px 0">
+<nav aria-label="Path" style="font-size: 13px; color: #7E7E89; display: flex; gap: 6px"><a href="Settings.dc.html" style="color: #7E7E89; text-decoration: none">Settings</a></nav>
+<div style="display: flex; align-items: center; gap: 10px; margin-top: 4px"><h1 style="margin: 0; font-size: 34px; font-weight: 600; letter-spacing: -1.2px">Storage access</h1></div>
+<div style="font-size: 13px; color: #A1A1AA; margin-top: 2px">What Pandora can reach on this phone</div>
+</div><div style="padding: 20px 20px 40px; display: flex; flex-direction: column; gap: 22px"><div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: {{sum.bg}}; border: 1px solid {{sum.line}}; transition: background 220ms cubic-bezier(.2,.8,.2,1), border-color 220ms cubic-bezier(.2,.8,.2,1)">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{sum.fg}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{sum.icon}}"></path></svg>
+<span style="flex-grow: 1; font-size: 13px; color: #F5F5F7">{{sum.text}}</span>
+</div>
+<section aria-label="Full access"><h2 style="margin: 0 4px 8px; font-size: 13px; font-weight: 500; color: #7E7E89">Full access</h2><div style="background: #111114; border: 1px solid #26262C; border-radius: 24px; overflow: hidden; padding: 16px; "><div style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 12px"><span style="width: 40px; height: 40px; border-radius: 10px; background: #1F1A10; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5C04A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg></span><span style="flex-grow: 1; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 16px; font-weight: 600">All files access</span><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #4ADE80"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 4px; background: #4ADE80; flex-shrink: 0"></span>Granted</span></span></div>
+<p style="margin: 0; font-size: 13px; line-height: 19px; color: #A1A1AA">Pandora can browse and manage every folder on internal storage and the SD card. It never uploads anything.</p>
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 12px; color: #7E7E89">Granted 18 Sep · Android 15</span><a href="#" style="height: 36px; padding: 0 14px; border-radius: 18px; background: #1F1F24; font-size: 13px; font-weight: 600; color: #F5F5F7; text-decoration: none; display: flex; align-items: center">System settings</a></div>
+</div></div></section>
+<section aria-label="Folders you picked"><h2 style="margin: 0 4px 8px; font-size: 13px; font-weight: 500; color: #7E7E89">Folders you picked</h2><div style="background: #111114; border: 1px solid #26262C; border-radius: 24px; overflow: hidden; "><div style="display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 10px 16px; box-sizing: border-box; border-bottom: 1px solid #1B1B20; text-decoration: none; color: #F5F5F7; "><span style="width: 36px; height: 36px; border-radius: 10px; background: #1F1A10; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5C04A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg></span><span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">DCIM</span><span style="font-size: 12px; color: #7E7E89; line-height: 16px"><span style="font-family: 'Geist Mono', monospace">SD card/DCIM</span> · read &amp; write</span></span><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #4ADE80"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 4px; background: #4ADE80; flex-shrink: 0"></span>OK</span></div><div style="display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 10px 16px; box-sizing: border-box; border-bottom: 1px solid #1B1B20; text-decoration: none; color: #F5F5F7; "><span style="width: 36px; height: 36px; border-radius: 10px; background: #1F1A10; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5C04A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg></span><span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">WhatsApp media</span><span style="font-size: 12px; color: #7E7E89; line-height: 16px"><span style="font-family: 'Geist Mono', monospace">…/media/com.whatsapp</span></span></span><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #4ADE80"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 4px; background: #4ADE80; flex-shrink: 0"></span>OK</span></div><div style="display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 10px 16px; box-sizing: border-box; border-bottom: 1px solid #1B1B20; text-decoration: none; color: #F5F5F7; "><span style="width: 36px; height: 36px; border-radius: 10px; background: {{bk.tile}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background 220ms cubic-bezier(.2,.8,.2,1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{bk.fg}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{bk.icon}}"></path></svg></span><span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">Backups</span><span style="font-size: 12px; color: #7E7E89; line-height: 16px">{{bk.sub}}</span></span><sc-if value="{{bk.broken}}" hint-placeholder-val="{{ true }}"><button onClick="{{bk.fix}}" style="height: 36px; padding: 0 16px; border-radius: 18px; background: #F5F5F7; color: #0A0A0C; font-size: 13px; font-weight: 600; flex-shrink: 0; transition: background 220ms cubic-bezier(.2,.8,.2,1), color 220ms cubic-bezier(.2,.8,.2,1)">Fix</button></sc-if><sc-if value="{{bk.ok}}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #4ADE80"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 4px; background: #4ADE80; flex-shrink: 0"></span>OK</span></sc-if></div><a href="#" style="display: flex; align-items: center; gap: 14px; height: 56px; padding: 0 16px; box-sizing: border-box; color: #8E8CFF; font-size: 15px; font-weight: 500; text-decoration: none"><span style="width: 36px; height: 36px; border-radius: 10px; background: #1D1D33; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8E8CFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14 M5 12h14"></path></svg></span>Add a folder</a></div><p style="margin: 8px 4px 0; font-size: 12px; line-height: 17px; color: #7E7E89">Used for places All files access cannot reach.</p></section>
+<section aria-label="Power mode"><h2 style="margin: 0 4px 8px; font-size: 13px; font-weight: 500; color: #7E7E89">Power mode</h2><div style="background: #111114; border: 1px solid #26262C; border-radius: 24px; overflow: hidden; padding: 16px; "><div style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 12px"><span style="width: 40px; height: 40px; border-radius: 10px; background: #1F1F24; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v6H4z M4 14h16v6H4z M8 7h.01 M8 17h.01"></path></svg></span><span style="flex-grow: 1; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 16px; font-weight: 600">Shizuku</span><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: {{shz.color}}; transition: color 220ms cubic-bezier(.2,.8,.2,1)"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 4px; background: {{shz.color}}; flex-shrink: 0; transition: background 220ms cubic-bezier(.2,.8,.2,1)"></span>{{shz.text}}</span></span></div>
+<p style="margin: 0; font-size: 13px; line-height: 19px; color: #A1A1AA">{{shz.desc}}</p>
+<div style="display: flex; gap: 8px"><button onClick="{{shz.toggle}}" style="height: 40px; padding: 0 16px; border-radius: 20px; background: {{shz.bg}}; color: {{shz.fg}}; font-size: 13px; font-weight: 600; flex-shrink: 0; transition: background 220ms cubic-bezier(.2,.8,.2,1), color 220ms cubic-bezier(.2,.8,.2,1)">{{shz.btn}}</button><a href="#" style="height: 40px; padding: 0 14px; border-radius: 20px; font-size: 13px; font-weight: 500; color: #A1A1AA; text-decoration: none; display: flex; align-items: center">How it works</a></div>
+</div></div></section>
+<section aria-label="Drives"><h2 style="margin: 0 4px 8px; font-size: 13px; font-weight: 500; color: #7E7E89">Drives</h2><div style="background: #111114; border: 1px solid #26262C; border-radius: 24px; overflow: hidden; "><div style="display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 10px 16px; box-sizing: border-box; border-bottom: 1px solid #1B1B20; text-decoration: none; color: #F5F5F7; "><span style="width: 36px; height: 36px; border-radius: 10px; background: #1F1F24; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h8l4 4v14H7z M10 6v3 M13 6v3 M16 8v1"></path></svg></span><span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">SD card</span><span style="font-size: 12px; color: #7E7E89; line-height: 16px"><span style="font-family: 'Geist Mono', monospace">SanDisk · 41 / 64 GB</span></span></span><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #4ADE80"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 4px; background: #4ADE80; flex-shrink: 0"></span>Mounted</span></div><div style="display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 10px 16px; box-sizing: border-box; text-decoration: none; color: #F5F5F7; "><span style="width: 36px; height: 36px; border-radius: 10px; background: #1F1F24; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13 M9 6l3-3 3 3 M12 12l-4-2V8 M12 14l4-2v-2 M12 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"></path></svg></span><span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">USB drive</span><span style="font-size: 12px; color: #7E7E89; line-height: 16px">Plug in a drive to browse it</span></span><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #7E7E89"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 4px; background: #7E7E89; flex-shrink: 0"></span>None</span></div></div></section></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1200}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {"fixed": false, "shizuku": false, "sw": {}, "seg": {}};
+  }
+
+  renderVals() {
+    const st = this.state;
+    const OPTS = {};
+    const sw = {};
+    Object.keys(st.sw).forEach((k) => {
+      const on = !!st.sw[k];
+      sw[k] = {
+        on, checked: on ? 'true' : 'false',
+        track: on ? '#8E8CFF' : '#1F1F24', border: on ? '#8E8CFF' : '#2E2E35',
+        knob: on ? '#0A0A0C' : '#7E7E89', x: on ? 20 : 0,
+        toggle: () => { const n = Object.assign({}, this.state.sw); n[k] = !n[k]; this.setState({ sw: n }); }
+      };
+    });
+    const seg = {};
+    Object.keys(OPTS).forEach((k) => {
+      seg[k] = OPTS[k].map((label, i) => {
+        const on = st.seg[k] === i;
+        return {
+          label, pressed: on ? 'true' : 'false',
+          bg: on ? '#F5F5F7' : 'transparent', color: on ? '#0A0A0C' : '#A1A1AA', weight: on ? 600 : 500,
+          pick: () => { const n = Object.assign({}, this.state.seg); n[k] = i; this.setState({ seg: n }); }
+        };
+      });
+    });
+    const x = (() => { 
+      const ok = st.fixed, on = st.shizuku;
+      return {
+        bk: {
+          ok, broken: !ok,
+          sub: ok ? 'SD card/Backups · reconnected' : 'Access was removed by Android',
+          tile: ok ? '#1F1A10' : '#221C0E', fg: ok ? '#F5C04A' : '#FBBF24',
+          icon: ok ? 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z' : 'M12 4l9 16H3z M12 10v4 M12 17h.01',
+          fix: () => this.setState({ fixed: true })
+        },
+        shz: {
+          color: on ? '#4ADE80' : '#FBBF24', text: on ? 'Running' : 'Installed, not running',
+          desc: on ? 'Android/data and app cache cleanup are unlocked. Restart Shizuku after a reboot.' : 'Optional. Unlocks Android/data and app cache cleanup. Start it again after each reboot.',
+          btn: on ? 'Stop' : 'Start Shizuku', bg: on ? '#1F1F24' : '#F5F5F7', fg: on ? '#F5F5F7' : '#0A0A0C',
+          toggle: () => this.setState({ shizuku: !on })
+        },
+        sum: ok
+          ? { bg: '#0B1A12', line: '#1A3A26', fg: '#4ADE80', icon: 'M5 12l5 5L20 7', text: 'Everything Pandora needs is connected.' }
+          : { bg: '#1A170D', line: '#3A3016', fg: '#FBBF24', icon: 'M12 4l9 16H3z M12 10v4 M12 17h.01', text: '1 folder lost access. Fix it to keep syncing Backups.' }
+      }; })();
+    return Object.assign({ sw, seg }, x);
+  }
+}
+</script>
+</body>
+</html>

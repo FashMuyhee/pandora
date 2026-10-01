@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Copy conflict, light</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#F7F7F8;color:#0A0A0C}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#5B55F0}a:hover{color:#3F38D6}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F7F7F8; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #0A0A0C">
+
+<div style="padding: 60px 20px 0; display: flex; flex-direction: column; gap: 14px">
+<div style="font-size: 34px; font-weight: 600; letter-spacing: -1.2px">Backups</div>
+<div style="background: #FFFFFF; border: 1px solid #E4E4E8; border-radius: 22px; padding: 14px 16px; display: flex; align-items: center; gap: 14px">
+<div style="position: relative; width: 44px; height: 44px">
+<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="none" stroke="#EEEDFF" stroke-width="4"></circle><circle cx="22" cy="22" r="19" fill="none" stroke="#5B55F0" stroke-width="4" stroke-linecap="round" stroke-dasharray="50 120" transform="rotate(-90 22 22)"></circle></svg>
+</div>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 15px; font-weight: 600">Copying 12 items</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #6B6B75">2.1 / 5.0 GB · 38 MB/s</span>
+</div>
+<span style="font-size: 12px; font-weight: 600; color: #5B55F0; background: #EEEDFF; border-radius: 10px; padding: 4px 10px">Waiting</span>
+</div>
+</div>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; bottom: 0; background: rgba(10,10,12,0.32)"></div>
+
+<section aria-label="File conflict" style="position: absolute; left: 8px; right: 8px; bottom: 8px; background: #FFFFFF; border-radius: 32px; padding: 10px 20px 20px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 -8px 40px rgba(10,10,12,0.15)">
+<div style="align-self: center; width: 36px; height: 4px; border-radius: 2px; background: #D4D4D8"></div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.5px">This photo is already here</h2>
+<p style="margin: 0; font-size: 14px; color: #52525B">{{hint}}</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{sides}}" as="s" hint-placeholder-count="2">
+<button aria-pressed="{{s.pressed}}" aria-label="{{s.aria}}" onClick="{{s.pick}}" style="display: flex; flex-direction: column; gap: 8px; text-align: left">
+<span style="position: relative; display: block; width: 100%">
+<img src="{{s.src}}" alt="" style="width: 100%; height: 130px; object-fit: cover; border-radius: 18px; display: block; outline: {{s.outline}}; outline-offset: 3px; opacity: {{s.o}}; transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<sc-if value="{{s.newer}}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; left: 8px; top: 8px; font-size: 11px; font-weight: 600; color: #FFFFFF; background: #5B55F0; border-radius: 8px; padding: 3px 8px">Newer</span>
+</sc-if>
+</span>
+<span style="font-size: 12px; font-weight: 600; color: #6B6B75">{{s.label}}</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #0A0A0C">{{s.size}} · {{s.date}}</span>
+</button>
+</sc-for>
+</div>
+
+<button aria-pressed="{{applyAll}}" onClick="{{toggleAll}}" style="display: flex; align-items: center; gap: 12px; font-size: 14px; min-height: 44px; color: #0A0A0C; text-align: left">
+<span aria-hidden="true" style="width: 20px; height: 20px; box-sizing: border-box; border-radius: 4px; border: 2px solid {{box.border}}; background: {{box.bg}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" style="opacity: {{box.check}}; transition: all 220ms cubic-bezier(.2,.8,.2,1)"><path d="M5 12l5 5L20 7"></path></svg>
+</span>
+<span>{{applyLabel}}</span>
+</button>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{main}}" as="m" hint-placeholder-count="1">
+<button aria-pressed="{{m.pressed}}" onClick="{{m.pick}}" style="height: 54px; border-radius: 27px; background: {{m.bg}}; color: {{m.color}}; font-size: 15px; font-weight: {{m.weight}}; transition: all 220ms cubic-bezier(.2,.8,.2,1)">{{m.label}}</button>
+</sc-for>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{alts}}" as="m" hint-placeholder-count="2">
+<button aria-pressed="{{m.pressed}}" onClick="{{m.pick}}" style="height: 50px; border-radius: 25px; background: {{m.bg}}; color: {{m.color}}; font-size: 15px; font-weight: {{m.weight}}; transition: all 220ms cubic-bezier(.2,.8,.2,1)">{{m.label}}</button>
+</sc-for>
+</div>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { choice: 'replace', all: true };
+  }
+  renderVals() {
+    const st = this.state;
+    const c = st.choice;
+    const pick = (k) => () => this.setState({ choice: k });
+    const keepOld = c === 'skip' || c === 'both';
+    const keepNew = c === 'replace' || c === 'both';
+    const side = (label, id, size, date, newer, kept, k) => ({ label, src: '/_blob/' + id, size, date, newer,
+      outline: kept ? '2px solid #5B55F0' : '2px solid transparent', o: kept || c === 'replace' ? 1 : 0.55, pressed: kept ? 'true' : 'false',
+      aria: label + ', ' + size + ', ' + date + (kept ? ', stays' : ''), pick: pick(k) });
+    const btn = (k, label) => {
+      const on = c === k;
+      return { label, pressed: on ? 'true' : 'false', bg: on ? '#0A0A0C' : '#F1F1F3', color: on ? '#FFFFFF' : '#0A0A0C', weight: on ? 600 : 500, pick: pick(k) };
+    };
+    const hints = {
+      replace: 'IMG_2291.jpg exists in Backups. Which one should stay?',
+      skip: 'The copy in Backups stays. This file will not be copied.',
+      both: 'Both stay. The new one is saved as IMG_2291 (1).jpg.'
+    };
+    return {
+      hint: hints[c],
+      sides: [
+        side('In Backups', '22e540bfa8409aa58062a847c74ee88e', '3.6 MB', '2 Aug', false, keepOld, 'skip'),
+        side('Copying', 'd76b86d429f8559de79b0728c8ee11df', '4.1 MB', '29 Sep', true, keepNew, 'replace')
+      ],
+      applyAll: st.all ? 'true' : 'false',
+      applyLabel: 'Apply to the other 3 conflicts',
+      box: { border: st.all ? '#5B55F0' : '#A1A1AA', bg: st.all ? '#5B55F0' : '#FFFFFF', check: st.all ? 1 : 0 },
+      toggleAll: () => this.setState({ all: !st.all }),
+      main: [btn('replace', 'Replace with newer')],
+      alts: [btn('both', 'Keep both'), btn('skip', 'Skip')]
+    };
+  }
+}
+</script>
+</body>
+</html>

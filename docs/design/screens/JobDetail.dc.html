@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Job detail with errors, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#0A0A0C;color:#F5F5F7}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#8E8CFF}a:hover{color:#B7B6FF}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0A0C; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #F5F5F7">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 12px 0 8px; height: 48px">
+<a href="OperationsQueue.dc.html" aria-label="Back to Operations" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></a>
+<div style="display: flex; gap: 6px"><button onClick="{{openLog}}" aria-label="Show log" style="width: 40px; height: 40px; border-radius: 20px; background: #17171B; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z M14 3v4h4 M9 12h6 M9 16h6"></path></svg></button></div>
+</div>
+<div style="position: absolute; left: 0; right: 0; top: 64px; bottom: 0; overflow-y: auto; padding-bottom: 170px; box-sizing: border-box">
+<div style="padding: 10px 20px 0">
+<nav aria-label="Path" style="font-size: 13px; color: #7E7E89; display: flex; gap: 6px"><a href="OperationsQueue.dc.html" style="color: #7E7E89; text-decoration: none">Operations</a></nav>
+<h1 style="margin: 4px 0 0; font-size: 34px; font-weight: 600; letter-spacing: -1.2px">Copy to SD card</h1>
+<div aria-live="polite" style="font-size: 13px; color: #A1A1AA; margin-top: 2px; font-variant-numeric: tabular-nums"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 4px; background: {{statusColor}}; transition: background 220ms cubic-bezier(.2,.8,.2,1)"></span>{{status}}</span></div>
+</div>
+<div style="padding: 16px 20px 0">
+<section aria-label="Summary" style="padding: 16px; border-radius: 24px; background: #111114; border: 1px solid #26262C; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: baseline; gap: 10px">
+<span aria-live="polite" style="font-size: 56px; font-weight: 600; letter-spacing: -2.4px; line-height: 56px; font-variant-numeric: tabular-nums">{{copied}}</span>
+<span style="font-size: 17px; font-weight: 500; color: #A1A1AA">of 44 files copied</span>
+</div>
+<div aria-hidden="true" style="display: flex; gap: 3px; height: 6px">
+<div style="flex-grow: {{copied}}; background: #4ADE80; border-radius: 3px; transition: flex-grow 400ms cubic-bezier(.2,.8,.2,1)"></div>
+<sc-if value="{{failedN}}" hint-placeholder-val="{{ true }}"><div style="flex-grow: {{failedN}}; min-width: 12px; background: #FF6B6B; border-radius: 3px"></div></sc-if>
+<sc-if value="{{skippedN}}" hint-placeholder-val="{{ false }}"><div style="flex-grow: {{skippedN}}; min-width: 12px; background: #5A5A64; border-radius: 3px"></div></sc-if>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 8px">
+<sc-for list="{{stats}}" as="s" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 11px; color: #7E7E89">{{s.label}}</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 15px; font-weight: 500; color: {{s.color}}">{{s.value}}</span>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; align-items: center; gap: 8px; padding-top: 12px; border-top: 1px solid #1C1C21; font-family: 'Geist Mono', monospace; font-size: 12px; color: #A1A1AA">
+<span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">DCIM / Camera</span>
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7E7E89" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14 M13 6l6 6-6 6"></path></svg>
+<span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">SD card / Backup / Camera</span>
+</div>
+</section>
+</div>
+<section aria-label="Files with problems" style="padding: 0 20px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding: 20px 0 4px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.4px">{{listTitle}}</h2>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #7E7E89">{{listSize}}</span>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0">
+<sc-for list="{{errors}}" as="e" hint-placeholder-count="3">
+<li style="border-bottom: {{e.line}}">
+<button aria-expanded="{{e.expanded}}" onClick="{{e.toggle}}" style="display: flex; align-items: flex-start; gap: 14px; padding: 12px 0; width: 100%; text-align: left">
+<span style="position: relative; flex-shrink: 0"><img src="{{e.img}}" alt="" style="width: 42px; height: 42px; border-radius: 12px; object-fit: cover; display: block; opacity: {{e.imgO}}; transition: opacity 220ms cubic-bezier(.2,.8,.2,1)">
+<span aria-hidden="true" style="position: absolute; right: -4px; bottom: -4px; width: 18px; height: 18px; border-radius: 9px; background: {{e.badgeBg}}; border: 2px solid #0A0A0C; display: flex; align-items: center; justify-content: center; transition: background 220ms cubic-bezier(.2,.8,.2,1)">
+<sc-if value="{{e.spin}}" hint-placeholder-val="{{ false }}"><span style="width: 8px; height: 8px; border-radius: 5px; border: 2px solid #0A0A0C; border-top-color: transparent; animation: spin 700ms linear infinite"></span></sc-if>
+<sc-if value="{{e.still}}" hint-placeholder-val="{{ true }}"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#0A0A0C" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="{{e.badgeIcon}}"></path></svg></sc-if>
+</span>
+</span>
+<span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<span style="display: flex; justify-content: space-between; gap: 8px"><span style="font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{e.name}}</span><span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #7E7E89; flex-shrink: 0">{{e.size}}</span></span>
+<span style="font-size: 13px; color: {{e.reasonColor}}; line-height: 18px">{{e.reason}}</span>
+<span style="display: flex; align-items: center; justify-content: space-between"><span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: {{e.codeFg}}; background: {{e.codeBg}}; border-radius: 6px; padding: 1px 6px">{{e.code}}</span>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7E7E89" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate({{e.rot}}); transition: transform 220ms cubic-bezier(.2,.8,.2,1)"><path d="M6 9l6 6 6-6"></path></svg></span>
+</span>
+</button>
+<sc-if value="{{e.open}}" hint-placeholder-val="{{ false }}">
+<div style="margin: 0 0 14px 56px; padding: 12px 14px; border-radius: 16px; background: #111114; display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #A1A1AA; word-break: break-all">{{e.path}}</span>
+<span style="font-size: 12px; color: #7E7E89">{{e.tries}}</span>
+<span style="font-size: 13px; color: #D4D4D8; line-height: 18px">{{e.tip}}</span>
+<sc-if value="{{e.hasFix}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{e.fix}}" aria-pressed="{{e.fixPressed}}" style="align-self: flex-start; height: 34px; padding: 0 12px; border-radius: 17px; background: {{e.fixBg}}; color: {{e.fixFg}}; font-size: 13px; font-weight: 600; transition: background 220ms cubic-bezier(.2,.8,.2,1), color 220ms cubic-bezier(.2,.8,.2,1)">{{e.fixLabel}}</button>
+</sc-if>
+<sc-if value="{{e.hasLink}}" hint-placeholder-val="{{ false }}">
+<a href="Browser.dc.html" style="font-size: 13px; font-weight: 500; text-decoration: none">Open in Camera</a>
+</sc-if>
+</div>
+</sc-if>
+</li>
+</sc-for>
+</ul>
+</section>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 20px 24px; background: linear-gradient(to top, #0A0A0C 70%, rgba(10,10,12,0)); display: flex; flex-direction: column; gap: 8px">
+<sc-if value="{{canRetry}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{retry}}" aria-disabled="{{retryDis}}" style="height: 54px; width: 100%; border-radius: 27px; background: {{retryBg}}; color: {{retryFg}}; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; transition: background 220ms cubic-bezier(.2,.8,.2,1), color 220ms cubic-bezier(.2,.8,.2,1)">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{retryFg}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="animation: {{retryAnim}}"><path d="M20 11a8 8 0 1 0-2.3 5.7 M20 5v6h-6"></path></svg>{{retryLabel}}</button>
+</sc-if>
+<sc-if value="{{allDone}}" hint-placeholder-val="{{ false }}">
+<a href="OperationsQueue.dc.html" style="height: 54px; border-radius: 27px; background: #F5F5F7; color: #0A0A0C; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0A0A0C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg>Done · back to Operations</a>
+</sc-if>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<button onClick="{{skip}}" aria-disabled="{{skipDis}}" style="height: 48px; border-radius: 24px; background: #1F1F24; font-size: 15px; font-weight: 500; opacity: {{skipO}}; transition: opacity 220ms cubic-bezier(.2,.8,.2,1)">{{skipLabel}}</button>
+<button onClick="{{openLog}}" style="height: 48px; border-radius: 24px; background: #1F1F24; font-size: 15px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 8px">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z M14 3v4h4 M9 12h6 M9 16h6"></path></svg>Show log</button>
+</div>
+</div>
+<button aria-label="Close log" onClick="{{closeLog}}" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); opacity: {{logScrimO}}; pointer-events: {{logPE}}; cursor: default; transition: opacity 260ms cubic-bezier(.2,.8,.2,1)"></button>
+<section aria-label="Job log" style="position: absolute; left: 8px; right: 8px; bottom: 8px; height: 470px; background: #141417; border: 1px solid #222228; border-radius: 32px; padding: 10px 16px 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; transform: {{logT}}; transition: transform 300ms cubic-bezier(.2,.8,.2,1)">
+<div style="align-self: center; width: 36px; height: 4px; border-radius: 2px; background: #3A3A42"></div>
+<div style="display: flex; align-items: center; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.5px">Log</h2><span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #7E7E89">job-0930-1830.log · {{logCount}} lines</span></div>
+<button onClick="{{closeLog}}" aria-label="Close log" style="width: 40px; height: 40px; border-radius: 20px; background: #1F1F24; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12 M18 6L6 18"></path></svg></button>
+</div>
+<ol style="list-style: none; margin: 0; padding: 12px 14px; flex-grow: 1; overflow-y: auto; background: #0E0E11; border-radius: 16px; display: flex; flex-direction: column; gap: 6px; font-family: 'Geist Mono', monospace; font-size: 11px; line-height: 16px">
+<sc-for list="{{log}}" as="lg" hint-placeholder-count="10">
+<li style="display: flex; gap: 8px"><span style="color: #7E7E89; flex-shrink: 0">{{lg.t}}</span><span style="color: {{lg.c}}; word-break: break-all">{{lg.m}}</span></li>
+</sc-for>
+</ol>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { st: { v: 'failed', l: 'failed', d: 'failed' }, tries: { v: 2, l: 2, d: 2 }, open: 'l', fixed: false, retrying: false, log: false, extra: [] };
+  }
+  renderVals() {
+    const s = this.state;
+    const defs = [
+      { id: 'v', name: 'VID_20260915_0712.mp4', mb: 64.8, img: '2add6adbf6da0ca3a1dd2e20e9ea429b', reason: 'The video changed while it was being copied.', code: 'SOURCE_CHANGED', path: '/storage/emulated/0/DCIM/Camera/VID_20260915_0712.mp4', tip: 'Usually fine on retry once the recording has finished.' },
+      { id: 'l', name: 'Lisbon: Belem view.jpg', mb: 4.2, img: '33db4c86d681602c3d623f9b0d4275d5', reason: 'The ":" in the name isn\'t allowed on SD cards.', code: 'EINVAL', path: '/storage/emulated/0/DCIM/Camera/Lisbon: Belem view.jpg', tip: 'SD cards use exFAT, which doesn\'t allow : in names. Copy it under a safe name instead.', fix: true },
+      { id: 'd', name: 'IMG_20260916_2210.dng', mb: 17.4, img: 'd457e0f6f5630211100497077edc8011', reason: 'Couldn\'t read the file. The storage reported a read error.', code: 'EIO', path: '/storage/emulated/0/DCIM/Camera/IMG_20260916_2210.dng', tip: 'The original may be damaged. Try opening it in Camera first.', link: true }
+    ];
+    const count = (k) => defs.filter((d) => s.st[d.id] === k).length;
+    const failed = count('failed') + count('retrying');
+    const ok = count('ok');
+    const skipped = count('skipped');
+    const copied = 41 + ok;
+    const failedMb = defs.filter((d) => s.st[d.id] === 'failed' || s.st[d.id] === 'retrying').reduce((a, d) => a + d.mb, 0);
+    const okMb = defs.filter((d) => s.st[d.id] === 'ok').reduce((a, d) => a + d.mb, 0);
+    const retry = () => {
+      if (this.state.retrying || !defs.some((d) => this.state.st[d.id] === 'failed')) return;
+      const st = Object.assign({}, this.state.st);
+      defs.forEach((d) => { if (st[d.id] === 'failed') st[d.id] = 'retrying'; });
+      this.setState({ st, retrying: true });
+      setTimeout(() => {
+        const st2 = Object.assign({}, this.state.st);
+        const tries = Object.assign({}, this.state.tries);
+        const lines = [];
+        defs.forEach((d) => {
+          if (st2[d.id] !== 'retrying') return;
+          tries[d.id] += 1;
+          const good = d.id === 'v' || (d.id === 'l' && this.state.fixed);
+          st2[d.id] = good ? 'ok' : 'failed';
+          lines.push({ t: '18:47:0' + lines.length, m: (good ? 'OK    ' : 'FAIL  ') + (d.id === 'l' && this.state.fixed ? 'Lisbon- Belem view.jpg' : d.name) + (good ? '' : '  ' + d.code), c: good ? '#4ADE80' : '#FF6B6B' });
+        });
+        this.setState({ st: st2, tries, retrying: false, extra: this.state.extra.concat(lines) });
+      }, 1400);
+    };
+    const errors = defs.map((d, i) => {
+      const k = s.st[d.id];
+      const isOpen = s.open === d.id;
+      return {
+        name: d.id === 'l' && s.fixed && k === 'ok' ? 'Lisbon- Belem view.jpg' : d.name,
+        size: d.mb.toFixed(1) + ' MB',
+        img: '/_blob/' + d.img,
+        imgO: k === 'skipped' ? '0.45' : '1',
+        reason: k === 'ok' ? 'Copied on retry.' : (k === 'retrying' ? 'Retrying…' : (k === 'skipped' ? 'Skipped. It stays only in Camera.' : d.reason)),
+        reasonColor: k === 'ok' ? '#4ADE80' : (k === 'skipped' ? '#7E7E89' : '#D4D4D8'),
+        code: k === 'ok' ? 'OK' : (k === 'skipped' ? 'SKIPPED' : d.code),
+        codeFg: k === 'ok' ? '#4ADE80' : (k === 'skipped' ? '#A1A1AA' : '#FF8F87'),
+        codeBg: k === 'ok' ? '#0F2217' : (k === 'skipped' ? '#1F1F24' : '#231314'),
+        badgeBg: k === 'ok' ? '#4ADE80' : (k === 'retrying' ? '#8E8CFF' : (k === 'skipped' ? '#7E7E89' : '#FF6B6B')),
+        badgeIcon: k === 'ok' ? 'M5 12l5 5L20 7' : (k === 'skipped' ? 'M5 12h14' : 'M6 6l12 12 M18 6L6 18'),
+        spin: k === 'retrying', still: k !== 'retrying',
+        expanded: isOpen ? 'true' : 'false', open: isOpen, rot: isOpen ? '180deg' : '0deg',
+        toggle: () => this.setState({ open: this.state.open === d.id ? '' : d.id }),
+        path: d.path,
+        tries: 'Tried ' + s.tries[d.id] + ' times · last at 18:32',
+        tip: d.tip,
+        hasFix: !!d.fix && k === 'failed',
+        fix: () => this.setState({ fixed: !this.state.fixed }),
+        fixPressed: s.fixed ? 'true' : 'false',
+        fixLabel: s.fixed ? 'Will copy as Lisbon- Belem view.jpg' : 'Copy as Lisbon- Belem view.jpg',
+        fixBg: s.fixed ? '#1D1D33' : '#1F1F24', fixFg: s.fixed ? '#8E8CFF' : '#F5F5F7',
+        hasLink: !!d.link,
+        line: i < defs.length - 1 ? '1px solid #16161A' : '0'
+      };
+    });
+    const log = [
+      { t: '18:30:19', m: 'START copy 44 files · 2.40 GB → SD card/Backup/Camera', c: '#A1A1AA' },
+      { t: '18:30:20', m: 'Free space OK · 18.2 GB available', c: '#A1A1AA' },
+      { t: '18:31:02', m: 'FAIL  VID_20260915_0712.mp4  SOURCE_CHANGED', c: '#FF6B6B' },
+      { t: '18:31:40', m: 'FAIL  Lisbon: Belem view.jpg  EINVAL', c: '#FF6B6B' },
+      { t: '18:31:57', m: 'RETRY IMG_20260916_2210.dng (1/2)', c: '#FBBF24' },
+      { t: '18:32:03', m: 'FAIL  IMG_20260916_2210.dng  EIO', c: '#FF6B6B' },
+      { t: '18:32:07', m: 'END   41 ok · 3 failed · 1 min 48 s · 21.4 MB/s', c: '#F5F5F7' }
+    ].concat(s.extra);
+    if (skipped) log.push({ t: '18:48:00', m: 'SKIP  ' + skipped + ' file(s) left in source', c: '#A1A1AA' });
+    return {
+      copied,
+      failedN: failed,
+      skippedN: skipped,
+      status: failed ? 'Finished with ' + failed + (failed === 1 ? ' error' : ' errors') + ' · Today 18:32' : (skipped ? 'Finished · ' + skipped + ' skipped' : 'Finished · all 44 copied'),
+      statusColor: failed ? '#FF6B6B' : (skipped ? '#A1A1AA' : '#4ADE80'),
+      stats: [
+        { label: 'Copied', value: (2.31 + okMb / 1000).toFixed(2) + ' GB', color: '#F5F5F7' },
+        { label: failed ? 'Failed' : 'Skipped', value: (failed ? failedMb.toFixed(1) : defs.filter((d) => s.st[d.id] === 'skipped').reduce((a, d) => a + d.mb, 0).toFixed(1)) + ' MB', color: failed ? '#FF6B6B' : '#A1A1AA' },
+        { label: 'Took', value: '1 min 48 s', color: '#F5F5F7' },
+        { label: 'Average', value: '21.4 MB/s', color: '#F5F5F7' }
+      ],
+      listTitle: failed ? failed + (failed === 1 ? ' file failed' : ' files failed') : 'Files that had problems',
+      listSize: failedMb ? failedMb.toFixed(1) + ' MB' : '',
+      errors,
+      canRetry: failed > 0,
+      allDone: failed === 0,
+      retry,
+      retryDis: s.retrying ? 'true' : 'false',
+      retryLabel: s.retrying ? 'Retrying ' + failed + '…' : 'Retry ' + failed + ' failed',
+      retryBg: s.retrying ? '#1F1F24' : '#F5F5F7',
+      retryFg: s.retrying ? '#F5F5F7' : '#0A0A0C',
+      retryAnim: s.retrying ? 'spin 900ms linear infinite' : 'none',
+      skip: () => {
+        if (this.state.retrying) return;
+        const st = Object.assign({}, this.state.st);
+        Object.keys(st).forEach((k) => { if (st[k] === 'failed') st[k] = 'skipped'; });
+        this.setState({ st });
+      },
+      skipDis: failed && !s.retrying ? 'false' : 'true',
+      skipO: failed && !s.retrying ? '1' : '0.4',
+      skipLabel: skipped && !failed ? 'Skipped' : 'Skip',
+      openLog: () => this.setState({ log: true }),
+      closeLog: () => this.setState({ log: false }),
+      logScrimO: s.log ? '1' : '0',
+      logPE: s.log ? 'auto' : 'none',
+      logT: s.log ? 'translateY(0)' : 'translateY(calc(100% + 16px))',
+      log,
+      logCount: log.length
+    };
+  }
+}
+</script>
+</body>
+</html>

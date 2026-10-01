@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Search while indexing, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#0A0A0C;color:#F5F5F7}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#8E8CFF}a:hover{color:#B7B6FF}
+@keyframes sweep{0%{transform:translateX(-120px)}100%{transform:translateX(360px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0A0C; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #F5F5F7">
+
+<div style="display: flex; align-items: center; gap: 4px; padding: 16px 20px 0 8px">
+<a href="Main.dc.html" aria-label="Close search" style="width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="flex-grow: 1; height: 50px; border-radius: 25px; background: #17171B; border: 1px solid #8E8CFF; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 6px 0 16px">
+<label for="q" style="display: flex">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="1.9" stroke-linecap="round"><path d="M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14z M20 20l-4-4"></path></svg>
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search files</span>
+</label>
+<input id="q" type="search" value="{{q}}" onInput="{{onQuery}}" autocomplete="off" style="flex-grow: 1; min-width: 0; height: 40px; background: transparent; border: 0; outline: none; color: #F5F5F7; font: inherit; font-size: 16px; font-weight: 500; caret-color: #8E8CFF">
+<button aria-label="Clear query" onClick="{{clear}}" style="width: 36px; height: 36px; border-radius: 18px; background: #1F1F24; display: flex; align-items: center; justify-content: center">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12 M18 6L6 18"></path></svg>
+</button>
+</div>
+</div>
+
+<div style="display: flex; gap: 8px; padding: 14px 20px 4px; overflow: hidden">
+<sc-for list="{{filters}}" as="f" hint-placeholder-count="4">
+<button aria-pressed="{{f.pressed}}" onClick="{{f.toggle}}" style="transition: all 220ms cubic-bezier(.2,.8,.2,1); flex-shrink: 0; height: 34px; padding: 0 12px; border-radius: 17px; background: {{f.bg}}; border: 1px solid {{f.border}}; box-sizing: border-box; color: {{f.color}}; font-size: 13px; font-weight: {{f.weight}}; display: flex; align-items: center; gap: 6px">
+{{f.label}}
+<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="{{f.color}}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+</sc-for>
+</div>
+
+<section aria-label="Index progress" style="margin: 14px 20px 0; padding: 16px; border-radius: 24px; background: #111114; border: 1px solid #26262C; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="position: relative; width: 40px; height: 40px; flex-shrink: 0">
+<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="#1D1D33" stroke-width="4"></circle><circle cx="20" cy="20" r="17" fill="none" stroke="{{ix.ring}}" stroke-width="4" stroke-linecap="round" stroke-dasharray="{{ix.dash}}" transform="rotate(-90 20 20)" style="transition: stroke-dasharray 500ms cubic-bezier(.2,.8,.2,1), stroke 220ms cubic-bezier(.2,.8,.2,1)"></circle></svg>
+<sc-if value="{{ix.done}}" hint-placeholder-val="{{ false }}">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 11px; top: 11px"><path d="M5 12l5 5L20 7"></path></svg>
+</sc-if>
+</span>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ix.title}}</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #A1A1AA; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ix.count}}</span>
+</div>
+<sc-if value="{{ix.running}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{togglePause}}" aria-label="{{ix.pauseAria}}" style="width: 40px; height: 40px; border-radius: 20px; background: #1F1F24; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ix.pauseIcon}}"></path></svg>
+</button>
+</sc-if>
+<span style="font-family: 'Geist Mono', monospace; font-size: 20px; font-weight: 500; color: #F5F5F7; letter-spacing: -0.4px; min-width: 50px; flex-shrink: 0; text-align: right">{{ix.pct}}%</span>
+</div>
+<div aria-hidden="true" style="position: relative; height: 6px; border-radius: 3px; background: #1D1D33; overflow: hidden">
+<div style="position: absolute; left: 0; top: 0; bottom: 0; width: {{ix.pct}}%; border-radius: 3px; background: {{ix.ring}}; overflow: hidden; transition: width 500ms cubic-bezier(.2,.8,.2,1), background 220ms cubic-bezier(.2,.8,.2,1)">
+<div style="position: absolute; top: 0; bottom: 0; width: 80px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.45), rgba(255,255,255,0)); animation: sweep 1.8s linear infinite; animation-play-state: {{ix.play}}; opacity: {{ix.sheen}}"></div>
+</div>
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 12px; color: #7E7E89">
+<span>{{ix.note}}</span>
+<span style="font-family: 'Geist Mono', monospace">{{ix.eta}}</span>
+</div>
+</section>
+
+<div style="margin-top: 56px; padding: 0 36px; display: flex; flex-direction: column; align-items: center; text-align: center">
+<span aria-hidden="true" style="width: 88px; height: 88px; border-radius: 28px; background: #1D1D33; display: flex; align-items: center; justify-content: center">
+<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#8E8CFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14z M20 20l-4-4 M8.5 11h5"></path></svg>
+</span>
+<h2 style="margin: 20px 0 0; font-size: 22px; font-weight: 600; letter-spacing: -0.5px">{{empty.title}}</h2>
+<p style="margin: 8px 0 0; font-size: 15px; line-height: 22px; color: #A1A1AA; text-wrap: balance">{{empty.sub}}</p>
+<sc-if value="{{scan.idle}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; align-items: center">
+<button onClick="{{startScan}}" style="margin-top: 24px; height: 52px; padding: 0 24px; border-radius: 26px; background: #F5F5F7; color: #0A0A0C; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0A0A0C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+Scan Download now
+</button>
+<span style="margin-top: 12px; font-size: 12px; line-height: 17px; color: #7E7E89; text-wrap: balance">Looks through one folder directly. Slower, but instant results.</span>
+</div>
+</sc-if>
+<sc-if value="{{scan.busy}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="margin-top: 24px; height: 52px; padding: 0 24px; border-radius: 26px; background: #17171B; border: 1px solid #26262C; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 10px; box-sizing: border-box">
+<span aria-hidden="true" style="width: 16px; height: 16px; border-radius: 8px; border: 2px solid #1D1D33; border-top-color: #8E8CFF; animation: spin 700ms linear infinite; box-sizing: border-box"></span>
+Scanning Download
+</div>
+</sc-if>
+<sc-if value="{{scan.done}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="margin-top: 20px; width: 100%; padding: 14px 16px; border-radius: 20px; background: #111114; border: 1px solid #26262C; box-sizing: border-box; display: flex; align-items: center; gap: 12px; text-align: left">
+<span style="font-size: 13px; color: #A1A1AA; flex-grow: 1">Checked <span style="font-family: 'Geist Mono', monospace; color: #F5F5F7">287</span> files in Download. Nothing matched.</span>
+<button onClick="{{resetScan}}" style="height: 36px; padding: 0 14px; border-radius: 18px; background: #1F1F24; font-size: 13px; font-weight: 600">Again</button>
+</div>
+</sc-if>
+</div>
+
+<div style="position: absolute; left: 20px; right: 20px; bottom: 32px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 13px; font-weight: 600; color: #A1A1AA">Recent searches</span>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<sc-for list="{{recent}}" as="r" hint-placeholder-count="3">
+<button onClick="{{r.use}}" style="height: 34px; padding: 0 12px; border-radius: 17px; background: #17171B; font-size: 13px; color: #F5F5F7; display: flex; align-items: center; gap: 6px">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7E7E89" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3 2"></path></svg>
+{{r.label}}
+</button>
+</sc-for>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { q: 'invoice-0927', done: 29418, paused: false, scan: 'idle', on: {} };
+    this.total = 48210;
+    try {
+      this.timer = setInterval(() => {
+        if (this.state.paused || this.state.done >= this.total) return;
+        const next = Math.min(this.total, this.state.done + 612);
+        this.setState({ done: next });
+        if (next >= this.total) clearInterval(this.timer);
+      }, 700);
+    } catch (e) { this.timer = null; }
+  }
+  componentWillUnmount() { try { clearInterval(this.timer); } catch (e) {} }
+  renderVals() {
+    const st = this.state;
+    const pct = Math.floor((st.done / this.total) * 100);
+    const finished = st.done >= this.total;
+    const fmt = (n) => n.toLocaleString('en-US');
+    const left = Math.max(0, Math.ceil(((this.total - st.done) / 612) * 0.7));
+    const q = st.q.trim();
+    const F = [['type', 'Type', 'Documents'], ['date', 'Date', 'This month'], ['size', 'Size', 'Under 1 MB'], ['loc', 'Location', 'Download']];
+    return {
+      q: st.q,
+      onQuery: (e) => this.setState({ q: e && e.target ? e.target.value : '', scan: 'idle' }),
+      clear: () => this.setState({ q: '', scan: 'idle' }),
+      filters: F.map((f) => {
+        const a = !!st.on[f[0]];
+        return { label: a ? f[2] : f[1], pressed: a ? 'true' : 'false', bg: a ? '#F5F5F7' : 'transparent', border: a ? '#F5F5F7' : '#26262C', color: a ? '#0A0A0C' : '#A1A1AA', weight: a ? 600 : 500,
+          toggle: () => this.setState({ on: Object.assign({}, st.on, { [f[0]]: !a }) }) };
+      }),
+      ix: {
+        title: finished ? 'Search index ready' : st.paused ? 'Indexing paused' : 'Indexing filenames',
+        count: finished ? fmt(this.total) + ' files indexed' : fmt(st.done) + ' / ' + fmt(this.total),
+        pct, dash: Math.round(107 * pct / 100) + ' 107',
+        ring: finished ? '#4ADE80' : st.paused ? '#5A5A64' : '#8E8CFF',
+        play: st.paused || finished ? 'paused' : 'running', sheen: st.paused || finished ? 0 : 1,
+        running: !finished, done: finished,
+        pauseAria: st.paused ? 'Resume indexing' : 'Pause indexing',
+        pauseIcon: st.paused ? 'M8 5l11 7-11 7z' : 'M9 5v14 M15 5v14',
+        note: finished ? 'Filenames only · kept up to date' : st.paused ? 'Paused · search covers what is indexed' : 'Filenames only · runs in the background',
+        eta: finished ? 'Done' : st.paused ? 'Paused' : '~' + left + ' s left'
+      },
+      togglePause: () => this.setState({ paused: !st.paused }),
+      empty: {
+        title: !q ? 'Search your phone' : finished ? 'No matches' : 'No matches yet',
+        sub: !q ? 'Type a file name. Results appear as the index grows.' : finished ? 'Nothing named “' + q + '” on this phone or SD card.' : 'Pandora has searched ' + pct + '% of your files. “' + q + '” may still turn up when the index finishes.'
+      },
+      scan: { idle: st.scan === 'idle', busy: st.scan === 'busy', done: st.scan === 'done' },
+      startScan: () => {
+        this.setState({ scan: 'busy' });
+        try { setTimeout(() => this.setState({ scan: 'done' }), 1400); } catch (e) { this.setState({ scan: 'done' }); }
+      },
+      resetScan: () => this.setState({ scan: 'idle' }),
+      recent: ['boarding pass', 'budget-2026', 'IMG_2291'].map((label) => ({ label, use: () => this.setState({ q: label, scan: 'idle' }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

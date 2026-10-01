@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>View options sheet, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#0A0A0C;color:#F5F5F7}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#8E8CFF}a:hover{color:#B7B6FF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0A0C; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #F5F5F7">
+<div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; transform: {{f.pageT}}; transform-origin: 50% 18%; transition: transform 280ms cubic-bezier(.2,.8,.2,1)">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 12px 0 8px; height: 48px">
+<a href="Main.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></a>
+<div style="display: flex; gap: 6px">
+<a href="AiSearch.dc.html" aria-label="Search in folder" style="width: 40px; height: 40px; border-radius: 20px; background: #17171B; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14z M20 20l-4-4"></path></svg></a>
+<a href="ViewOptions.dc.html" aria-label="View options" style="width: 40px; height: 40px; border-radius: 20px; background: #17171B; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16 M7 12h10 M10 17h4"></path></svg></a>
+<a href="Actions.dc.html" aria-label="More" style="width: 40px; height: 40px; border-radius: 20px; background: #17171B; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h.01 M12 12h.01 M19 12h.01"></path></svg></a>
+</div>
+</div>
+<div style="padding: 10px 20px 0">
+<nav aria-label="Path" style="font-size: 13px; color: #7E7E89; display: flex; gap: 6px"><a href="Main.dc.html" style="color: #7E7E89; text-decoration: none">Internal</a><span>/</span><span style="color: #A1A1AA">Download</span></nav>
+<h1 style="margin: 4px 0 0; font-size: 34px; font-weight: 600; letter-spacing: -1.2px">Download</h1>
+<div style="font-size: 13px; color: #A1A1AA; margin-top: 2px; font-variant-numeric: tabular-nums">{{sub}}</div>
+</div>
+<sc-if value="{{isList}}" hint-placeholder-val="{{ true }}">
+<ul style="list-style: none; margin: 0; padding: 14px 20px 0">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+<li style="display: flex; align-items: center; gap: 14px; height: 62px; border-bottom: 1px solid #16161A; margin: 0 -10px; padding: 0 10px; border-radius: 14px; background: {{r.hl}}; transition: background 400ms cubic-bezier(.2,.8,.2,1)">
+<sc-if value="{{r.img}}" hint-placeholder-val="{{ false }}">
+<img src="{{r.img}}" alt="" style="width: 42px; height: 42px; border-radius: 12px; object-fit: cover; flex-shrink: 0">
+</sc-if>
+<sc-if value="{{r.noimg}}" hint-placeholder-val="{{ true }}">
+<span style="width: 42px; height: 42px; flex-shrink: 0; border-radius: 12px; background: {{r.bg}}; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{r.fg}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{r.icon}}"></path></svg>
+</span>
+</sc-if>
+<span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.name}}</span>
+<span style="font-size: 12px; color: #7E7E89; font-variant-numeric: tabular-nums">{{r.meta}}</span>
+</span>
+<sc-if value="{{r.dot}}" hint-placeholder-val="{{ false }}">
+<span aria-label="Tagged" style="width: 8px; height: 8px; border-radius: 4px; background: {{r.dot}}; flex-shrink: 0"></span>
+</sc-if>
+</li>
+</sc-for>
+</ul>
+</sc-if>
+<sc-if value="{{isGrid}}" hint-placeholder-val="{{ false }}">
+<ul style="list-style: none; margin: 0; padding: 16px 20px 0; display: grid; grid-template-columns: repeat({{cols}}, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{rows}}" as="g" hint-placeholder-count="9">
+<li style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<sc-if value="{{g.img}}" hint-placeholder-val="{{ false }}"><img src="{{g.img}}" alt="" style="width: 100%; height: {{tileH}}px; border-radius: 16px; object-fit: cover; display: block"></sc-if>
+<sc-if value="{{g.noimg}}" hint-placeholder-val="{{ true }}"><span style="height: {{tileH}}px; border-radius: 16px; background: {{g.bg}}; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="{{g.fg}}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{g.icon}}"></path></svg></span></sc-if>
+<span style="font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{g.name}}</span>
+</li>
+</sc-for>
+</ul>
+</sc-if>
+</div>
+<button aria-label="Close sheet" onClick="{{close}}" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); opacity: {{f.scrimO}}; pointer-events: {{f.scrimPE}}; cursor: default; transition: opacity 260ms cubic-bezier(.2,.8,.2,1)"></button>
+<div role="status" aria-live="polite" style="position: absolute; left: 20px; right: 20px; bottom: 96px; min-height: 52px; padding: 0 16px; border-radius: 26px; background: rgba(31,31,36,0.92); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 16px 40px rgba(0,0,0,0.6); box-sizing: border-box; display: flex; align-items: center; gap: 10px; opacity: {{f.toastO}}; transform: {{f.toastT}}; pointer-events: none; transition: opacity 220ms cubic-bezier(.2,.8,.2,1), transform 220ms cubic-bezier(.2,.8,.2,1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg><span style="font-size: 14px; font-weight: 500">{{toast}}</span></div>
+<button onClick="{{reopen}}" style="position: absolute; right: 20px; bottom: 24px; height: 56px; padding: 0 22px 0 18px; border-radius: 28px; background: #8E8CFF; color: #0A0A0C; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; box-shadow: 0 16px 36px rgba(142,140,255,0.35); opacity: {{f.pillO}}; transform: {{f.pillT}}; pointer-events: {{f.pillPE}}; transition: opacity 220ms cubic-bezier(.2,.8,.2,1), transform 220ms cubic-bezier(.2,.8,.2,1)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A0A0C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{pillIcon}}"></path></svg>{{pillLabel}}</button>
+<section aria-label="View options" style="position: absolute; left: 8px; right: 8px; bottom: 8px; background: #141417; border: 1px solid #222228; border-radius: 32px; padding: 10px 16px 18px; display: flex; flex-direction: column; gap: 18px; box-sizing: border-box; box-shadow: 0 -12px 48px rgba(0,0,0,0.45); transform: {{f.sheetT}}; transition: transform 300ms cubic-bezier(.2,.8,.2,1)">
+<div style="align-self: center; width: 36px; height: 4px; border-radius: 2px; background: #3A3A42"></div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.5px">View options</h2>
+<p style="margin: 0; font-size: 14px; color: #A1A1AA">Download · {{count}} items</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; font-weight: 500; color: #A1A1AA">Layout</span>
+<div role="group" aria-label="Layout" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{layouts}}" as="l" hint-placeholder-count="3">
+<button aria-pressed="{{l.pressed}}" onClick="{{l.pick}}" style="height: 80px; border-radius: 18px; background: {{l.bg}}; border: 1.5px solid {{l.border}}; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: {{l.color}}; font-size: 13px; font-weight: 600; transition: background 220ms cubic-bezier(.2,.8,.2,1), border-color 220ms cubic-bezier(.2,.8,.2,1), color 220ms cubic-bezier(.2,.8,.2,1)">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{l.color}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{l.icon}}"></path></svg>
+<span>{{l.label}}</span>
+</button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; font-weight: 500; color: #A1A1AA">Sort by</span>
+<div role="group" aria-label="Sort by" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{sorts}}" as="so" hint-placeholder-count="4">
+<button aria-pressed="{{so.pressed}}" onClick="{{so.pick}}" style="height: 34px; padding: 0 14px; border-radius: 17px; border: 1px solid {{so.border}}; box-sizing: border-box; background: {{so.bg}}; color: {{so.fg}}; font-size: 13px; font-weight: {{so.weight}}; transition: background 220ms cubic-bezier(.2,.8,.2,1), color 220ms cubic-bezier(.2,.8,.2,1), border-color 220ms cubic-bezier(.2,.8,.2,1)">{{so.label}}</button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; font-weight: 500; color: #A1A1AA">Order</span>
+<div role="group" aria-label="Order" style="display: flex; background: #1F1F24; border-radius: 22px; padding: 4px; gap: 4px">
+<sc-for list="{{orders}}" as="od" hint-placeholder-count="2">
+<button aria-pressed="{{od.pressed}}" onClick="{{od.pick}}" style="flex: 1 1 0; height: 36px; border-radius: 18px; font-size: 14px; background: {{od.bg}}; color: {{od.fg}}; font-weight: {{od.weight}}; transition: background 220ms cubic-bezier(.2,.8,.2,1), color 220ms cubic-bezier(.2,.8,.2,1)">{{od.label}}</button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; font-weight: 500; color: #A1A1AA">Group by</span>
+<div role="group" aria-label="Group by" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{groups}}" as="gb" hint-placeholder-count="4">
+<button aria-pressed="{{gb.pressed}}" onClick="{{gb.pick}}" style="height: 34px; padding: 0 14px; border-radius: 17px; border: 1px solid {{gb.border}}; box-sizing: border-box; background: {{gb.bg}}; color: {{gb.fg}}; font-size: 13px; font-weight: {{gb.weight}}; transition: background 220ms cubic-bezier(.2,.8,.2,1), color 220ms cubic-bezier(.2,.8,.2,1), border-color 220ms cubic-bezier(.2,.8,.2,1)">{{gb.label}}</button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; background: #111114; border-radius: 20px; overflow: hidden">
+<button role="switch" aria-checked="{{ffSw.checked}}" aria-disabled="{{ffSw.dis}}" onClick="{{ffSw.flip}}" style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 16px; text-align: left; border-bottom: 1px solid #1C1C21; box-sizing: border-box; width: 100%; opacity: {{ffSw.op}}; transition: opacity 220ms cubic-bezier(.2,.8,.2,1)">
+<span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">Folders first</span></span>
+<span aria-hidden="true" style="position: relative; width: 44px; height: 26px; border-radius: 13px; background: {{ffSw.track}}; border: 1px solid {{ffSw.border}}; box-sizing: border-box; flex-shrink: 0; transition: background 220ms cubic-bezier(.2,.8,.2,1), border-color 220ms cubic-bezier(.2,.8,.2,1)"><span style="position: absolute; top: 2px; left: 0; width: 20px; height: 20px; border-radius: 10px; background: {{ffSw.knob}}; transform: translateX({{ffSw.knobX}}); transition: transform 220ms cubic-bezier(.2,.8,.2,1), background 220ms cubic-bezier(.2,.8,.2,1)"></span></span>
+</button>
+<button role="switch" aria-checked="{{hidSw.checked}}" aria-disabled="{{hidSw.dis}}" onClick="{{hidSw.flip}}" style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 16px; text-align: left; border-bottom: 1px solid #1C1C21; box-sizing: border-box; width: 100%; opacity: {{hidSw.op}}; transition: opacity 220ms cubic-bezier(.2,.8,.2,1)">
+<span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">Show hidden files</span><span style="font-size: 12px; color: #7E7E89">Dot files like .nomedia and .thumbnails</span></span>
+<span aria-hidden="true" style="position: relative; width: 44px; height: 26px; border-radius: 13px; background: {{hidSw.track}}; border: 1px solid {{hidSw.border}}; box-sizing: border-box; flex-shrink: 0; transition: background 220ms cubic-bezier(.2,.8,.2,1), border-color 220ms cubic-bezier(.2,.8,.2,1)"><span style="position: absolute; top: 2px; left: 0; width: 20px; height: 20px; border-radius: 10px; background: {{hidSw.knob}}; transform: translateX({{hidSw.knobX}}); transition: transform 220ms cubic-bezier(.2,.8,.2,1), background 220ms cubic-bezier(.2,.8,.2,1)"></span></span>
+</button>
+<button role="switch" aria-checked="{{onlySw.checked}}" aria-disabled="{{onlySw.dis}}" onClick="{{onlySw.flip}}" style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 16px; text-align: left; box-sizing: border-box; width: 100%; opacity: {{onlySw.op}}; transition: opacity 220ms cubic-bezier(.2,.8,.2,1)">
+<span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">Apply to this folder only</span><span style="font-size: 12px; color: #7E7E89">{{onlySub}}</span></span>
+<span aria-hidden="true" style="position: relative; width: 44px; height: 26px; border-radius: 13px; background: {{onlySw.track}}; border: 1px solid {{onlySw.border}}; box-sizing: border-box; flex-shrink: 0; transition: background 220ms cubic-bezier(.2,.8,.2,1), border-color 220ms cubic-bezier(.2,.8,.2,1)"><span style="position: absolute; top: 2px; left: 0; width: 20px; height: 20px; border-radius: 10px; background: {{onlySw.knob}}; transform: translateX({{onlySw.knobX}}); transition: transform 220ms cubic-bezier(.2,.8,.2,1), background 220ms cubic-bezier(.2,.8,.2,1)"></span></span>
+</button>
+</div>
+<button onClick="{{primary.act}}" aria-disabled="{{primary.dis}}" style="position: relative; overflow: hidden; height: 54px; border-radius: 27px; background: {{primary.bg}}; color: {{primary.fg}}; opacity: {{primary.op}}; font-size: 15px; font-weight: 600; transition: background 220ms cubic-bezier(.2,.8,.2,1), color 220ms cubic-bezier(.2,.8,.2,1), opacity 220ms cubic-bezier(.2,.8,.2,1)">
+<span aria-hidden="true" style="position: absolute; left: 0; top: 0; bottom: 0; width: {{primary.fill}}; background: rgba(142,140,255,0.32); transition: width 120ms linear"></span>
+<span style="position: relative; display: flex; align-items: center; justify-content: center; gap: 8px"><sc-if value="{{primary.check}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0A0A0C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg></sc-if><span>{{primary.label}}</span></span>
+</button>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = this.initial();
+  }
+  initial() {
+    return { open: true, phase: 'idle', prog: 0, toast: '', layout: 'List', sort: 'Date modified', order: 'a', group: 'Date', ff: true, hidden: false, only: true };
+  }
+  lib() {
+    const I = {"folder": "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z", "pdf": "M6 3h8l4 4v14H6z M14 3v4h4 M9 14h6", "sheet": "M5 4h14v16H5z M5 10h14 M5 15h14 M11 4v16", "apk": "M5 10h14v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z M7 10a5 5 0 0 1 10 0 M9.5 7l-1-1.5 M14.5 7l1-1.5", "archive": "M4 4h16v4H4z M5 8h14v12H5z M10 12h4", "audio": "M9 18V6l10-2v12 M9 18a3 3 0 1 1-6 0a3 3 0 0 1 6 0 M19 16a3 3 0 1 1-6 0a3 3 0 0 1 6 0", "doc": "M6 3h8l4 4v14H6z M14 3v4h4 M9 12h6 M9 16h6", "check": "M5 12l5 5L20 7", "warn": "M12 4l9 16H3z M12 10v4 M12 17h.01", "info": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 11v5 M12 8h.01", "x": "M6 6l12 12 M18 6L6 18", "copy": "M9 9h11v11H9z M5 15H4V4h11v1", "move": "M4 12h12 M12 7l5 5-5 5 M20 5v14", "play": "M7 5l12 7-12 7z", "pause": "M8 5v14 M16 5v14", "tag": "M3 12V4h8l10 10-8 8z M7.5 7.5h.01", "trash": "M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13", "plus": "M12 5v14 M5 12h14", "refresh": "M20 11a8 8 0 1 0-2.3 5.7 M20 5v6h-6", "list": "M8 6h12 M8 12h12 M8 18h12 M4 6h.01 M4 12h.01 M4 18h.01", "grid": "M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z", "gallery": "M3 5h18v14H3z M3 15l5-5 4 4 3-3 6 6", "lock": "M6 11h12v9H6z M8 11V8a4 4 0 0 1 8 0v3"};
+    I.image = 'M4 4h16v16H4z M4 16l5-5 4 4 3-3 4 4 M15 9h.01';
+    I.bad = 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M15 9l-6 6 M9 9l6 6';
+    const T = { folder: ['#F5C04A', '#1F1A10'], pdf: ['#FF8F87', '#231314'], sheet: ['#7EDC9A', '#12201A'], apk: ['#A8E07A', '#172012'], archive: ['#E0C98F', '#1F1C12'], audio: ['#D5A6F0', '#1D1623'], doc: ['#8AB8FF', '#14203A'] };
+    const f = (name, meta, kind, extra) => Object.assign({ name, meta, kind, icon: I[kind], fg: T[kind][0], bg: T[kind][1], img: '', noimg: true, hl: 'transparent', dot: '' }, extra || {});
+    const p = (name, meta, id, extra) => Object.assign({ name, meta, kind: 'image', img: '/_blob/' + id, noimg: false, icon: '', fg: '', bg: '', hl: 'transparent', dot: '' }, extra || {});
+    return { I, T, f, p };
+  }
+  frame() {
+    const o = this.state.open;
+    const t = this.state.toast;
+    return {
+      pageT: o ? 'scale(0.94)' : 'scale(1)',
+      scrimO: o ? '1' : '0', scrimPE: o ? 'auto' : 'none',
+      sheetT: o ? 'translateY(0)' : 'translateY(calc(100% + 320px))',
+      kbT: o ? 'translateY(0)' : 'translateY(100%)',
+      pillO: o ? '0' : '1', pillT: o ? 'translateY(16px) scale(0.92)' : 'translateY(0) scale(1)', pillPE: o ? 'none' : 'auto',
+      toastO: t ? '1' : '0', toastT: t ? 'translateY(0)' : 'translateY(12px)'
+    };
+  }
+  runJob(onDone) {
+    if (this.state.phase !== 'idle') return;
+    const tok = (this._tok = (this._tok || 0) + 1);
+    this.setState({ phase: 'working', prog: 4 });
+    const step = () => {
+      if (tok !== this._tok) return;
+      const p = this.state.prog + 9 + Math.random() * 12;
+      if (p < 100) { this.setState({ prog: p }); setTimeout(step, 120); return; }
+      const extra = onDone ? onDone() : {};
+      this.setState(Object.assign({ phase: 'done', prog: 100 }, extra || {}));
+      setTimeout(() => { if (tok === this._tok) this.setState({ open: false }); }, 750);
+      setTimeout(() => { if (tok === this._tok) this.setState({ toast: '' }); }, 3600);
+    };
+    setTimeout(step, 120);
+  }
+  primaryBtn(labels, valid, onDone, danger) {
+    const ph = this.state.phase;
+    const idle = ph === 'idle';
+    const on = valid || !idle;
+    return {
+      act: () => { if (valid) this.runJob(onDone); },
+      dis: on ? 'false' : 'true',
+      label: idle ? labels[0] : (ph === 'working' ? labels[1] : labels[2]),
+      bg: ph === 'done' ? '#4ADE80' : (ph === 'working' ? '#1F1F24' : (danger ? '#FF6B6B' : '#F5F5F7')),
+      fg: ph === 'working' ? '#F5F5F7' : '#0A0A0C',
+      op: on ? '1' : '0.4',
+      fill: ph === 'working' ? Math.round(this.state.prog) + '%' : '0%',
+      check: ph === 'done'
+    };
+  }
+  seg(opts, cur, key, labels) {
+    return opts.map((o, i) => ({ label: labels ? labels[i] : o, pressed: o === cur ? 'true' : 'false', bg: o === cur ? '#F5F5F7' : 'transparent', fg: o === cur ? '#0A0A0C' : '#A1A1AA', weight: o === cur ? 600 : 500, pick: () => this.setState({ [key]: o }) }));
+  }
+  chipList(opts, cur, key) {
+    return opts.map((o) => ({ label: o, pressed: o === cur ? 'true' : 'false', bg: o === cur ? '#F5F5F7' : 'transparent', fg: o === cur ? '#0A0A0C' : '#A1A1AA', border: o === cur ? '#F5F5F7' : '#26262C', weight: o === cur ? 600 : 500, pick: () => this.setState({ [key]: o }) }));
+  }
+  sw(on, flip, disabled) {
+    return { checked: on ? 'true' : 'false', dis: disabled ? 'true' : 'false', op: disabled ? '0.4' : '1', track: on ? '#8E8CFF' : '#1F1F24', border: on ? '#8E8CFF' : '#2E2E35', knobX: on ? '20px' : '2px', knob: on ? '#0A0A0C' : '#7E7E89', flip: () => { if (!disabled) flip(); } };
+  }
+  hint(tone, msg) {
+    const L = this.lib();
+    const m = { ok: ['#4ADE80', L.I.check], warn: ['#FBBF24', L.I.warn], bad: ['#FF6B6B', L.I.bad], muted: ['#7E7E89', L.I.info] }[tone];
+    return { color: m[0], icon: m[1], msg, border: tone === 'bad' ? '#FF6B6B' : '#8E8CFF', ring: tone === 'bad' ? 'rgba(255,107,107,0.16)' : 'rgba(142,140,255,0.14)' };
+  }
+  badChar(s) {
+    const m = s.match(/[\/\\:*?"<>|]/);
+    return m ? m[0] : '';
+  }
+  baseVals() {
+    return {
+      f: this.frame(),
+      toast: this.state.toast,
+      close: () => { this._tok = (this._tok || 0) + 1; this.setState({ open: false, phase: this.state.phase === 'working' ? 'idle' : this.state.phase }); },
+      reopen: () => { this._tok = (this._tok || 0) + 1; this.setState(Object.assign(this.initial(), { open: true })); }
+    };
+  }
+  renderVals() {
+    const L = this.lib();
+    const s = this.state;
+    const items = [
+      L.f('Invoices', '24 items', 'folder', { t: 20260929, sz: 0 }),
+      L.f('Wallpapers', '112 items', 'folder', { t: 20260921, sz: 0 }),
+      L.f('boarding-pass-LOS.pdf', '248 KB · 30 Sep', 'pdf', { t: 20260930, sz: 0.25, dot: '#8E8CFF' }),
+      L.p('IMG_2291.jpg', '4.1 MB · 29 Sep', 'd76b86d429f8559de79b0728c8ee11df', { t: 20260929.5, sz: 4.1 }),
+      L.f('pandora-0.1.0.apk', '38.2 MB · 29 Sep', 'apk', { t: 20260929.4, sz: 38.2 }),
+      L.p('summer-palace.jpg', '3.2 MB · 28 Sep', '8e03ba8a1a7cce0074fcd4d57164457c', { t: 20260928, sz: 3.2 }),
+      L.f('photos-september.zip', '1.4 GB · 28 Sep', 'archive', { t: 20260927.9, sz: 1400 }),
+      L.f('budget-2026.xlsx', '86 KB · 27 Sep', 'sheet', { t: 20260927, sz: 0.09 }),
+      L.p('dahlia.jpg', '2.7 MB · 25 Sep', '6b5d0702e05cc9fd33130e76e9c728f1', { t: 20260925, sz: 2.7 }),
+      L.f('voice-memo-0923.m4a', '6.8 MB · 23 Sep', 'audio', { t: 20260923, sz: 6.8 })
+    ];
+    if (s.hidden) {
+      items.push(L.f('.thumbnails', 'Hidden · 318 items', 'folder', { t: 20260930.5, sz: 0, fg: '#7E7E89' }));
+      items.push(L.f('.nomedia', 'Hidden · 0 B · 2 Jan', 'doc', { t: 20260102, sz: 0, fg: '#7E7E89' }));
+    }
+    const ext = (n) => (n.lastIndexOf('.') > 0 ? n.slice(n.lastIndexOf('.') + 1) : '');
+    const key = { Name: (r) => r.name.replace(/^\./, '').toLowerCase(), 'Date modified': (r) => r.t, Size: (r) => r.sz, Type: (r) => ext(r.name) + ' ' + r.name.toLowerCase() }[s.sort];
+    const numeric = s.sort === 'Date modified' || s.sort === 'Size';
+    const dir = (s.order === 'a' ? 1 : -1) * (numeric ? -1 : 1);
+    items.sort((a, b) => {
+      if (s.ff && (a.kind === 'folder') !== (b.kind === 'folder')) return a.kind === 'folder' ? -1 : 1;
+      const x = key(a), y = key(b);
+      return x < y ? -dir : (x > y ? dir : 0);
+    });
+    const orderLabels = { Name: ['A to Z', 'Z to A'], 'Date modified': ['Newest first', 'Oldest first'], Size: ['Largest first', 'Smallest first'], Type: ['A to Z', 'Z to A'] }[s.sort];
+    const lay = (label, icon) => ({ label, icon, pick: () => this.setState({ layout: label }), pressed: s.layout === label ? 'true' : 'false', bg: s.layout === label ? '#1D1D33' : '#111114', border: s.layout === label ? '#8E8CFF' : '#26262C', color: s.layout === label ? '#8E8CFF' : '#A1A1AA' });
+    const pr = this.primaryBtn(['Done', 'Saving…', 'Saved'], true, () => ({ toast: s.only ? 'View saved for Download' : 'Default view updated' }));
+    const n = items.length + 277;
+    return Object.assign(this.baseVals(), {
+      layouts: [lay('List', L.I.list), lay('Grid', L.I.grid), lay('Gallery', L.I.gallery)],
+      sorts: this.chipList(['Name', 'Date modified', 'Size', 'Type'], s.sort, 'sort'),
+      orders: this.seg(['a', 'b'], s.order, 'order', orderLabels),
+      groups: this.chipList(['None', 'Date', 'Type', 'Size'], s.group, 'group'),
+      ffSw: this.sw(s.ff, () => this.setState({ ff: !this.state.ff })),
+      hidSw: this.sw(s.hidden, () => this.setState({ hidden: !this.state.hidden })),
+      onlySw: this.sw(s.only, () => this.setState({ only: !this.state.only })),
+      onlySub: s.only ? 'Other folders keep your default view' : 'Becomes the default for every folder',
+      primary: pr,
+      count: n,
+      isList: s.layout === 'List',
+      isGrid: s.layout !== 'List',
+      cols: s.layout === 'Grid' ? 3 : 2,
+      tileH: s.layout === 'Grid' ? 104 : 150,
+      rows: items.slice(0, s.layout === 'Gallery' ? 6 : 9),
+      sub: n + ' items · ' + s.sort.toLowerCase() + ', ' + orderLabels[s.order === 'a' ? 0 : 1].toLowerCase() + (s.group !== 'None' ? ' · by ' + s.group.toLowerCase() : ''),
+      pillLabel: 'View options',
+      pillIcon: 'M4 7h16 M7 12h10 M10 17h4'
+    });
+  }
+}
+</script>
+</body>
+</html>

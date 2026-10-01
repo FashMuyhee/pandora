@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Photo grid with multi-select, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#0A0A0C;color:#F5F5F7}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#8E8CFF}a:hover{color:#B7B6FF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0A0C; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #F5F5F7">
+
+<div style="display: flex; align-items: center; gap: 8px; padding: 16px 12px 0 8px; height: 52px">
+<button aria-label="Exit selection" onClick="{{clear}}" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12 M18 6L6 18"></path></svg>
+</button>
+<div style="flex-grow: 1; display: flex; align-items: baseline; gap: 8px">
+<span style="font-size: 22px; font-weight: 600; letter-spacing: -0.6px; font-variant-numeric: tabular-nums">{{title}}</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #A1A1AA">{{size}}</span>
+</div>
+<button onClick="{{all}}" style="height: 36px; padding: 0 14px; border-radius: 18px; background: #17171B; font-size: 13px; font-weight: 600">{{allLabel}}</button>
+</div>
+
+<div style="padding: 14px 20px 8px; display: flex; justify-content: space-between; font-size: 13px">
+<span style="font-weight: 600">Today</span><span style="color: #7E7E89">Camera · 1,284 photos</span>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding: 0 3px">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="15">
+<button aria-pressed="{{t.pressed}}" aria-label="{{t.label}}" onClick="{{t.toggle}}" style="position: relative; height: 126px; overflow: hidden; border-radius: 6px; background: {{t.frame}}; transition: background 240ms ease">
+<img src="{{t.src}}" alt="" style="position: absolute; left: {{t.inset}}px; top: {{t.inset}}px; width: calc(100% - {{t.twice}}px); height: calc(100% - {{t.twice}}px); object-fit: cover; border-radius: {{t.radius}}px; transition: all 380ms cubic-bezier(0.34, 1.56, 0.64, 1)">
+<span style="position: absolute; left: 8px; top: 8px; width: 24px; height: 24px; border-radius: 12px; border: 2px solid {{t.ring}}; background: {{t.dot}}; box-sizing: border-box; display: flex; align-items: center; justify-content: center; transform: scale({{t.scale}}); transition: all 320ms cubic-bezier(0.34, 1.56, 0.64, 1)">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{t.check}}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg>
+</span>
+<sc-if value="{{t.dur}}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; right: 8px; bottom: 8px; font-family: 'Geist Mono', monospace; font-size: 11px; font-weight: 500; background: rgba(10,10,12,0.7); border-radius: 8px; padding: 2px 6px">{{t.dur}}</span>
+</sc-if>
+</button>
+</sc-for>
+</div>
+
+<div style="position: absolute; left: 16px; right: 16px; bottom: 24px; height: 72px; border-radius: 36px; background: rgba(23,23,27,0.86); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.07); box-shadow: 0 16px 40px rgba(0,0,0,0.6); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; padding: 0 6px">
+<sc-for list="{{actions}}" as="a" hint-placeholder-count="5">
+<button style="display: flex; flex-direction: column; align-items: center; gap: 5px; height: 60px; justify-content: center; border-radius: 26px; color: {{a.color}}">
+<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="{{a.color}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{a.icon}}"></path></svg>
+<span style="font-size: 11px; font-weight: 500">{{a.label}}</span>
+</button>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sel: [1, 2, 6] };
+  }
+  renderVals() {
+    const B = ['4ea345fe961cf0ea1c55bfbbf160f261', '8e03ba8a1a7cce0074fcd4d57164457c', '7206665a90c052ee3f3bc016c3e39f66', '6b5d0702e05cc9fd33130e76e9c728f1', '820e18eeea106d07aeba3d1db724db42', '2add6adbf6da0ca3a1dd2e20e9ea429b', 'd76b86d429f8559de79b0728c8ee11df', '33db4c86d681602c3d623f9b0d4275d5', 'c344e4502bc12116a2331ee2ab5c888b', '65a2a72b9ea97b057110f79ad47c9333', 'd457e0f6f5630211100497077edc8011', '7e30fedae4c00d95d1d6bb00d4f750bd', '4c1f7f5aef537145d3174b4c49defd37', '22e540bfa8409aa58062a847c74ee88e', '5b0beebf728462e990aa63af2f9bcef1'];
+    const mb = [4.1, 3.8, 5.2, 3.3, 4.4, 96, 3.9, 6.1, 188, 4.7, 3.5, 4.0, 5.5, 4.2, 3.7];
+    const sel = this.state.sel;
+    const tiles = B.map((id, i) => {
+      const on = sel.indexOf(i) >= 0;
+      const isVid = i === 5 || i === 8;
+      return {
+        src: '/_blob/' + id,
+        inset: on ? 9 : 0, twice: on ? 18 : 0, radius: on ? 16 : 0,
+        frame: on ? '#1D1D33' : '#111114',
+        ring: on ? '#8E8CFF' : 'rgba(245,245,247,0.85)', dot: on ? '#8E8CFF' : 'rgba(10,10,12,0.25)',
+        check: on ? '#0A0A0C' : 'transparent', scale: on ? 1.08 : 1,
+        pressed: on ? 'true' : 'false', label: (isVid ? 'Video ' : 'Photo ') + (i + 1),
+        dur: isVid ? (i === 5 ? '0:48' : '2:13') : '',
+        toggle: () => this.setState({ sel: on ? sel.filter((x) => x !== i) : sel.concat([i]) })
+      };
+    });
+    const total = sel.reduce((s, i) => s + mb[i], 0);
+    return {
+      tiles,
+      title: sel.length ? sel.length + ' selected' : 'Select items',
+      allLabel: sel.length === B.length ? 'Clear' : 'Select all',
+      size: !sel.length ? '' : total >= 1000 ? (total / 1000).toFixed(1) + ' GB' : total.toFixed(1) + ' MB',
+      clear: () => this.setState({ sel: [] }),
+      all: () => this.setState({ sel: sel.length === B.length ? [] : B.map((_, i) => i) }),
+      actions: [
+        { label: 'Copy', icon: 'M9 9h11v11H9z M5 15H4V4h11v1', color: '#F5F5F7' },
+        { label: 'Move', icon: 'M4 12h12 M12 7l5 5-5 5 M20 5v14', color: '#F5F5F7' },
+        { label: 'Share', icon: 'M12 3v12 M7 8l5-5 5 5 M5 14v6h14v-6', color: '#F5F5F7' },
+        { label: 'Delete', icon: 'M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13', color: '#FF6B6B' },
+        { label: 'More', icon: 'M5 12h.01 M12 12h.01 M19 12h.01', color: '#F5F5F7' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

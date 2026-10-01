@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Welcome, light</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#F7F7F8;color:#0A0A0C}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#5B55F0}a:hover{color:#3F38D6}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F7F7F8; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #0A0A0C">
+
+<div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 390px; height: 450px; overflow: hidden">
+<sc-for list="{{tiles}}" as="p" hint-placeholder-count="9">
+<img src="{{p.src}}" alt="" style="position: absolute; left: {{p.x}}px; top: {{p.y}}px; width: 118px; height: {{p.h}}px; object-fit: cover; border-radius: 22px">
+</sc-for>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 250px; background: linear-gradient(to bottom, rgba(247,247,248,0), rgba(247,247,248,0.85) 55%, #F7F7F8)"></div>
+</div>
+
+<div style="position: absolute; left: 24px; right: 24px; top: 20px; display: flex; justify-content: flex-end">
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #0A0A0C; background: rgba(255,255,255,0.86); border-radius: 12px; padding: 5px 10px">1 / 3</span>
+</div>
+
+<div style="position: absolute; left: 24px; right: 24px; top: 352px; bottom: 28px; display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="width: 44px; height: 44px; border-radius: 14px; background: #5B55F0; display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 28px rgba(91,85,240,0.35)">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-4 8 4-8 4z M4 12l8 4 8-4 M4 16l8 4 8-4"></path></svg>
+</span>
+<h1 style="margin: 0; font-size: 44px; line-height: 48px; font-weight: 600; letter-spacing: -2px">Pandora</h1>
+</div>
+<p style="margin: 16px 0 0; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.5px">Every file on your phone, calm and in order.</p>
+
+<ul style="list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{values}}" as="v" hint-placeholder-count="3">
+<li>
+<button aria-expanded="{{v.expanded}}" onClick="{{v.toggle}}" style="width: 100%; display: flex; gap: 12px; align-items: flex-start; text-align: left; padding: 6px 8px; margin-left: -8px; border-radius: 16px; background: {{v.bg}}; transition: background 220ms cubic-bezier(.2,.8,.2,1)">
+<span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 12px; background: {{v.tile}}; border: 1px solid #E4E4E8; box-sizing: border-box; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background 220ms cubic-bezier(.2,.8,.2,1)">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{v.ic}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{v.icon}}"></path></svg>
+</span>
+<span style="flex-grow: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0">
+<span style="font-size: 15px; font-weight: 600">{{v.title}}</span>
+<span style="font-size: 13px; color: #52525B">{{v.sub}}</span>
+<span style="font-size: 12px; line-height: 17px; color: #6B6B75; max-height: {{v.mh}}px; opacity: {{v.op}}; overflow: hidden; transition: max-height 260ms cubic-bezier(.2,.8,.2,1), opacity 220ms cubic-bezier(.2,.8,.2,1)">{{v.more}}</span>
+</span>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B6B75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-top: 10px; flex-shrink: 0; transform: rotate({{v.rot}}deg); transition: transform 220ms cubic-bezier(.2,.8,.2,1)"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+</li>
+</sc-for>
+</ul>
+
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 12px">
+<a href="Onboarding.dc.html" style="height: 58px; border-radius: 29px; background: #0A0A0C; color: #FFFFFF; font-size: 16px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 10px">Get started
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14 M13 6l6 6-6 6"></path></svg>
+</a>
+<p style="margin: 0; text-align: center; font-size: 12px; color: #6B6B75">No account. No ads. Your files never leave your phone unless you send them.</p>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { open: -1 };
+  }
+  renderVals() {
+    const b = (id) => '/_blob/' + id;
+    const V = [
+      { title: 'See everything at a glance', sub: 'Photos, videos, docs and storage', more: 'Home shows every volume, category and recent file the moment you open it.', icon: 'M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z' },
+      { title: 'Free up space safely', sub: 'Deletes go to Trash first, for 30 days', more: 'Clean finds duplicates and large files. You review everything before it goes.', icon: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z' },
+      { title: 'Private by design', sub: 'Works offline, nothing is tracked', more: 'No account, no analytics. Cloud features only run when you say so.', icon: 'M5 11h14v9H5z M8 11V8a4 4 0 0 1 8 0v3' }
+    ];
+    return {
+      tiles: [
+        { src: b('8e03ba8a1a7cce0074fcd4d57164457c'), x: 10, y: -44, h: 196 },
+        { src: b('820e18eeea106d07aeba3d1db724db42'), x: 10, y: 162, h: 150 },
+        { src: b('d76b86d429f8559de79b0728c8ee11df'), x: 10, y: 322, h: 150 },
+        { src: b('6b5d0702e05cc9fd33130e76e9c728f1'), x: 136, y: -12, h: 150 },
+        { src: b('4ea345fe961cf0ea1c55bfbbf160f261'), x: 136, y: 148, h: 200 },
+        { src: b('33db4c86d681602c3d623f9b0d4275d5'), x: 136, y: 358, h: 140 },
+        { src: b('2add6adbf6da0ca3a1dd2e20e9ea429b'), x: 262, y: -62, h: 172 },
+        { src: b('65a2a72b9ea97b057110f79ad47c9333'), x: 262, y: 120, h: 150 },
+        { src: b('c344e4502bc12116a2331ee2ab5c888b'), x: 262, y: 280, h: 200 }
+      ],
+      values: V.map((v, i) => {
+        const on = this.state.open === i;
+        return Object.assign({}, v, {
+          expanded: on ? 'true' : 'false', mh: on ? 40 : 0, op: on ? 1 : 0, rot: on ? 180 : 0,
+          bg: on ? '#FFFFFF' : 'transparent', tile: on ? '#EEEDFF' : '#FFFFFF', ic: on ? '#5B55F0' : '#0A0A0C',
+          toggle: () => this.setState({ open: on ? -1 : i })
+        });
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cloud AI consent sheet, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#0A0A0C;color:#F5F5F7}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#8E8CFF}a:hover{color:#B7B6FF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0A0C; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #F5F5F7">
+<div style="position: absolute; left: 0; right: 0; top: 0; bottom: 0; transform: scale({{bgScale}}); transform-origin: top center; opacity: {{bgOp}}; transition: transform 220ms cubic-bezier(.2,.8,.2,1), opacity 220ms cubic-bezier(.2,.8,.2,1)">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 12px 0 8px; height: 48px">
+<a href="AiSettings.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="display: flex; gap: 6px; align-items: center"></div>
+</div>
+<div style="padding: 10px 20px 0; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 2px"><h1 style="margin: 0; font-size: 34px; font-weight: 600; letter-spacing: -1.2px">lease-2026.pdf</h1><span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #7E7E89">1.8 MB · 12 pages · page 1</span></div>
+<div aria-hidden="true" style="height: 440px; border-radius: 16px; background: #F7F7F8; padding: 28px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+<span style="display: block; height: 12px; width: 55%; border-radius: 3px; background: #52525B; margin-bottom: 8px"></span><span style="display: block; height: 6px; width: 70%; border-radius: 3px; background: #D4D4D8"></span><span style="display: block; height: 6px; width: 92%; border-radius: 3px; background: #D4D4D8"></span><span style="display: block; height: 6px; width: 88%; border-radius: 3px; background: #D4D4D8"></span><span style="display: block; height: 6px; width: 95%; border-radius: 3px; background: #D4D4D8"></span><span style="display: block; height: 6px; width: 60%; border-radius: 3px; background: #D4D4D8"></span><span style="display: block; height: 6px; width: 90%; border-radius: 3px; background: #D4D4D8"></span><span style="display: block; height: 6px; width: 84%; border-radius: 3px; background: #D4D4D8"></span><span style="display: block; height: 6px; width: 93%; border-radius: 3px; background: #D4D4D8"></span><span style="display: block; height: 6px; width: 40%; border-radius: 3px; background: #D4D4D8"></span><span style="display: block; height: 6px; width: 88%; border-radius: 3px; background: #D4D4D8"></span><span style="display: block; height: 6px; width: 91%; border-radius: 3px; background: #D4D4D8"></span><span style="display: block; height: 6px; width: 76%; border-radius: 3px; background: #D4D4D8"></span>
+</div>
+</div>
+</div>
+<sc-if value="{{scrim}}" hint-placeholder-val="{{ true }}"><div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; bottom: 0; background: rgba(0,0,0,0.5)"></div></sc-if><sc-if value="{{ask}}" hint-placeholder-val="{{ true }}">
+<section aria-label="Cloud AI consent" style="position: absolute; left: 8px; right: 8px; bottom: 8px; background: #141417; border: 1px solid #222228; border-radius: 32px; padding: 10px 18px 18px; display: flex; flex-direction: column; gap: 16px">
+<div style="align-self: center; width: 36px; height: 4px; border-radius: 2px; background: #3A3A42"></div>
+<div style="display: flex; gap: 14px; align-items: flex-start">
+<span style="width: 44px; height: 44px; border-radius: 14px; background: #1F1F24; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"></path></svg></span>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.5px">Send 1 file to the cloud?</h2>
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: #A1A1AA">Summarize needs a bigger model than this phone has.</p>
+</div>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; background: #111114; border: 1px solid #26262C">
+<span style="width: 40px; height: 40px; border-radius: 12px; background: #231314; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF8F87" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z M14 3v4h4 M9 14h6"></path></svg></span>
+<span style="flex-grow: 1; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 500">lease-2026.pdf</span><span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #7E7E89">12 pages · text only, 24 KB</span></span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 12px; font-weight: 600; color: #A1A1AA">What is sent</span>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px"><li style="display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 18px; color: #D4D4D8"><svg width="16" height="16" style="flex-shrink: 0; margin-top: 1px" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg><span>Text of the 12 pages</span></li><li style="display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 18px; color: #D4D4D8"><svg width="16" height="16" style="flex-shrink: 0; margin-top: 1px" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg><span>Your request: "Summarize"</span></li></ul></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 12px; font-weight: 600; color: #A1A1AA">What is not</span>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px"><li style="display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 18px; color: #D4D4D8"><svg width="16" height="16" style="flex-shrink: 0; margin-top: 1px" viewBox="0 0 24 24" fill="none" stroke="#7E7E89" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12 M18 6L6 18"></path></svg><span>The PDF file itself</span></li><li style="display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 18px; color: #D4D4D8"><svg width="16" height="16" style="flex-shrink: 0; margin-top: 1px" viewBox="0 0 24 24" fill="none" stroke="#7E7E89" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12 M18 6L6 18"></path></svg><span>Other files or names</span></li><li style="display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 18px; color: #D4D4D8"><svg width="16" height="16" style="flex-shrink: 0; margin-top: 1px" viewBox="0 0 24 24" fill="none" stroke="#7E7E89" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12 M18 6L6 18"></path></svg><span>Location, account, device ID</span></li></ul></div>
+</div>
+<div style="display: flex; flex-direction: column; background: #111114; border-radius: 16px; padding: 2px 0">
+<div style="display: flex; justify-content: space-between; align-items: center; height: 44px; padding: 0 14px; border-bottom: 1px solid #1B1B20; font-size: 13px"><span style="color: #A1A1AA">Provider</span><span style="font-weight: 600">Gemini API · Google</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; height: 44px; padding: 0 14px; font-size: 13px"><span style="color: #A1A1AA">Kept by provider</span><a href="#" style="font-weight: 500; text-decoration: none">Their policy</a></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<button onClick="{{allow}}" style="height: 54px; border-radius: 27px; background: #F5F5F7; color: #0A0A0C; font-size: 15px; font-weight: 600">Allow once</button>
+<button onClick="{{deny}}" style="height: 50px; border-radius: 25px; background: #1F1F24; font-size: 15px; font-weight: 500">Don't allow</button>
+</div>
+<p style="margin: 0; text-align: center; font-size: 12px; color: #7E7E89">Logged in Settings · AI · Cloud activity</p>
+</section>
+</sc-if><sc-if value="{{allowed}}" hint-placeholder-val="{{ false }}">
+<section aria-label="Summary" style="position: absolute; left: 8px; right: 8px; bottom: 8px; background: #141417; border: 1px solid #222228; border-radius: 32px; padding: 10px 18px 18px; display: flex; flex-direction: column; gap: 16px">
+<div style="align-self: center; width: 36px; height: 4px; border-radius: 2px; background: #3A3A42"></div>
+<div style="display: flex; justify-content: space-between; align-items: center">
+<h2 style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.5px">Summary</h2>
+<span style="display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 14px; background: #17171B; border: 1px solid #26262C; font-size: 12px; font-weight: 600; color: #A1A1AA"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"></path></svg>Processed in the cloud</span>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+<li style="display: flex; gap: 10px; font-size: 14px; line-height: 20px; color: #D4D4D8"><span aria-hidden="true" style="width: 5px; height: 5px; border-radius: 3px; background: #7E7E89; margin-top: 8px; flex-shrink: 0"></span><span>12-month lease from 1 Oct 2026 to 30 Sep 2027.</span></li>
+<li style="display: flex; gap: 10px; font-size: 14px; line-height: 20px; color: #D4D4D8"><span aria-hidden="true" style="width: 5px; height: 5px; border-radius: 3px; background: #7E7E89; margin-top: 8px; flex-shrink: 0"></span><span>Rent is due on the 1st. Late fee after 5 days.</span></li>
+<li style="display: flex; gap: 10px; font-size: 14px; line-height: 20px; color: #D4D4D8"><span aria-hidden="true" style="width: 5px; height: 5px; border-radius: 3px; background: #7E7E89; margin-top: 8px; flex-shrink: 0"></span><span>Deposit of two months, returned within 30 days of moving out.</span></li>
+<li style="display: flex; gap: 10px; font-size: 14px; line-height: 20px; color: #D4D4D8"><span aria-hidden="true" style="width: 5px; height: 5px; border-radius: 3px; background: #7E7E89; margin-top: 8px; flex-shrink: 0"></span><span>60 days notice needed to leave early.</span></li>
+</ul>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #7E7E89">Sent 24 KB to Gemini API · 1.9 s · logged</span>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<button onClick="{{reset}}" style="height: 50px; border-radius: 25px; background: #1F1F24; font-size: 15px; font-weight: 500">Start over</button>
+<button onClick="{{close}}" style="height: 50px; border-radius: 25px; background: #F5F5F7; color: #0A0A0C; font-size: 15px; font-weight: 600">Done</button>
+</div>
+</section>
+</sc-if><sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: absolute; left: 16px; right: 16px; bottom: 24px; min-height: 56px; border-radius: 28px; background: rgba(23,23,27,0.9); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.07); box-shadow: 0 16px 40px rgba(0,0,0,0.55); display: flex; align-items: center; gap: 10px; padding: 0 8px 0 18px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{toastColor}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{toastIcon}}"></path></svg>
+<span style="flex-grow: 1; font-size: 14px; font-weight: 500">{{toastText}}</span>
+<button onClick="{{reset}}" style="height: 40px; padding: 0 14px; border-radius: 20px; font-size: 13px; font-weight: 600; color: #8E8CFF">Ask again</button>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {"mode": "ask", "sw": {}, "seg": {}};
+  }
+
+  renderVals() {
+    const st = this.state;
+    const OPTS = {};
+    const sw = {};
+    Object.keys(st.sw).forEach((k) => {
+      const on = !!st.sw[k];
+      sw[k] = {
+        on, checked: on ? 'true' : 'false',
+        track: on ? '#8E8CFF' : '#1F1F24', border: on ? '#8E8CFF' : '#2E2E35',
+        knob: on ? '#0A0A0C' : '#7E7E89', x: on ? 20 : 0,
+        toggle: () => { const n = Object.assign({}, this.state.sw); n[k] = !n[k]; this.setState({ sw: n }); }
+      };
+    });
+    const seg = {};
+    Object.keys(OPTS).forEach((k) => {
+      seg[k] = OPTS[k].map((label, i) => {
+        const on = st.seg[k] === i;
+        return {
+          label, pressed: on ? 'true' : 'false',
+          bg: on ? '#F5F5F7' : 'transparent', color: on ? '#0A0A0C' : '#A1A1AA', weight: on ? 600 : 500,
+          pick: () => { const n = Object.assign({}, this.state.seg); n[k] = i; this.setState({ seg: n }); }
+        };
+      });
+    });
+    const x = (() => { 
+      const m = st.mode;
+      const sheet = m === 'ask' || m === 'allowed';
+      return {
+        ask: m === 'ask', allowed: m === 'allowed', scrim: sheet, toast: m === 'denied' || m === 'closed',
+        bgScale: sheet ? 0.94 : 1, bgOp: sheet ? 0.45 : 1,
+        toastText: m === 'denied' ? 'Nothing was sent.' : 'Summary saved to Notes.',
+        toastColor: m === 'denied' ? '#A1A1AA' : '#4ADE80',
+        toastIcon: m === 'denied' ? 'M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z' : 'M5 12l5 5L20 7',
+        allow: () => this.setState({ mode: 'allowed' }),
+        deny: () => this.setState({ mode: 'denied' }),
+        close: () => this.setState({ mode: 'closed' }),
+        reset: () => this.setState({ mode: 'ask' })
+      }; })();
+    return Object.assign({ sw, seg }, x);
+  }
+}
+</script>
+</body>
+</html>

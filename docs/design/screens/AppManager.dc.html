@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>App manager, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#0A0A0C;color:#F5F5F7}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#8E8CFF}a:hover{color:#B7B6FF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0A0C; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #F5F5F7">
+
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 12px 0 8px; height: 48px">
+<a href="Tools.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="display: flex; gap: 6px">
+<button aria-label="Search apps" style="width: 40px; height: 40px; border-radius: 20px; background: #17171B; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round"><path d="M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14z M20 20l-4-4"></path></svg>
+</button>
+<button aria-label="Sort by size" style="height: 40px; padding: 0 14px; border-radius: 20px; background: #17171B; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14 M6 13l6 6 6-6"></path></svg>Size
+</button>
+</div>
+</div>
+
+<div style="padding: 10px 20px 0">
+<nav aria-label="Path" style="font-size: 13px; color: #7E7E89; display: flex; gap: 6px">
+<a href="Tools.dc.html" style="color: #7E7E89; text-decoration: none">Tools</a><span>/</span><span style="color: #A1A1AA">Apps</span>
+</nav>
+<h1 style="margin: 4px 0 0; font-size: 34px; font-weight: 600; letter-spacing: -1.2px">Apps</h1>
+<div style="font-size: 13px; color: #A1A1AA; margin-top: 2px; font-variant-numeric: tabular-nums">{{summary}}</div>
+</div>
+
+<div style="display: flex; gap: 8px; padding: 16px 20px 8px">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="2">
+<button aria-pressed="{{c.pressed}}" onClick="{{c.pick}}" style="height: 34px; padding: 0 14px; border-radius: 17px; background: {{c.bg}}; border: 1px solid {{c.border}}; color: {{c.color}}; font-size: 13px; font-weight: {{c.weight}}; box-sizing: border-box; display: flex; align-items: center; gap: 6px">{{c.label}}<span style="font-family: 'Geist Mono', monospace; font-size: 12px; opacity: 0.7">{{c.count}}</span></button>
+</sc-for>
+</div>
+
+<ul style="list-style: none; margin: 0; padding: 0 12px">
+<sc-for list="{{apps}}" as="a" hint-placeholder-count="7">
+<li style="border-radius: 20px; background: {{a.cardBg}}; border: 1px solid {{a.cardLine}}; margin-bottom: 2px; transition: background 220ms cubic-bezier(.2,.8,.2,1)">
+<button aria-expanded="{{a.expanded}}" onClick="{{a.toggle}}" style="width: 100%; display: flex; align-items: center; gap: 14px; height: 64px; padding: 0 8px; box-sizing: border-box; text-align: left">
+<span aria-hidden="true" style="width: 42px; height: 42px; border-radius: 12px; background: {{a.tile}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{a.glyph}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{a.icon}}"></path></svg>
+</span>
+<span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{a.name}}</span>
+<span style="font-size: 12px; color: #7E7E89">{{a.used}}</span>
+</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 13px; font-weight: 500">{{a.size}}</span>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7E7E89" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate({{a.rot}}deg); transition: transform 220ms cubic-bezier(.2,.8,.2,1)"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+<sc-if value="{{a.open}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 2px 12px 14px 64px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; gap: 3px; height: 6px">
+<span style="flex-grow: {{a.gApp}}; background: #A8E07A; border-radius: 3px"></span>
+<span style="flex-grow: {{a.gData}}; background: #6FE0CF; border-radius: 3px"></span>
+<span style="flex-grow: {{a.gCache}}; background: #5A5A64; border-radius: 3px"></span>
+</div>
+<div style="display: flex; gap: 12px; font-size: 11px; color: #A1A1AA; font-family: 'Geist Mono', monospace">
+<span>App {{a.app}}</span><span>Data {{a.data}}</span><span>Cache {{a.cache}}</span>
+</div>
+<div style="display: flex; gap: 8px">
+<button style="height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid #26262C; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 6px">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11 M7 10l5 5 5-5 M5 20h14"></path></svg>Backup APK</button>
+<button style="height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid #3A2226; color: #FF6B6B; font-size: 13px; font-weight: 500">Uninstall</button>
+<a href="AppDetail.dc.html" style="height: 36px; padding: 0 12px; border-radius: 18px; background: #F5F5F7; color: #0A0A0C; font-size: 13px; font-weight: 600; text-decoration: none; display: flex; align-items: center">Details</a>
+</div>
+</div>
+</sc-if>
+</li>
+</sc-for>
+</ul>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'user', open: 0 };
+  }
+  renderVals() {
+    const I = {
+      map: 'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z M9 4v14 M15 6v14',
+      music: 'M9 18V6l10-2v12 M9 18a3 3 0 1 1-6 0a3 3 0 0 1 6 0 M19 16a3 3 0 1 1-6 0a3 3 0 0 1 6 0',
+      chess: 'M8 20h8 M9 20l1-7h4l1 7 M10 13a3 3 0 1 1 4 0 M12 4v2',
+      bus: 'M5 4h14v12H5z M5 11h14 M8 16v3 M16 16v3 M8 14h.01 M16 14h.01',
+      scan: 'M4 8V4h4 M16 4h4v4 M20 16v4h-4 M8 20H4v-4 M7 12h10',
+      notes: 'M6 3h12v18H6z M9 8h6 M9 12h6 M9 16h3',
+      wallet: 'M4 7h14a2 2 0 0 1 2 2v9H4z M4 7V5h12 M16 13h.01',
+      camera: 'M4 8h4l2-3h4l2 3h4v11H4z M12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z',
+      keyboard: 'M3 6h18v12H3z M7 10h.01 M11 10h.01 M15 10h.01 M7 14h10',
+      phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z',
+      gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M12 3v2 M12 19v2 M3 12h2 M19 12h2 M5.6 5.6l1.4 1.4 M17 17l1.4 1.4 M5.6 18.4L7 17 M17 7l1.4-1.4'
+    };
+    const A = {
+      user: [
+        { name: 'Atlas Maps', used: 'v5.8.2 · Used 2 h ago', mb: 3410, app: 180, data: 2910, cache: 320, icon: I.map, tile: '#14302B', glyph: '#6FE0CF' },
+        { name: 'Tidal Radio', used: 'v3.1.0 · Used today', mb: 2120, app: 142, data: 1640, cache: 338, icon: I.music, tile: '#2A1B33', glyph: '#D5A6F0' },
+        { name: 'Chess Arena', used: 'v12.4 · Used 3 days ago', mb: 1580, app: 610, data: 900, cache: 70, icon: I.chess, tile: '#2B2412', glyph: '#F5C04A' },
+        { name: 'Lagos Transit', used: 'v2.0.7 · Used yesterday', mb: 412, app: 64, data: 300, cache: 48, icon: I.bus, tile: '#1A2440', glyph: '#8AB8FF' },
+        { name: 'DocScan', used: 'v4.2 · Used 12 Sep', mb: 238, app: 88, data: 120, cache: 30, icon: I.scan, tile: '#2E1A16', glyph: '#FF8F87' },
+        { name: 'Field Notes', used: 'v1.9.3 · Used 1 h ago', mb: 176, app: 40, data: 128, cache: 8, icon: I.notes, tile: '#1E2A16', glyph: '#A8E07A' },
+        { name: 'Budget', used: 'v7.0 · Not used in 90 days', mb: 96, app: 52, data: 40, cache: 4, icon: I.wallet, tile: '#2E2112', glyph: '#FFAE70' }
+      ],
+      system: [
+        { name: 'Camera', used: 'v9.6 · Used 2 min ago', mb: 312, app: 210, data: 60, cache: 42, icon: I.camera, tile: '#1F1F24', glyph: '#F5F5F7' },
+        { name: 'Keyboard', used: 'v14.2 · Used now', mb: 284, app: 160, data: 110, cache: 14, icon: I.keyboard, tile: '#1F1F24', glyph: '#F5F5F7' },
+        { name: 'Phone', used: 'v126 · Used today', mb: 146, app: 98, data: 40, cache: 8, icon: I.phone, tile: '#1F1F24', glyph: '#F5F5F7' },
+        { name: 'Settings', used: 'v16 · Used today', mb: 88, app: 70, data: 14, cache: 4, icon: I.gear, tile: '#1F1F24', glyph: '#F5F5F7' }
+      ]
+    };
+    const fmt = (mb) => mb >= 1000 ? (mb / 1000).toFixed(1) + ' GB' : mb + ' MB';
+    const tab = this.state.tab, open = this.state.open;
+    const apps = A[tab].map((a, i) => {
+      const on = open === i;
+      return {
+        name: a.name, used: a.used, size: fmt(a.mb), icon: a.icon, tile: a.tile, glyph: a.glyph,
+        app: fmt(a.app), data: fmt(a.data), cache: fmt(a.cache), gApp: a.app, gData: a.data, gCache: a.cache,
+        open: on, expanded: on ? 'true' : 'false', rot: on ? 180 : 0,
+        cardBg: on ? '#111114' : 'transparent', cardLine: on ? '#26262C' : 'transparent',
+        toggle: () => this.setState({ open: on ? -1 : i })
+      };
+    });
+    const chip = (label, key, count) => {
+      const on = tab === key;
+      return { label, count, pressed: on ? 'true' : 'false', bg: on ? '#F5F5F7' : 'transparent', border: on ? '#F5F5F7' : '#26262C', color: on ? '#0A0A0C' : '#A1A1AA', weight: on ? 600 : 500, pick: () => this.setState({ tab: key, open: key === 'user' ? 0 : -1 }) };
+    };
+    return {
+      apps,
+      chips: [chip('User', 'user', '72'), chip('System', 'system', '14')],
+      summary: tab === 'user' ? '72 apps · 15.2 GB · sorted by size' : '14 apps · 3.2 GB · updates only'
+    };
+  }
+}
+</script>
+</body>
+</html>

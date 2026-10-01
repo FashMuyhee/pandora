@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Move to destination, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#0A0A0C;color:#F5F5F7}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#8E8CFF}a:hover{color:#B7B6FF}
+@keyframes pop{0%{transform:scale(0.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+@keyframes arrive{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0A0C; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #F5F5F7">
+
+<div style="transform: scale({{page.scale}}); transform-origin: top center; opacity: {{page.op}}; transition: all 320ms cubic-bezier(.2,.8,.2,1)">
+<div style="display: flex; align-items: center; gap: 8px; padding: 16px 12px 0 8px; height: 52px">
+<a href="Selection.dc.html" aria-label="Exit selection" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12 M18 6L6 18"></path></svg>
+</a>
+<div style="flex-grow: 1; display: flex; align-items: baseline; gap: 8px">
+<span style="font-size: 22px; font-weight: 600; letter-spacing: -0.6px">{{page.title}}</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #A1A1AA">{{page.size}}</span>
+</div>
+</div>
+<div style="padding: 14px 20px 8px; display: flex; justify-content: space-between; font-size: 13px">
+<span style="font-weight: 600">Today</span><span style="color: #7E7E89">Camera · 1,284 photos</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding: 0 3px">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="12">
+<span style="position: relative; height: 126px; overflow: hidden; border-radius: 6px; background: {{t.frame}}; display: block">
+<img src="{{t.src}}" alt="" style="position: absolute; left: {{t.inset}}px; top: {{t.inset}}px; width: calc(100% - {{t.twice}}px); height: calc(100% - {{t.twice}}px); object-fit: cover; border-radius: {{t.radius}}px">
+<sc-if value="{{t.on}}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; left: 8px; top: 8px; width: 24px; height: 24px; border-radius: 12px; background: #8E8CFF; display: flex; align-items: center; justify-content: center">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0A0A0C" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg>
+</span>
+</sc-if>
+</span>
+</sc-for>
+</div>
+</div>
+
+<sc-if value="{{closed}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 16px; right: 16px; bottom: 24px; height: 72px; border-radius: 36px; background: rgba(23,23,27,0.86); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.07); box-shadow: 0 16px 40px rgba(0,0,0,0.6); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center; padding: 0 6px; animation: arrive 260ms cubic-bezier(.2,.8,.2,1) both">
+<sc-for list="{{bar}}" as="a" hint-placeholder-count="4">
+<button onClick="{{a.act}}" style="display: flex; flex-direction: column; align-items: center; gap: 5px; height: 60px; justify-content: center; border-radius: 26px; color: {{a.color}}">
+<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="{{a.color}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{a.icon}}"></path></svg>
+<span style="font-size: 11px; font-weight: 500">{{a.label}}</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{open}}" hint-placeholder-val="{{ true }}">
+<button aria-label="Close" onClick="{{close}}" style="position: absolute; left: 0; right: 0; top: 0; bottom: 0; background: rgba(0,0,0,0.5); cursor: default"></button>
+
+<section aria-label="Move to" style="position: absolute; left: 8px; right: 8px; bottom: 8px; top: {{sheetTop}}px; transition: top 320ms cubic-bezier(.2,.8,.2,1); background: #141417; border: 1px solid #222228; border-radius: 32px; padding: 10px 0 16px; display: flex; flex-direction: column; animation: arrive 320ms cubic-bezier(.2,.8,.2,1) both">
+<div style="align-self: center; width: 36px; height: 4px; border-radius: 2px; background: #3A3A42; flex-shrink: 0"></div>
+
+<sc-if value="{{picking}}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: 0; right: 0; top: 24px; bottom: 16px; display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 16px 0 20px">
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.5px">Move 3 items</h2>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #A1A1AA">11.4 MB · from Internal / DCIM / Camera</span>
+</div>
+<button aria-label="Close" onClick="{{close}}" style="width: 40px; height: 40px; border-radius: 20px; background: #1F1F24; display: flex; align-items: center; justify-content: center">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12 M18 6L6 18"></path></svg>
+</button>
+</div>
+
+<div style="padding: 16px 20px 8px; font-size: 13px; font-weight: 600; color: #A1A1AA">Recent</div>
+<div style="display: flex; gap: 8px; padding: 0 20px; overflow-x: auto; scrollbar-width: none; flex-shrink: 0">
+<sc-for list="{{recents}}" as="r" hint-placeholder-count="3">
+<button aria-pressed="{{r.pressed}}" onClick="{{r.pick}}" style="flex-shrink: 0; height: 44px; padding: 0 14px 0 10px; border-radius: 22px; background: {{r.bg}}; border: 1px solid {{r.border}}; box-sizing: border-box; display: flex; align-items: center; gap: 8px; transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5C04A" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+<span style="display: flex; flex-direction: column; align-items: flex-start">
+<span style="font-size: 13px; font-weight: 600">{{r.name}}</span>
+<span style="font-size: 11px; color: #7E7E89">{{r.root}}</span>
+</span>
+</button>
+</sc-for>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 16px 20px 0; flex-shrink: 0">
+<sc-for list="{{roots}}" as="v" hint-placeholder-count="2">
+<button aria-pressed="{{v.pressed}}" onClick="{{v.pick}}" style="text-align: left; padding: 12px 14px; border-radius: 20px; background: {{v.bg}}; border: 1px solid {{v.border}}; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<span style="display: flex; align-items: center; gap: 8px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{v.ic}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{v.icon}}"></path></svg>
+<span style="font-size: 14px; font-weight: 600">{{v.name}}</span>
+</span>
+<span style="height: 4px; border-radius: 2px; background: #26262C; overflow: hidden; display: block"><span style="display: block; height: 4px; width: {{v.pct}}%; background: {{v.ic}}; border-radius: 2px"></span></span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #A1A1AA">{{v.free}}</span>
+</button>
+</sc-for>
+</div>
+
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 12px 4px 20px; flex-shrink: 0">
+<span style="font-size: 13px; font-weight: 600; color: #A1A1AA">Folders</span>
+<button onClick="{{newFolder}}" style="height: 36px; padding: 0 10px; border-radius: 18px; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #8E8CFF">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E8CFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M12 10v6 M9 13h6"></path></svg>
+New folder
+</button>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0 12px; flex-grow: 1; min-height: 0; overflow-y: auto; scrollbar-width: none">
+<sc-for list="{{tree}}" as="n" hint-placeholder-count="7">
+<li style="display: flex; align-items: center; height: 46px; border-radius: 14px; background: {{n.bg}}; padding-left: {{n.indent}}px; transition: background 220ms cubic-bezier(.2,.8,.2,1); animation: arrive 240ms cubic-bezier(.2,.8,.2,1) both">
+<sc-if value="{{n.hasKids}}" hint-placeholder-val="{{ true }}">
+<button aria-label="{{n.expandLabel}}" aria-expanded="{{n.expanded}}" onClick="{{n.toggle}}" style="width: 32px; height: 44px; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7E7E89" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate({{n.rot}}deg); transition: transform 220ms cubic-bezier(.2,.8,.2,1)"><path d="M9 6l6 6-6 6"></path></svg>
+</button>
+</sc-if>
+<sc-if value="{{n.leaf}}" hint-placeholder-val="{{ false }}">
+<span style="width: 32px; flex-shrink: 0"></span>
+</sc-if>
+<button aria-pressed="{{n.pressed}}" onClick="{{n.pick}}" style="flex-grow: 1; min-width: 0; height: 44px; display: flex; align-items: center; gap: 10px; text-align: left; padding-right: 12px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5C04A" stroke-width="1.8" stroke-linejoin="round" style="flex-shrink: 0"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+<span style="flex-grow: 1; font-size: 15px; font-weight: {{n.weight}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{n.name}}</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #7E7E89">{{n.count}}</span>
+<sc-if value="{{n.sel}}" hint-placeholder-val="{{ false }}">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8E8CFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="animation: pop 280ms cubic-bezier(0.34, 1.56, 0.64, 1) both"><path d="M5 12l5 5L20 7"></path></svg>
+</sc-if>
+</button>
+</li>
+</sc-for>
+</ul>
+
+<div style="padding: 12px 16px 0; border-top: 1px solid #1F1F24; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0">
+<span style="font-size: 12px; color: #A1A1AA; padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Into <span style="color: #F5F5F7; font-weight: 500">{{destPath}}</span></span>
+<button onClick="{{move}}" style="height: 56px; border-radius: 28px; background: #F5F5F7; color: #0A0A0C; font-size: 16px; font-weight: 600">Move here</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{finished}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 0; right: 0; top: 24px; bottom: 16px; display: flex; flex-direction: column">
+<div role="status" style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 32px; gap: 10px">
+<span style="width: 72px; height: 72px; border-radius: 36px; background: #10241A; display: flex; align-items: center; justify-content: center; animation: pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both">
+<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg>
+</span>
+<h2 style="margin: 8px 0 0; font-size: 22px; font-weight: 600; letter-spacing: -0.5px">Moved 3 items</h2>
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: #A1A1AA">Now in {{destPath}}. Same storage, so it took no time at all.</p>
+</div>
+<div style="padding: 0 16px; display: flex; flex-direction: column; gap: 8px">
+<a href="PasteBar.dc.html" style="height: 56px; border-radius: 28px; background: #F5F5F7; color: #0A0A0C; font-size: 16px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center">Open folder</a>
+<button onClick="{{undoMove}}" style="height: 50px; border-radius: 25px; background: #1F1F24; font-size: 15px; font-weight: 500">Undo</button>
+</div>
+</div>
+</sc-if>
+</section>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { open: true, done: false, root: 'sd', dest: 'sd/Backups/Photos 2026', exp: { 'sd/Backups': true, 'sd/Backups/Photos 2026': false, 'in/Download': true }, added: {} };
+  }
+  renderVals() {
+    const st = this.state;
+    const TREE = {
+      in: { name: 'Internal storage', kids: {
+        DCIM: { n: '9,532', kids: { Camera: { n: '8,412' }, Screenshots: { n: '1,120' } } },
+        Documents: { n: '962', kids: { Work: { n: '146' }, Receipts: { n: '0' } } },
+        Download: { n: '287', kids: { Invoices: { n: '24' }, Wallpapers: { n: '112' } } },
+        Music: { n: '1,204' },
+        Pictures: { n: '1,318', kids: { 'Summer Palace 2026': { n: '64' } } }
+      } },
+      sd: { name: 'SD card', kids: {
+        Backups: { n: '1,046', kids: { 'Phone 2025': { n: '1,204', kids: { DCIM: { n: '1,120' }, Screenshots: { n: '84' } } }, 'Photos 2026': { n: '412', kids: { Edited: { n: '38' } } }, Documents: { n: '88' } } },
+        Movies: { n: '41' },
+        Music: { n: '2,310' }
+      } }
+    };
+    const added = st.added;
+    const kidsOf = (path, node) => {
+      const k = Object.assign({}, node.kids || {});
+      (added[path] || []).forEach((name) => { k[name] = { n: '0' }; });
+      return k;
+    };
+    const rows = [];
+    const walk = (path, node, depth) => {
+      const kids = kidsOf(path, node);
+      Object.keys(kids).forEach((name) => {
+        const p = path + '/' + name;
+        const child = kids[name];
+        const has = Object.keys(kidsOf(p, child)).length > 0;
+        const ex = !!st.exp[p];
+        const sel = st.dest === p;
+        rows.push({
+          name, count: child.n, indent: depth * 18, hasKids: has, leaf: !has, expanded: ex ? 'true' : 'false', rot: ex ? 90 : 0,
+          expandLabel: (ex ? 'Collapse ' : 'Expand ') + name, sel, pressed: sel ? 'true' : 'false',
+          bg: sel ? '#1D1D33' : 'transparent', weight: sel ? 600 : 500,
+          toggle: () => this.setState({ exp: Object.assign({}, st.exp, { [p]: !ex }) }),
+          pick: () => this.setState({ dest: p })
+        });
+        if (has && ex) walk(p, child, depth + 1);
+      });
+    };
+    walk(st.root, TREE[st.root], 0);
+    const pretty = (p) => { const parts = p.split('/'); return [TREE[parts[0]].name].concat(parts.slice(1)).join(' / '); };
+    const RECENT = [['Photos 2026', 'SD card / Backups', 'sd/Backups/Photos 2026'], ['Invoices', 'Internal / Download', 'in/Download/Invoices'], ['Summer Palace 2026', 'Internal / Pictures', 'in/Pictures/Summer Palace 2026']];
+    const openTo = (p) => {
+      const parts = p.split('/');
+      const exp = Object.assign({}, st.exp);
+      for (let i = 2; i < parts.length; i++) exp[parts.slice(0, i).join('/')] = true;
+      this.setState({ root: parts[0], dest: p, exp });
+    };
+    const ROOTS = [['in', 'Internal', 'M7 3h10v18H7z M11 18h2', 65, '44.6 GB free'], ['sd', 'SD card', 'M7 3h8l4 4v14H7z M10 6v3 M13 6v3 M16 8v1', 64, '23 GB free']];
+    const B = ['4ea345fe961cf0ea1c55bfbbf160f261', 'd76b86d429f8559de79b0728c8ee11df', '22e540bfa8409aa58062a847c74ee88e', '6b5d0702e05cc9fd33130e76e9c728f1', '820e18eeea106d07aeba3d1db724db42', '2add6adbf6da0ca3a1dd2e20e9ea429b', '8e03ba8a1a7cce0074fcd4d57164457c', '33db4c86d681602c3d623f9b0d4275d5', 'c344e4502bc12116a2331ee2ab5c888b', '65a2a72b9ea97b057110f79ad47c9333', 'd457e0f6f5630211100497077edc8011', '7e30fedae4c00d95d1d6bb00d4f750bd'];
+    const moved = st.done;
+    const SEL = [1, 2, 4];
+    return {
+      page: { scale: st.open ? 0.94 : 1, op: st.open ? 0.45 : 1, title: moved ? 'Moved' : '3 selected', size: moved ? 'to ' + st.dest.split('/').pop() : '11.4 MB' },
+      tiles: B.map((id, i) => {
+        const on = SEL.indexOf(i) >= 0 && !moved;
+        return { src: '/_blob/' + id, on, inset: on ? 9 : 0, twice: on ? 18 : 0, radius: on ? 16 : 0, frame: on ? '#1D1D33' : '#111114' };
+      }),
+      open: st.open, closed: !st.open,
+      close: () => this.setState({ open: false }),
+      bar: [
+        { label: 'Copy', icon: 'M9 9h11v11H9z M5 15H4V4h11v1', color: '#F5F5F7', act: () => this.setState({ open: true, done: false }) },
+        { label: 'Move', icon: 'M4 12h12 M12 7l5 5-5 5 M20 5v14', color: '#8E8CFF', act: () => this.setState({ open: true, done: false }) },
+        { label: 'Share', icon: 'M12 3v12 M7 8l5-5 5 5 M5 14v6h14v-6', color: '#F5F5F7', act: () => {} },
+        { label: 'Delete', icon: 'M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13', color: '#FF6B6B', act: () => {} }
+      ],
+      picking: !st.done, finished: st.done, sheetTop: st.done ? 424 : 92,
+      recents: RECENT.map((r) => {
+        const on = st.dest === r[2];
+        return { name: r[0], root: r[1], pressed: on ? 'true' : 'false', bg: on ? '#1D1D33' : '#1A1A1E', border: on ? '#8E8CFF' : '#26262C', pick: () => openTo(r[2]) };
+      }),
+      roots: ROOTS.map((r) => {
+        const on = st.root === r[0];
+        return { name: r[1], icon: r[2], pct: r[3], free: r[4], pressed: on ? 'true' : 'false', bg: on ? '#1D1D33' : '#1A1A1E', border: on ? '#8E8CFF' : '#26262C', ic: on ? '#8E8CFF' : '#A1A1AA', pick: () => this.setState({ root: r[0], dest: r[0] + '/' + Object.keys(TREE[r[0]].kids)[0] }) };
+      }),
+      tree: rows,
+      newFolder: () => {
+        const parent = st.dest;
+        const list = added[parent] || [];
+        const name = list.length ? 'New folder (' + (list.length + 1) + ')' : 'New folder';
+        this.setState({ added: Object.assign({}, added, { [parent]: list.concat([name]) }), exp: Object.assign({}, st.exp, { [parent]: true }), dest: parent + '/' + name });
+      },
+      destPath: pretty(st.dest),
+      move: () => this.setState({ done: true }),
+      undoMove: () => this.setState({ done: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

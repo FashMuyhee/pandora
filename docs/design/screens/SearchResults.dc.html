@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Search results, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#0A0A0C;color:#F5F5F7}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#8E8CFF}a:hover{color:#B7B6FF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0A0C; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #F5F5F7">
+<div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; padding-bottom: 40px; box-sizing: border-box">
+
+<div style="display: flex; align-items: center; gap: 4px; padding: 16px 20px 0 8px">
+<a href="Main.dc.html" aria-label="Close search" style="width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="flex-grow: 1; height: 50px; border-radius: 25px; background: #17171B; border: 1px solid #8E8CFF; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 6px 0 16px">
+<label for="q" style="display: flex">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="1.9" stroke-linecap="round"><path d="M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14z M20 20l-4-4"></path></svg>
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search files</span>
+</label>
+<input id="q" type="search" value="{{q}}" onInput="{{onQuery}}" autocomplete="off" style="flex-grow: 1; min-width: 0; height: 40px; background: transparent; border: 0; outline: none; color: #F5F5F7; font: inherit; font-size: 16px; font-weight: 500; caret-color: #8E8CFF">
+<button aria-label="Clear query" onClick="{{clear}}" style="width: 36px; height: 36px; border-radius: 18px; background: #1F1F24; display: flex; align-items: center; justify-content: center">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12 M18 6L6 18"></path></svg>
+</button>
+</div>
+</div>
+
+<div style="display: flex; gap: 8px; padding: 14px 20px 4px; overflow: hidden">
+<sc-for list="{{filters}}" as="f" hint-placeholder-count="4">
+<button aria-pressed="{{f.pressed}}" onClick="{{f.toggle}}" style="transition: all 220ms cubic-bezier(.2,.8,.2,1); flex-shrink: 0; height: 34px; padding: 0 12px; border-radius: 17px; background: {{f.bg}}; border: 1px solid {{f.border}}; box-sizing: border-box; color: {{f.color}}; font-size: 13px; font-weight: {{f.weight}}; display: flex; align-items: center; gap: 6px">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{f.color}}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{f.icon}}"></path></svg>
+{{f.label}}
+<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="{{f.color}}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+</sc-for>
+</div>
+
+<div style="padding: 10px 20px 0; display: flex; justify-content: space-between; font-size: 12px; color: #7E7E89">
+<span><span style="font-family: 'Geist Mono', monospace">{{total}}</span> {{summary}}</span>
+<span style="font-family: 'Geist Mono', monospace">0.03 s</span>
+</div>
+
+<sc-if value="{{g1.show}}" hint-placeholder-val="{{ true }}">
+<section aria-label="Images" style="padding: 0 20px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding: 16px 0 2px">
+<span style="font-size: 13px; font-weight: 600">Images <span style="font-family: 'Geist Mono', monospace; color: #7E7E89; font-weight: 400">{{g1.count}}</span></span>
+<button onClick="{{g1.toggleAll}}" style="height: 32px; font-size: 13px; font-weight: 500; color: #8E8CFF">{{g1.allLabel}}</button>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0">
+<sc-for list="{{g1.rows}}" as="r" hint-placeholder-count="3">
+<li style="border-bottom: 1px solid #16161A">
+<a href="Viewer.dc.html" style="display: flex; align-items: center; gap: 14px; height: 62px; text-decoration: none; color: #F5F5F7">
+<img src="{{r.img}}" alt="" style="width: 42px; height: 42px; border-radius: 12px; object-fit: cover; flex-shrink: 0">
+<span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.pre}}<mark style="background: #1D1D33; color: #B7B6FF; border-radius: 3px; padding: 0">{{r.hit}}</mark>{{r.post}}</span>
+<span style="font-size: 12px; color: #7E7E89; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.path}} · <span style="font-family: 'Geist Mono', monospace">{{r.size}}</span></span>
+</span>
+</a>
+</li>
+</sc-for>
+</ul>
+</section>
+</sc-if>
+
+<sc-if value="{{g2.show}}" hint-placeholder-val="{{ true }}">
+<section aria-label="Documents" style="padding: 0 20px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding: 16px 0 2px">
+<span style="font-size: 13px; font-weight: 600">Documents <span style="font-family: 'Geist Mono', monospace; color: #7E7E89; font-weight: 400">{{g2.count}}</span></span>
+<button onClick="{{g2.toggleAll}}" style="height: 32px; font-size: 13px; font-weight: 500; color: #8E8CFF">{{g2.allLabel}}</button>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0">
+<sc-for list="{{g2.rows}}" as="d" hint-placeholder-count="2">
+<li style="border-bottom: 1px solid #16161A">
+<a href="{{d.href}}" style="display: flex; align-items: center; gap: 14px; height: 62px; text-decoration: none; color: #F5F5F7">
+<span style="width: 42px; height: 42px; flex-shrink: 0; border-radius: 12px; background: {{d.bg}}; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{d.fg}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{d.icon}}"></path></svg>
+</span>
+<span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{d.pre}}<mark style="background: #1D1D33; color: #B7B6FF; border-radius: 3px; padding: 0">{{d.hit}}</mark>{{d.post}}</span>
+<span style="font-size: 12px; color: #7E7E89; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{d.path}} · <span style="font-family: 'Geist Mono', monospace">{{d.size}}</span></span>
+</span>
+</a>
+</li>
+</sc-for>
+</ul>
+</section>
+</sc-if>
+
+<sc-if value="{{g3.show}}" hint-placeholder-val="{{ true }}">
+<section aria-label="Folders and videos" style="padding: 0 20px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding: 16px 0 2px">
+<span style="font-size: 13px; font-weight: 600">Folders and videos <span style="font-family: 'Geist Mono', monospace; color: #7E7E89; font-weight: 400">{{g3.count}}</span></span>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0">
+<sc-for list="{{g3.rows}}" as="o" hint-placeholder-count="2">
+<li style="border-bottom: 1px solid #16161A">
+<a href="{{o.href}}" style="display: flex; align-items: center; gap: 14px; height: 62px; text-decoration: none; color: #F5F5F7">
+<sc-if value="{{o.folder}}" hint-placeholder-val="{{ true }}">
+<span style="width: 42px; height: 42px; flex-shrink: 0; border-radius: 12px; background: #1F1A10; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5C04A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+</span>
+</sc-if>
+<sc-if value="{{o.video}}" hint-placeholder-val="{{ false }}">
+<span style="position: relative; width: 42px; height: 42px; flex-shrink: 0">
+<img src="{{o.img}}" alt="" style="width: 42px; height: 42px; border-radius: 12px; object-fit: cover">
+<span style="position: absolute; right: 3px; bottom: 3px; font-family: 'Geist Mono', monospace; font-size: 9px; font-weight: 500; background: rgba(10,10,12,0.75); border-radius: 5px; padding: 1px 3px">{{o.dur}}</span>
+</span>
+</sc-if>
+<span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{o.pre}}<mark style="background: #1D1D33; color: #B7B6FF; border-radius: 3px; padding: 0">{{o.hit}}</mark>{{o.post}}</span>
+<span style="font-size: 12px; color: #7E7E89; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{o.path}} · <span style="font-family: 'Geist Mono', monospace">{{o.size}}</span></span>
+</span>
+</a>
+</li>
+</sc-for>
+</ul>
+</section>
+</sc-if>
+<sc-if value="{{nothing}}" hint-placeholder-val="{{ false }}">
+<div style="margin: 56px 36px 0; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px">
+<span style="font-size: 20px; font-weight: 600; letter-spacing: -0.4px">{{emptyTitle}}</span>
+<span style="font-size: 14px; line-height: 20px; color: #A1A1AA">{{emptySub}}</span>
+<a href="SearchIndexing.dc.html" style="margin-top: 8px; font-size: 14px; font-weight: 500; text-decoration: none">Why can't I find a file?</a>
+</div>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { q: 'palace', all: {}, on: { type: true, date: false, size: false, loc: false } };
+  }
+  renderVals() {
+    const b = (id) => '/_blob/' + id;
+    const q = this.state.q;
+    const on = this.state.on;
+    const ql = q.trim().toLowerCase();
+    const split = (name) => {
+      const i = name.toLowerCase().indexOf(ql);
+      return i < 0 ? null : { pre: name.slice(0, i), hit: name.slice(i, i + ql.length), post: name.slice(i + ql.length) };
+    };
+    const IMG = [
+      ['summer-palace.jpg', '8e03ba8a1a7cce0074fcd4d57164457c', 'Internal / Download', '3.2 MB', 3.2],
+      ['summer-palace-2.jpg', '7206665a90c052ee3f3bc016c3e39f66', 'Internal / DCIM / Camera', '3.9 MB', 3.9],
+      ['palace-lake-view.jpg', '33db4c86d681602c3d623f9b0d4275d5', 'SD card / Backups / Photos 2026', '5.1 MB', 5.1],
+      ['IMG_2291.jpg', 'd76b86d429f8559de79b0728c8ee11df', 'Internal / Download', '4.1 MB', 4.1],
+      ['dahlia.jpg', '6b5d0702e05cc9fd33130e76e9c728f1', 'Internal / Download', '2.7 MB', 2.7],
+      ['cat-portrait.jpg', '820e18eeea106d07aeba3d1db724db42', 'Internal / DCIM / Camera', '3.3 MB', 3.3],
+      ['rocket-launch.jpg', '2add6adbf6da0ca3a1dd2e20e9ea429b', 'SD card / Backups', '6.2 MB', 6.2]
+    ].map((x) => ({ name: x[0], img: b(x[1]), path: x[2], size: x[3], mb: x[4] }));
+    const PDF = ['M6 3h8l4 4v14H6z M14 3v4h4 M9 14h6', '#FF8F87', '#231314', 'PdfViewer.dc.html'];
+    const DOC = ['M6 3h8l4 4v14H6z M14 3v4h4 M9 12h6 M9 16h4', '#8AB8FF', '#14203A', 'Actions.dc.html'];
+    const SHEET = ['M5 4h14v16H5z M5 10h14 M5 15h14 M11 4v16', '#7EDC9A', '#12201A', 'Actions.dc.html'];
+    const DOCS = [
+      ['palace-museum-tickets.pdf', PDF, 'Internal / Download', '188 KB', 0.2],
+      ['beijing-trip-palace-notes.docx', DOC, 'Internal / Documents', '42 KB', 0.04],
+      ['boarding-pass-LOS.pdf', PDF, 'Internal / Download', '248 KB', 0.25],
+      ['budget-2026.xlsx', SHEET, 'Internal / Download', '86 KB', 0.09],
+      ['invoice-0927.pdf', PDF, 'Internal / Download', '96 KB', 0.1]
+    ].map((x) => ({ name: x[0], icon: x[1][0], fg: x[1][1], bg: x[1][2], href: x[1][3], path: x[2], size: x[3], mb: x[4] }));
+    const OTHER = [
+      { name: 'Summer Palace 2026', folder: true, video: false, img: '', dur: '', path: 'Internal / Pictures', size: '64 items', mb: 0, href: 'Browser.dc.html' },
+      { name: 'summer-palace-walk.mp4', folder: false, video: true, img: b('9d7200ddd6e34ce29fe99c7a4c1dc056'), dur: '4:41', path: 'Internal / DCIM / Camera', size: '612 MB', mb: 612, href: 'VideoPlayer.dc.html' },
+      { name: 'launch-day.mp4', folder: false, video: true, img: b('2add6adbf6da0ca3a1dd2e20e9ea429b'), dur: '0:48', path: 'Internal / Download', size: '96 MB', mb: 96, href: 'VideoPlayer.dc.html' },
+      { name: 'Invoices', folder: true, video: false, img: '', dur: '', path: 'Internal / Download', size: '24 items', mb: 0, href: 'Browser.dc.html' }
+    ];
+    const pass = (x) => (!on.loc || x.path.indexOf('Internal') === 0) && (!on.size || x.mb >= 1 || x.folder);
+    const run = (list) => ql ? list.filter(pass).map((x) => { const m = split(x.name); return m ? Object.assign({}, x, m) : null; }).filter(Boolean) : [];
+    const i = run(IMG), d = run(DOCS), o = on.type ? [] : run(OTHER);
+    const grp = (key, list, max) => {
+      const open = !!this.state.all[key];
+      return { show: list.length > 0, count: list.length, rows: open ? list : list.slice(0, max), allLabel: list.length <= max ? '' : open ? 'Show less' : 'See all',
+        toggleAll: () => this.setState({ all: Object.assign({}, this.state.all, { [key]: !open }) }) };
+    };
+    const total = i.length + d.length + o.length;
+    const F = [
+      ['type', 'Type', 'Images, Docs', 'M6 3h8l4 4v14H6z M14 3v4h4'],
+      ['date', 'Any time', 'This month', 'M4 6h16v14H4z M4 10h16 M8 4v4 M16 4v4'],
+      ['size', 'Any size', 'Over 1 MB', 'M4 20h16 M6 16V9 M12 16V4 M18 16v-5'],
+      ['loc', 'Everywhere', 'Internal', 'M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z M12 12a2 2 0 1 0 0-4a2 2 0 0 0 0 4']
+    ];
+    return {
+      q,
+      onQuery: (e) => this.setState({ q: e && e.target ? e.target.value : '' }),
+      clear: () => this.setState({ q: '' }),
+      filters: F.map((f) => {
+        const a = !!on[f[0]];
+        return { label: a ? f[2] : f[1], icon: f[3], pressed: a ? 'true' : 'false', bg: a ? '#F5F5F7' : 'transparent', border: a ? '#F5F5F7' : '#26262C', color: a ? '#0A0A0C' : '#A1A1AA', weight: a ? 600 : 500,
+          toggle: () => this.setState({ on: Object.assign({}, on, { [f[0]]: !a }) }) };
+      }),
+      total: ql ? total : '',
+      summary: ql ? (total === 1 ? 'result' : 'results') + ' for “' + q.trim() + '”' : 'Type a name to search 48,210 files',
+      g1: grp('i', i, 3), g2: grp('d', d, 2), g3: grp('o', o, 2),
+      nothing: total === 0,
+      emptyTitle: ql ? 'No matches' : 'Search your phone',
+      emptySub: ql ? 'Nothing named “' + q.trim() + '” with these filters. Try removing a filter.' : 'Names, extensions and folders all work. Try “palace” or “.pdf”.'
+    };
+  }
+}
+</script>
+</body>
+</html>

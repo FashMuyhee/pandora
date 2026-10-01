@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rename sheet, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#0A0A0C;color:#F5F5F7}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#8E8CFF}a:hover{color:#B7B6FF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0A0C; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #F5F5F7">
+<div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; transform: {{f.pageT}}; transform-origin: 50% 18%; transition: transform 280ms cubic-bezier(.2,.8,.2,1)">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 12px 0 8px; height: 48px">
+<a href="Browser.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></a>
+<div style="display: flex; gap: 6px">
+<a href="AiSearch.dc.html" aria-label="Search in folder" style="width: 40px; height: 40px; border-radius: 20px; background: #17171B; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14z M20 20l-4-4"></path></svg></a>
+<a href="ViewOptions.dc.html" aria-label="View options" style="width: 40px; height: 40px; border-radius: 20px; background: #17171B; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16 M7 12h10 M10 17h4"></path></svg></a>
+<a href="Actions.dc.html" aria-label="More" style="width: 40px; height: 40px; border-radius: 20px; background: #17171B; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h.01 M12 12h.01 M19 12h.01"></path></svg></a>
+</div>
+</div>
+<div style="padding: 10px 20px 0">
+<nav aria-label="Path" style="font-size: 13px; color: #7E7E89; display: flex; gap: 6px"><a href="Browser.dc.html" style="color: #7E7E89; text-decoration: none">Internal</a><span>/</span><span>DCIM</span><span>/</span><span style="color: #A1A1AA">Camera</span></nav>
+<h1 style="margin: 4px 0 0; font-size: 34px; font-weight: 600; letter-spacing: -1.2px">Camera</h1>
+<div style="font-size: 13px; color: #A1A1AA; margin-top: 2px; font-variant-numeric: tabular-nums">{{sub}}</div>
+</div>
+<ul style="list-style: none; margin: 0; padding: 14px 20px 0">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+<li style="display: flex; align-items: center; gap: 14px; height: 62px; border-bottom: 1px solid #16161A; margin: 0 -10px; padding: 0 10px; border-radius: 14px; background: {{r.hl}}; transition: background 400ms cubic-bezier(.2,.8,.2,1)">
+<sc-if value="{{r.img}}" hint-placeholder-val="{{ false }}">
+<img src="{{r.img}}" alt="" style="width: 42px; height: 42px; border-radius: 12px; object-fit: cover; flex-shrink: 0">
+</sc-if>
+<sc-if value="{{r.noimg}}" hint-placeholder-val="{{ true }}">
+<span style="width: 42px; height: 42px; flex-shrink: 0; border-radius: 12px; background: {{r.bg}}; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{r.fg}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{r.icon}}"></path></svg>
+</span>
+</sc-if>
+<span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.name}}</span>
+<span style="font-size: 12px; color: #7E7E89; font-variant-numeric: tabular-nums">{{r.meta}}</span>
+</span>
+<sc-if value="{{r.dot}}" hint-placeholder-val="{{ false }}">
+<span aria-label="Tagged" style="width: 8px; height: 8px; border-radius: 4px; background: {{r.dot}}; flex-shrink: 0"></span>
+</sc-if>
+</li>
+</sc-for>
+</ul>
+</div>
+<button aria-label="Close sheet" onClick="{{close}}" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); opacity: {{f.scrimO}}; pointer-events: {{f.scrimPE}}; cursor: default; transition: opacity 260ms cubic-bezier(.2,.8,.2,1)"></button>
+<div role="status" aria-live="polite" style="position: absolute; left: 20px; right: 20px; bottom: 96px; min-height: 52px; padding: 0 16px; border-radius: 26px; background: rgba(31,31,36,0.92); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 16px 40px rgba(0,0,0,0.6); box-sizing: border-box; display: flex; align-items: center; gap: 10px; opacity: {{f.toastO}}; transform: {{f.toastT}}; pointer-events: none; transition: opacity 220ms cubic-bezier(.2,.8,.2,1), transform 220ms cubic-bezier(.2,.8,.2,1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg><span style="font-size: 14px; font-weight: 500">{{toast}}</span></div>
+<button onClick="{{reopen}}" style="position: absolute; right: 20px; bottom: 24px; height: 56px; padding: 0 22px 0 18px; border-radius: 28px; background: #8E8CFF; color: #0A0A0C; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; box-shadow: 0 16px 36px rgba(142,140,255,0.35); opacity: {{f.pillO}}; transform: {{f.pillT}}; pointer-events: {{f.pillPE}}; transition: opacity 220ms cubic-bezier(.2,.8,.2,1), transform 220ms cubic-bezier(.2,.8,.2,1)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A0A0C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{pillIcon}}"></path></svg>{{pillLabel}}</button>
+<section aria-label="Rename" style="position: absolute; left: 8px; right: 8px; bottom: 284px; background: #141417; border: 1px solid #222228; border-radius: 32px; padding: 10px 16px 18px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box; box-shadow: 0 -12px 48px rgba(0,0,0,0.45); transform: {{f.sheetT}}; transition: transform 300ms cubic-bezier(.2,.8,.2,1)">
+<div style="align-self: center; width: 36px; height: 4px; border-radius: 2px; background: #3A3A42"></div>
+<div style="display: flex; align-items: center; gap: 14px">
+<img src="/_blob/8e03ba8a1a7cce0074fcd4d57164457c" alt="" style="width: 48px; height: 48px; border-radius: 14px; object-fit: cover">
+<div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.5px">Rename</h2>
+<span style="font-size: 12px; color: #A1A1AA; font-family: 'Geist Mono', monospace">4.1 MB · JPEG · 14 Sep 18:32</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><label for="rn-name" style="font-size: 13px; font-weight: 500; color: #A1A1AA">Name</label><span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #7E7E89">{{len}}/255</span></div>
+<div style="position: relative; height: 54px; border-radius: 16px; background: #17171B; border: 1.5px solid {{hint.border}}; box-shadow: 0 0 0 4px {{hint.ring}}; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 8px 0 12px; transition: border-color 220ms cubic-bezier(.2,.8,.2,1), box-shadow 220ms cubic-bezier(.2,.8,.2,1)">
+<sc-if value="{{mirror}}" hint-placeholder-val="{{ true }}"><div aria-hidden="true" style="position: absolute; left: 12px; top: 0; bottom: 0; right: 96px; display: flex; align-items: center; font-size: 16px; font-weight: 500; white-space: pre; pointer-events: none"><span style="position: relative; background: rgba(142,140,255,0.36); border-radius: 3px; padding: 2px 0">{{stem}}<span style="position: absolute; left: -7px; bottom: -13px; width: 14px; height: 14px; background: #8E8CFF; border-radius: 50% 0 50% 50%"></span><span style="position: absolute; right: -7px; bottom: -13px; width: 14px; height: 14px; background: #8E8CFF; border-radius: 0 50% 50% 50%"></span></span></div></sc-if>
+<input id="rn-name" type="text" value="{{value}}" onInput="{{onName}}" autocomplete="off" spellcheck="false" style="flex-grow: 1; min-width: 0; height: 100%; border: 0; outline: none; background: transparent; color: {{inputColor}}; caret-color: #8E8CFF; font-family: 'Geist', system-ui, sans-serif; font-size: 16px; font-weight: 500; padding: 0">
+<sc-if value="{{lock}}" hint-placeholder-val="{{ true }}"><span aria-label="Extension locked" style="height: 30px; padding: 0 10px; border-radius: 15px; background: #1F1F24; display: flex; align-items: center; gap: 6px; flex-shrink: 0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v9H6z M8 11V8a4 4 0 0 1 8 0v3"></path></svg><span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #A1A1AA">.jpg</span></span></sc-if>
+</div>
+<div aria-live="polite" style="display: flex; align-items: center; gap: 6px; padding: 2px 4px 0; min-height: 18px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="{{hint.color}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{hint.icon}}"></path></svg><span style="flex-grow: 1; font-size: 13px; color: {{hint.color}}; transition: color 220ms cubic-bezier(.2,.8,.2,1)">{{hint.msg}}</span></div>
+</div>
+<div role="note" style="display: flex; gap: 12px; padding: 12px 14px; border-radius: 16px; background: {{warn.bg}}; border: 1px solid {{warn.border}}; transition: background 220ms cubic-bezier(.2,.8,.2,1), border-color 220ms cubic-bezier(.2,.8,.2,1)">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3z M12 10v4 M12 17h.01"></path></svg>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 14px; font-weight: 600; color: #FBBF24">{{warn.title}}</span>
+<span style="font-size: 13px; color: #A1A1AA; line-height: 18px">{{warn.body}}</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; background: #111114; border-radius: 20px; overflow: hidden">
+<button role="switch" aria-checked="{{lockSw.checked}}" aria-disabled="{{lockSw.dis}}" onClick="{{lockSw.flip}}" style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 16px; text-align: left; box-sizing: border-box; width: 100%; opacity: {{lockSw.op}}; transition: opacity 220ms cubic-bezier(.2,.8,.2,1)">
+<span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">Keep extension .jpg</span><span style="font-size: 12px; color: #7E7E89">Turn off to edit the extension too</span></span>
+<span aria-hidden="true" style="position: relative; width: 44px; height: 26px; border-radius: 13px; background: {{lockSw.track}}; border: 1px solid {{lockSw.border}}; box-sizing: border-box; flex-shrink: 0; transition: background 220ms cubic-bezier(.2,.8,.2,1), border-color 220ms cubic-bezier(.2,.8,.2,1)"><span style="position: absolute; top: 2px; left: 0; width: 20px; height: 20px; border-radius: 10px; background: {{lockSw.knob}}; transform: translateX({{lockSw.knobX}}); transition: transform 220ms cubic-bezier(.2,.8,.2,1), background 220ms cubic-bezier(.2,.8,.2,1)"></span></span>
+</button>
+</div>
+<div style="display: grid; grid-template-columns: 1fr 2fr; gap: 8px">
+<button onClick="{{close}}" style="height: 54px; border-radius: 27px; background: #1F1F24; font-size: 15px; font-weight: 500">Cancel</button>
+<button onClick="{{primary.act}}" aria-disabled="{{primary.dis}}" style="position: relative; overflow: hidden; height: 54px; border-radius: 27px; background: {{primary.bg}}; color: {{primary.fg}}; opacity: {{primary.op}}; font-size: 15px; font-weight: 600; transition: background 220ms cubic-bezier(.2,.8,.2,1), color 220ms cubic-bezier(.2,.8,.2,1), opacity 220ms cubic-bezier(.2,.8,.2,1)">
+<span aria-hidden="true" style="position: absolute; left: 0; top: 0; bottom: 0; width: {{primary.fill}}; background: rgba(142,140,255,0.32); transition: width 120ms linear"></span>
+<span style="position: relative; display: flex; align-items: center; justify-content: center; gap: 8px"><sc-if value="{{primary.check}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0A0A0C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg></sc-if><span>{{primary.label}}</span></span>
+</button>
+</div>
+</section>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 276px; background: #1B1B1F; padding: 4px 4px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; transform: {{f.kbT}}; transition: transform 300ms cubic-bezier(.2,.8,.2,1)">
+<div style="height: 36px; display: flex; align-items: center; font-size: 15px; color: #A1A1AA"><span style="flex: 1 1 0; text-align: center">Lisbon</span><span style="width: 1px; height: 18px; background: #34343B"></span><span style="flex: 1 1 0; text-align: center; color: #F5F5F7">Trip</span><span style="width: 1px; height: 18px; background: #34343B"></span><span style="flex: 1 1 0; text-align: center">Sunset</span></div>
+<div style="display: flex; gap: 6px; padding: 0 0px"><span style="flex: 1 1 0; height: 44px; border-radius: 7px; background: #2C2C32; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #E4E4E7">q</span><span style="flex: 1 1 0; height: 44px; border-radius: 7px; background: #2C2C32; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #E4E4E7">w</span><span style="flex: 1 1 0; height: 44px; border-radius: 7px; background: #2C2C32; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #E4E4E7">e</span><span style="flex: 1 1 0; height: 44px; border-radius: 7px; background: #2C2C32; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #E4E4E7">r</span><span style="flex: 1 1 0; height: 44px; border-radius: 7px; background: #2C2C32; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #E4E4E7">t</span><span style="flex: 1 1 0; height: 44px; border-radius: 7px; background: #2C2C32; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #E4E4E7">y</span><span style="flex: 1 1 0; height: 44px; border-radius: 7px; background: #2C2C32; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #E4E4E7">u</span><span style="flex: 1 1 0; height: 44px; border-radius: 7px; background: #2C2C32; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #E4E4E7">i</span><span style="flex: 1 1 0; height: 44px; border-radius: 7px; background: #2C2C32; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #E4E4E7">o</span><span style="flex: 1 1 0; height: 44px; border-radius: 7px; background: #2C2C32; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #E4E4E7">p</span></div>
+<div style="display: flex; gap: 6px; padding: 0 16px"><span style="flex: 1 1 0; height: 44px; border-radius: 7px; background: #2C2C32; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #E4E4E7">a</span><span style="flex: 1 1 0; height: 44px; border-radius: 7px; background: #2C2C32; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #E4E4E7">s</span><span style="flex: 1 1 0; height: 44px; border-radius: 7px; background: #2C2C32; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #E4E4E7">d</span><span style="flex: 1 1 0; height: 44px; border-radius: 7px; background: #2C2C32; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #E4E4E7">f</span><span style="flex: 1 1 0; height: 44px; border-radius: 7px; background: #2C2C32; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #E4E4E7">g</span><span style="flex: 1 1 0; height: 44px; border-radius: 7px; background: #2C2C32; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #E4E4E7">h</span><span style="flex: 1 1 0; height: 44px; border-radius: 7px; background: #2C2C32; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #E4E4E7">j</span><span style="flex: 1 1 0; height: 44px; border-radius: 7px; background: #2C2C32; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #E4E4E7">k</span><span style="flex: 1 1 0; height: 44px; border-radius: 7px; background: #2C2C32; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #E4E4E7">l</span></div>
+<div style="display: flex; gap: 6px"><span style="flex: 1.5 1 0; height: 44px; border-radius: 7px; background: #3A3A42; display: flex; align-items: center; justify-content: center; font-size: 15px; color: #E4E4E7"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E4E4E7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l8 8h-4v7H8v-7H4z"></path></svg></span><span style="flex: 1 1 0; height: 44px; border-radius: 7px; background: #2C2C32; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #E4E4E7">z</span><span style="flex: 1 1 0; height: 44px; border-radius: 7px; background: #2C2C32; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #E4E4E7">x</span><span style="flex: 1 1 0; height: 44px; border-radius: 7px; background: #2C2C32; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #E4E4E7">c</span><span style="flex: 1 1 0; height: 44px; border-radius: 7px; background: #2C2C32; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #E4E4E7">v</span><span style="flex: 1 1 0; height: 44px; border-radius: 7px; background: #2C2C32; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #E4E4E7">b</span><span style="flex: 1 1 0; height: 44px; border-radius: 7px; background: #2C2C32; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #E4E4E7">n</span><span style="flex: 1 1 0; height: 44px; border-radius: 7px; background: #2C2C32; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #E4E4E7">m</span><span style="flex: 1.5 1 0; height: 44px; border-radius: 7px; background: #3A3A42; display: flex; align-items: center; justify-content: center; font-size: 15px; color: #E4E4E7"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E4E4E7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11v14H9l-6-7z M12 9l5 6 M17 9l-5 6"></path></svg></span></div>
+<div style="display: flex; gap: 6px"><span style="flex: 1.5 1 0; height: 44px; border-radius: 7px; background: #3A3A42; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #E4E4E7">?123</span><span style="flex: 1 1 0; height: 44px; border-radius: 7px; background: #2C2C32; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #E4E4E7">,</span><span style="flex: 5 1 0; height: 44px; border-radius: 7px; background: #2C2C32; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #E4E4E7"><span style="color: #7E7E89">English</span></span><span style="flex: 1 1 0; height: 44px; border-radius: 7px; background: #2C2C32; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #E4E4E7">.</span><span style="flex: 1.5 1 0; height: 44px; border-radius: 7px; background: #8E8CFF; display: flex; align-items: center; justify-content: center; font-size: 15px; color: #E4E4E7"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A0A0C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg></span></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = this.initial();
+  }
+  initial() {
+    return { open: true, phase: 'idle', prog: 0, toast: '', stem: 'IMG_20260914_1832', ext: 'jpg', lock: true, touched: false, done: '' };
+  }
+  lib() {
+    const I = {"folder": "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z", "pdf": "M6 3h8l4 4v14H6z M14 3v4h4 M9 14h6", "sheet": "M5 4h14v16H5z M5 10h14 M5 15h14 M11 4v16", "apk": "M5 10h14v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z M7 10a5 5 0 0 1 10 0 M9.5 7l-1-1.5 M14.5 7l1-1.5", "archive": "M4 4h16v4H4z M5 8h14v12H5z M10 12h4", "audio": "M9 18V6l10-2v12 M9 18a3 3 0 1 1-6 0a3 3 0 0 1 6 0 M19 16a3 3 0 1 1-6 0a3 3 0 0 1 6 0", "doc": "M6 3h8l4 4v14H6z M14 3v4h4 M9 12h6 M9 16h6", "check": "M5 12l5 5L20 7", "warn": "M12 4l9 16H3z M12 10v4 M12 17h.01", "info": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 11v5 M12 8h.01", "x": "M6 6l12 12 M18 6L6 18", "copy": "M9 9h11v11H9z M5 15H4V4h11v1", "move": "M4 12h12 M12 7l5 5-5 5 M20 5v14", "play": "M7 5l12 7-12 7z", "pause": "M8 5v14 M16 5v14", "tag": "M3 12V4h8l10 10-8 8z M7.5 7.5h.01", "trash": "M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13", "plus": "M12 5v14 M5 12h14", "refresh": "M20 11a8 8 0 1 0-2.3 5.7 M20 5v6h-6", "list": "M8 6h12 M8 12h12 M8 18h12 M4 6h.01 M4 12h.01 M4 18h.01", "grid": "M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z", "gallery": "M3 5h18v14H3z M3 15l5-5 4 4 3-3 6 6", "lock": "M6 11h12v9H6z M8 11V8a4 4 0 0 1 8 0v3"};
+    I.image = 'M4 4h16v16H4z M4 16l5-5 4 4 3-3 4 4 M15 9h.01';
+    I.bad = 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M15 9l-6 6 M9 9l6 6';
+    const T = { folder: ['#F5C04A', '#1F1A10'], pdf: ['#FF8F87', '#231314'], sheet: ['#7EDC9A', '#12201A'], apk: ['#A8E07A', '#172012'], archive: ['#E0C98F', '#1F1C12'], audio: ['#D5A6F0', '#1D1623'], doc: ['#8AB8FF', '#14203A'] };
+    const f = (name, meta, kind, extra) => Object.assign({ name, meta, kind, icon: I[kind], fg: T[kind][0], bg: T[kind][1], img: '', noimg: true, hl: 'transparent', dot: '' }, extra || {});
+    const p = (name, meta, id, extra) => Object.assign({ name, meta, kind: 'image', img: '/_blob/' + id, noimg: false, icon: '', fg: '', bg: '', hl: 'transparent', dot: '' }, extra || {});
+    return { I, T, f, p };
+  }
+  frame() {
+    const o = this.state.open;
+    const t = this.state.toast;
+    return {
+      pageT: o ? 'scale(0.94)' : 'scale(1)',
+      scrimO: o ? '1' : '0', scrimPE: o ? 'auto' : 'none',
+      sheetT: o ? 'translateY(0)' : 'translateY(calc(100% + 320px))',
+      kbT: o ? 'translateY(0)' : 'translateY(100%)',
+      pillO: o ? '0' : '1', pillT: o ? 'translateY(16px) scale(0.92)' : 'translateY(0) scale(1)', pillPE: o ? 'none' : 'auto',
+      toastO: t ? '1' : '0', toastT: t ? 'translateY(0)' : 'translateY(12px)'
+    };
+  }
+  runJob(onDone) {
+    if (this.state.phase !== 'idle') return;
+    const tok = (this._tok = (this._tok || 0) + 1);
+    this.setState({ phase: 'working', prog: 4 });
+    const step = () => {
+      if (tok !== this._tok) return;
+      const p = this.state.prog + 9 + Math.random() * 12;
+      if (p < 100) { this.setState({ prog: p }); setTimeout(step, 120); return; }
+      const extra = onDone ? onDone() : {};
+      this.setState(Object.assign({ phase: 'done', prog: 100 }, extra || {}));
+      setTimeout(() => { if (tok === this._tok) this.setState({ open: false }); }, 750);
+      setTimeout(() => { if (tok === this._tok) this.setState({ toast: '' }); }, 3600);
+    };
+    setTimeout(step, 120);
+  }
+  primaryBtn(labels, valid, onDone, danger) {
+    const ph = this.state.phase;
+    const idle = ph === 'idle';
+    const on = valid || !idle;
+    return {
+      act: () => { if (valid) this.runJob(onDone); },
+      dis: on ? 'false' : 'true',
+      label: idle ? labels[0] : (ph === 'working' ? labels[1] : labels[2]),
+      bg: ph === 'done' ? '#4ADE80' : (ph === 'working' ? '#1F1F24' : (danger ? '#FF6B6B' : '#F5F5F7')),
+      fg: ph === 'working' ? '#F5F5F7' : '#0A0A0C',
+      op: on ? '1' : '0.4',
+      fill: ph === 'working' ? Math.round(this.state.prog) + '%' : '0%',
+      check: ph === 'done'
+    };
+  }
+  seg(opts, cur, key, labels) {
+    return opts.map((o, i) => ({ label: labels ? labels[i] : o, pressed: o === cur ? 'true' : 'false', bg: o === cur ? '#F5F5F7' : 'transparent', fg: o === cur ? '#0A0A0C' : '#A1A1AA', weight: o === cur ? 600 : 500, pick: () => this.setState({ [key]: o }) }));
+  }
+  chipList(opts, cur, key) {
+    return opts.map((o) => ({ label: o, pressed: o === cur ? 'true' : 'false', bg: o === cur ? '#F5F5F7' : 'transparent', fg: o === cur ? '#0A0A0C' : '#A1A1AA', border: o === cur ? '#F5F5F7' : '#26262C', weight: o === cur ? 600 : 500, pick: () => this.setState({ [key]: o }) }));
+  }
+  sw(on, flip, disabled) {
+    return { checked: on ? 'true' : 'false', dis: disabled ? 'true' : 'false', op: disabled ? '0.4' : '1', track: on ? '#8E8CFF' : '#1F1F24', border: on ? '#8E8CFF' : '#2E2E35', knobX: on ? '20px' : '2px', knob: on ? '#0A0A0C' : '#7E7E89', flip: () => { if (!disabled) flip(); } };
+  }
+  hint(tone, msg) {
+    const L = this.lib();
+    const m = { ok: ['#4ADE80', L.I.check], warn: ['#FBBF24', L.I.warn], bad: ['#FF6B6B', L.I.bad], muted: ['#7E7E89', L.I.info] }[tone];
+    return { color: m[0], icon: m[1], msg, border: tone === 'bad' ? '#FF6B6B' : '#8E8CFF', ring: tone === 'bad' ? 'rgba(255,107,107,0.16)' : 'rgba(142,140,255,0.14)' };
+  }
+  badChar(s) {
+    const m = s.match(/[\/\\:*?"<>|]/);
+    return m ? m[0] : '';
+  }
+  baseVals() {
+    return {
+      f: this.frame(),
+      toast: this.state.toast,
+      close: () => { this._tok = (this._tok || 0) + 1; this.setState({ open: false, phase: this.state.phase === 'working' ? 'idle' : this.state.phase }); },
+      reopen: () => { this._tok = (this._tok || 0) + 1; this.setState(Object.assign(this.initial(), { open: true })); }
+    };
+  }
+  renderVals() {
+    const L = this.lib();
+    const s = this.state;
+    const full = s.stem + (s.ext ? '.' + s.ext : '');
+    const orig = 'IMG_20260914_1832.jpg';
+    const taken = ['IMG_20260914_1833.jpg', 'IMG_20260914_1840.jpg', 'IMG_20260915_0912.jpg', 'VID_20260915_0712.mp4'];
+    const bad = this.badChar(full);
+    let v;
+    if (!s.stem.trim()) v = ['bad', 'Name can\'t be empty', false];
+    else if (bad) v = ['bad', 'Names can\'t contain  ' + bad, false];
+    else if (full === orig) v = ['muted', 'Type a new name', false];
+    else if (taken.some((t) => t.toLowerCase() === full.toLowerCase())) v = ['bad', 'A file with this name is already here', false];
+    else if (full.length > 255) v = ['bad', 'Too long, 255 characters max', false];
+    else v = ['ok', 'Will be saved as ' + full, true];
+    const changed = !s.lock && s.ext.toLowerCase() !== 'jpg';
+    const warn = s.lock
+      ? { title: 'Changing .jpg can break this file', body: 'It may open in the wrong app, or not at all. The name is selected without it.', bg: '#1E1A0E', border: '#3A3116' }
+      : (changed
+        ? { title: 'Extension will change to ' + (s.ext ? '.' + s.ext : 'nothing'), body: 'This photo may open in the wrong app, or not at all.', bg: '#2A210B', border: '#6B5418' }
+        : { title: 'Extension unlocked', body: 'Edit with care: changing .jpg can make the photo unopenable.', bg: '#1E1A0E', border: '#3A3116' });
+    const onName = (e) => {
+      const val = e && e.target ? e.target.value : '';
+      if (this.state.lock) { this.setState({ stem: val, touched: true }); return; }
+      const i = val.lastIndexOf('.');
+      this.setState(i > 0 ? { stem: val.slice(0, i), ext: val.slice(i + 1), touched: true } : { stem: val, ext: '', touched: true });
+    };
+    const name = s.done || orig;
+    const rows = [
+      L.p(name, '4.1 MB · 14 Sep', '8e03ba8a1a7cce0074fcd4d57164457c', { hl: '#1D1D33' }),
+      L.p('IMG_20260914_1833.jpg', '3.9 MB · 14 Sep', '7206665a90c052ee3f3bc016c3e39f66'),
+      L.p('IMG_20260914_1840.jpg', '3.3 MB · 14 Sep', '33db4c86d681602c3d623f9b0d4275d5'),
+      L.p('IMG_20260915_0912.jpg', '2.7 MB · 15 Sep', '6b5d0702e05cc9fd33130e76e9c728f1'),
+      L.p('VID_20260915_0712.mp4', '96.2 MB · 15 Sep', '2add6adbf6da0ca3a1dd2e20e9ea429b'),
+      L.p('IMG_20260916_0801.jpg', '4.4 MB · 16 Sep', '820e18eeea106d07aeba3d1db724db42'),
+      L.p('IMG_20260916_0930.jpg', '3.9 MB · 16 Sep', 'd76b86d429f8559de79b0728c8ee11df'),
+      L.p('IMG_20260917_1215.jpg', '6.1 MB · 17 Sep', 'c344e4502bc12116a2331ee2ab5c888b')
+    ];
+    return Object.assign(this.baseVals(), {
+      value: s.lock ? s.stem : full,
+      stem: s.stem,
+      mirror: !s.touched,
+      inputColor: s.touched ? '#F5F5F7' : 'transparent',
+      lock: s.lock,
+      len: full.length,
+      onName,
+      hint: this.hint(v[0], v[1]),
+      warn,
+      lockSw: this.sw(s.lock, () => this.setState({ lock: !this.state.lock, touched: true, ext: this.state.lock ? this.state.ext : 'jpg' })),
+      primary: this.primaryBtn(['Rename', 'Renaming…', 'Renamed'], v[2], () => ({ done: full, toast: 'Renamed to ' + full })),
+      rows,
+      sub: '1,284 items · 24 GB',
+      pillLabel: 'Rename',
+      pillIcon: 'M4 20h4L19 9l-4-4L4 16z M13 7l4 4'
+    });
+  }
+}
+</script>
+</body>
+</html>

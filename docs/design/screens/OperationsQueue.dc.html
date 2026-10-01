@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Operations queue, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#0A0A0C;color:#F5F5F7}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#8E8CFF}a:hover{color:#B7B6FF}
+@keyframes sheen{from{left:-40px}to{left:100%}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0A0C; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #F5F5F7">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 12px 0 8px; height: 48px">
+<a href="Tools.dc.html" aria-label="Back to Tools" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></a>
+<div style="display: flex; gap: 6px"><button onClick="{{all}}" style="height: 40px; padding: 0 14px; border-radius: 20px; background: #17171B; font-size: 13px; font-weight: 600">{{allLabel}}</button><a href="Settings.dc.html" aria-label="Settings" style="width: 40px; height: 40px; border-radius: 20px; background: #17171B; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10 M18 7h2 M4 17h2 M10 17h10 M16 5v4 M8 15v4"></path></svg></a></div>
+</div>
+<div style="position: absolute; left: 0; right: 0; top: 64px; bottom: 0; overflow-y: auto; padding-bottom: 32px; box-sizing: border-box">
+<div style="padding: 10px 20px 0">
+<nav aria-label="Path" style="font-size: 13px; color: #7E7E89; display: flex; gap: 6px"><a href="Tools.dc.html" style="color: #7E7E89; text-decoration: none">Tools</a></nav>
+<h1 style="margin: 4px 0 0; font-size: 34px; font-weight: 600; letter-spacing: -1.2px">Operations</h1>
+<div aria-live="polite" style="font-size: 13px; color: #A1A1AA; margin-top: 2px; font-variant-numeric: tabular-nums">{{summary}}</div>
+</div>
+<div style="padding: 16px 20px 0">
+<sc-if value="{{hasActive}}" hint-placeholder-val="{{ true }}">
+<section aria-label="Running job" style="padding: 16px; border-radius: 24px; background: #111114; border: 1px solid #26262C; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="width: 42px; height: 42px; border-radius: 12px; background: #1D1D33; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8E8CFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{act.icon}}"></path></svg>
+</span>
+<span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{act.title}}</span>
+<span style="font-size: 12px; color: #7E7E89; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{act.route}}</span>
+</span>
+<span style="font-size: 12px; font-weight: 600; color: {{act.chipColor}}; background: {{act.chipBg}}; border-radius: 10px; padding: 4px 10px; transition: background 220ms cubic-bezier(.2,.8,.2,1), color 220ms cubic-bezier(.2,.8,.2,1)">{{act.chip}}</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; font-family: 'Geist Mono', monospace; font-size: 13px"><span>{{act.amount}}</span><span style="color: {{act.pctColor}}">{{act.pct}}</span></div>
+<div role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{act.pctNum}}" style="position: relative; height: 6px; border-radius: 3px; background: #1D1D33; overflow: hidden">
+<div style="position: absolute; left: 0; top: 0; bottom: 0; width: {{act.pct}}; border-radius: 3px; background: {{act.barColor}}; transition: width 500ms linear, background 220ms cubic-bezier(.2,.8,.2,1); overflow: hidden">
+<sc-if value="{{act.running}}" hint-placeholder-val="{{ true }}"><span style="position: absolute; top: 0; bottom: 0; width: 40px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.45), rgba(255,255,255,0)); animation: sheen 1.6s linear infinite"></span></sc-if>
+</div>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{act.stats}}" as="s" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 11px; color: #7E7E89">{{s.label}}</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 15px; font-weight: 500; color: {{s.color}}">{{s.value}}</span>
+</div>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<button onClick="{{act.toggle}}" aria-pressed="{{act.pressed}}" style="height: 44px; border-radius: 22px; background: {{act.toggleBg}}; color: {{act.toggleFg}}; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; transition: background 220ms cubic-bezier(.2,.8,.2,1), color 220ms cubic-bezier(.2,.8,.2,1)">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{act.toggleFg}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{act.toggleIcon}}"></path></svg>{{act.toggleLabel}}</button>
+<button onClick="{{act.cancel}}" style="height: 44px; border-radius: 22px; background: #17171B; color: #FF6B6B; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF6B6B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12 M18 6L6 18"></path></svg>Cancel</button>
+</div>
+</section>
+</sc-if>
+<sc-if value="{{noActive}}" hint-placeholder-val="{{ false }}">
+<section aria-label="Nothing running" style="padding: 22px 16px; border-radius: 24px; border: 1px dashed #26262C; display: flex; align-items: center; gap: 14px">
+<span aria-hidden="true" style="width: 42px; height: 42px; border-radius: 21px; background: #0F2217; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg></span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">Nothing running</span><span style="font-size: 12px; color: #7E7E89">New copies and moves show up here</span></span>
+</section>
+</sc-if>
+</div>
+<sc-for list="{{sections}}" as="sec" hint-placeholder-count="3">
+<section aria-label="{{sec.title}}" style="padding: 0 20px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding: 18px 0 2px">
+<h2 style="margin: 0; font-size: 13px; font-weight: 600; color: #A1A1AA">{{sec.title}}</h2>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #7E7E89">{{sec.count}}</span>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0">
+<sc-for list="{{sec.rows}}" as="jr" hint-placeholder-count="2">
+<li style="display: flex; align-items: center; gap: 14px; height: 60px; border-bottom: {{jr.line}}">
+<span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 12px; background: {{jr.bg}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="{{jr.fg}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{jr.icon}}"></path></svg>
+</span>
+<span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{jr.name}}</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: {{jr.metaColor}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{jr.meta}}</span>
+</span>
+<sc-if value="{{jr.href}}" hint-placeholder-val="{{ false }}">
+<a href="{{jr.href}}" aria-label="{{jr.action}}" style="height: 34px; padding: 0 12px; border-radius: 17px; background: #17171B; display: flex; align-items: center; gap: 4px; text-decoration: none; color: #F5F5F7; font-size: 13px; font-weight: 600; flex-shrink: 0">{{jr.linkLabel}}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg></a>
+</sc-if>
+<sc-if value="{{jr.btn}}" hint-placeholder-val="{{ true }}">
+<button aria-label="{{jr.action}}" onClick="{{jr.press}}" style="width: 36px; height: 36px; border-radius: 18px; background: #17171B; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{jr.btnIcon}}"></path></svg>
+</button>
+</sc-if>
+</li>
+</sc-for>
+</ul>
+</section>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      jobs: [
+        { id: 'a', kind: 'copy', verb: 'Copying', title: '128 items', route: 'Camera → SD card / Backup', total: 5800, done: 2400, files: 128, speed: 38.2, status: 'running' },
+        { id: 'q1', kind: 'move', verb: 'Moving', title: '14 items to Taxes', route: 'Download → Documents / Taxes', total: 312, done: 0, files: 14, speed: 118, status: 'queued' },
+        { id: 'q2', kind: 'archive', verb: 'Extracting', title: 'photos-september.zip', route: 'Download → photos-september', total: 1520, done: 0, files: 1286, speed: 64, status: 'queued' },
+        { id: 'p1', kind: 'copy', verb: 'Copying', title: '6 items to nas / Photos', route: 'Camera → nas / Photos', total: 2100, done: 820, files: 6, speed: 11.5, status: 'paused' }
+      ],
+      finished: [
+        { name: 'Compressed Trip-2026.zip', meta: 'Done · 231 MB · 18:04', tone: 'ok', href: 'Browser.dc.html', linkLabel: 'Open' },
+        { name: 'Copied 41 of 44 to SD card', meta: '3 failed · 18:32', tone: 'bad', href: 'JobDetail.dc.html', linkLabel: 'View' }
+      ],
+      activeId: 'a',
+      jit: 0
+    };
+    this._t = setInterval(() => this.tick(), 500);
+  }
+  gb(mb) { return mb >= 1000 ? (mb / 1000).toFixed(1) + ' GB' : Math.round(mb) + ' MB'; }
+  patch(id, p) { this.setState({ jobs: this.state.jobs.map((j) => (j.id === id ? Object.assign({}, j, p) : j)) }); }
+  now() { return '18:4' + (5 + this.state.finished.length % 5); }
+  finish(job, how) {
+    const verbPast = { copy: 'Copied', move: 'Moved', archive: 'Extracted' }[job.kind];
+    const row = how === 'done'
+      ? { name: verbPast + ' ' + job.title, meta: 'Done · ' + this.gb(job.total) + ' · ' + this.now(), tone: 'ok', href: 'Browser.dc.html', linkLabel: 'Open' }
+      : { name: job.verb + ' ' + job.title, meta: 'Cancelled · ' + this.gb(job.done) + ' of ' + this.gb(job.total), tone: 'muted', href: '', linkLabel: '' };
+    const jobs = this.state.jobs.filter((j) => j.id !== job.id);
+    const next = jobs.filter((j) => j.status === 'queued')[0];
+    this.setState({
+      jobs: jobs.map((j) => (next && j.id === next.id ? Object.assign({}, j, { status: 'running' }) : j)),
+      finished: [row].concat(this.state.finished),
+      activeId: next ? next.id : ''
+    });
+  }
+  tick() {
+    const a = this.state.jobs.filter((j) => j.id === this.state.activeId)[0];
+    if (!a || a.status !== 'running') return;
+    const sp = a.speed * (0.92 + Math.random() * 0.16);
+    const done = Math.min(a.total, a.done + sp * 0.5);
+    if (done >= a.total) { this.finish(Object.assign({}, a, { done }), 'done'); return; }
+    this.setState({ jobs: this.state.jobs.map((j) => (j.id === a.id ? Object.assign({}, j, { done }) : j)), jit: sp });
+  }
+  renderVals() {
+    const I = { copy: 'M9 9h11v11H9z M5 15H4V4h11v1', move: 'M4 12h12 M12 7l5 5-5 5 M20 5v14', archive: 'M4 4h16v4H4z M5 8h14v12H5z M10 12h4', check: 'M5 12l5 5L20 7', warn: 'M12 4l9 16H3z M12 10v4 M12 17h.01', x: 'M6 6l12 12 M18 6L6 18', play: 'M7 5l12 7-12 7z', pause: 'M8 5v14 M16 5v14', dash: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M8 12h8' };
+    const s = this.state;
+    const a = s.jobs.filter((j) => j.id === s.activeId)[0];
+    const queued = s.jobs.filter((j) => j.status === 'queued');
+    const paused = s.jobs.filter((j) => j.status === 'paused' && j.id !== s.activeId);
+    const anyRunning = a && a.status === 'running';
+    let act = {};
+    if (a) {
+      const p = a.status === 'paused';
+      const pctNum = Math.floor((a.done / a.total) * 100);
+      const secs = Math.max(0, Math.round((a.total - a.done) / a.speed));
+      const eta = Math.floor(secs / 60) + ':' + ('0' + (secs % 60)).slice(-2);
+      act = {
+        icon: I[a.kind], title: a.verb + ' ' + a.title, route: a.route,
+        chip: p ? 'Paused' : 'Running', chipColor: p ? '#A1A1AA' : '#8E8CFF', chipBg: p ? '#1F1F24' : '#1D1D33',
+        amount: this.gb(a.done) + ' of ' + this.gb(a.total), pct: pctNum + '%', pctNum, pctColor: p ? '#A1A1AA' : '#8E8CFF',
+        barColor: p ? '#7E7E89' : '#8E8CFF', running: !p,
+        stats: [
+          { label: 'Speed', value: p ? '—' : (s.jit || a.speed).toFixed(1) + ' MB/s', color: p ? '#7E7E89' : '#F5F5F7' },
+          { label: 'Time left', value: p ? 'Paused' : eta, color: p ? '#7E7E89' : '#F5F5F7' },
+          { label: 'Files', value: Math.floor(a.files * a.done / a.total) + '/' + a.files, color: '#F5F5F7' }
+        ],
+        pressed: p ? 'true' : 'false',
+        toggle: () => this.patch(a.id, { status: p ? 'running' : 'paused' }),
+        toggleLabel: p ? 'Resume' : 'Pause', toggleIcon: p ? I.play : I.pause,
+        toggleBg: p ? '#F5F5F7' : '#1F1F24', toggleFg: p ? '#0A0A0C' : '#F5F5F7',
+        cancel: () => this.finish(a, 'cancel')
+      };
+    }
+    const row = (name, meta, icon, fg, bg, opts) => Object.assign({ name, meta, icon, fg, bg, metaColor: '#7E7E89', href: '', linkLabel: '', btn: false, btnIcon: '', action: '', press: () => {}, line: '1px solid #16161A' }, opts || {});
+    const last = (arr) => arr.map((r, i) => Object.assign(r, { line: i === arr.length - 1 ? '0' : r.line }));
+    const qRows = last(queued.map((j) => row({ copy: 'Copy', move: 'Move', archive: 'Extract' }[j.kind] + ' ' + j.title, 'Waiting · ' + this.gb(j.total), I[j.kind], j.kind === 'archive' ? '#E0C98F' : '#A1A1AA', j.kind === 'archive' ? '#1F1C12' : '#17171B',
+      { btn: true, btnIcon: I.x, action: 'Remove from queue', press: () => this.setState({ jobs: this.state.jobs.filter((x) => x.id !== j.id) }) })));
+    const pRows = last(paused.map((j) => row({ copy: 'Copy', move: 'Move', archive: 'Extract' }[j.kind] + ' ' + j.title, 'Paused · ' + this.gb(j.done) + ' of ' + this.gb(j.total), I[j.kind], '#A1A1AA', '#17171B',
+      { btn: true, btnIcon: I.play, action: 'Resume', press: () => {
+        if (!this.state.activeId) { this.setState({ activeId: j.id }); this.patch(j.id, { status: 'running' }); }
+        else this.patch(j.id, { status: 'queued' });
+      } })));
+    const fRows = last(s.finished.map((f) => row(f.name, f.meta, f.tone === 'ok' ? I.check : (f.tone === 'bad' ? I.warn : I.dash),
+      f.tone === 'ok' ? '#4ADE80' : (f.tone === 'bad' ? '#FF6B6B' : '#7E7E89'), f.tone === 'ok' ? '#0F2217' : (f.tone === 'bad' ? '#231314' : '#17171B'),
+      { metaColor: f.tone === 'bad' ? '#FF6B6B' : '#7E7E89', href: f.href, linkLabel: f.linkLabel, action: f.linkLabel ? f.linkLabel + ' ' + f.name : '' })));
+    const sections = [];
+    if (qRows.length) sections.push({ title: 'Queued', count: String(qRows.length), rows: qRows });
+    if (pRows.length) sections.push({ title: 'Paused', count: String(pRows.length), rows: pRows });
+    if (fRows.length) sections.push({ title: 'Finished today', count: String(fRows.length), rows: fRows.slice(0, 5) });
+    const pausedCount = paused.length + (a && a.status === 'paused' ? 1 : 0);
+    const allPaused = !anyRunning && (a || queued.length === 0);
+    return {
+      hasActive: !!a,
+      noActive: !a,
+      act,
+      sections,
+      summary: (anyRunning ? 1 : 0) + ' running · ' + queued.length + ' queued · ' + pausedCount + ' paused',
+      allLabel: anyRunning ? 'Pause all' : 'Resume all',
+      all: () => {
+        const cur = this.state.jobs.filter((j) => j.id === this.state.activeId)[0];
+        const running = cur && cur.status === 'running';
+        let activeId = this.state.activeId;
+        let jobs = this.state.jobs.map((j) => {
+          if (j.id === activeId) return Object.assign({}, j, { status: running ? 'paused' : 'running' });
+          if (!running && j.status === 'paused') return Object.assign({}, j, { status: 'queued' });
+          return j;
+        });
+        if (!activeId) {
+          const next = jobs.filter((j) => j.status === 'queued')[0];
+          if (next) { activeId = next.id; jobs = jobs.map((j) => (j.id === next.id ? Object.assign({}, j, { status: 'running' }) : j)); }
+        }
+        this.setState({ jobs, activeId });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

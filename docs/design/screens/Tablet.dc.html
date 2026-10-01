@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tablet dual pane, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#0A0A0C;color:#F5F5F7}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#8E8CFF}a:hover{color:#B7B6FF}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; box-sizing: border-box; background: #0A0A0C; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #F5F5F7; display: flex; gap: 16px; padding: 20px">
+
+<nav aria-label="Main" style="width: 72px; flex-shrink: 0; border-radius: 36px; background: #111114; border: 1px solid #1E1E23; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 0">
+<span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 12px; background: #8E8CFF; display: flex; align-items: center; justify-content: center; margin-bottom: 12px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0A0A0C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-4 8 4-8 4z M4 12l8 4 8-4 M4 16l8 4 8-4"></path></svg>
+</span>
+<sc-for list="{{rail}}" as="t" hint-placeholder-count="4">
+<button aria-label="{{t.label}}" aria-pressed="{{t.pressed}}" onClick="{{t.pick}}" style="width: 52px; height: 52px; border-radius: 26px; background: {{t.bg}}; display: flex; align-items: center; justify-content: center; transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{t.color}}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="transition: all 220ms cubic-bezier(.2,.8,.2,1)"><path d="{{t.icon}}"></path></svg>
+</button>
+</sc-for>
+</nav>
+
+<section aria-label="Left pane, focused" style="flex-grow: 1; flex-basis: 0; border-radius: 28px; background: #111114; border: 1px solid #34343B; display: flex; flex-direction: column; overflow: hidden">
+<div style="padding: 20px 20px 12px; display: flex; align-items: flex-end; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 12px; color: #7E7E89">Internal / DCIM</span>
+<span style="font-size: 28px; font-weight: 600; letter-spacing: -1px">Camera</span>
+</div>
+<button onClick="{{clearSel}}" aria-label="{{pillAria}}" style="height: 32px; padding: 0 12px; border-radius: 16px; background: {{pill.bg}}; color: {{pill.color}}; font-size: 13px; font-weight: 600; display: flex; align-items: center; transition: all 220ms cubic-bezier(.2,.8,.2,1)">{{pill.label}}</button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 0 12px">
+<sc-for list="{{grid}}" as="g" hint-placeholder-count="20">
+<button aria-pressed="{{g.pressed}}" aria-label="{{g.label}}" onClick="{{g.toggle}}" style="position: relative; display: block; height: 128px; border-radius: 10px; background: {{g.frame}}; overflow: hidden; transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<img src="{{g.src}}" alt="" style="position: absolute; left: {{g.inset}}px; top: {{g.inset}}px; width: calc(100% - {{g.twice}}px); height: calc(100% - {{g.twice}}px); object-fit: cover; border-radius: {{g.radius}}px; opacity: {{g.o}}; transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<span style="position: absolute; left: 8px; top: 8px; width: 22px; height: 22px; border-radius: 11px; background: #8E8CFF; display: flex; align-items: center; justify-content: center; opacity: {{g.checkO}}; transform: scale({{g.checkS}}); transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0A0A0C" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg>
+</span>
+</button>
+</sc-for>
+</div>
+</section>
+
+<section aria-label="Right pane, drop target" style="flex-grow: 1; flex-basis: 0; border-radius: 28px; background: {{drop.bg}}; border: 1.5px {{drop.style}} {{drop.border}}; transition: all 220ms cubic-bezier(.2,.8,.2,1); display: flex; flex-direction: column; overflow: hidden">
+<div style="padding: 20px 20px 12px; display: flex; align-items: flex-end; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 12px; color: #7E7E89">SD card</span>
+<span style="font-size: 28px; font-weight: 600; letter-spacing: -1px">Backups</span>
+</div>
+<span style="font-size: 13px; color: #B7B6FF; font-weight: 500; opacity: {{stackO}}; transition: all 220ms cubic-bezier(.2,.8,.2,1)">Release to copy</span>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0 20px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="7">
+<li style="display: flex; align-items: center; gap: 14px; height: 60px; border-bottom: 1px solid {{drop.line}}; transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<sc-if value="{{r.img}}" hint-placeholder-val="{{ false }}">
+<img src="{{r.img}}" alt="" style="width: 40px; height: 40px; border-radius: 12px; object-fit: cover">
+</sc-if>
+<sc-if value="{{r.noimg}}" hint-placeholder-val="{{ true }}">
+<span style="width: 40px; height: 40px; border-radius: 12px; background: {{drop.tile}}; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{r.fg}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{r.icon}}"></path></svg>
+</span>
+</sc-if>
+<span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 15px; font-weight: 500">{{r.name}}</span>
+<span style="font-size: 12px; color: #7E7E89; font-variant-numeric: tabular-nums">{{r.meta}}</span>
+</span>
+</li>
+</sc-for>
+</ul>
+</section>
+
+<div aria-hidden="true" style="position: absolute; left: 760px; top: 300px; width: 150px; height: 170px; opacity: {{stackO}}; transform: scale({{stackS}}); transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<img src="/_blob/d76b86d429f8559de79b0728c8ee11df" alt="" style="position: absolute; left: 18px; top: 14px; width: 120px; height: 140px; object-fit: cover; border-radius: 20px; transform: rotate(8deg); opacity: 0.9">
+<img src="/_blob/7206665a90c052ee3f3bc016c3e39f66" alt="" style="position: absolute; left: 8px; top: 8px; width: 120px; height: 140px; object-fit: cover; border-radius: 20px; transform: rotate(-5deg)">
+<img src="/_blob/8e03ba8a1a7cce0074fcd4d57164457c" alt="" style="position: absolute; left: 0; top: 0; width: 120px; height: 140px; object-fit: cover; border-radius: 20px; box-shadow: 0 24px 48px rgba(0,0,0,0.7); transform: scale(1.04)">
+<span style="position: absolute; left: 100px; top: -10px; width: 32px; height: 32px; border-radius: 16px; background: #8E8CFF; color: #0A0A0C; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(0,0,0,0.5)">{{count}}</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 1, sel: [1, 2, 5] };
+  }
+  renderVals() {
+    const I = {
+      folder: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+      archive: 'M4 4h16v4H4z M5 8h14v12H5z M10 12h4',
+      home: 'M4 11l8-7 8 7v9H4z',
+      clean: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z',
+      tools: 'M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z'
+    };
+    const ids = ['4ea345fe961cf0ea1c55bfbbf160f261', '8e03ba8a1a7cce0074fcd4d57164457c', '7206665a90c052ee3f3bc016c3e39f66', '6b5d0702e05cc9fd33130e76e9c728f1', '820e18eeea106d07aeba3d1db724db42', 'd76b86d429f8559de79b0728c8ee11df', '2add6adbf6da0ca3a1dd2e20e9ea429b', '33db4c86d681602c3d623f9b0d4275d5', 'c344e4502bc12116a2331ee2ab5c888b', '65a2a72b9ea97b057110f79ad47c9333', 'd457e0f6f5630211100497077edc8011', '7e30fedae4c00d95d1d6bb00d4f750bd', '4c1f7f5aef537145d3174b4c49defd37', '22e540bfa8409aa58062a847c74ee88e', '5b0beebf728462e990aa63af2f9bcef1', '9d7200ddd6e34ce29fe99c7a4c1dc056', '820e18eeea106d07aeba3d1db724db42', '33db4c86d681602c3d623f9b0d4275d5', '4ea345fe961cf0ea1c55bfbbf160f261', '2add6adbf6da0ca3a1dd2e20e9ea429b'];
+    const st = this.state;
+    const sel = st.sel;
+    const any = sel.length > 0;
+    const tab = (i, label, icon) => {
+      const on = st.tab === i;
+      return { label, icon, pressed: on ? 'true' : 'false', bg: on ? '#F5F5F7' : 'transparent', color: on ? '#0A0A0C' : '#A1A1AA', pick: () => this.setState({ tab: i }) };
+    };
+    const f = (name, meta, kind) => ({ name, meta, icon: I[kind], fg: kind === 'folder' ? '#F5C04A' : '#E0C98F', bg: '#1C1C35', img: '', noimg: true });
+    const p = (name, meta, id) => ({ name, meta, img: '/_blob/' + id, noimg: false, icon: '', fg: '', bg: '' });
+    return {
+      rail: [tab(0, 'Home', I.home), tab(1, 'Files', I.folder), tab(2, 'Clean', I.clean), tab(3, 'Tools', I.tools)],
+      grid: ids.map((id, i) => {
+        const on = sel.indexOf(i) >= 0;
+        return { src: '/_blob/' + id, pressed: on ? 'true' : 'false', label: 'Photo ' + (i + 1), inset: on ? 8 : 0, twice: on ? 16 : 0, radius: on ? 14 : 0, frame: on ? '#1D1D33' : '#111114', o: on ? 0.5 : 1,
+          checkO: on ? 1 : 0, checkS: on ? 1 : 0.5,
+          toggle: () => this.setState({ sel: on ? sel.filter((x) => x !== i) : sel.concat([i]) }) };
+      }),
+      count: sel.length,
+      pill: any ? { label: sel.length + ' selected', bg: '#F5F5F7', color: '#0A0A0C' } : { label: 'Select all', bg: '#1F1F24', color: '#F5F5F7' },
+      pillAria: any ? sel.length + ' selected, clear selection' : 'Select all photos',
+      clearSel: () => this.setState({ sel: any ? [] : ids.map((_, i) => i) }),
+      stackO: any ? 1 : 0, stackS: any ? 1 : 0.9,
+      drop: any ? { bg: '#12122A', border: '#8E8CFF', style: 'dashed', line: '#1C1C35', tile: '#1C1C35' } : { bg: '#111114', border: '#1E1E23', style: 'solid', line: '#16161A', tile: '#1F1F24' },
+      rows: [
+        f('2025', '1,904 items', 'folder'), f('2026', '812 items', 'folder'), f('Phone setup', '12 items', 'folder'),
+        f('contacts-backup.zip', '2.4 MB · 1 Sep', 'archive'),
+        p('lake-view.jpg', '3.6 MB · 2 Aug', '33db4c86d681602c3d623f9b0d4275d5'),
+        p('rocket-launch.jpg', '5.1 MB · 30 Jul', '2add6adbf6da0ca3a1dd2e20e9ea429b'),
+        p('espresso.jpg', '2.2 MB · 12 Jul', '22e540bfa8409aa58062a847c74ee88e')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

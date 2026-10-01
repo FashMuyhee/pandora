@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vault lock, AMOLED</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#000000;color:#F5F5F7}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#8E8CFF}a:hover{color:#B7B6FF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #000000; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #F5F5F7; padding: 16px 24px 32px; display: flex; flex-direction: column; align-items: center">
+
+<div style="align-self: stretch; display: flex; align-items: center; height: 52px; margin-left: -12px">
+<a href="Main.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+</div>
+
+<div aria-hidden="true" style="margin-top: {{imgTop}}px; display: flex; gap: 6px; filter: blur({{blur}}px); opacity: {{imgO}}; transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<img src="/_blob/7e30fedae4c00d95d1d6bb00d4f750bd" alt="" style="width: 92px; height: 120px; object-fit: cover; border-radius: 18px">
+<img src="/_blob/4ea345fe961cf0ea1c55bfbbf160f261" alt="" style="width: 92px; height: 120px; object-fit: cover; border-radius: 18px">
+<img src="/_blob/65a2a72b9ea97b057110f79ad47c9333" alt="" style="width: 92px; height: 120px; object-fit: cover; border-radius: 18px">
+</div>
+<div style="position: relative; z-index: 1; margin-top: -80px; width: 84px; height: 84px; border-radius: 28px; background: #0B0B0D; border: 1px solid {{lockBorder}}; display: flex; align-items: center; justify-content: center; box-shadow: 0 20px 50px rgba(0,0,0,0.9); transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="{{lockColor}}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{lockIcon}}"></path></svg>
+</div>
+
+<h1 style="margin: 32px 0 0; font-size: 30px; font-weight: 600; letter-spacing: -1px; text-align: center">Vault</h1>
+<p aria-live="polite" style="margin: 8px 0 0; font-size: 15px; line-height: 22px; color: {{statusColor}}; text-align: center; transition: all 220ms cubic-bezier(.2,.8,.2,1)">{{status}}</p>
+
+<sc-if value="{{showFp}}" hint-placeholder-val="{{ true }}">
+<button aria-label="Unlock with fingerprint" onClick="{{fingerprint}}" style="margin-top: 96px; width: 84px; height: 84px; border-radius: 42px; background: #0B0B0D; border: 1px solid #26262C; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 10px rgba(142,140,255,0.06), 0 0 0 22px rgba(142,140,255,0.03)">
+<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#8E8CFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11v4 M8.5 9.5a4 4 0 0 1 7 2.5v3 M5.5 12a6.5 6.5 0 0 1 13 0v2 M8.5 13v2a3.5 3.5 0 0 0 5 3.2 M7 4.5A9 9 0 0 1 17 4.5"></path></svg>
+</button>
+<span style="margin-top: 18px; font-size: 13px; color: #A1A1AA">Touch the sensor</span>
+<button onClick="{{usePin}}" style="margin-top: 8px; height: 44px; padding: 0 18px; border-radius: 22px; color: #F5F5F7; font-size: 15px; font-weight: 500">Use passcode</button>
+</sc-if>
+
+<sc-if value="{{showPin}}" hint-placeholder-val="{{ false }}">
+<div role="img" aria-label="{{dotsLabel}}" style="margin-top: 28px; display: flex; gap: 16px">
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="4">
+<span style="width: 12px; height: 12px; box-sizing: border-box; border-radius: 6px; border: 1.5px solid {{d.border}}; background: {{d.bg}}; transform: scale({{d.scale}}); transition: all 220ms cubic-bezier(.2,.8,.2,1)"></span>
+</sc-for>
+</div>
+<div style="margin-top: 24px; display: grid; grid-template-columns: repeat(3, 68px); gap: 12px 24px">
+<sc-for list="{{keys}}" as="k" hint-placeholder-count="12">
+<sc-if value="{{k.isKey}}" hint-placeholder-val="{{ true }}">
+<button aria-label="{{k.aria}}" onClick="{{k.press}}" style="width: 68px; height: 60px; border-radius: 30px; background: {{k.bg}}; border: 1px solid {{k.border}}; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 500; font-variant-numeric: tabular-nums">
+<sc-if value="{{k.isDel}}" hint-placeholder-val="{{ false }}">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11v12H9l-6-6z M12 10l4 4 M16 10l-4 4"></path></svg>
+</sc-if>
+{{k.label}}
+</button>
+</sc-if>
+<sc-if value="{{k.isGap}}" hint-placeholder-val="{{ false }}">
+<span aria-hidden="true" style="width: 68px; height: 60px"></span>
+</sc-if>
+</sc-for>
+</div>
+<button onClick="{{useFp}}" style="margin-top: 14px; height: 44px; padding: 0 18px; border-radius: 22px; color: #F5F5F7; font-size: 15px; font-weight: 500">Use fingerprint</button>
+</sc-if>
+
+<sc-if value="{{unlocked}}" hint-placeholder-val="{{ false }}">
+<a href="VaultBrowser.dc.html" style="margin-top: 96px; height: 56px; padding: 0 32px; border-radius: 28px; background: #F5F5F7; color: #0A0A0C; font-size: 16px; font-weight: 600; text-decoration: none; display: flex; align-items: center; gap: 10px">
+Open vault
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0A0A0C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14 M13 6l6 6-6 6"></path></svg>
+</a>
+<button onClick="{{lock}}" style="margin-top: 12px; height: 44px; padding: 0 18px; border-radius: 22px; color: #A1A1AA; font-size: 15px; font-weight: 500">Lock again</button>
+</sc-if>
+
+<div style="margin-top: auto; display: flex; gap: 8px; align-items: center; font-size: 12px; color: #7E7E89">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7E7E89" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"></path></svg>
+AES-256 · hidden from gallery · screenshots blocked
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { mode: 'fp', pin: '', unlocked: false };
+  }
+  renderVals() {
+    const st = this.state;
+    const u = st.unlocked;
+    const pinMode = !u && st.mode === 'pin';
+    const press = (d) => () => {
+      if (st.pin.length >= 4) return;
+      const pin = st.pin + d;
+      this.setState(pin.length === 4 ? { pin, unlocked: true } : { pin });
+    };
+    const key = (label, d) => ({ isKey: true, isGap: false, isDel: false, label, aria: 'Digit ' + d, bg: '#0B0B0D', border: '#1E1E23', press: press(d) });
+    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => key(d, d));
+    keys.push({ isKey: false, isGap: true, isDel: false, label: '', aria: '', bg: '', border: '', press: null });
+    keys.push(key('0', '0'));
+    keys.push({ isKey: true, isGap: false, isDel: true, label: '', aria: 'Delete digit', bg: 'transparent', border: 'transparent', press: () => this.setState({ pin: st.pin.slice(0, -1) }) });
+    return {
+      imgTop: pinMode ? 12 : 72,
+      blur: u ? 0 : 14, imgO: u ? 1 : 0.55,
+      lockIcon: u ? 'M6 11h12v10H6z M8 11V8a4 4 0 0 1 7.5-2 M12 15v2' : 'M6 11h12v10H6z M8 11V8a4 4 0 0 1 8 0v3 M12 15v2',
+      lockColor: u ? '#4ADE80' : '#F5F5F7', lockBorder: u ? '#1F3A2A' : '#1E1E23',
+      status: u ? 'Unlocked · 38 private files' : pinMode ? 'Enter your 4-digit passcode' : '38 private files · locked',
+      statusColor: u ? '#4ADE80' : '#A1A1AA',
+      showFp: !u && st.mode === 'fp', showPin: pinMode, unlocked: u,
+      fingerprint: () => this.setState({ unlocked: true }),
+      usePin: () => this.setState({ mode: 'pin', pin: '' }),
+      useFp: () => this.setState({ mode: 'fp', pin: '' }),
+      lock: () => this.setState({ unlocked: false, pin: '', mode: 'fp' }),
+      dotsLabel: st.pin.length + ' of 4 digits entered',
+      dots: [0, 1, 2, 3].map((i) => {
+        const f = i < st.pin.length;
+        return { border: f ? '#8E8CFF' : '#3A3A42', bg: f ? '#8E8CFF' : 'transparent', scale: f ? 1.15 : 1 };
+      }),
+      keys
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI image tags review, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#0A0A0C;color:#F5F5F7}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#8E8CFF}a:hover{color:#B7B6FF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0A0C; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #F5F5F7">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 12px 0 8px; height: 48px">
+<a href="AiSettings.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="display: flex; gap: 6px; align-items: center"><span style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 16px; background: #17171B; border: 1px solid #26262C; font-size: 12px; font-weight: 600; color: #A1A1AA"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10H7z M10 10h4v4h-4z M10 3v4 M14 3v4 M10 17v4 M14 17v4 M3 10h4 M3 14h4 M17 10h4 M17 14h4"></path></svg>On-device</span></div>
+</div>
+<div style="padding: 8px 20px 0; display: flex; flex-direction: column; gap: 14px">
+<div style="position: relative; height: 280px; border-radius: 24px; overflow: hidden">
+<img src="/_blob/820e18eeea106d07aeba3d1db724db42" alt="Tabby cat looking at the camera" style="width: 100%; height: 100%; object-fit: cover; display: block">
+<span style="position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: linear-gradient(to top, rgba(10,10,12,0.85), rgba(10,10,12,0))"></span>
+<span style="position: absolute; left: 14px; right: 14px; bottom: 12px; display: flex; justify-content: space-between; align-items: flex-end">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">IMG_1180.jpg</span><span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #D4D4D8">3.4 MB · 14 Jul 2026</span></span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #D4D4D8">1 of 24</span>
+</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding: 0 4px"><span style="font-size: 13px; font-weight: 500; color: #7E7E89">Applied tags</span><span style="font-size: 12px; color: #7E7E89">{{appliedCount}}</span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px; min-height: 30px">
+<sc-for list="{{applied}}" as="a" hint-placeholder-count="2">
+<span style="height: 30px; padding: 0 12px; border-radius: 15px; background: #1D1D33; color: #8E8CFF; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8E8CFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z M7.5 7.5h.01"></path></svg>{{a.name}}</span>
+</sc-for>
+<sc-if value="{{none}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #7E7E89; line-height: 30px">None yet. Accept a suggestion below.</span></sc-if>
+</div>
+</div>
+</div>
+<div style="padding: 16px 20px 0">
+<h2 style="margin: 0 4px 8px; font-size: 13px; font-weight: 500; color: #7E7E89">Suggested</h2>
+<ul style="list-style: none; margin: 0; padding: 4px 0; background: #111114; border: 1px solid #26262C; border-radius: 24px">
+<sc-for list="{{tags}}" as="t" hint-placeholder-count="5">
+<li style="display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 8px 0 16px; border-bottom: {{t.sep}}; opacity: {{t.op}}; transition: opacity 200ms ease">
+<span style="width: 84px; font-size: 15px; font-weight: 500; text-decoration: {{t.strike}}">{{t.name}}</span>
+<span style="flex-grow: 1; height: 4px; border-radius: 2px; background: #1F1F24; overflow: hidden"><span style="display: block; height: 4px; width: {{t.pct}}%; background: {{t.bar}}; border-radius: 2px"></span></span>
+<span style="width: 34px; text-align: right; font-family: 'Geist Mono', monospace; font-size: 12px; color: #A1A1AA">{{t.conf}}</span>
+<button aria-label="{{t.rejectLabel}}" aria-pressed="{{t.rejected}}" onClick="{{t.reject}}" style="width: 36px; height: 36px; border-radius: 18px; background: {{t.rBg}}; display: flex; align-items: center; justify-content: center">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{t.rFg}}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12 M18 6L6 18"></path></svg>
+</button>
+<button aria-label="{{t.acceptLabel}}" aria-pressed="{{t.accepted}}" onClick="{{t.accept}}" style="width: 36px; height: 36px; border-radius: 18px; background: {{t.aBg}}; display: flex; align-items: center; justify-content: center; transition: background 200ms ease">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{t.aFg}}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg>
+</button>
+</li>
+</sc-for>
+</ul>
+</div>
+<div style="position: absolute; left: 20px; right: 20px; bottom: 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<button onClick="{{acceptAll}}" style="height: 54px; border-radius: 27px; background: #1F1F24; font-size: 15px; font-weight: 500">Accept all</button>
+<button style="height: 54px; border-radius: 27px; background: #F5F5F7; color: #0A0A0C; font-size: 15px; font-weight: 600">Next photo</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { s: { cat: 'yes', tabby: 'pending', pet: 'pending', indoor: 'pending', blanket: 'no' } };
+  }
+  set(name, v) {
+    const s = Object.assign({}, this.state.s);
+    s[name] = s[name] === v ? 'pending' : v;
+    this.setState({ s });
+  }
+  renderVals() {
+    const T = [['cat', 0.97], ['tabby', 0.91], ['pet', 0.88], ['indoor', 0.64], ['blanket', 0.41]];
+    const s = this.state.s;
+    const tags = T.map(([name, c], i) => {
+      const st = s[name];
+      const yes = st === 'yes', no = st === 'no';
+      return {
+        name, conf: c.toFixed(2), pct: Math.round(c * 100),
+        bar: c >= 0.8 ? '#8E8CFF' : (c >= 0.6 ? '#A1A1AA' : '#5A5A64'),
+        sep: i === T.length - 1 ? 'none' : '1px solid #1B1B20',
+        op: no ? 0.45 : 1, strike: no ? 'line-through' : 'none',
+        accepted: yes ? 'true' : 'false', rejected: no ? 'true' : 'false',
+        acceptLabel: 'Accept ' + name, rejectLabel: 'Reject ' + name,
+        aBg: yes ? '#8E8CFF' : '#1F1F24', aFg: yes ? '#0A0A0C' : '#F5F5F7',
+        rBg: no ? '#2A1416' : 'transparent', rFg: no ? '#FF6B6B' : '#7E7E89',
+        accept: () => this.set(name, 'yes'), reject: () => this.set(name, 'no')
+      };
+    });
+    const applied = T.filter(([n]) => s[n] === 'yes').map(([name]) => ({ name }));
+    return {
+      tags, applied, none: applied.length === 0,
+      appliedCount: applied.length + ' of ' + T.length,
+      acceptAll: () => { const n = {}; T.forEach(([k]) => { n[k] = s[k] === 'no' ? 'no' : 'yes'; }); this.setState({ s: n }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

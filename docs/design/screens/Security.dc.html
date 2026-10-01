@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Security and vault settings, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#0A0A0C;color:#F5F5F7}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#8E8CFF}a:hover{color:#B7B6FF}
+</style>
+</helmet>
+<div style="width: 390px; height: 900px; box-sizing: border-box; background: #0A0A0C; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #F5F5F7">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 12px 0 8px; height: 48px">
+<a href="Settings.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="display: flex; gap: 6px; align-items: center"></div>
+</div><div style="padding: 10px 20px 0">
+<nav aria-label="Path" style="font-size: 13px; color: #7E7E89; display: flex; gap: 6px"><a href="Settings.dc.html" style="color: #7E7E89; text-decoration: none">Settings</a></nav>
+<div style="display: flex; align-items: center; gap: 10px; margin-top: 4px"><h1 style="margin: 0; font-size: 34px; font-weight: 600; letter-spacing: -1.2px">Security &amp; vault</h1></div>
+
+</div><div style="padding: 22px 20px 40px; display: flex; flex-direction: column; gap: 22px"><div style="display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 24px; background: #111114; border: 1px solid #26262C">
+<span style="width: 48px; height: 48px; border-radius: 16px; background: {{hero.bg}}; display: flex; align-items: center; justify-content: center; transition: background 220ms cubic-bezier(.2,.8,.2,1)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{hero.fg}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"></path></svg></span>
+<span style="flex-grow: 1; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 16px; font-weight: 600">{{hero.title}}</span><span style="font-size: 12px; color: #A1A1AA">{{hero.sub}}</span></span>
+</div>
+<section aria-label="App lock"><h2 style="margin: 0 4px 8px; font-size: 13px; font-weight: 500; color: #7E7E89">App lock</h2><div style="background: #111114; border: 1px solid #26262C; border-radius: 24px; overflow: hidden; "><div style="display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 10px 16px; box-sizing: border-box; border-bottom: 1px solid #1B1B20; text-decoration: none; color: #F5F5F7; "><span style="width: 36px; height: 36px; border-radius: 10px; background: #1F1F24; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v10H6z M8 11V8a4 4 0 0 1 8 0v3 M12 15v2"></path></svg></span><span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">App lock</span><span style="font-size: 12px; color: #7E7E89; line-height: 16px">Ask to unlock when Pandora opens</span></span><button role="switch" aria-checked="{{sw.appLock.checked}}" aria-label="App lock" onClick="{{sw.appLock.toggle}}" style="position: relative; flex-shrink: 0; width: 50px; height: 30px; border-radius: 15px; background: {{sw.appLock.track}}; border: 1px solid {{sw.appLock.border}}; box-sizing: border-box; transition: background 220ms cubic-bezier(.2,.8,.2,1), border-color 220ms cubic-bezier(.2,.8,.2,1)"><span style="position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 11px; background: {{sw.appLock.knob}}; transform: translateX({{sw.appLock.x}}px); transition: transform 220ms cubic-bezier(.2,.8,.2,1), background 220ms cubic-bezier(.2,.8,.2,1)"></span></button></div><div style="display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 10px 16px; box-sizing: border-box; border-bottom: 1px solid #1B1B20; text-decoration: none; color: #F5F5F7; opacity: {{dim}}; transition: opacity 220ms cubic-bezier(.2,.8,.2,1)"><span style="width: 36px; height: 36px; border-radius: 10px; background: #1F1F24; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11v4 M8.5 9.5a4 4 0 0 1 7 2.5v3 M5.5 12a6.5 6.5 0 0 1 13 0v2 M8.5 13v2a3.5 3.5 0 0 0 5 3.2 M7 4.5A9 9 0 0 1 17 4.5"></path></svg></span><span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">Unlock with fingerprint</span><span style="font-size: 12px; color: #7E7E89; line-height: 16px">Passcode still works as backup</span></span><button role="switch" aria-checked="{{sw.finger.checked}}" aria-label="Unlock with fingerprint" onClick="{{sw.finger.toggle}}" style="position: relative; flex-shrink: 0; width: 50px; height: 30px; border-radius: 15px; background: {{sw.finger.track}}; border: 1px solid {{sw.finger.border}}; box-sizing: border-box; transition: background 220ms cubic-bezier(.2,.8,.2,1), border-color 220ms cubic-bezier(.2,.8,.2,1)"><span style="position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 11px; background: {{sw.finger.knob}}; transform: translateX({{sw.finger.x}}px); transition: transform 220ms cubic-bezier(.2,.8,.2,1), background 220ms cubic-bezier(.2,.8,.2,1)"></span></button></div><div style="padding: 14px 16px 16px; border-bottom: 1px solid #1B1B20; display: flex; flex-direction: column; gap: 12px"><span style="display: flex; align-items: center; gap: 14px"><span style="width: 36px; height: 36px; border-radius: 10px; background: #1F1F24; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M12 9v4l2.5 1.5 M10 2h4"></path></svg></span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">Lock after leaving</span><span style="font-size: 12px; color: #7E7E89">{{lockNote}}</span></span></span><div role="group" aria-label="Auto-lock timer" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; padding: 3px; border-radius: 21px; background: #17171B; border: 1px solid #26262C"><sc-for list="{{seg.lock}}" as="o" hint-placeholder-count="4"><button aria-pressed="{{o.pressed}}" onClick="{{o.pick}}" style="height: 36px; border-radius: 18px; font-size: 13px; background: {{o.bg}}; color: {{o.color}}; font-weight: {{o.weight}}; transition: background 220ms cubic-bezier(.2,.8,.2,1), color 220ms cubic-bezier(.2,.8,.2,1)">{{o.label}}</button></sc-for></div></div><div style="display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 10px 16px; box-sizing: border-box; text-decoration: none; color: #F5F5F7; "><span style="width: 36px; height: 36px; border-radius: 10px; background: #1F1F24; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v18H7z M11 18h2"></path></svg></span><span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">Block screenshots</span><span style="font-size: 12px; color: #7E7E89; line-height: 16px">Also hides Pandora in Recents</span></span><button role="switch" aria-checked="{{sw.screens.checked}}" aria-label="Block screenshots" onClick="{{sw.screens.toggle}}" style="position: relative; flex-shrink: 0; width: 50px; height: 30px; border-radius: 15px; background: {{sw.screens.track}}; border: 1px solid {{sw.screens.border}}; box-sizing: border-box; transition: background 220ms cubic-bezier(.2,.8,.2,1), border-color 220ms cubic-bezier(.2,.8,.2,1)"><span style="position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 11px; background: {{sw.screens.knob}}; transform: translateX({{sw.screens.x}}px); transition: transform 220ms cubic-bezier(.2,.8,.2,1), background 220ms cubic-bezier(.2,.8,.2,1)"></span></button></div></div></section>
+<section aria-label="Vault"><h2 style="margin: 0 4px 8px; font-size: 13px; font-weight: 500; color: #7E7E89">Vault</h2><div style="background: #111114; border: 1px solid #26262C; border-radius: 24px; overflow: hidden; "><a href="Vault.dc.html" style="display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 10px 16px; box-sizing: border-box; border-bottom: 1px solid #1B1B20; text-decoration: none; color: #F5F5F7; "><span style="width: 36px; height: 36px; border-radius: 10px; background: #1D1D33; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8E8CFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v10H6z M8 11V8a4 4 0 0 1 8 0v3 M12 15v2"></path></svg></span><span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">Open vault</span><span style="font-size: 12px; color: #7E7E89; line-height: 16px"><span style="font-family: 'Geist Mono', monospace">38 files · 612 MB · AES-256</span></span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7E7E89" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></a><a href="#" style="display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 10px 16px; box-sizing: border-box; border-bottom: 1px solid #1B1B20; text-decoration: none; color: #F5F5F7; "><span style="width: 36px; height: 36px; border-radius: 10px; background: #1F1F24; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 15a4 4 0 1 1 0-8 4 4 0 0 1 0 8z M11.5 12H21 M18 12v3 M15 12v2"></path></svg></span><span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">Change vault passcode</span><span style="font-size: 12px; color: #7E7E89; line-height: 16px">Last changed 12 Sep</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7E7E89" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></a><a href="#" style="display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 10px 16px; box-sizing: border-box; text-decoration: none; color: #F5F5F7; "><span style="width: 36px; height: 36px; border-radius: 10px; background: #1F1F24; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z M14 3v4h4 M9 12h6 M9 16h6"></path></svg></span><span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">Recovery phrase</span><span style="font-size: 12px; color: #7E7E89; line-height: 16px">24 words · shown 12 Sep</span></span><span style="font-size: 11px; font-weight: 600; color: #FBBF24; background: #221C0E; border-radius: 10px; padding: 3px 9px; white-space: nowrap; letter-spacing: 0.2px">Keep offline</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7E7E89" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></a></div><p style="margin: 8px 4px 0; font-size: 12px; line-height: 17px; color: #7E7E89">If you forget the passcode and lose the recovery phrase, vault files cannot be opened. Not by us, not by anyone.</p></section></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {"sw": {"appLock": true, "finger": true, "screens": true}, "seg": {"lock": 0}};
+  }
+
+  renderVals() {
+    const st = this.state;
+    const OPTS = {"lock": ["Instantly", "1 min", "5 min", "15 min"]};
+    const sw = {};
+    Object.keys(st.sw).forEach((k) => {
+      const on = !!st.sw[k];
+      sw[k] = {
+        on, checked: on ? 'true' : 'false',
+        track: on ? '#8E8CFF' : '#1F1F24', border: on ? '#8E8CFF' : '#2E2E35',
+        knob: on ? '#0A0A0C' : '#7E7E89', x: on ? 20 : 0,
+        toggle: () => { const n = Object.assign({}, this.state.sw); n[k] = !n[k]; this.setState({ sw: n }); }
+      };
+    });
+    const seg = {};
+    Object.keys(OPTS).forEach((k) => {
+      seg[k] = OPTS[k].map((label, i) => {
+        const on = st.seg[k] === i;
+        return {
+          label, pressed: on ? 'true' : 'false',
+          bg: on ? '#F5F5F7' : 'transparent', color: on ? '#0A0A0C' : '#A1A1AA', weight: on ? 600 : 500,
+          pick: () => { const n = Object.assign({}, this.state.seg); n[k] = i; this.setState({ seg: n }); }
+        };
+      });
+    });
+    const x = (() => { 
+      const s = st.sw, L = ['right away', 'after 1 minute', 'after 5 minutes', 'after 15 minutes'][st.seg.lock];
+      const weak = !s.appLock || !s.screens;
+      return {
+        hero: {
+          bg: weak ? '#221C0E' : '#0B1A12', fg: weak ? '#FBBF24' : '#4ADE80',
+          title: weak ? 'Less protected' : 'Protected',
+          sub: (s.appLock ? 'App lock on' : 'App lock off') + ' · ' + (s.screens ? 'no screenshots' : 'screenshots on') + ' · vault locked'
+        },
+        dim: s.appLock ? 1 : 0.4,
+        lockNote: 'Locks ' + L + ' · app lock and vault'
+      }; })();
+    return Object.assign({ sw, seg }, x);
+  }
+}
+</script>
+</body>
+</html>

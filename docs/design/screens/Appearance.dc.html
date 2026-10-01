@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Appearance settings, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#0A0A0C;color:#F5F5F7}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#8E8CFF}a:hover{color:#B7B6FF}
+</style>
+</helmet>
+<div style="width: 390px; height: 1236px; box-sizing: border-box; background: #0A0A0C; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #F5F5F7">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 12px 0 8px; height: 48px">
+<a href="Settings.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="display: flex; gap: 6px; align-items: center"></div>
+</div><div style="padding: 10px 20px 0">
+<nav aria-label="Path" style="font-size: 13px; color: #7E7E89; display: flex; gap: 6px"><a href="Settings.dc.html" style="color: #7E7E89; text-decoration: none">Settings</a></nav>
+<div style="display: flex; align-items: center; gap: 10px; margin-top: 4px"><h1 style="margin: 0; font-size: 34px; font-weight: 600; letter-spacing: -1.2px">Appearance</h1></div>
+
+</div><div style="padding: 22px 20px 40px; display: flex; flex-direction: column; gap: 24px"><section aria-label="Theme"><h2 style="margin: 0 4px 8px; font-size: 13px; font-weight: 500; color: #7E7E89">Theme</h2><div role="radiogroup" aria-label="Theme" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="4">
+<button role="radio" aria-checked="{{t.checked}}" onClick="{{t.pick}}" style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+<span style="position: relative; display: block; width: 100%; height: 118px; box-sizing: border-box; border-radius: 16px; padding: 3px; border: 2px solid {{t.ring}}; transition: border-color 200ms ease">
+<span style="display: flex; flex-direction: column; gap: 5px; height: 100%; box-sizing: border-box; border-radius: 11px; padding: 10px 8px; background: {{t.bg}}; border: 1px solid {{t.edge}}">
+<span style="display: block; width: 60%; height: 7px; border-radius: 4px; background: {{t.ink}}"></span>
+<span style="display: block; width: 36%; height: 4px; border-radius: 2px; background: {{t.soft}}"></span>
+<span style="display: block; height: 18px; border-radius: 6px; background: {{t.surf}}; margin-top: 4px"></span>
+<span style="display: block; height: 18px; border-radius: 6px; background: {{t.surf}}"></span>
+<span style="display: block; align-self: flex-end; width: 16px; height: 16px; border-radius: 8px; background: {{accent}}; margin-top: auto"></span>
+</span>
+<sc-if value="{{t.on}}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; top: -7px; right: -7px; width: 22px; height: 22px; border-radius: 11px; background: {{accent}}; border: 2px solid #0A0A0C; display: flex; align-items: center; justify-content: center">
+<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0A0A0C" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg>
+</span>
+</sc-if>
+</span>
+<span style="font-size: 13px; font-weight: {{t.weight}}; color: {{t.label}}">{{t.name}}</span>
+</button>
+</sc-for>
+</div>
+<p style="margin: 12px 4px 0; font-size: 12px; color: #7E7E89">{{themeNote}}</p></section>
+<section aria-label="Accent"><h2 style="margin: 0 4px 8px; font-size: 13px; font-weight: 500; color: #7E7E89">Accent</h2><div style="background: #111114; border: 1px solid #26262C; border-radius: 24px; padding: 16px; display: flex; flex-direction: column; gap: 16px">
+<div role="radiogroup" aria-label="Accent colour" style="display: flex; justify-content: space-between">
+<sc-for list="{{swatches}}" as="s" hint-placeholder-count="6">
+<button role="radio" aria-checked="{{s.checked}}" aria-label="{{s.name}}" onClick="{{s.pick}}" style="width: 44px; height: 44px; border-radius: 22px; border: 2px solid {{s.ring}}; display: flex; align-items: center; justify-content: center; box-sizing: border-box; transition: border-color 200ms ease">
+<span style="width: 32px; height: 32px; border-radius: 16px; background: {{s.hex}}; display: flex; align-items: center; justify-content: center">
+<sc-if value="{{s.on}}" hint-placeholder-val="{{ false }}">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0A0A0C" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg>
+</sc-if>
+</span>
+</button>
+</sc-for>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; font-size: 13px">
+<span style="font-weight: 600">{{accentName}}</span>
+<span style="font-family: 'Geist Mono', monospace; color: #A1A1AA">{{accent}}</span>
+</div>
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="flex-grow: 1; height: 6px; border-radius: 3px; background: #1F1F24; overflow: hidden"><span style="display: block; width: 62%; height: 6px; background: {{accent}}; border-radius: 3px; transition: background 200ms ease"></span></span>
+<span style="height: 30px; padding: 0 12px; border-radius: 15px; background: {{accentSoft}}; color: {{accent}}; font-size: 12px; font-weight: 600; display: flex; align-items: center">3 selected</span>
+<span style="width: 40px; height: 40px; border-radius: 20px; background: {{accent}}; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0A0A0C" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14 M5 12h14"></path></svg>
+</span>
+</div>
+</div>
+<div style="margin-top: 10px; background: #111114; border: 1px solid #26262C; border-radius: 24px; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 10px 16px; box-sizing: border-box">
+<span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">Match wallpaper</span><span style="font-size: 12px; color: #7E7E89; line-height: 16px">Use your wallpaper colour instead. Backgrounds stay neutral.</span></span>
+<button role="switch" aria-checked="false" aria-label="Match wallpaper" style="position: relative; flex-shrink: 0; width: 50px; height: 30px; border-radius: 15px; background: #1F1F24; border: 1px solid #2E2E35; box-sizing: border-box"><span style="position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 11px; background: #7E7E89"></span></button>
+</div>
+</div></section>
+<section aria-label="Text size"><h2 style="margin: 0 4px 8px; font-size: 13px; font-weight: 500; color: #7E7E89">Text size</h2><div style="background: #111114; border: 1px solid #26262C; border-radius: 24px; overflow: hidden; padding: 16px; "><div style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; background: #0A0A0C; border: 1px solid #1B1B20">
+<img src="/_blob/8e03ba8a1a7cce0074fcd4d57164457c" alt="" style="width: 40px; height: 40px; border-radius: 12px; object-fit: cover">
+<span style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 500">summer-palace.jpg</span><span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #7E7E89">3.2 MB · 28 Sep</span></span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="font-size: 13px; font-weight: 600; color: #A1A1AA">A</span>
+<div role="group" aria-label="Text size" style="position: relative; flex-grow: 1; height: 28px; display: flex; align-items: center; justify-content: space-between">
+<span style="position: absolute; left: 0; right: 0; top: 13px; height: 2px; background: #26262C"></span>
+<span style="position: absolute; left: 0; width: 33%; top: 13px; height: 2px; background: {{accent}}"></span>
+<button aria-label="Small" style="position: relative; width: 10px; height: 10px; border-radius: 5px; background: {{accent}}"></button>
+<button aria-label="Default" aria-pressed="true" style="position: relative; width: 24px; height: 24px; border-radius: 12px; background: #F5F5F7; box-shadow: 0 2px 8px rgba(0,0,0,0.5)"></button>
+<button aria-label="Large" style="position: relative; width: 10px; height: 10px; border-radius: 5px; background: #3A3A42"></button>
+<button aria-label="Largest" style="position: relative; width: 10px; height: 10px; border-radius: 5px; background: #3A3A42"></button>
+</div>
+<span aria-hidden="true" style="font-size: 20px; font-weight: 600; color: #A1A1AA">A</span>
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 12px; color: #7E7E89"><span>Default · 15 px body</span><span>Follows system scale</span></div>
+</div></div></section>
+<section aria-label="Motion"><h2 style="margin: 0 4px 8px; font-size: 13px; font-weight: 500; color: #7E7E89">Motion</h2><div style="background: #111114; border: 1px solid #26262C; border-radius: 24px; overflow: hidden; padding: 16px; "><div style="display: flex; flex-direction: column; gap: 12px">
+<div role="group" aria-label="Motion" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; padding: 3px; border-radius: 21px; background: #17171B; border: 1px solid #26262C"><sc-for list="{{motionSeg}}" as="o" hint-placeholder-count="2"><button aria-pressed="{{o.pressed}}" onClick="{{o.pick}}" style="height: 36px; border-radius: 18px; font-size: 13px; background: {{o.bg}}; color: {{o.color}}; font-weight: {{o.weight}}; transition: background 220ms cubic-bezier(.2,.8,.2,1), color 220ms cubic-bezier(.2,.8,.2,1)">{{o.label}}</button></sc-for></div>
+<span style="font-size: 12px; color: #7E7E89; line-height: 16px">Reduced swaps springs for short fades. Turns on by itself when Android's "Remove animations" is on.</span>
+</div></div></section>
+<section aria-label="Density"><h2 style="margin: 0 4px 8px; font-size: 13px; font-weight: 500; color: #7E7E89">Density</h2><div style="background: #111114; border: 1px solid #26262C; border-radius: 24px; overflow: hidden; padding: 16px; "><div style="display: flex; flex-direction: column; gap: 12px">
+<div role="group" aria-label="Density" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; padding: 3px; border-radius: 21px; background: #17171B; border: 1px solid #26262C"><sc-for list="{{densitySeg}}" as="o" hint-placeholder-count="2"><button aria-pressed="{{o.pressed}}" onClick="{{o.pick}}" style="height: 36px; border-radius: 18px; font-size: 13px; background: {{o.bg}}; color: {{o.color}}; font-weight: {{o.weight}}; transition: background 220ms cubic-bezier(.2,.8,.2,1), color 220ms cubic-bezier(.2,.8,.2,1)">{{o.label}}</button></sc-for></div>
+<span style="font-size: 12px; color: #7E7E89">List rows 62 px · compact is 48 px</span>
+</div></div></section></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1236}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { theme: 2, accent: 0, motion: 0, density: 0 };
+  }
+  renderVals() {
+    const T = [
+      { name: 'System', bg: 'linear-gradient(135deg, #F7F7F8 0 50%, #0A0A0C 50% 100%)', surf: 'rgba(128,128,136,0.35)', ink: '#7E7E89', soft: 'rgba(128,128,136,0.45)', edge: '#26262C', note: 'Follows Android. Light by day, dark at night.' },
+      { name: 'Light', bg: '#F7F7F8', surf: '#FFFFFF', ink: '#0A0A0C', soft: '#C9C9CF', edge: '#E4E4E8', note: 'Light grounds, black primary buttons.' },
+      { name: 'Dark', bg: '#0A0A0C', surf: '#17171B', ink: '#F5F5F7', soft: '#3A3A42', edge: '#26262C', note: 'Near-black grounds with soft grey cards.' },
+      { name: 'AMOLED', bg: '#000000', surf: '#0B0B0D', ink: '#F5F5F7', soft: '#2A2A30', edge: '#1E1E23', note: 'True black. Saves battery on OLED screens. No shadows.' }
+    ];
+    const S = [
+      { name: 'Iris', hex: '#8E8CFF', soft: '#1D1D33' },
+      { name: 'Sky', hex: '#8AB8FF', soft: '#14203A' },
+      { name: 'Mint', hex: '#6FE0CF', soft: '#10221F' },
+      { name: 'Lime', hex: '#A8E07A', soft: '#172012' },
+      { name: 'Amber', hex: '#F5C04A', soft: '#1F1A10' },
+      { name: 'Coral', hex: '#FF8F87', soft: '#231314' }
+    ];
+    const a = S[this.state.accent];
+    const segs = (key, labels) => labels.map((label, i) => {
+      const on = this.state[key] === i;
+      return { label, pressed: on ? 'true' : 'false', bg: on ? '#F5F5F7' : 'transparent', color: on ? '#0A0A0C' : '#A1A1AA', weight: on ? 600 : 500, pick: () => this.setState({ [key]: i }) };
+    });
+    return {
+      motionSeg: segs('motion', ['Full', 'Reduced']),
+      densitySeg: segs('density', ['Comfortable', 'Compact']),
+      accent: a.hex,
+      accentSoft: a.soft,
+      accentName: a.name + (this.state.accent === 0 ? ' (default)' : ''),
+      themeNote: T[this.state.theme].note,
+      themes: T.map((t, i) => {
+        const on = this.state.theme === i;
+        return Object.assign({}, t, {
+          on, checked: on ? 'true' : 'false',
+          ring: on ? a.hex : 'transparent',
+          label: on ? '#F5F5F7' : '#A1A1AA', weight: on ? 600 : 500,
+          pick: () => this.setState({ theme: i })
+        });
+      }),
+      swatches: S.map((s, i) => {
+        const on = this.state.accent === i;
+        return { name: s.name, hex: s.hex, on, checked: on ? 'true' : 'false', ring: on ? '#F5F5F7' : 'transparent', pick: () => this.setState({ accent: i }) };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

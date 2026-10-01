@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add SMB connection, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#0A0A0C;color:#F5F5F7}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#8E8CFF}a:hover{color:#B7B6FF}
+input{font:inherit;color:#F5F5F7;outline:none}
+input:focus{border-color:#8E8CFF !important}
+@keyframes pSpin{to{transform:rotate(360deg)}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0A0C; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #F5F5F7">
+
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 12px 0 8px; height: 48px">
+<a href="Network.dc.html" aria-label="Close" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12 M18 6L6 18"></path></svg>
+</a>
+<a href="LanDiscovery.dc.html" style="height: 40px; padding: 0 14px; border-radius: 20px; background: #17171B; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: #F5F5F7; text-decoration: none">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a15 15 0 0 1 20 0 M5 12.5a10 10 0 0 1 14 0 M8.5 16a5 5 0 0 1 7 0 M12 19.5h.01"></path></svg>Find nearby</a>
+</div>
+
+<div style="padding: 10px 20px 0">
+<h1 style="margin: 0; font-size: 34px; font-weight: 600; letter-spacing: -1.2px">Add connection</h1>
+</div>
+
+<div style="margin: 16px 20px 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 4px; border-radius: 22px; background: #17171B">
+<sc-for list="{{types}}" as="t" hint-placeholder-count="4">
+<button aria-pressed="{{t.pressed}}" onClick="{{t.pick}}" style="height: 36px; border-radius: 18px; background: {{t.bg}}; color: {{t.color}}; font-size: 13px; font-weight: 600; transition: background 220ms cubic-bezier(.2,.8,.2,1), color 220ms cubic-bezier(.2,.8,.2,1)">{{t.label}}</button>
+</sc-for>
+</div>
+
+<form style="margin: 18px 20px 0; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; gap: 10px">
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 6px">
+<label for="f-host" style="font-size: 12px; color: #A1A1AA">Host</label>
+<input id="f-host" value="{{host}}" onInput="{{onHost}}" autocomplete="off" style="height: 50px; box-sizing: border-box; padding: 0 14px; border-radius: 14px; background: #17171B; border: 1px solid #26262C; font-family: 'Geist Mono', monospace; font-size: 14px; width: 100%">
+</div>
+<div style="width: 84px; flex-shrink: 0; display: flex; flex-direction: column; gap: 6px">
+<label for="f-port" style="font-size: 12px; color: #A1A1AA">Port</label>
+<input id="f-port" value="{{port}}" onInput="{{onPort}}" inputmode="numeric" style="height: 50px; box-sizing: border-box; padding: 0 14px; border-radius: 14px; background: #17171B; border: 1px solid #26262C; font-family: 'Geist Mono', monospace; font-size: 14px; width: 100%">
+</div>
+</div>
+<div style="display: flex; gap: 10px">
+<div style="flex-grow: 1; flex-basis: 0; display: flex; flex-direction: column; gap: 6px">
+<label for="f-share" style="font-size: 12px; color: #A1A1AA">{{shareLabel}}</label>
+<input id="f-share" value="{{share}}" onInput="{{onShare}}" style="height: 50px; box-sizing: border-box; padding: 0 14px; border-radius: 14px; background: #17171B; border: 1px solid #26262C; font-size: 15px; width: 100%">
+</div>
+<sc-if value="{{isSmb}}" hint-placeholder-val="{{ true }}">
+<div style="flex-grow: 1; flex-basis: 0; display: flex; flex-direction: column; gap: 6px">
+<label for="f-domain" style="font-size: 12px; color: #A1A1AA">Domain <span style="color: #7E7E89">(optional)</span></label>
+<input id="f-domain" value="{{domain}}" onInput="{{onDomain}}" placeholder="WORKGROUP" style="height: 50px; box-sizing: border-box; padding: 0 14px; border-radius: 14px; background: #17171B; border: 1px solid #26262C; font-size: 15px; width: 100%">
+</div>
+</sc-if>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="f-user" style="font-size: 12px; color: #A1A1AA">Username</label>
+<input id="f-user" value="{{user}}" onInput="{{onUser}}" autocomplete="username" style="height: 50px; box-sizing: border-box; padding: 0 14px; border-radius: 14px; background: #17171B; border: 1px solid #26262C; font-size: 15px">
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="f-pass" style="font-size: 12px; color: #A1A1AA">Password <span style="color: #7E7E89">· saved in Android Keystore</span></label>
+<div style="position: relative">
+<input id="f-pass" type="{{passType}}" value="{{pass}}" onInput="{{onPass}}" autocomplete="current-password" style="height: 50px; width: 100%; box-sizing: border-box; padding: 0 52px 0 14px; border-radius: 14px; background: #17171B; border: 1px solid #26262C; font-size: 15px">
+<button type="button" aria-label="{{passToggleLabel}}" onClick="{{togglePass}}" style="position: absolute; right: 4px; top: 3px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{eyeIcon}}"></path></svg>
+</button>
+</div>
+</div>
+</form>
+
+<div aria-live="polite" style="margin: 16px 20px 0">
+<sc-if value="{{isOk}}" hint-placeholder-val="{{ true }}">
+<div style="border-radius: 20px; background: #0F1A14; border: 1px solid #1C3B27; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="width: 24px; height: 24px; border-radius: 12px; background: #4ADE80; display: flex; align-items: center; justify-content: center">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0A0A0C" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg>
+</span>
+<span style="flex-grow: 1; font-size: 15px; font-weight: 600">Connected to {{hostShort}}</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #A1A1AA">42 ms</span>
+</div>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #A1A1AA">{{okMeta}}</span>
+<sc-if value="{{isSmb}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 6px">
+<sc-for list="{{shares}}" as="s" hint-placeholder-count="3">
+<button type="button" aria-pressed="{{s.pressed}}" onClick="{{s.pick}}" style="height: 30px; padding: 0 12px; border-radius: 15px; background: {{s.bg}}; border: 1px solid {{s.line}}; color: {{s.color}}; font-size: 12px; font-weight: 600; transition: all 220ms cubic-bezier(.2,.8,.2,1)">{{s.name}}</button>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{isTesting}}" hint-placeholder-val="{{ false }}">
+<div style="height: 56px; border-radius: 20px; background: #111114; border: 1px solid #26262C; padding: 0 16px; display: flex; align-items: center; gap: 12px; font-size: 14px; color: #A1A1AA">
+<span aria-hidden="true" style="width: 18px; height: 18px; border-radius: 9px; border: 2px solid #26262C; border-top-color: #8E8CFF; box-sizing: border-box; animation: pSpin 800ms linear infinite"></span>
+Negotiating {{typeLabel}} with {{host}}…
+</div>
+</sc-if>
+<sc-if value="{{isHostKey}}" hint-placeholder-val="{{ false }}">
+<a href="HostKeyTrust.dc.html" style="height: 56px; border-radius: 20px; background: #1F1A0C; border: 1px solid #3D3212; padding: 0 16px; display: flex; align-items: center; gap: 12px; font-size: 14px; color: #F5F5F7; text-decoration: none">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3z M12 10v4 M12 17h.01"></path></svg>
+<span style="flex-grow: 1">New host key · review before trusting</span>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"></path></svg>
+</a>
+</sc-if>
+</div>
+
+<div style="position: absolute; left: 20px; right: 20px; bottom: 28px; display: flex; gap: 10px">
+<button onClick="{{test}}" style="height: 56px; padding: 0 20px; border-radius: 28px; border: 1px solid #26262C; font-size: 15px; font-weight: 600">{{testLabel}}</button>
+<a href="Network.dc.html" style="flex-grow: 1; height: 56px; border-radius: 28px; background: {{saveBg}}; color: {{saveColor}}; text-decoration: none; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; transition: background 220ms cubic-bezier(.2,.8,.2,1)">Save</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { type: 'SMB', host: '192.168.1.20', port: '445', share: 'media', domain: '', user: 'chris', pass: 'nas-2026-home', showPass: false, test: 'ok' };
+  }
+  renderVals() {
+    const s = this.state;
+    const PORTS = { SMB: '445', SFTP: '22', FTP: '21', WebDAV: '443' };
+    const val = (key) => (e) => this.setState({ [key]: e && e.target ? e.target.value : e, test: 'idle' });
+    const types = ['SMB', 'SFTP', 'FTP', 'WebDAV'].map((t) => {
+      const on = s.type === t;
+      return { label: t, pressed: on ? 'true' : 'false', bg: on ? '#F5F5F7' : 'transparent', color: on ? '#0A0A0C' : '#A1A1AA', pick: () => this.setState({ type: t, port: PORTS[t], test: 'idle', share: t === 'SMB' ? 'media' : '/home/chris' }) };
+    });
+    const shares = ['media', 'backups', 'photos'].map((n) => {
+      const on = s.share === n;
+      return { name: n, pressed: on ? 'true' : 'false', bg: on ? '#F5F5F7' : 'transparent', line: on ? '#F5F5F7' : '#2A4A35', color: on ? '#0A0A0C' : '#D4D4D8', pick: () => this.setState({ share: n }) };
+    });
+    return {
+      types, shares,
+      host: s.host, port: s.port, share: s.share, domain: s.domain, user: s.user, pass: s.pass,
+      onHost: val('host'), onPort: val('port'), onShare: val('share'), onDomain: val('domain'), onUser: val('user'), onPass: val('pass'),
+      shareLabel: s.type === 'SMB' ? 'Share' : 'Path',
+      isSmb: s.type === 'SMB',
+      passType: s.showPass ? 'text' : 'password',
+      passToggleLabel: s.showPass ? 'Hide password' : 'Show password',
+      eyeIcon: s.showPass ? 'M3 3l18 18 M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a15 15 0 0 1-2.6 3.2 M6.4 7.8A15 15 0 0 0 3 12s4 6 9 6a9 9 0 0 0 4.2-1' : 'M3 12s4-6 9-6 9 6 9 6-4 6-9 6-9-6-9-6z M12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+      togglePass: () => this.setState({ showPass: !s.showPass }),
+      isOk: s.test === 'ok',
+      isTesting: s.test === 'testing',
+      isHostKey: s.test === 'hostkey',
+      typeLabel: s.type,
+      hostShort: s.host === '192.168.1.20' ? 'Chris-NAS' : s.host,
+      okMeta: s.type === 'SMB' ? 'SMB 3.1.1 · signed + encrypted · 3 shares' : s.type + ' · ' + s.host + ':' + s.port,
+      testLabel: s.test === 'testing' ? 'Testing…' : 'Test',
+      saveBg: s.test === 'ok' ? '#F5F5F7' : '#1F1F24',
+      saveColor: s.test === 'ok' ? '#0A0A0C' : '#7E7E89',
+      test: () => {
+        if (s.test === 'testing') return;
+        this.setState({ test: 'testing' });
+        setTimeout(() => this.setState({ test: this.state.type === 'SFTP' ? 'hostkey' : 'ok' }), 1300);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

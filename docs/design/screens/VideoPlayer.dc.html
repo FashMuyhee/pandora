@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Video player</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Geist',system-ui,sans-serif;background:#000000;color:#F5F5F7}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:#8E8CFF}a:hover{color:#B7B6FF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #000000; position: relative; overflow: hidden; font-family: 'Geist', system-ui, sans-serif; color: #F5F5F7">
+
+<div style="position: absolute; left: 0; right: 0; top: 0; bottom: 0; background: #0A0A0C; opacity: {{pipOpacity}}; transition: opacity 220ms cubic-bezier(.2,.8,.2,1); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding-bottom: 160px">
+<span style="font-size: 20px; font-weight: 600; letter-spacing: -0.4px">Playing in a small window</span>
+<span style="font-size: 13px; color: #A1A1AA">Keep browsing, the video stays on top.</span>
+<button onClick="{{togglePip}}" style="margin-top: 8px; height: 48px; padding: 0 22px; border-radius: 24px; background: #F5F5F7; color: #0A0A0C; font-size: 15px; font-weight: 600; pointer-events: {{pipPe}}">Back to full screen</button>
+</div>
+
+<img src="/_blob/2add6adbf6da0ca3a1dd2e20e9ea429b" alt="Video frame: rocket on the launch pad at dusk" style="position: absolute; left: {{img.l}}px; top: {{img.t}}px; width: {{img.w}}px; height: {{img.h}}px; border-radius: {{img.r}}px; object-fit: {{fit}}; background: #000000; box-shadow: {{img.sh}}; transition: all 320ms cubic-bezier(.2,.8,.2,1)">
+
+<div style="opacity: {{fullOpacity}}; pointer-events: {{fullPe}}; transition: opacity 220ms cubic-bezier(.2,.8,.2,1)">
+<button aria-label="{{tapLabel}}" onClick="{{toggleControls}}" style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; cursor: default"></button>
+
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; height: 170px; background: linear-gradient(to bottom, rgba(0,0,0,0.66), rgba(0,0,0,0)); opacity: {{ctlOpacity}}; transition: opacity 220ms cubic-bezier(.2,.8,.2,1); pointer-events: none"></div>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 360px; background: linear-gradient(to top, rgba(0,0,0,0.88), rgba(0,0,0,0)); opacity: {{ctlOpacity}}; transition: opacity 220ms cubic-bezier(.2,.8,.2,1); pointer-events: none"></div>
+
+<div style="opacity: {{ctlOpacity}}; pointer-events: {{ctlPe}}; transition: opacity 220ms cubic-bezier(.2,.8,.2,1)">
+<div style="position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 6px; padding: 18px 12px 0 8px">
+<a href="Browser.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column">
+<span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">launch-night.mp4</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #A1A1AA">1080p · H.264 · 412 MB</span>
+</div>
+<a href="Actions.dc.html" aria-label="Share" style="width: 40px; height: 40px; border-radius: 20px; background: rgba(23,23,27,0.6); backdrop-filter: blur(24px); display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12 M7 8l5-5 5 5 M5 14v6h14v-6"></path></svg>
+</a>
+<a href="Actions.dc.html" aria-label="More" style="width: 40px; height: 40px; border-radius: 20px; background: rgba(23,23,27,0.6); backdrop-filter: blur(24px); display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h.01 M12 12h.01 M19 12h.01"></path></svg>
+</a>
+</div>
+
+<div style="position: absolute; left: 0; right: 0; top: 384px; display: flex; align-items: center; justify-content: center; gap: 36px">
+<button aria-label="Back 10 seconds" onClick="{{back10}}" style="width: 56px; height: 56px; border-radius: 28px; background: rgba(10,10,12,0.42); backdrop-filter: blur(24px); display: flex; align-items: center; justify-content: center; position: relative">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7 M3 4v5h5"></path></svg>
+<span style="position: absolute; font-family: 'Geist Mono', monospace; font-size: 9px; font-weight: 600; top: 23px">10</span>
+</button>
+<button aria-label="{{playLabel}}" onClick="{{togglePlay}}" style="width: 76px; height: 76px; border-radius: 38px; background: rgba(245,245,247,0.94); display: flex; align-items: center; justify-content: center">
+<sc-if value="{{playing}}" hint-placeholder-val="{{ true }}">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0A0A0C" stroke-width="3" stroke-linecap="round"><path d="M8 5v14 M16 5v14"></path></svg>
+</sc-if>
+<sc-if value="{{paused}}" hint-placeholder-val="{{ false }}">
+<svg width="30" height="30" viewBox="0 0 24 24" fill="#0A0A0C" stroke="#0A0A0C" stroke-width="1.8" stroke-linejoin="round"><path d="M8 5l11 7-11 7z"></path></svg>
+</sc-if>
+</button>
+<button aria-label="Forward 10 seconds" onClick="{{fwd10}}" style="width: 56px; height: 56px; border-radius: 28px; background: rgba(10,10,12,0.42); backdrop-filter: blur(24px); display: flex; align-items: center; justify-content: center; position: relative">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7 M21 4v5h-5"></path></svg>
+<span style="position: absolute; font-family: 'Geist Mono', monospace; font-size: 9px; font-weight: 600; top: 23px">10</span>
+</button>
+</div>
+
+<div style="position: absolute; left: 20px; right: 20px; top: 636px; display: flex; flex-direction: column; gap: 6px">
+<div style="position: relative; height: 32px">
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 14px; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.18)"></div>
+<div aria-hidden="true" style="position: absolute; left: 0; top: 14px; width: {{buffered}}%; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.34); transition: width 220ms cubic-bezier(.2,.8,.2,1)"></div>
+<div aria-hidden="true" style="position: absolute; left: 0; top: 14px; width: {{pct}}%; height: 4px; border-radius: 2px; background: #8E8CFF; transition: width 220ms cubic-bezier(.2,.8,.2,1)"></div>
+<div aria-hidden="true" style="position: absolute; left: 24%; top: 14px; width: 2px; height: 4px; background: rgba(0,0,0,0.7)"></div>
+<div aria-hidden="true" style="position: absolute; left: 71%; top: 14px; width: 2px; height: 4px; background: rgba(0,0,0,0.7)"></div>
+<div aria-hidden="true" style="position: absolute; left: calc({{pct}}% - 8px); top: 8px; width: 16px; height: 16px; border-radius: 8px; background: #F5F5F7; box-shadow: 0 2px 8px rgba(0,0,0,0.5); transition: left 220ms cubic-bezier(.2,.8,.2,1)"></div>
+<div style="position: absolute; left: 0; right: 0; top: 0; height: 32px; display: flex">
+<sc-for list="{{segs}}" as="g" hint-placeholder-count="24">
+<button aria-label="{{g.label}}" onClick="{{g.jump}}" style="flex-grow: 1; height: 32px"></button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; justify-content: space-between; font-family: 'Geist Mono', monospace; font-size: 12px; font-variant-numeric: tabular-nums">
+<span><span style="color: #F5F5F7">{{cur}}</span><span style="color: #A1A1AA"> / 12:48</span></span>
+<span style="color: #A1A1AA; font-family: 'Geist', sans-serif">{{chapter}}</span>
+<span style="color: #A1A1AA">{{left}}</span>
+</div>
+</div>
+</div>
+
+<div style="position: absolute; left: 20px; right: 20px; top: {{capTop}}px; display: flex; justify-content: center; opacity: {{capOpacity}}; transition: all 220ms cubic-bezier(.2,.8,.2,1); pointer-events: none">
+<span style="max-width: 300px; text-align: center; font-size: 16px; font-weight: 500; line-height: 22px; background: rgba(0,0,0,0.62); border-radius: 8px; padding: 4px 10px">{{caption}}</span>
+</div>
+
+<div style="position: absolute; left: 16px; right: 16px; bottom: 24px; height: 72px; border-radius: 36px; background: rgba(23,23,27,0.84); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.07); box-shadow: 0 16px 40px rgba(0,0,0,0.55); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; padding: 0 6px; opacity: {{ctlOpacity}}; pointer-events: {{ctlPe}}; transform: translateY({{barShift}}px); transition: all 220ms cubic-bezier(.2,.8,.2,1)">
+<button aria-label="Playback speed {{speed}}" onClick="{{cycleSpeed}}" style="display: flex; flex-direction: column; align-items: center; gap: 5px; height: 60px; justify-content: center">
+<span style="height: 21px; display: flex; align-items: center; font-family: 'Geist Mono', monospace; font-size: 14px; font-weight: 600">{{speed}}</span>
+<span style="font-size: 11px; font-weight: 500; color: #A1A1AA">Speed</span>
+</button>
+<button aria-label="Subtitles" aria-pressed="{{subsPressed}}" onClick="{{toggleSubs}}" style="display: flex; flex-direction: column; align-items: center; gap: 5px; height: 60px; justify-content: center; color: {{subsColor}}; transition: color 220ms cubic-bezier(.2,.8,.2,1)">
+<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="{{subsColor}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3z M7 12h3 M13 12h4 M7 15h6 M15 15h2"></path></svg>
+<span style="font-size: 11px; font-weight: 500">{{subsLabel}}</span>
+</button>
+<button aria-label="Picture in picture" onClick="{{togglePip}}" style="display: flex; flex-direction: column; align-items: center; gap: 5px; height: 60px; justify-content: center">
+<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3z M12 12h6v4h-6z"></path></svg>
+<span style="font-size: 11px; font-weight: 500; color: #A1A1AA">PiP</span>
+</button>
+<button aria-label="Lock controls" onClick="{{toggleLock}}" style="display: flex; flex-direction: column; align-items: center; gap: 5px; height: 60px; justify-content: center">
+<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v10H6z M8 11V7a4 4 0 0 1 7.5-2"></path></svg>
+<span style="font-size: 11px; font-weight: 500; color: #A1A1AA">Lock</span>
+</button>
+<button aria-label="{{fitAria}}" onClick="{{toggleFit}}" style="display: flex; flex-direction: column; align-items: center; gap: 5px; height: 60px; justify-content: center">
+<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{fitIcon}}"></path></svg>
+<span style="font-size: 11px; font-weight: 500; color: #A1A1AA">{{fitLabel}}</span>
+</button>
+</div>
+
+<div style="position: absolute; left: 0; right: 0; bottom: 36px; display: flex; flex-direction: column; align-items: center; gap: 10px; opacity: {{lockOpacity}}; pointer-events: {{lockPe}}; transition: opacity 220ms cubic-bezier(.2,.8,.2,1)">
+<button aria-label="Unlock controls" onClick="{{toggleLock}}" style="width: 56px; height: 56px; border-radius: 28px; background: rgba(23,23,27,0.84); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.07); display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+</button>
+<span style="font-size: 12px; color: #A1A1AA">Controls locked · tap to unlock</span>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { playing: true, speed: 1, locked: false, controls: true, pos: 252, subs: true, pip: false, fill: true };
+    this._tick = setInterval(() => {
+      const s = this.state;
+      if (!s.playing) return;
+      const speeds = [1, 1.25, 1.5, 2, 0.5, 0.75];
+      const pos = Math.min(768, s.pos + speeds[s.speed]);
+      this.setState({ pos, playing: pos < 768 });
+    }, 1000);
+  }
+  renderVals() {
+    const DUR = 768;
+    const speeds = [1, 1.25, 1.5, 2, 0.5, 0.75];
+    const s = this.state;
+    const fmt = (t) => { t = Math.max(0, Math.round(t)); const m = Math.floor(t / 60); const x = t % 60; return (m < 10 ? '0' : '') + m + ':' + (x < 10 ? '0' : '') + x; };
+    const pct = (s.pos / DUR) * 100;
+    const show = s.controls && !s.locked && !s.pip;
+    const chapters = [[0, 'Rollout'], [184, 'Fuelling'], [545, 'Ignition']];
+    let chapter = chapters[0][1];
+    chapters.forEach((c) => { if (s.pos >= c[0]) chapter = c[1]; });
+    const captions = [[0, 'Rollout to pad 39A is complete.'], [184, 'Fuel load is underway, all systems nominal.'], [300, 'T-minus ten seconds. All stations are go.'], [545, 'Ignition. And liftoff.']];
+    let caption = captions[0][1];
+    captions.forEach((c) => { if (s.pos >= c[0]) caption = c[1]; });
+    const set = (o) => this.setState(o);
+    const n = 24;
+    const segs = [];
+    for (let i = 0; i < n; i++) {
+      const t = Math.round(((i + 0.5) / n) * DUR);
+      segs.push({ label: 'Jump to ' + fmt(t), jump: () => set({ pos: t, controls: true }) });
+    }
+    const img = s.pip
+      ? { l: 174, t: 560, w: 200, h: 112, r: 16, sh: '0 16px 40px rgba(0,0,0,0.6)' }
+      : { l: 0, t: 0, w: 390, h: 844, r: 0, sh: 'none' };
+    return {
+      img,
+      fit: s.fill ? 'cover' : 'contain',
+      playing: s.playing,
+      paused: !s.playing,
+      playLabel: s.playing ? 'Pause' : 'Play',
+      speed: speeds[s.speed] + '×',
+      pct: pct.toFixed(2),
+      buffered: Math.min(100, pct + 25).toFixed(2),
+      cur: fmt(s.pos),
+      left: '-' + fmt(DUR - s.pos),
+      chapter,
+      caption,
+      segs,
+      ctlOpacity: show ? 1 : 0,
+      ctlPe: show ? 'auto' : 'none',
+      barShift: show ? 0 : 24,
+      lockOpacity: s.locked && !s.pip ? 1 : 0,
+      lockPe: s.locked && !s.pip ? 'auto' : 'none',
+      fullOpacity: s.pip ? 0 : 1,
+      fullPe: s.pip ? 'none' : 'auto',
+      pipOpacity: s.pip ? 1 : 0,
+      pipPe: s.pip ? 'auto' : 'none',
+      capOpacity: s.subs && !s.pip ? 1 : 0,
+      capTop: show ? 580 : 700,
+      tapLabel: show ? 'Hide controls' : 'Show controls',
+      subsPressed: s.subs ? 'true' : 'false',
+      subsColor: s.subs ? '#8E8CFF' : '#F5F5F7',
+      subsLabel: s.subs ? 'English' : 'Off',
+      fitLabel: s.fill ? 'Fill' : 'Fit',
+      fitAria: s.fill ? 'Fit whole frame' : 'Fill screen',
+      fitIcon: s.fill ? 'M4 9V4h5 M20 9V4h-5 M4 15v5h5 M20 15v5h-5' : 'M9 4v5H4 M15 4v5h5 M9 20v-5H4 M15 20v-5h5',
+      togglePlay: () => set({ playing: !s.playing, pos: s.pos >= DUR ? 0 : s.pos }),
+      back10: () => set({ pos: Math.max(0, s.pos - 10) }),
+      fwd10: () => set({ pos: Math.min(DUR, s.pos + 10) }),
+      cycleSpeed: () => set({ speed: (s.speed + 1) % speeds.length }),
+      toggleLock: () => set({ locked: !s.locked, controls: true }),
+      toggleControls: () => { if (!s.locked) set({ controls: !s.controls }); },
+      toggleSubs: () => set({ subs: !s.subs }),
+      togglePip: () => set({ pip: !s.pip, controls: true }),
+      toggleFit: () => set({ fill: !s.fill })
+    };
+  }
+}
+</script>
+</body>
+</html>
