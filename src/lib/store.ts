@@ -1,3 +1,4 @@
+import { useCallback, useRef } from 'react';
 import { createMMKV, useMMKVObject } from 'react-native-mmkv';
 
 /** App-wide key/value store (MMKV, synchronous, Nitro-backed). */
@@ -11,14 +12,18 @@ export const keys = {
   viewPerFolder: 'view.folders',
 } as const;
 
-/** Persisted JSON value with a fallback; setter accepts a value or an updater. */
+/** Persisted JSON value with a fallback; the setter is stable and accepts a value or an updater. */
 export function usePersisted<T>(key: string, fallback: T) {
   const [value, setValue] = useMMKVObject<T>(key, store);
-  const current = value ?? fallback;
-  const set = (next: T | ((prev: T) => T)) => {
-    setValue(typeof next === 'function' ? (next as (prev: T) => T)(current) : next);
-  };
-  return [current, set] as const;
+  // The fallback is a constant per call site; keep the first one so the setter stays stable.
+  const fallbackRef = useRef(fallback);
+  const set = useCallback(
+    (next: T | ((prev: T) => T)) => {
+      setValue((prev) => (typeof next === 'function' ? (next as (prev: T) => T)(prev ?? fallbackRef.current) : next));
+    },
+    [setValue],
+  );
+  return [value ?? fallback, set] as const;
 }
 
 export function readPersisted<T>(key: string, fallback: T): T {

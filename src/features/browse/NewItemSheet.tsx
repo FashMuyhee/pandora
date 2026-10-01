@@ -1,10 +1,9 @@
-import type { TrueSheet } from '@lodev09/react-native-true-sheet';
 import * as Haptics from 'expo-haptics';
 import { getPandoraCore } from 'pandora-core';
 import { useRef, useState, type RefObject } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
-import { Sheet } from '@/components/sheet/Sheet';
+import { Sheet, type SheetHandle } from '@/components/sheet/Sheet';
 import { Button, Segmented } from '@/components/ui/controls';
 import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
@@ -14,7 +13,7 @@ import { useTheme } from '@/theme';
 export type NewKind = 'folder' | 'file';
 
 interface Props {
-  ref: RefObject<TrueSheet | null>;
+  ref: RefObject<SheetHandle | null>;
   /** Absolute folder path the item is created in. */
   parentPath: string;
   /** "Internal / Download" */

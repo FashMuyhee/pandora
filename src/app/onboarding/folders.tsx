@@ -1,12 +1,11 @@
 import { router } from 'expo-router';
-import { useMemo } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/controls';
 import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
-import { countSafItems, initialUriFor, pickFolder } from '@/features/access/saf';
+import { initialUriFor, pickFolder, useSafCounts } from '@/features/access/saf';
 import { useStorageAccess } from '@/features/access/useStorageAccess';
 import { StepCounter } from '@/features/onboarding/StepCounter';
 import { formatCount } from '@/lib/format';
@@ -21,7 +20,7 @@ export default function ChooseFoldersScreen() {
   const { folders, setFolders } = useStorageAccess();
   const n = folders.length;
 
-  const counts = useMemo(() => Object.fromEntries(folders.map((f) => [f.uri, countSafItems(f.uri)])), [folders]);
+  const counts = useSafCounts(folders);
 
   const add = async (startAt?: string) => {
     const picked = await pickFolder(startAt);

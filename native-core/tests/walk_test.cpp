@@ -79,6 +79,10 @@ TEST(search_matches_case_insensitive_substrings) {
   if (!r.hits.empty()) {
     CHECK_EQ(r.hits[0].entry.name, std::string("IMG_1.jpg"));
     CHECK_EQ(r.hits[0].parentPath, dir / "DCIM/Camera");
+    // The walk is names-only; hits are stat'ed afterwards so they still carry size and date.
+    CHECK(r.hits[0].entry.kind == pandora::EntryKind::File);
+    CHECK_EQ(r.hits[0].entry.size, uint64_t{100});
+    CHECK(r.hits[0].entry.modifiedMs > 0);
   }
   CHECK(!r.truncated);
   CHECK(pandora::searchByName(dir.path, "").hits.empty());

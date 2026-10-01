@@ -1,12 +1,11 @@
 import { router } from 'expo-router';
-import { useMemo } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Touchable } from '@/components/ui/controls';
 import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
-import { countSafItems, pickFolder } from '@/features/access/saf';
+import { pickFolder, useSafCounts } from '@/features/access/saf';
 import { primaryRoot, useStorageAccess } from '@/features/access/useStorageAccess';
 import { FolderBrowser } from '@/features/browse/FolderBrowser';
 import { formatCount } from '@/lib/format';
@@ -26,7 +25,7 @@ function GrantedFolders() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { folders, setFolders, requestAllFiles } = useStorageAccess();
-  const counts = useMemo(() => Object.fromEntries(folders.map((f) => [f.uri, countSafItems(f.uri)])), [folders]);
+  const counts = useSafCounts(folders);
 
   const add = async () => {
     const picked = await pickFolder();

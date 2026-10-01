@@ -43,24 +43,37 @@ export function useStorageAccess() {
   return { allFiles, mode, folders, setFolders, requestAllFiles, refresh: () => setAllFiles(check()) };
 }
 
+// Mount points rarely change; path helpers read this list instead of calling into Kotlin (which
+// queries StorageManager and StatFs) once per breadcrumb or search result.
+const VOLUME_TTL_MS = 30_000;
+let volumeCache: { at: number; volumes: StorageVolumeInfo[] } | null = null;
+
+/** Live volumes with fresh free/total sizes; also refreshes the cache the path helpers use. */
 export function getVolumes(): StorageVolumeInfo[] {
+  let volumes: StorageVolumeInfo[] = [];
   try {
-    return getStorageAccess().getVolumes();
+    volumes = getStorageAccess().getVolumes();
   } catch {
-    return [];
+    // Treated as "no volumes" below.
   }
+  // Longest mount path first, so the first prefix match in volumeFor is the most specific.
+  volumeCache = { at: Date.now(), volumes: [...volumes].sort((a, b) => b.path.length - a.path.length) };
+  return volumes;
+}
+
+function cachedVolumes(): StorageVolumeInfo[] {
+  if (!volumeCache || Date.now() - volumeCache.at > VOLUME_TTL_MS) getVolumes();
+  return volumeCache!.volumes;
 }
 
 /** Primary (internal) storage root, e.g. /storage/emulated/0. */
 export function primaryRoot(): string {
-  return getVolumes().find((v) => v.isPrimary)?.path ?? '/storage/emulated/0';
+  return cachedVolumes().find((v) => v.isPrimary)?.path ?? '/storage/emulated/0';
 }
 
 /** "Internal" / "SD card" for the first breadcrumb of a path. */
 export function volumeFor(path: string): StorageVolumeInfo | undefined {
-  return getVolumes()
-    .filter((v) => path === v.path || path.startsWith(v.path + '/'))
-    .sort((a, b) => b.path.length - a.path.length)[0];
+  return cachedVolumes().find((v) => path === v.path || path.startsWith(v.path + '/'));
 }
 
 export function volumeShortName(v: StorageVolumeInfo | undefined): string {

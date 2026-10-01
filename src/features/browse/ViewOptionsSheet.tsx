@@ -1,9 +1,8 @@
-import type { TrueSheet } from '@lodev09/react-native-true-sheet';
 import type { SortKey } from 'pandora-core';
 import { useState, type RefObject } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { Sheet } from '@/components/sheet/Sheet';
+import { Sheet, type SheetHandle } from '@/components/sheet/Sheet';
 import { Button, Chip, Segmented, SwitchRow } from '@/components/ui/controls';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
@@ -26,7 +25,7 @@ const GROUPS: { value: GroupBy; label: string }[] = [
 ];
 
 interface Props {
-  ref: RefObject<TrueSheet | null>;
+  ref: RefObject<SheetHandle | null>;
   folderName: string;
   itemCount: number;
   options: ViewOptions;

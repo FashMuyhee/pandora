@@ -15,6 +15,7 @@ void walk(const std::string& root, const WalkOptions& options, const WalkVisitor
   ListOptions listOptions;
   listOptions.includeHidden = options.includeHidden;
   listOptions.followSymlinks = false;
+  listOptions.typeOnly = options.typeOnly;
 
   while (!stack.empty()) {
     Frame frame = std::move(stack.back());

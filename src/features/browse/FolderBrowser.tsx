@@ -1,11 +1,12 @@
-import type { TrueSheet } from '@lodev09/react-native-true-sheet';
+import { FlashList } from '@shopify/flash-list';
 import { router, useFocusEffect } from 'expo-router';
 import { getPandoraCore, type FileEntry, type ListResult } from 'pandora-core';
-import { useCallback, useMemo, useRef, useState } from 'react';
-import { FlatList, Pressable, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import type { SheetHandle } from '@/components/sheet/Sheet';
 import { Chip } from '@/components/ui/controls';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
@@ -14,6 +15,7 @@ import { primaryRoot, volumeFor, volumeShortName } from '@/features/access/useSt
 import { basename, isRestrictedPath, joinPath, kindOf } from '@/lib/files';
 import { formatBytes, formatCount } from '@/lib/format';
 import { useSpringRotation } from '@/lib/motion';
+import { useTransitionSettled } from '@/lib/transitions';
 import { useTheme } from '@/theme';
 
 import { EntryRow, EntryTile, SectionHeader } from './EntryViews';
@@ -32,6 +34,9 @@ import {
 import { ViewOptionsSheet } from './ViewOptionsSheet';
 
 export type Location = { kind: 'posix'; path: string } | { kind: 'saf'; uri: string; name: string };
+
+/** A listing plus the sort it arrived in (`null`: unsorted, from a picker folder). */
+type Listing = { result: ListResult; sortSig: string | null };
 
 type Filter = 'all' | 'images' | 'docs';
 const FILTERS: { value: Filter; label: string }[] = [
@@ -56,45 +61,59 @@ export function FolderBrowser({ location, isRoot, title }: Props) {
   const isPosix = location.kind === 'posix';
 
   const [{ options, perFolder }, setView] = useState(() => loadViewOptions(key));
-  const [result, setResult] = useState<ListResult | null>(null);
+  const [listing, setListing] = useState<Listing | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
   const [menuOpen, setMenuOpen] = useState(false);
   const [newKind, setNewKind] = useState<NewKind>('folder');
   const [selected, setSelected] = useState<{ entry: FileEntry; path?: string } | null>(null);
-  const [loadedOnce, setLoadedOnce] = useState(false);
+  // The first listing renders only once the push animation has landed.
+  const settled = useTransitionSettled();
 
-  const viewSheet = useRef<TrueSheet>(null);
-  const newSheet = useRef<TrueSheet>(null);
-  const infoSheet = useRef<TrueSheet>(null);
+  const viewSheet = useRef<SheetHandle>(null);
+  const newSheet = useRef<SheetHandle>(null);
+  const infoSheet = useRef<SheetHandle>(null);
+
+  const descending = isDescending(options.sort, options.order);
+  const sortSig = `${options.sort}:${descending}:${options.foldersFirst}`;
+  // Read by `load` at call time, so changing the sort re-sorts in place instead of re-listing.
+  const sortRef = useRef({ key: options.sort, descending, foldersFirst: options.foldersFirst, sig: sortSig });
+  useEffect(() => {
+    sortRef.current = { key: options.sort, descending, foldersFirst: options.foldersFirst, sig: sortSig };
+  });
+  const showHidden = options.showHidden;
 
   const load = useCallback(() => {
     let cancelled = false;
-    if (location.kind === 'posix') {
+    // Keeps the previous listing (and skips a render) when nothing on disk changed.
+    const commit = (next: Listing) => setListing((prev) => (prev && sameListing(prev, next) ? prev : next));
+    if (isPosix) {
+      // The core lists and sorts in one pass off the JS thread.
+      const sort = sortRef.current;
       getPandoraCore()
-        .listDirectory(location.path, { includeHidden: options.showHidden, countChildren: true })
+        .listDirectory(key, { includeHidden: showHidden, countChildren: true, sortKey: sort.key, descending: sort.descending, foldersFirst: sort.foldersFirst })
         .then((r) => {
-          if (cancelled) return;
-          setResult(r);
-          setLoadedOnce(true);
+          if (!cancelled) commit({ result: r, sortSig: sort.sig });
         });
     } else {
-      const r = listSafFolder(location.uri);
-      setResult(options.showHidden ? r : { ...r, entries: r.entries.filter((e) => !e.hidden) });
-      setLoadedOnce(true);
+      listSafFolder(key).then((r) => {
+        if (!cancelled) commit({ result: showHidden ? r : { ...r, entries: r.entries.filter((e) => !e.hidden) }, sortSig: null });
+      });
     }
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- location identity is derived from `key`
-  }, [key, options.showHidden]);
+  }, [key, isPosix, showHidden]);
 
   // Reload whenever the folder comes back into view (after creating, or returning from a child).
   useFocusEffect(load);
 
+  const result = settled ? (listing?.result ?? null) : null;
+  // Re-sort in the core only when the view's sort differs from the one the listing arrived in.
   const sorted = useMemo(() => {
-    if (!result) return [];
-    return getPandoraCore().sortEntries(result.entries, options.sort, isDescending(options.sort, options.order), options.foldersFirst);
-  }, [result, options.sort, options.order, options.foldersFirst]);
+    if (!settled || !listing) return [];
+    if (listing.sortSig === sortSig) return listing.result.entries;
+    return getPandoraCore().sortEntries(listing.result.entries, options.sort, descending, options.foldersFirst);
+  }, [settled, listing, sortSig, options.sort, descending, options.foldersFirst]);
 
   const filtered = useMemo(() => {
     if (filter === 'all') return sorted;
@@ -118,15 +137,18 @@ export function FolderBrowser({ location, isRoot, title }: Props) {
     ? `${formatCount(sorted.length)} ${sorted.length === 1 ? 'item' : 'items'}${totalBytes > 0 ? ` · ${formatBytes(totalBytes)}` : ''}`
     : 'Reading folder…';
 
-  const open = (entry: FileEntry) => {
-    const childPath = isPosix ? joinPath(key, entry.name) : undefined;
-    if (entry.kind === 'directory') {
-      if (childPath) router.push({ pathname: '/files/folder', params: { path: childPath } });
-      return;
-    }
-    setSelected({ entry, path: childPath });
-    infoSheet.current?.present();
-  };
+  const open = useCallback(
+    (entry: FileEntry) => {
+      const childPath = isPosix ? joinPath(key, entry.name) : undefined;
+      if (entry.kind === 'directory') {
+        if (childPath) router.push({ pathname: '/files/folder', params: { path: childPath } });
+        return;
+      }
+      setSelected({ entry, path: childPath });
+      infoSheet.current?.present();
+    },
+    [isPosix, key],
+  );
 
   const applyView = (next: ViewOptions, onlyHere: boolean) => {
     saveViewOptions(key, next, onlyHere);
@@ -141,7 +163,7 @@ export function FolderBrowser({ location, isRoot, title }: Props) {
 
   // ---- Layout -----------------------------------------------------------------------------
   const columns = options.layout === 'grid' ? 3 : options.layout === 'gallery' ? 2 : 1;
-  const items = useMemo(() => chunk(rows, columns), [rows, columns]);
+  const gutter = columns > 1 ? theme.space.gutter - 6 : theme.space.gutter;
   const dockClearance = insets.bottom + theme.size.dockBottom + theme.size.dockHeight + 32;
 
   const header = (
@@ -192,7 +214,7 @@ export function FolderBrowser({ location, isRoot, title }: Props) {
 
   let body: React.ReactNode = null;
   if (restricted) body = <RestrictedState path={key} />;
-  else if (!loadedOnce) body = <LoadingState />;
+  else if (!result) body = <LoadingState />;
   else if (failed) body = <ErrorState errorCode={result!.errorCode} message={result!.error} />;
   else if (sorted.length === 0) body = <EmptyState canCreate={isPosix} onCreate={() => startCreate('folder')} />;
   else if (filtered.length === 0)
@@ -211,42 +233,22 @@ export function FolderBrowser({ location, isRoot, title }: Props) {
         onMore={() => router.push('/settings')}
       />
 
-      <FlatList
+      <FlashList
         key={`cols-${columns}`}
-        data={body ? [] : items}
-        keyExtractor={(item) => item.key}
-        numColumns={1}
-        ListHeaderComponent={header}
-        ListFooterComponent={body ? <View>{body}</View> : null}
-        contentContainerStyle={{ paddingHorizontal: theme.space.gutter, paddingBottom: dockClearance }}
-        initialNumToRender={16}
-        windowSize={9}
-        removeClippedSubviews
+        data={body ? EMPTY : rows}
+        keyExtractor={rowKey}
+        numColumns={columns}
+        getItemType={rowType}
+        overrideItemLayout={spanHeaders}
+        ListHeaderComponent={<View style={{ paddingHorizontal: theme.space.gutter - gutter }}>{header}</View>}
+        ListFooterComponent={body ? <View style={{ paddingHorizontal: theme.space.gutter - gutter }}>{body}</View> : null}
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: dockClearance }}
         renderItem={({ item, index }) => {
-          if (item.type === 'header') return <SectionHeader title={item.title} />;
+          if (item.type === 'header') return <SectionHeader title={item.title} inset={theme.space.gutter - gutter} />;
+          const path = isPosix ? joinPath(key, item.entry.name) : undefined;
           const arriveIndex = index < theme.motion.staggerCap ? index : undefined;
-          if (columns === 1) {
-            const e = item.entries[0]!;
-            return <EntryRow entry={e} path={isPosix ? joinPath(key, e.name) : undefined} onPress={() => open(e)} arriveIndex={arriveIndex} />;
-          }
-          return (
-            <View style={{ flexDirection: 'row', marginHorizontal: -6 }}>
-              {Array.from({ length: columns }, (_, i) => {
-                const e = item.entries[i];
-                if (!e) return <View key={i} style={{ flex: 1 }} />;
-                return (
-                  <EntryTile
-                    key={e.name}
-                    entry={e}
-                    path={isPosix ? joinPath(key, e.name) : undefined}
-                    onPress={() => open(e)}
-                    gallery={columns === 2}
-                    arriveIndex={arriveIndex}
-                  />
-                );
-              })}
-            </View>
-          );
+          if (columns === 1) return <EntryRow entry={item.entry} path={path} onOpen={open} arriveIndex={arriveIndex} />;
+          return <EntryTile entry={item.entry} path={path} onOpen={open} gallery={columns === 2} arriveIndex={arriveIndex} />;
         }}
       />
 
@@ -291,27 +293,25 @@ function goToAncestor(path: string) {
   else router.dismissTo({ pathname: '/files/folder', params: { path } });
 }
 
-type Item = { type: 'header'; key: string; title: string } | { type: 'row'; key: string; entries: FileEntry[] };
+const EMPTY: Row[] = [];
+const rowKey = (row: Row) => row.key;
+const rowType = (row: Row) => row.type;
+/** Section headers span every column of the grid. */
+const spanHeaders = (layout: { span?: number }, row: Row, _index: number, maxColumns: number) => {
+  if (row.type === 'header') layout.span = maxColumns;
+};
 
-/** Packs entry rows into rows of `columns`, restarting at each section header. */
-function chunk(rows: Row[], columns: number): Item[] {
-  const out: Item[] = [];
-  let pending: FileEntry[] = [];
-  const flush = () => {
-    if (pending.length) out.push({ type: 'row', key: `r:${pending[0]!.name}`, entries: pending });
-    pending = [];
-  };
-  for (const r of rows) {
-    if (r.type === 'header') {
-      flush();
-      out.push({ type: 'header', key: r.key, title: r.title });
-    } else {
-      pending.push(r.entry);
-      if (pending.length === columns) flush();
-    }
+function sameListing(a: Listing, b: Listing): boolean {
+  if (a.sortSig !== b.sortSig || a.result.errorCode !== b.result.errorCode) return false;
+  const x = a.result.entries;
+  const y = b.result.entries;
+  if (x.length !== y.length) return false;
+  for (let i = 0; i < x.length; i++) {
+    const p = x[i]!;
+    const q = y[i]!;
+    if (p.name !== q.name || p.size !== q.size || p.modifiedMs !== q.modifiedMs || p.childCount !== q.childCount || p.kind !== q.kind) return false;
   }
-  flush();
-  return out;
+  return true;
 }
 
 /** Ancestors as tappable crumbs: "Internal / Download" for /storage/emulated/0/Download/X. */

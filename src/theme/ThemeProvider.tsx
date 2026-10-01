@@ -92,8 +92,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       settings,
       updateSettings: (patch) => setSettings((prev) => ({ ...defaultThemeSettings, ...prev, ...patch })),
     }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- setter identity changes each render
-    [scheme, settings],
+    [scheme, settings, setSettings],
   );
 
   return <ThemeContext value={value}>{children}</ThemeContext>;

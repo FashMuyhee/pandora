@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cctype>
 
+#include "pandora/listing.hpp"
 #include "pandora/walk.hpp"
 
 namespace pandora {
@@ -20,14 +21,17 @@ SearchResult searchByName(const std::string& root, const std::string& query, con
   if (query.empty() || options.limit == 0) return result;
   const std::string needle = lowered(query);
 
-  walk(root, {options.includeHidden, options.maxDepth}, [&](const std::string& parent, const Entry& entry, int) {
+  // Names only while walking; only the hits pay for a stat (size, date).
+  walk(root, {options.includeHidden, options.maxDepth, /*typeOnly=*/true}, [&](const std::string& parent, const Entry& entry, int) {
     ++result.scanned;
     if (lowered(entry.name).find(needle) != std::string::npos) {
       if (result.hits.size() >= options.limit) {
         result.truncated = true;
         return false;
       }
-      result.hits.push_back({parent, entry});
+      Entry hit = entry;
+      statEntry(parent + "/" + entry.name, hit);
+      result.hits.push_back({parent, std::move(hit)});
     }
     return true;
   });

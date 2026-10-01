@@ -1,5 +1,6 @@
 import { Image } from 'expo-image';
 import type { FileEntry } from 'pandora-core';
+import { memo } from 'react';
 import { View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
@@ -13,8 +14,9 @@ interface EntryProps {
   entry: FileEntry;
   /** Absolute path for file:// thumbnails; omitted for picker (SAF) folders. */
   path?: string;
-  onPress: () => void;
-  onLongPress?: () => void;
+  /** Stable handler shared by every row, so recycled rows don't re-render on parent updates. */
+  onOpen: (entry: FileEntry) => void;
+  onLongPress?: (entry: FileEntry) => void;
   /** Position among the first visible rows, for the staggered "arrive" motion. */
   arriveIndex?: number;
 }
@@ -48,7 +50,7 @@ export function EntryThumb({ entry, path, size = 42, radius = 12 }: { entry: Fil
 }
 
 /** 62 px list row (48 px when compact). */
-export function EntryRow({ entry, path, onPress, onLongPress, arriveIndex }: EntryProps) {
+export const EntryRow = memo(function EntryRow({ entry, path, onOpen, onLongPress, arriveIndex }: EntryProps) {
   const theme = useTheme();
   const compact = theme.density === 'compact';
   return (
@@ -57,8 +59,8 @@ export function EntryRow({ entry, path, onPress, onLongPress, arriveIndex }: Ent
         accessibilityRole="button"
         accessibilityLabel={`${entry.name}, ${entryMeta(entry)}`}
         accessibilityHint={entry.kind === 'directory' ? 'Opens the folder' : undefined}
-        onPress={onPress}
-        onLongPress={onLongPress}
+        onPress={() => onOpen(entry)}
+        onLongPress={onLongPress && (() => onLongPress(entry))}
         style={{
           height: compact ? 48 : 62,
           marginHorizontal: -8,
@@ -81,10 +83,10 @@ export function EntryRow({ entry, path, onPress, onLongPress, arriveIndex }: Ent
       </Touchable>
     </Animated.View>
   );
-}
+});
 
 /** Grid (3 columns) and Gallery (2 columns, larger thumbs) tiles. */
-export function EntryTile({ entry, path, onPress, onLongPress, arriveIndex, gallery }: EntryProps & { gallery?: boolean }) {
+export const EntryTile = memo(function EntryTile({ entry, path, onOpen, onLongPress, arriveIndex, gallery }: EntryProps & { gallery?: boolean }) {
   const theme = useTheme();
   return (
     <Animated.View
@@ -94,8 +96,8 @@ export function EntryTile({ entry, path, onPress, onLongPress, arriveIndex, gall
       <Touchable
         accessibilityRole="button"
         accessibilityLabel={`${entry.name}, ${entryMeta(entry)}`}
-        onPress={onPress}
-        onLongPress={onLongPress}
+        onPress={() => onOpen(entry)}
+        onLongPress={onLongPress && (() => onLongPress(entry))}
         style={{ borderRadius: 18, padding: 6, gap: 8 }}
       >
         <View
@@ -131,11 +133,11 @@ export function EntryTile({ entry, path, onPress, onLongPress, arriveIndex, gall
       </Touchable>
     </Animated.View>
   );
-}
+});
 
-export function SectionHeader({ title }: { title: string }) {
+export function SectionHeader({ title, inset = 0 }: { title: string; inset?: number }) {
   return (
-    <Text variant="callout" tone="tertiary" accessibilityRole="header" style={{ paddingTop: 18, paddingBottom: 6 }}>
+    <Text variant="callout" tone="tertiary" accessibilityRole="header" style={{ paddingTop: 18, paddingBottom: 6, paddingHorizontal: inset }}>
       {title}
     </Text>
   );

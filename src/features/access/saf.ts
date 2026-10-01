@@ -1,5 +1,6 @@
-import { Directory, File } from 'expo-file-system';
-import type { FileEntry, ListResult } from 'pandora-core';
+import { Directory } from 'expo-file-system';
+import { getStorageAccess, type ListResult } from 'pandora-core';
+import { useEffect, useState } from 'react';
 
 import type { GrantedFolder } from './useStorageAccess';
 
@@ -20,41 +21,29 @@ export async function pickFolder(startAt?: string): Promise<GrantedFolder | null
   }
 }
 
-/** Lists a picker-granted folder with the same shape as the native core's listing. */
-export function listSafFolder(uri: string): ListResult {
-  try {
-    const items = new Directory(uri).list();
-    const entries: FileEntry[] = items.map((item) => {
-      const isDir = item instanceof Directory;
-      const info = isDir ? null : (item as File).info();
-      let childCount = -1;
-      if (isDir) {
-        try {
-          childCount = (item as Directory).list().length;
-        } catch {
-          childCount = -1;
-        }
-      }
-      return {
-        name: item.name,
-        kind: isDir ? 'directory' : 'file',
-        size: info?.size ?? 0,
-        modifiedMs: info?.modificationTime ?? 0,
-        hidden: item.name.startsWith('.'),
-        isSymlink: false,
-        childCount,
-      };
-    });
-    return { entries, errorCode: 0, error: '' };
-  } catch (e) {
-    return { entries: [], errorCode: 13, error: e instanceof Error ? e.message : 'Permission denied' };
-  }
+/**
+ * Lists a picker-granted folder with the same shape as the native core's listing. Runs as one
+ * ContentResolver query on a background thread (Kotlin), never on the JS thread.
+ */
+export function listSafFolder(uri: string): Promise<ListResult> {
+  return getStorageAccess().listTree(uri, true);
 }
 
-export function countSafItems(uri: string): number {
-  try {
-    return new Directory(uri).list().length;
-  } catch {
-    return -1;
-  }
+/** Item counts for granted folders ("24 items"), read off the JS thread; -1 when unreadable. */
+export function useSafCounts(folders: GrantedFolder[]): Record<string, number> {
+  const [counts, setCounts] = useState<Record<string, number>>({});
+  // Keyed by the URIs so a re-parsed (but equal) folder list doesn't re-query.
+  const uris = folders.map((f) => f.uri).join('\n');
+  useEffect(() => {
+    if (!uris) return;
+    let alive = true;
+    const access = getStorageAccess();
+    Promise.all(uris.split('\n').map(async (uri) => [uri, await access.countTree(uri)] as const)).then((pairs) => {
+      if (alive) setCounts(Object.fromEntries(pairs));
+    });
+    return () => {
+      alive = false;
+    };
+  }, [uris]);
+  return counts;
 }

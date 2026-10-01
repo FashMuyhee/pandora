@@ -11,6 +11,7 @@ import androidx.annotation.Keep
 import com.facebook.jni.HybridData
 import com.facebook.proguard.annotations.DoNotStrip
 import dalvik.annotation.optimization.FastNative
+import com.margelo.nitro.core.Promise
 import com.margelo.nitro.core.HybridObject
 
 /**
@@ -40,6 +41,14 @@ abstract class HybridStorageAccessSpec: HybridObject() {
   @DoNotStrip
   @Keep
   abstract fun getVolumes(): Array<StorageVolumeInfo>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun listTree(uri: String, countChildren: Boolean): Promise<ListResult>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun countTree(uri: String): Promise<Double>
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {

@@ -32,7 +32,29 @@ void fill(Entry& entry, const struct stat& st) {
   entry.modifiedMs = toMillis(st);
 }
 
+// Kind from readdir alone; false when the filesystem doesn't report it (DT_UNKNOWN).
+bool kindFromDirent(const dirent* ent, Entry& entry) {
+  switch (ent->d_type) {
+    case DT_REG: entry.kind = EntryKind::File; return true;
+    case DT_DIR: entry.kind = EntryKind::Directory; return true;
+    case DT_LNK:
+      entry.kind = EntryKind::Symlink;
+      entry.isSymlink = true;
+      return true;
+    case DT_UNKNOWN: return false;
+    default: entry.kind = EntryKind::Other; return true;
+  }
+}
+
 }  // namespace
+
+bool statEntry(const std::string& path, Entry& entry) {
+  struct stat st {};
+  if (lstat(path.c_str(), &st) != 0) return false;
+  fill(entry, st);
+  entry.isSymlink = S_ISLNK(st.st_mode);
+  return true;
+}
 
 int32_t countChildren(const std::string& path, bool includeHidden) {
   DIR* dir = opendir(path.c_str());
@@ -68,6 +90,12 @@ ListResult listDirectory(const std::string& path, const ListOptions& options) {
     Entry entry;
     entry.name = name;
     entry.hidden = hidden;
+
+    if (options.typeOnly && kindFromDirent(ent, entry)) {
+      result.entries.push_back(std::move(entry));
+      errno = 0;
+      continue;
+    }
 
     struct stat st {};
     if (fstatat(fd, name, &st, AT_SYMLINK_NOFOLLOW) != 0) {

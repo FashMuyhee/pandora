@@ -57,6 +57,8 @@ namespace margelo::nitro::pandora {
     bool hasAllFilesAccess() override;
     void openAllFilesAccessSettings() override;
     std::vector<StorageVolumeInfo> getVolumes() override;
+    std::shared_ptr<Promise<ListResult>> listTree(const std::string& uri, bool countChildren) override;
+    std::shared_ptr<Promise<double>> countTree(const std::string& uri) override;
 
   private:
     jni::global_ref<JHybridStorageAccessSpec::JavaPart> _javaPart;

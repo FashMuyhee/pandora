@@ -1,9 +1,8 @@
-import type { TrueSheet } from '@lodev09/react-native-true-sheet';
 import type { FileEntry } from 'pandora-core';
 import type { RefObject } from 'react';
 import { View } from 'react-native';
 
-import { Sheet } from '@/components/sheet/Sheet';
+import { Sheet, type SheetHandle } from '@/components/sheet/Sheet';
 import { Button } from '@/components/ui/controls';
 import { Text } from '@/components/ui/Text';
 import { extensionOf } from '@/lib/files';
@@ -13,7 +12,7 @@ import { useTheme } from '@/theme';
 import { EntryThumb } from './EntryViews';
 
 /** Quick file details until the viewers and full Properties screen land (M3). */
-export function EntryInfoSheet({ ref, entry, path }: { ref: RefObject<TrueSheet | null>; entry: FileEntry | null; path?: string }) {
+export function EntryInfoSheet({ ref, entry, path }: { ref: RefObject<SheetHandle | null>; entry: FileEntry | null; path?: string }) {
   const theme = useTheme();
   const rows: [string, string][] = entry
     ? [

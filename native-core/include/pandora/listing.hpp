@@ -13,7 +13,15 @@ struct ListOptions {
   bool followSymlinks = true;
   // Fill `childCount` for directories (one extra opendir per folder).
   bool countChildren = false;
+  // Names and kinds only, from readdir's d_type: no stat per entry, so size and modifiedMs stay
+  // 0. Much faster on Android's FUSE-backed shared storage, where every stat is a round trip.
+  // Entries the filesystem reports as DT_UNKNOWN are still stat'ed.
+  bool typeOnly = false;
 };
+
+// Fills `entry`'s kind, size and modifiedMs from the file at `path` (no symlink follow).
+// Returns false if it can't be stat'ed.
+bool statEntry(const std::string& path, Entry& entry);
 
 // Number of direct children of `path` (no "." / ".."), or -1 if it can't be opened.
 int32_t countChildren(const std::string& path, bool includeHidden);

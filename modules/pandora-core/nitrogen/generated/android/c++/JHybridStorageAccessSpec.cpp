@@ -9,11 +9,25 @@
 
 // Forward declaration of `StorageVolumeInfo` to properly resolve imports.
 namespace margelo::nitro::pandora { struct StorageVolumeInfo; }
+// Forward declaration of `ListResult` to properly resolve imports.
+namespace margelo::nitro::pandora { struct ListResult; }
+// Forward declaration of `FileEntry` to properly resolve imports.
+namespace margelo::nitro::pandora { struct FileEntry; }
+// Forward declaration of `EntryKind` to properly resolve imports.
+namespace margelo::nitro::pandora { enum class EntryKind; }
 
 #include "StorageVolumeInfo.hpp"
 #include <vector>
 #include "JStorageVolumeInfo.hpp"
 #include <string>
+#include "ListResult.hpp"
+#include <NitroModules/Promise.hpp>
+#include <NitroModules/JPromise.hpp>
+#include "JListResult.hpp"
+#include "FileEntry.hpp"
+#include "JFileEntry.hpp"
+#include "EntryKind.hpp"
+#include "JEntryKind.hpp"
 
 namespace margelo::nitro::pandora {
 
@@ -70,6 +84,38 @@ namespace margelo::nitro::pandora {
       }
       return __vector;
     }(__result);
+  }
+  std::shared_ptr<Promise<ListResult>> JHybridStorageAccessSpec::listTree(const std::string& uri, bool countChildren) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* uri */, jboolean /* countChildren */)>("listTree");
+    auto __result = method(_javaPart, jni::make_jstring(uri), countChildren);
+    return [&]() {
+      auto __promise = Promise<ListResult>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<JListResult>(__boxedResult);
+        __promise->resolve(__result->toCpp());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<double>> JHybridStorageAccessSpec::countTree(const std::string& uri) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* uri */)>("countTree");
+    auto __result = method(_javaPart, jni::make_jstring(uri));
+    return [&]() {
+      auto __promise = Promise<double>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<jni::JDouble>(__boxedResult);
+        __promise->resolve(__result->value());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
   }
 
 } // namespace margelo::nitro::pandora

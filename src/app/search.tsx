@@ -1,6 +1,7 @@
+import { FlashList } from '@shopify/flash-list';
 import { router, useLocalSearchParams } from 'expo-router';
 import { getPandoraCore, type SearchHit } from 'pandora-core';
-import { useEffect, useMemo, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -24,6 +25,11 @@ const FILTERS: { key: FilterKey; off: string; on: string; icon: IconName }[] = [
 type Group = 'Images' | 'Documents' | 'Folders' | 'Everything else';
 const GROUP_ORDER: Group[] = ['Images', 'Documents', 'Folders', 'Everything else'];
 const PREVIEW = 5;
+
+/** Flattened result list: a header per group, then its (previewed or expanded) hits. */
+type ResultRow =
+  | { type: 'group'; key: string; group: Group; count: number; expanded: boolean }
+  | { type: 'hit'; key: string; hit: SearchHit };
 
 function groupOf(hit: SearchHit): Group {
   const k = kindOf(hit.entry);
@@ -83,18 +89,19 @@ export default function SearchScreen() {
     return { total: hits.length, list: GROUP_ORDER.filter((g) => map.has(g)).map((g) => ({ group: g, hits: map.get(g)! })) };
   }, [state, on]);
 
-  const relative = (parent: string) => {
-    const v = volumeFor(parent);
-    if (!v) return parent;
-    const rest = parent.slice(v.path.length);
-    return `${volumeShortName(v)}${rest || ''}`;
-  };
+  const rows = useMemo(() => {
+    const out: ResultRow[] = [];
+    for (const { group, hits } of groups.list) {
+      const all = expanded[group] ?? false;
+      out.push({ type: 'group', key: `g:${group}`, group, count: hits.length, expanded: all });
+      for (const hit of all ? hits : hits.slice(0, PREVIEW)) out.push({ type: 'hit', key: joinPath(hit.parentPath, hit.entry.name), hit });
+    }
+    return out;
+  }, [groups, expanded]);
 
-  const openHit = (hit: SearchHit) => {
-    const full = joinPath(hit.parentPath, hit.entry.name);
-    const target = hit.entry.kind === 'directory' ? full : hit.parentPath;
-    router.navigate({ pathname: '/files/folder', params: { path: target } });
-  };
+  const toggleGroup = useCallback((group: Group) => setExpanded((e) => ({ ...e, [group]: !(e[group] ?? false) })), []);
+  // Highlight the query the results were found for, so typing doesn't re-render every row.
+  const shownQuery = state?.query ?? '';
 
   const summary = !query
     ? mode === 'all'
@@ -186,76 +193,119 @@ export default function SearchScreen() {
         })}
       </ScrollView>
 
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 40 }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingTop: 10 }}>
-          <Text variant="caption" tone="tertiary" style={{ flex: 1 }}>
-            {summary}
-          </Text>
-          {state && query && (
-            <Text variant="mono" tone="tertiary">
-              {(state.ms / 1000).toFixed(2)} s
+      <FlashList
+        data={rows}
+        keyExtractor={rowKey}
+        getItemType={rowType}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 40 }}
+        ListHeaderComponent={
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingTop: 10 }}>
+            <Text variant="caption" tone="tertiary" style={{ flex: 1 }}>
+              {summary}
             </Text>
-          )}
-        </View>
-
-        {groups.list.map(({ group, hits }) => {
-          const all = expanded[group] ?? false;
-          const shown = all ? hits : hits.slice(0, PREVIEW);
-          return (
-            <View key={group} accessibilityLabel={group}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 16, paddingBottom: 2 }}>
-                <Text variant="callout" style={{ fontFamily: theme.type.label.fontFamily }}>
-                  {group}{' '}
-                  <Text variant="mono" tone="tertiary">
-                    {hits.length}
-                  </Text>
-                </Text>
-                {hits.length > PREVIEW && (
-                  <Pressable accessibilityRole="button" onPress={() => setExpanded((e) => ({ ...e, [group]: !all }))} style={{ height: 32, justifyContent: 'center' }}>
-                    <Text variant="callout" color={theme.colors.accent}>
-                      {all ? 'Show less' : `Show all ${hits.length}`}
-                    </Text>
-                  </Pressable>
-                )}
-              </View>
-              {shown.map((h) => (
-                <HitRow key={joinPath(h.parentPath, h.entry.name)} hit={h} query={query} where={relative(h.parentPath)} onPress={() => openHit(h)} />
-              ))}
-            </View>
-          );
-        })}
-
-        {query && state && state.query === query && groups.total === 0 && (
-          <View style={{ alignItems: 'center', paddingTop: 64, gap: 8 }}>
-            <Text variant="title">No matches</Text>
-            <Text variant="subhead" tone="secondary" style={{ textAlign: 'center' }}>
-              Nothing named “{query}” with these filters. Try removing a filter.
-            </Text>
+            {state && query && (
+              <Text variant="mono" tone="tertiary">
+                {(state.ms / 1000).toFixed(2)} s
+              </Text>
+            )}
           </View>
-        )}
-        {!query && (
-          <View style={{ alignItems: 'center', paddingTop: 64, gap: 8 }}>
-            <Text variant="title">Search your phone</Text>
-            <Text variant="subhead" tone="secondary" style={{ textAlign: 'center' }}>
-              Names, extensions and folders all work. Try a name or “.pdf”.
-            </Text>
-          </View>
-        )}
-      </ScrollView>
+        }
+        renderItem={({ item }) =>
+          item.type === 'group' ? (
+            <GroupHeader group={item.group} count={item.count} expanded={item.expanded} onToggle={toggleGroup} />
+          ) : (
+            <HitRow hit={item.hit} query={shownQuery} />
+          )
+        }
+        ListFooterComponent={<SearchFooter query={query} noMatches={!!query && !!state && state.query === query && groups.total === 0} />}
+      />
     </View>
   );
 }
 
-function HitRow({ hit, query, where, onPress }: { hit: SearchHit; query: string; where: string; onPress: () => void }) {
+const rowKey = (row: ResultRow) => row.key;
+const rowType = (row: ResultRow) => row.type;
+
+function relative(parent: string) {
+  const v = volumeFor(parent);
+  if (!v) return parent;
+  const rest = parent.slice(v.path.length);
+  return `${volumeShortName(v)}${rest || ''}`;
+}
+
+function openHit(hit: SearchHit) {
+  const full = joinPath(hit.parentPath, hit.entry.name);
+  const target = hit.entry.kind === 'directory' ? full : hit.parentPath;
+  router.navigate({ pathname: '/files/folder', params: { path: target } });
+}
+
+const GroupHeader = memo(function GroupHeader({
+  group,
+  count,
+  expanded,
+  onToggle,
+}: {
+  group: Group;
+  count: number;
+  expanded: boolean;
+  onToggle: (group: Group) => void;
+}) {
+  const theme = useTheme();
+  return (
+    <View accessibilityRole="header" style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 16, paddingBottom: 2 }}>
+      <Text variant="callout" style={{ fontFamily: theme.type.label.fontFamily }}>
+        {group}{' '}
+        <Text variant="mono" tone="tertiary">
+          {count}
+        </Text>
+      </Text>
+      {count > PREVIEW && (
+        <Pressable accessibilityRole="button" onPress={() => onToggle(group)} style={{ height: 32, justifyContent: 'center' }}>
+          <Text variant="callout" color={theme.colors.accent}>
+            {expanded ? 'Show less' : `Show all ${count}`}
+          </Text>
+        </Pressable>
+      )}
+    </View>
+  );
+});
+
+function SearchFooter({ query, noMatches }: { query: string; noMatches: boolean }) {
+  return (
+    <>
+      {noMatches && (
+        <View style={{ alignItems: 'center', paddingTop: 64, gap: 8 }}>
+          <Text variant="title">No matches</Text>
+          <Text variant="subhead" tone="secondary" style={{ textAlign: 'center' }}>
+            Nothing named “{query}” with these filters. Try removing a filter.
+          </Text>
+        </View>
+      )}
+      {!query && (
+        <View style={{ alignItems: 'center', paddingTop: 64, gap: 8 }}>
+          <Text variant="title">Search your phone</Text>
+          <Text variant="subhead" tone="secondary" style={{ textAlign: 'center' }}>
+            Names, extensions and folders all work. Try a name or “.pdf”.
+          </Text>
+        </View>
+      )}
+    </>
+  );
+}
+
+const HitRow = memo(function HitRow({ hit, query }: { hit: SearchHit; query: string }) {
   const theme = useTheme();
   const name = hit.entry.name;
-  const i = name.toLowerCase().indexOf(query.toLowerCase());
+  const where = relative(hit.parentPath);
+  const i = query ? name.toLowerCase().indexOf(query.toLowerCase()) : -1;
   const full = joinPath(hit.parentPath, name);
   return (
     <Touchable
       accessibilityRole="button"
       accessibilityLabel={`${name}, in ${where}`}
-      onPress={onPress}
+      onPress={() => openHit(hit)}
       style={{ height: 62, flexDirection: 'row', alignItems: 'center', gap: 14, borderBottomWidth: 1, borderBottomColor: theme.colors.separator }}
     >
       <EntryThumb entry={hit.entry} path={full} />
@@ -280,4 +330,4 @@ function HitRow({ hit, query, where, onPress }: { hit: SearchHit; query: string;
       </View>
     </Touchable>
   );
-}
+});

@@ -11,6 +11,8 @@ struct WalkOptions {
   bool includeHidden = false;
   // 0 = unlimited. Depth 1 visits only the root's direct children.
   int maxDepth = 0;
+  // Visit entries with names and kinds only (see ListOptions::typeOnly).
+  bool typeOnly = false;
 };
 
 // Return false from the visitor to stop the walk entirely.

@@ -111,3 +111,36 @@ TEST(counts_children_of_folders_when_asked) {
   const auto* file = find(counted, "file.txt");
   CHECK(file != nullptr && file->childCount == -1);
 }
+
+TEST(type_only_listing_reports_kinds_without_stat) {
+  TempDir dir;
+  writeFile(dir / "photo.jpg", 1234);
+  mkdir((dir / "Camera").c_str(), 0755);
+  symlink("photo.jpg", (dir / "link").c_str());
+  pandora::ListOptions opts;
+  opts.typeOnly = true;
+  const auto r = pandora::listDirectory(dir.path, opts);
+  CHECK(r.ok());
+  CHECK_EQ(r.entries.size(), size_t{3});
+  const auto* photo = find(r, "photo.jpg");
+  const auto* camera = find(r, "Camera");
+  const auto* link = find(r, "link");
+  CHECK(photo && camera && link);
+  if (photo && camera && link) {
+    CHECK(photo->kind == EntryKind::File);
+    CHECK_EQ(photo->size, uint64_t{0});  // not stat'ed
+    CHECK(camera->kind == EntryKind::Directory);
+    CHECK(link->isSymlink);
+  }
+}
+
+TEST(stat_entry_fills_size_and_date) {
+  TempDir dir;
+  writeFile(dir / "a.bin", 77);
+  pandora::Entry e;
+  CHECK(pandora::statEntry(dir / "a.bin", e));
+  CHECK(e.kind == EntryKind::File);
+  CHECK_EQ(e.size, uint64_t{77});
+  CHECK(e.modifiedMs > 0);
+  CHECK(!pandora::statEntry(dir / "missing", e));
+}

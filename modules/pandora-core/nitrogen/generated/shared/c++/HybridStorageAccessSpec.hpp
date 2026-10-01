@@ -15,9 +15,14 @@
 
 // Forward declaration of `StorageVolumeInfo` to properly resolve imports.
 namespace margelo::nitro::pandora { struct StorageVolumeInfo; }
+// Forward declaration of `ListResult` to properly resolve imports.
+namespace margelo::nitro::pandora { struct ListResult; }
 
 #include "StorageVolumeInfo.hpp"
 #include <vector>
+#include "ListResult.hpp"
+#include <NitroModules/Promise.hpp>
+#include <string>
 
 namespace margelo::nitro::pandora {
 
@@ -53,6 +58,8 @@ namespace margelo::nitro::pandora {
       virtual bool hasAllFilesAccess() = 0;
       virtual void openAllFilesAccessSettings() = 0;
       virtual std::vector<StorageVolumeInfo> getVolumes() = 0;
+      virtual std::shared_ptr<Promise<ListResult>> listTree(const std::string& uri, bool countChildren) = 0;
+      virtual std::shared_ptr<Promise<double>> countTree(const std::string& uri) = 0;
 
     protected:
       // Hybrid Setup
