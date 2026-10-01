@@ -30,7 +30,7 @@
 
 
 
-
+#include <string>
 
 namespace margelo::nitro::pandora {
 
@@ -41,10 +41,11 @@ namespace margelo::nitro::pandora {
   public:
     double bytes     SWIFT_PRIVATE;
     double files     SWIFT_PRIVATE;
+    std::string latestPath     SWIFT_PRIVATE;
 
   public:
     CategoryTotal() = default;
-    explicit CategoryTotal(double bytes, double files): bytes(bytes), files(files) {}
+    explicit CategoryTotal(double bytes, double files, std::string latestPath): bytes(bytes), files(files), latestPath(latestPath) {}
 
   public:
     friend bool operator==(const CategoryTotal& lhs, const CategoryTotal& rhs) = default;
@@ -61,13 +62,15 @@ namespace margelo::nitro {
       jsi::Object obj = arg.asObject(runtime);
       return margelo::nitro::pandora::CategoryTotal(
         JSIConverter<double>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "bytes"))),
-        JSIConverter<double>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "files")))
+        JSIConverter<double>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "files"))),
+        JSIConverter<std::string>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "latestPath")))
       );
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, const margelo::nitro::pandora::CategoryTotal& arg) {
       jsi::Object obj(runtime);
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "bytes"), JSIConverter<double>::toJSI(runtime, arg.bytes));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "files"), JSIConverter<double>::toJSI(runtime, arg.files));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "latestPath"), JSIConverter<std::string>::toJSI(runtime, arg.latestPath));
       return obj;
     }
     static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
@@ -80,6 +83,7 @@ namespace margelo::nitro {
       }
       if (!JSIConverter<double>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "bytes")))) return false;
       if (!JSIConverter<double>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "files")))) return false;
+      if (!JSIConverter<std::string>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "latestPath")))) return false;
       return true;
     }
   };

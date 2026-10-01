@@ -44,10 +44,11 @@ namespace margelo::nitro::pandora {
     std::vector<SearchHit> hits     SWIFT_PRIVATE;
     bool truncated     SWIFT_PRIVATE;
     double scanned     SWIFT_PRIVATE;
+    bool indexed     SWIFT_PRIVATE;
 
   public:
     SearchResult() = default;
-    explicit SearchResult(std::vector<SearchHit> hits, bool truncated, double scanned): hits(hits), truncated(truncated), scanned(scanned) {}
+    explicit SearchResult(std::vector<SearchHit> hits, bool truncated, double scanned, bool indexed): hits(hits), truncated(truncated), scanned(scanned), indexed(indexed) {}
 
   public:
     friend bool operator==(const SearchResult& lhs, const SearchResult& rhs) = default;
@@ -65,7 +66,8 @@ namespace margelo::nitro {
       return margelo::nitro::pandora::SearchResult(
         JSIConverter<std::vector<margelo::nitro::pandora::SearchHit>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "hits"))),
         JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "truncated"))),
-        JSIConverter<double>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "scanned")))
+        JSIConverter<double>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "scanned"))),
+        JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "indexed")))
       );
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, const margelo::nitro::pandora::SearchResult& arg) {
@@ -73,6 +75,7 @@ namespace margelo::nitro {
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "hits"), JSIConverter<std::vector<margelo::nitro::pandora::SearchHit>>::toJSI(runtime, arg.hits));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "truncated"), JSIConverter<bool>::toJSI(runtime, arg.truncated));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "scanned"), JSIConverter<double>::toJSI(runtime, arg.scanned));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "indexed"), JSIConverter<bool>::toJSI(runtime, arg.indexed));
       return obj;
     }
     static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
@@ -86,6 +89,7 @@ namespace margelo::nitro {
       if (!JSIConverter<std::vector<margelo::nitro::pandora::SearchHit>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "hits")))) return false;
       if (!JSIConverter<bool>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "truncated")))) return false;
       if (!JSIConverter<double>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "scanned")))) return false;
+      if (!JSIConverter<bool>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "indexed")))) return false;
       return true;
     }
   };

@@ -19,6 +19,7 @@ namespace margelo::nitro::pandora {
       prototype.registerHybridMethod("getVolumes", &HybridStorageAccessSpec::getVolumes);
       prototype.registerHybridMethod("listTree", &HybridStorageAccessSpec::listTree);
       prototype.registerHybridMethod("countTree", &HybridStorageAccessSpec::countTree);
+      prototype.registerHybridMethod("videoThumbnail", &HybridStorageAccessSpec::videoThumbnail);
     });
   }
 

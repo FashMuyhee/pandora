@@ -10,22 +10,56 @@ import { useStorageAccess } from '@/features/access/useStorageAccess';
 import { ERRNO } from '@/lib/files';
 import { useTheme } from '@/theme';
 
-/** Placeholder rows while the core reads a folder (LoadingHuge artboard, first frames). */
-export function LoadingState() {
+/**
+ * Placeholders while the core reads a folder (LoadingHuge artboard, first frames), shaped like the
+ * folder's layout: rows for list, square tiles for grid (3 columns) and gallery (2 columns).
+ */
+export function LoadingState({ columns = 1 }: { columns?: number }) {
   const theme = useTheme();
   const pulse = useSharedValue(0.5);
   useEffect(() => {
     if (!theme.reduceMotion) pulse.value = withRepeat(withTiming(1, { duration: 700 }), -1, true);
   }, [pulse, theme.reduceMotion]);
   const style = useAnimatedStyle(() => ({ opacity: pulse.value }));
+  const strong = theme.colors.surfaceRaised;
+  const faint = theme.colors.surface;
+
+  if (columns > 1) {
+    const rows = columns === 2 ? 3 : 4;
+    return (
+      <Animated.View accessibilityLabel="Reading folder" accessibilityRole="progressbar" style={style}>
+        {Array.from({ length: rows }, (_, r) => (
+          <View key={r} style={{ flexDirection: 'row' }}>
+            {Array.from({ length: columns }, (_, c) => {
+              const i = r * columns + c;
+              return (
+                // Same box as EntryTile: 6 px padding, square well, two text lines.
+                <View key={c} style={{ flex: 1, padding: 6, gap: 8 }}>
+                  <View style={{ aspectRatio: 1, borderRadius: 16, backgroundColor: faint }} />
+                  <View style={{ gap: 5, paddingHorizontal: 2, paddingBottom: 3 }}>
+                    <View style={{ height: 10, width: `${80 - ((i * 17) % 35)}%`, borderRadius: 5, backgroundColor: strong }} />
+                    <View style={{ height: 8, width: '45%', borderRadius: 4, backgroundColor: faint }} />
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        ))}
+      </Animated.View>
+    );
+  }
+
+  const compact = theme.density === 'compact';
+  const thumb = compact ? 34 : 42;
   return (
-    <Animated.View accessibilityLabel="Reading folder" accessibilityRole="progressbar" style={[{ paddingTop: 16, gap: 20 }, style]}>
-      {Array.from({ length: 8 }, (_, i) => (
-        <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <View style={{ width: 42, height: 42, borderRadius: 12, backgroundColor: theme.colors.surfaceRaised }} />
+    <Animated.View accessibilityLabel="Reading folder" accessibilityRole="progressbar" style={style}>
+      {Array.from({ length: 10 }, (_, i) => (
+        // Same box as EntryRow.
+        <View key={i} style={{ height: compact ? 48 : 62, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <View style={{ width: thumb, height: thumb, borderRadius: 12, backgroundColor: strong }} />
           <View style={{ flex: 1, gap: 8 }}>
-            <View style={{ height: 10, width: `${70 - ((i * 13) % 35)}%`, borderRadius: 5, backgroundColor: theme.colors.surfaceRaised }} />
-            <View style={{ height: 8, width: '30%', borderRadius: 4, backgroundColor: theme.colors.surface }} />
+            <View style={{ height: 10, width: `${70 - ((i * 13) % 35)}%`, borderRadius: 5, backgroundColor: strong }} />
+            <View style={{ height: 8, width: '30%', borderRadius: 4, backgroundColor: faint }} />
           </View>
         </View>
       ))}

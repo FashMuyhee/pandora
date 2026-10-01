@@ -49,11 +49,22 @@ export interface SearchResult {
   hits: SearchHit[];
   truncated: boolean;
   scanned: number;
+  /** Answered from the in-memory index rather than a walk of the disk. */
+  indexed: boolean;
 }
 
 export interface CategoryTotal {
   bytes: number;
   files: number;
+  /** Most recently modified visible file (for previews); empty when there is none. */
+  latestPath: string;
+}
+
+export interface IndexInfo {
+  /** Indexed root; empty when no index is loaded. */
+  root: string;
+  entries: number;
+  builtAtMs: number;
 }
 
 export interface CategoryScan {
@@ -75,10 +86,18 @@ export interface PandoraCore extends HybridObject<{ android: 'c++' }> {
   listDirectory(path: string, options?: ListOptions): Promise<ListResult>;
   /** Re-sorts entries already in JS (e.g. after the user changes the sort). */
   sortEntries(entries: FileEntry[], sortKey: SortKey, descending: boolean, foldersFirst: boolean): FileEntry[];
-  /** Case-insensitive name search under `root`, on a background thread. */
+  /**
+   * Case-insensitive name search under `root`, on a background thread. Answered from the name
+   * index when it covers `root` (milliseconds), otherwise by walking the disk.
+   */
   searchByName(root: string, query: string, options?: SearchOptions): Promise<SearchResult>;
-  /** Sums file sizes per category under `root` (storage bar, analyzer). */
-  scanCategories(root: string): Promise<CategoryScan>;
+  /**
+   * One walk of `root` that rebuilds the name index (saved to `snapshotFile`) and sums file sizes
+   * per category (storage bar, analyzer).
+   */
+  indexStorage(root: string, snapshotFile: string): Promise<CategoryScan>;
+  /** Loads a saved index snapshot unless one is already in memory; `entries` is 0 if none. */
+  loadIndex(snapshotFile: string): Promise<IndexInfo>;
   /** mkdir; returns 0 or the POSIX errno (17 = already exists). */
   createFolder(path: string): number;
   /** Creates an empty file without overwriting; returns 0 or errno. */

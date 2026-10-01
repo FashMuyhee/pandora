@@ -19,7 +19,7 @@ import { useTransitionSettled } from '@/lib/transitions';
 import { useTheme } from '@/theme';
 
 import { EntryRow, EntryTile, SectionHeader } from './EntryViews';
-import { EntryInfoSheet } from './EntryInfoSheet';
+import { EntryInfoSheet, type DetailsAction, type DetailsTarget } from './EntryInfoSheet';
 import { NewItemSheet, type NewKind } from './NewItemSheet';
 import { EmptyState, ErrorState, LoadingState, RestrictedState } from './FolderStates';
 import {
@@ -59,13 +59,16 @@ export function FolderBrowser({ location, isRoot, title }: Props) {
   const insets = useSafeAreaInsets();
   const key = location.kind === 'posix' ? location.path : location.uri;
   const isPosix = location.kind === 'posix';
+  /** Picker folders have no path; their details show the folder's name as the location. */
+  const safName = location.kind === 'saf' ? location.name : undefined;
 
   const [{ options, perFolder }, setView] = useState(() => loadViewOptions(key));
   const [listing, setListing] = useState<Listing | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
   const [menuOpen, setMenuOpen] = useState(false);
   const [newKind, setNewKind] = useState<NewKind>('folder');
-  const [selected, setSelected] = useState<{ entry: FileEntry; path?: string } | null>(null);
+  // Details sheet subject: a tapped file, a long-pressed entry, or (More) this folder itself.
+  const [details, setDetails] = useState<{ target: DetailsTarget; actions: DetailsAction[] } | null>(null);
   // The first listing renders only once the push animation has landed.
   const settled = useTransitionSettled();
 
@@ -144,10 +147,26 @@ export function FolderBrowser({ location, isRoot, title }: Props) {
         if (childPath) router.push({ pathname: '/files/folder', params: { path: childPath } });
         return;
       }
-      setSelected({ entry, path: childPath });
+      setDetails({ target: { entry, path: childPath, location: safName }, actions: [] });
       infoSheet.current?.present();
     },
-    [isPosix, key],
+    [isPosix, key, safName],
+  );
+
+  const showEntryDetails = useCallback(
+    (entry: FileEntry) => {
+      const childPath = isPosix ? joinPath(key, entry.name) : undefined;
+      const actions: DetailsAction[] = [];
+      if (entry.kind === 'directory' && childPath) {
+        actions.push(
+          { label: 'Open', icon: 'folder', onPress: () => router.push({ pathname: '/files/folder', params: { path: childPath } }) },
+          { label: 'Search inside', icon: 'search', onPress: () => router.push({ pathname: '/search', params: { root: childPath } }) },
+        );
+      }
+      setDetails({ target: { entry, path: childPath, location: safName }, actions });
+      infoSheet.current?.present();
+    },
+    [isPosix, key, safName],
   );
 
   const applyView = (next: ViewOptions, onlyHere: boolean) => {
@@ -159,6 +178,42 @@ export function FolderBrowser({ location, isRoot, title }: Props) {
     setMenuOpen(false);
     setNewKind(kind);
     newSheet.current?.present();
+  };
+
+  /** More: this folder's details, plus the actions that have no button on screen. */
+  const showFolderDetails = () => {
+    let folders = 0;
+    for (const e of sorted) if (e.kind === 'directory') folders++;
+    const readable = !restricted && !failed;
+    const actions: DetailsAction[] = [];
+    if (isPosix && readable) {
+      actions.push(
+        { label: 'New folder', icon: 'newFolder', onPress: () => startCreate('folder') },
+        { label: 'New text file', icon: 'newFile', onPress: () => startCreate('file') },
+        { label: 'Search in this folder', icon: 'search', onPress: () => router.push({ pathname: '/search', params: { root: key } }) },
+      );
+    }
+    actions.push(
+      { label: 'View options', icon: 'viewOptions', onPress: () => viewSheet.current?.present() },
+      {
+        label: 'Hidden files',
+        icon: 'eye',
+        hint: showHidden ? 'Shown' : 'Hidden',
+        onPress: () => applyView({ ...options, showHidden: !showHidden }, perFolder),
+      },
+      { label: 'Refresh', icon: 'refresh', onPress: () => load() },
+    );
+    setDetails({
+      target: {
+        entry: { name: folderName, kind: 'directory', size: 0, modifiedMs: 0, hidden: folderName.startsWith('.'), isSymlink: false, childCount: sorted.length },
+        path: isPosix ? key : undefined,
+        // A volume's root has no meaningful parent; name the volume instead.
+        location: !isPosix ? 'Picked with the system folder picker' : volumeFor(key)?.path === key ? volumeShortName(volumeFor(key)) : undefined,
+        contents: result && !failed ? { folders, files: sorted.length - folders, bytes: totalBytes } : undefined,
+      },
+      actions,
+    });
+    infoSheet.current?.present();
   };
 
   // ---- Layout -----------------------------------------------------------------------------
@@ -214,7 +269,7 @@ export function FolderBrowser({ location, isRoot, title }: Props) {
 
   let body: React.ReactNode = null;
   if (restricted) body = <RestrictedState path={key} />;
-  else if (!result) body = <LoadingState />;
+  else if (!result) body = <LoadingState columns={columns} />;
   else if (failed) body = <ErrorState errorCode={result!.errorCode} message={result!.error} />;
   else if (sorted.length === 0) body = <EmptyState canCreate={isPosix} onCreate={() => startCreate('folder')} />;
   else if (filtered.length === 0)
@@ -230,7 +285,7 @@ export function FolderBrowser({ location, isRoot, title }: Props) {
         showBack={!isRoot}
         onSearch={() => router.push({ pathname: '/search', params: isPosix ? { root: key } : {} })}
         onViewOptions={() => viewSheet.current?.present()}
-        onMore={() => router.push('/settings')}
+        onMore={showFolderDetails}
       />
 
       <FlashList
@@ -241,14 +296,15 @@ export function FolderBrowser({ location, isRoot, title }: Props) {
         getItemType={rowType}
         overrideItemLayout={spanHeaders}
         ListHeaderComponent={<View style={{ paddingHorizontal: theme.space.gutter - gutter }}>{header}</View>}
-        ListFooterComponent={body ? <View style={{ paddingHorizontal: theme.space.gutter - gutter }}>{body}</View> : null}
+        // The skeleton sits where the rows will, so it skips the inset that lines text up with the title.
+        ListFooterComponent={body ? <View style={{ paddingHorizontal: result || restricted ? theme.space.gutter - gutter : 0 }}>{body}</View> : null}
         contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: dockClearance }}
         renderItem={({ item, index }) => {
           if (item.type === 'header') return <SectionHeader title={item.title} inset={theme.space.gutter - gutter} />;
           const path = isPosix ? joinPath(key, item.entry.name) : undefined;
           const arriveIndex = index < theme.motion.staggerCap ? index : undefined;
-          if (columns === 1) return <EntryRow entry={item.entry} path={path} onOpen={open} arriveIndex={arriveIndex} />;
-          return <EntryTile entry={item.entry} path={path} onOpen={open} gallery={columns === 2} arriveIndex={arriveIndex} />;
+          if (columns === 1) return <EntryRow entry={item.entry} path={path} onOpen={open} onLongPress={showEntryDetails} arriveIndex={arriveIndex} />;
+          return <EntryTile entry={item.entry} path={path} onOpen={open} onLongPress={showEntryDetails} gallery={columns === 2} arriveIndex={arriveIndex} />;
         }}
       />
 
@@ -280,7 +336,7 @@ export function FolderBrowser({ location, isRoot, title }: Props) {
           onCreated={() => load()}
         />
       )}
-      <EntryInfoSheet ref={infoSheet} entry={selected?.entry ?? null} path={selected?.path} />
+      <EntryInfoSheet ref={infoSheet} target={details?.target ?? null} actions={details?.actions} />
     </View>
   );
 }
@@ -370,7 +426,7 @@ function TopBar({
       <View style={{ flexDirection: 'row', gap: 6 }}>
         <RoundButton icon="search" label="Search in folder" onPress={onSearch} />
         <RoundButton icon="viewOptions" label="View options" onPress={onViewOptions} />
-        <RoundButton icon="more" label="More" onPress={onMore} strokeWidth={2.6} />
+        <RoundButton icon="more" label="Folder details and actions" onPress={onMore} strokeWidth={2.6} />
       </View>
     </View>
   );

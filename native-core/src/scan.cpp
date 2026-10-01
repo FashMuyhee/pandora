@@ -4,7 +4,7 @@
 #include <cctype>
 #include <string>
 
-#include "pandora/walk.hpp"
+#include "pandora/index.hpp"
 
 namespace pandora {
 namespace {
@@ -33,21 +33,6 @@ Category categoryOf(std::string_view name) {
   return Category::Other;
 }
 
-ScanResult scanCategories(const std::string& root) {
-  ScanResult result;
-  walk(root, {.includeHidden = true, .maxDepth = 0}, [&](const std::string&, const Entry& entry, int) {
-    if (entry.kind == EntryKind::Directory) {
-      ++result.folders;
-    } else if (entry.kind == EntryKind::File) {
-      auto& bucket = result.categories[static_cast<size_t>(categoryOf(entry.name))];
-      bucket.bytes += entry.size;
-      ++bucket.files;
-      result.totalBytes += entry.size;
-      ++result.totalFiles;
-    }
-    return true;
-  });
-  return result;
-}
+ScanResult scanCategories(const std::string& root) { return NameIndex::build(root).scan; }
 
 }  // namespace pandora

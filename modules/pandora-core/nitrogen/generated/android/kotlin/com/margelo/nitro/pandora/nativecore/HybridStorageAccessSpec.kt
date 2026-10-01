@@ -49,6 +49,10 @@ abstract class HybridStorageAccessSpec: HybridObject() {
   @DoNotStrip
   @Keep
   abstract fun countTree(uri: String): Promise<Double>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun videoThumbnail(path: String, maxSize: Double): Promise<String>
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {

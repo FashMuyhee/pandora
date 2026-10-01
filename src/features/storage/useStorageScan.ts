@@ -1,8 +1,10 @@
+import { Paths } from 'expo-file-system';
 import { useFocusEffect } from 'expo-router';
-import { getPandoraCore, type CategoryScan, type StorageVolumeInfo } from 'pandora-core';
+import { getPandoraCore, type CategoryScan, type IndexInfo, type StorageVolumeInfo } from 'pandora-core';
 import { useCallback, useState } from 'react';
 
 import { getVolumes, useStorageAccess } from '@/features/access/useStorageAccess';
+import { uriToPath } from '@/lib/format';
 import { readPersisted, store } from '@/lib/store';
 
 const KEY = 'storage.scan';
@@ -15,14 +17,24 @@ interface Cached {
 }
 
 let inFlight: Promise<Cached> | null = null;
+let loading: Promise<IndexInfo> | null = null;
+/** What the core has in memory, as far as JS knows. */
+let indexed: IndexInfo | null = null;
 
-/** One category scan at a time across screens; results cached in MMKV between launches. */
+/** Where the core keeps the name index between launches. */
+const snapshotFile = () => `${uriToPath(Paths.document.uri)}/name-index.bin`;
+
+/**
+ * One storage walk at a time across screens. It rebuilds the search index (saved to disk) and the
+ * category totals, which are cached in MMKV between launches.
+ */
 function scan(root: string): Promise<Cached> {
   inFlight ??= getPandoraCore()
-    .scanCategories(root)
+    .indexStorage(root, snapshotFile())
     .then((result) => {
       const cached = { at: Date.now(), root, scan: result };
       store.set(KEY, JSON.stringify(cached));
+      indexed = { root, entries: result.totalFiles + result.folders, builtAtMs: cached.at };
       return cached;
     })
     .finally(() => {
@@ -30,6 +42,33 @@ function scan(root: string): Promise<Cached> {
     });
   return inFlight;
 }
+
+/** Loads the saved search index into memory once per launch. */
+function loadSearchIndex(): Promise<IndexInfo> {
+  loading ??= getPandoraCore()
+    .loadIndex(snapshotFile())
+    .then((info) => (indexed ??= info));
+  return loading;
+}
+
+/**
+ * Makes sure searches under `root` can use the index: loads the snapshot and rebuilds it in the
+ * background when it is stale. Resolves once a usable index is in memory, which on the very first
+ * run means waiting for the walk.
+ */
+export async function ensureSearchIndex(root: string): Promise<IndexInfo> {
+  const info = indexed ?? (await loadSearchIndex());
+  const usable = info.entries > 0 && info.root === root;
+  if (usable && Date.now() - info.builtAtMs < STALE_MS) return info;
+  // A failed walk leaves search on the slower disk walk.
+  const rebuild = scan(root).catch(() => null);
+  if (usable) return info;
+  await rebuild;
+  return indexed ?? info;
+}
+
+/** True while a storage walk (index rebuild) is running. */
+export const isIndexing = () => inFlight !== null;
 
 /**
  * Internal storage totals (StatFs) plus per-category sizes from the C++ scan. The cached scan
@@ -47,18 +86,22 @@ export function useStorageScan() {
       setVolumes(vols);
       const primary = vols.find((v) => v.isPrimary);
       if (!allFiles || !primary) return;
+      // Warm the search index early so the first search doesn't wait on disk.
+      void loadSearchIndex();
       const current = readPersisted<Cached | null>(KEY, null);
-      if (current && current.root === primary.path && Date.now() - current.at < STALE_MS) return;
-      let alive = true;
-      setScanning(true);
-      scan(primary.path).then((c) => {
-        if (!alive) return;
-        setCached(c);
+      // Pick up a scan that finished while this screen was away.
+      if (current) setCached((prev) => (prev?.at === current.at ? prev : current));
+      // Scans cached before previews existed lack `latestPath`; refresh those too.
+      const complete = current?.scan.photos.latestPath !== undefined;
+      if (current && complete && current.root === primary.path && Date.now() - current.at < STALE_MS) {
         setScanning(false);
-      });
-      return () => {
-        alive = false;
-      };
+        return;
+      }
+      setScanning(true);
+      // Not cancelled on blur: the tab stays mounted and the result is worth keeping.
+      scan(primary.path)
+        .then(setCached)
+        .finally(() => setScanning(false));
     }, [allFiles]),
   );
 

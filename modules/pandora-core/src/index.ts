@@ -8,6 +8,7 @@ export type {
   CategoryTotal,
   EntryKind,
   FileEntry,
+  IndexInfo,
   ListOptions,
   ListResult,
   PandoraCore,

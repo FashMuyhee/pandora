@@ -1,13 +1,17 @@
+import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/layout/Screen';
 import { Touchable } from '@/components/ui/controls';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { IconButton } from '@/components/ui/IconButton';
 import { Text } from '@/components/ui/Text';
-import { joinPath } from '@/lib/files';
+import { basename, joinPath, kindIcon, kindOf } from '@/lib/files';
 import { formatBytes, formatCount, splitBytes } from '@/lib/format';
+import { videoThumb } from '@/lib/videoThumbs';
 import { segmentsFor, useStorageScan } from '@/features/storage/useStorageScan';
 import { useTheme } from '@/theme';
 
@@ -115,6 +119,7 @@ export default function HomeScreen() {
           color={c.photos}
           sub={scan ? `${formatCount(scan.photos.files)} · ${formatBytes(scan.photos.bytes)}` : '—'}
           onPress={() => openFolder('DCIM')}
+          preview={scan?.photos.latestPath}
           tall
         />
         <View style={{ flex: 1, gap: 10 }}>
@@ -124,6 +129,8 @@ export default function HomeScreen() {
             color={c.videos}
             sub={scan ? `${formatCount(scan.videos.files)} · ${formatBytes(scan.videos.bytes)}` : '—'}
             onPress={() => openFolder('Movies')}
+            preview={scan?.videos.latestPath}
+            video
           />
           <CategoryTile
             title="Documents"
@@ -131,6 +138,7 @@ export default function HomeScreen() {
             color={c.documents}
             sub={scan ? `${formatCount(scan.documents.files)} · ${formatBytes(scan.documents.bytes)}` : '—'}
             onPress={() => openFolder('Documents')}
+            latestFile={scan?.documents.latestPath}
           />
         </View>
       </View>
@@ -193,12 +201,19 @@ function Legend({ segments }: { segments: { key: string; label: string; bytes: n
   );
 }
 
+/**
+ * Category tile. Photos and Videos show their newest file as a full-bleed thumbnail; Documents
+ * names its newest file. Falls back to the plain tile when there is none or it can't be decoded.
+ */
 function CategoryTile({
   title,
   sub,
   icon,
   color,
   tall,
+  preview,
+  video,
+  latestFile,
   onPress,
 }: {
   title: string;
@@ -206,9 +221,34 @@ function CategoryTile({
   icon: IconName;
   color: string;
   tall?: boolean;
+  /** Absolute path of an image or video to show behind the labels. */
+  preview?: string;
+  video?: boolean;
+  /** Absolute path of a file to name on the tile (Documents). */
+  latestFile?: string;
   onPress: () => void;
 }) {
   const theme = useTheme();
+  const [failed, setFailed] = useState<string | null>(null);
+  // Videos show a JPEG frame from the core; pictures load directly.
+  const [frame, setFrame] = useState<{ of: string; path: string } | null>(null);
+  useEffect(() => {
+    if (!video || !preview) return;
+    let alive = true;
+    videoThumb(preview).then((jpeg) => {
+      if (!alive) return;
+      if (jpeg) setFrame({ of: preview, path: jpeg });
+      else setFailed(preview);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [video, preview]);
+  const source = video ? (frame && frame.of === preview ? frame.path : undefined) : preview;
+  const image = preview && failed !== preview ? source : undefined;
+  const fg = image ? '#FFFFFF' : undefined;
+  const latestKind = latestFile ? kindOf({ name: latestFile, kind: 'file' }) : null;
+
   return (
     <Touchable
       accessibilityRole="button"
@@ -221,18 +261,60 @@ function CategoryTile({
         backgroundColor: theme.colors.surface,
         borderWidth: 1,
         borderColor: theme.colors.border,
-        padding: 14,
-        justifyContent: 'space-between',
+        overflow: 'hidden',
       }}
     >
-      <Icon name={icon} size={tall ? 28 : 24} color={color} />
-      <View>
-        <Text variant="body" style={{ fontFamily: theme.type.label.fontFamily, fontSize: tall ? 16 : 15 }}>
-          {title}
-        </Text>
-        <Text variant="caption" tone="secondary" tabular>
-          {sub}
-        </Text>
+      {image && (
+        <>
+          <Image
+            source={{ uri: `file://${image}` }}
+            recyclingKey={image}
+            contentFit="cover"
+            transition={200}
+            onError={() => setFailed(preview ?? null)}
+            style={StyleSheet.absoluteFill}
+            accessible={false}
+          />
+          <LinearGradient colors={['rgba(0,0,0,0.28)', 'rgba(0,0,0,0)', 'rgba(0,0,0,0.62)']} locations={[0, 0.4, 1]} style={StyleSheet.absoluteFill} />
+        </>
+      )}
+      <View style={{ flex: 1, padding: 14, justifyContent: 'space-between' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+          {image ? (
+            <View style={{ width: tall ? 40 : 34, height: tall ? 40 : 34, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.32)', alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name={icon} size={tall ? 20 : 17} color="#FFFFFF" />
+            </View>
+          ) : (
+            <Icon name={icon} size={tall ? 28 : 24} color={color} />
+          )}
+          {image && video && (
+            <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.88)', alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ marginLeft: 2, width: 0, height: 0, borderLeftWidth: 9, borderTopWidth: 6, borderBottomWidth: 6, borderLeftColor: '#0A0A0C', borderTopColor: 'transparent', borderBottomColor: 'transparent' }} />
+            </View>
+          )}
+          {!image && latestFile && latestKind && (
+            // Newest document: a small kind chip with its name.
+            <View
+              accessibilityLabel={`Newest: ${basename(latestFile)}`}
+              style={{ flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 4, paddingRight: 8, height: 26, borderRadius: 13, backgroundColor: theme.colors.surfaceRaised }}
+            >
+              <View style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: theme.colors.kinds[latestKind].bg, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name={kindIcon[latestKind]} size={11} color={theme.colors.kinds[latestKind].fg} />
+              </View>
+              <Text variant="micro" tone="secondary" numberOfLines={1} style={{ flexShrink: 1 }}>
+                {basename(latestFile)}
+              </Text>
+            </View>
+          )}
+        </View>
+        <View>
+          <Text variant="body" color={fg} style={{ fontFamily: theme.type.label.fontFamily, fontSize: tall ? 16 : 15 }}>
+            {title}
+          </Text>
+          <Text variant="caption" tone={image ? undefined : 'secondary'} color={image ? 'rgba(255,255,255,0.82)' : undefined} tabular>
+            {sub}
+          </Text>
+        </View>
       </View>
     </Touchable>
   );

@@ -63,7 +63,7 @@ export function GlassDock({ blurTarget, tabs, children }: GlassDockProps) {
   const shiftX = focused === LEFT_ALIGNED_TAB ? EDGE - (screenWidth - dockW) / 2 : 0;
   const ready = tabs.every((t) => labelWidths[t.name] !== undefined);
 
-  const spring = theme.reduceMotion ? null : theme.springs.snappy;
+  const spring = theme.reduceMotion ? null : theme.springs.dock;
   const to = (v: number) => {
     'worklet';
     return spring ? withSpring(v, spring) : v;
@@ -144,7 +144,7 @@ export function DockItem({ name, label, icon, isFocused = false, href: _href, on
   const color = isFocused ? dock.activeForeground : dock.inactiveForeground;
   const setFocused = ctx?.setFocused;
   const width = ctx?.widthOf(name) ?? ITEM;
-  const spring = theme.reduceMotion ? null : theme.springs.snappy;
+  const spring = theme.reduceMotion ? null : theme.springs.dock;
 
   useEffect(() => {
     if (isFocused) setFocused?.(name);

@@ -1,0 +1,246 @@
+#include "pandora/index.hpp"
+
+#include <algorithm>
+#include <cctype>
+#include <chrono>
+#include <cstdio>
+#include <cstring>
+#include <unordered_map>
+
+#include "pandora/walk.hpp"
+
+namespace pandora {
+namespace {
+
+constexpr char kMagic[4] = {'P', 'N', 'D', 'X'};
+constexpr uint32_t kVersion = 1;
+
+std::string lowered(std::string_view s) {
+  std::string out(s);
+  std::transform(out.begin(), out.end(), out.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+  return out;
+}
+
+std::string trimmed(std::string path) {
+  while (path.size() > 1 && path.back() == '/') path.pop_back();
+  return path;
+}
+
+bool isInside(const std::string& path, const std::string& dir) {
+  return path.size() >= dir.size() && path.compare(0, dir.size(), dir) == 0 &&
+         (path.size() == dir.size() || path[dir.size()] == '/');
+}
+
+int64_t nowMs() {
+  using namespace std::chrono;
+  return duration_cast<milliseconds>(system_clock::now().time_since_epoch()).count();
+}
+
+// ---- Snapshot encoding (host byte order: the file never leaves the device) -----------------
+
+template <typename T>
+void put(std::string& out, T value) {
+  out.append(reinterpret_cast<const char*>(&value), sizeof(T));
+}
+
+void putString(std::string& out, const std::string& s) {
+  put<uint32_t>(out, static_cast<uint32_t>(s.size()));
+  out.append(s);
+}
+
+struct Reader {
+  const std::string& data;
+  size_t pos = 0;
+  bool ok = true;
+
+  template <typename T>
+  T get() {
+    T value{};
+    if (pos + sizeof(T) > data.size()) {
+      ok = false;
+      return value;
+    }
+    std::memcpy(&value, data.data() + pos, sizeof(T));
+    pos += sizeof(T);
+    return value;
+  }
+
+  std::string getString() {
+    const auto n = get<uint32_t>();
+    if (!ok || pos + n > data.size()) {
+      ok = false;
+      return {};
+    }
+    std::string s = data.substr(pos, n);
+    pos += n;
+    return s;
+  }
+};
+
+}  // namespace
+
+NameIndex::Built NameIndex::build(const std::string& rootPath) {
+  Built out;
+  NameIndex& index = out.index;
+  ScanResult& scan = out.scan;
+  index.root_ = trimmed(rootPath);
+  index.builtAtMs_ = nowMs();
+  index.dirs_.push_back(index.root_);
+
+  std::vector<bool> dirHidden{false};
+  std::unordered_map<std::string, uint32_t> dirIds{{index.root_, 0}};
+  // App-private media and caches; never a category preview.
+  const std::string androidDir = index.root_ + "/Android";
+  // Entries of one folder arrive together, so the parent lookup is cached between them.
+  std::string lastParent;
+  bool haveParent = false;
+  uint32_t dir = 0;
+
+  walk(index.root_, {.includeHidden = true, .maxDepth = 0}, [&](const std::string& parent, const Entry& entry, int) {
+    if (!haveParent || parent != lastParent) {
+      const auto it = dirIds.find(parent);
+      dir = it == dirIds.end() ? 0 : it->second;
+      lastParent = parent;
+      haveParent = true;
+    }
+    const bool hidden = entry.hidden || dirHidden[dir];
+
+    if (entry.kind == EntryKind::Directory) {
+      ++scan.folders;
+      std::string path = parent + "/" + entry.name;
+      dirIds.emplace(path, static_cast<uint32_t>(index.dirs_.size()));
+      index.dirs_.push_back(std::move(path));
+      dirHidden.push_back(hidden);
+    } else if (entry.kind == EntryKind::File) {
+      auto& bucket = scan.categories[static_cast<size_t>(categoryOf(entry.name))];
+      bucket.bytes += entry.size;
+      ++bucket.files;
+      scan.totalBytes += entry.size;
+      ++scan.totalFiles;
+      if (!hidden && entry.size > 0 && entry.modifiedMs > bucket.latestMs && !isInside(parent, androidDir)) {
+        bucket.latestMs = entry.modifiedMs;
+        bucket.latestPath = parent + "/" + entry.name;
+      }
+    }
+
+    index.nodes_.push_back({dir, entry.kind, hidden, entry.size, entry.modifiedMs, entry.name, lowered(entry.name)});
+    return true;
+  });
+  return out;
+}
+
+bool NameIndex::covers(const std::string& path) const { return !root_.empty() && isInside(trimmed(path), root_); }
+
+SearchResult NameIndex::search(const std::string& scope, const std::string& query, const SearchOptions& options) const {
+  SearchResult result;
+  if (query.empty() || options.limit == 0) return result;
+  const std::string needle = lowered(query);
+  const std::string within = trimmed(scope);
+  const bool everywhere = within == root_;
+
+  // Folder membership is decided once per folder, not once per match.
+  std::vector<uint8_t> inScope;
+  if (!everywhere) {
+    inScope.resize(dirs_.size());
+    for (size_t i = 0; i < dirs_.size(); ++i) inScope[i] = isInside(dirs_[i], within) ? 1 : 0;
+  }
+
+  std::vector<uint32_t> prefix;
+  std::vector<uint32_t> inner;
+  for (uint32_t i = 0; i < nodes_.size(); ++i) {
+    const Node& node = nodes_[i];
+    if (node.hidden && !options.includeHidden) continue;
+    if (!everywhere && !inScope[node.dir]) continue;
+    const auto at = node.lower.find(needle);
+    if (at == std::string::npos) continue;
+    (at == 0 ? prefix : inner).push_back(i);
+  }
+  result.scanned = nodes_.size();
+  result.truncated = prefix.size() + inner.size() > options.limit;
+
+  const size_t take = std::min(options.limit, prefix.size() + inner.size());
+  result.hits.reserve(take);
+  for (size_t k = 0; k < take; ++k) {
+    const Node& node = nodes_[k < prefix.size() ? prefix[k] : inner[k - prefix.size()]];
+    Entry entry;
+    entry.name = node.name;
+    entry.kind = node.kind;
+    entry.size = node.size;
+    entry.modifiedMs = node.modifiedMs;
+    entry.hidden = !node.name.empty() && node.name[0] == '.';
+    result.hits.push_back({dirs_[node.dir], std::move(entry)});
+  }
+  return result;
+}
+
+bool NameIndex::save(const std::string& file) const {
+  std::string out;
+  out.reserve(nodes_.size() * 48 + dirs_.size() * 64);
+  out.append(kMagic, sizeof(kMagic));
+  put<uint32_t>(out, kVersion);
+  put<int64_t>(out, builtAtMs_);
+  putString(out, root_);
+  put<uint32_t>(out, static_cast<uint32_t>(dirs_.size()));
+  for (const auto& d : dirs_) putString(out, d);
+  put<uint32_t>(out, static_cast<uint32_t>(nodes_.size()));
+  for (const auto& n : nodes_) {
+    put<uint32_t>(out, n.dir);
+    put<uint8_t>(out, static_cast<uint8_t>(n.kind));
+    put<uint8_t>(out, n.hidden ? 1 : 0);
+    put<uint64_t>(out, n.size);
+    put<int64_t>(out, n.modifiedMs);
+    putString(out, n.name);
+  }
+
+  const std::string tmp = file + ".tmp";
+  FILE* f = std::fopen(tmp.c_str(), "wb");
+  if (f == nullptr) return false;
+  const bool written = std::fwrite(out.data(), 1, out.size(), f) == out.size();
+  const bool closed = std::fclose(f) == 0;
+  if (!written || !closed || std::rename(tmp.c_str(), file.c_str()) != 0) {
+    std::remove(tmp.c_str());
+    return false;
+  }
+  return true;
+}
+
+std::optional<NameIndex> NameIndex::load(const std::string& file) {
+  FILE* f = std::fopen(file.c_str(), "rb");
+  if (f == nullptr) return std::nullopt;
+  std::string data;
+  char buffer[1 << 16];
+  size_t n;
+  while ((n = std::fread(buffer, 1, sizeof(buffer), f)) > 0) data.append(buffer, n);
+  std::fclose(f);
+
+  if (data.size() < sizeof(kMagic) || std::memcmp(data.data(), kMagic, sizeof(kMagic)) != 0) return std::nullopt;
+  Reader in{data, sizeof(kMagic)};
+  if (in.get<uint32_t>() != kVersion) return std::nullopt;
+
+  NameIndex index;
+  index.builtAtMs_ = in.get<int64_t>();
+  index.root_ = in.getString();
+  const auto dirCount = in.get<uint32_t>();
+  if (!in.ok || dirCount == 0) return std::nullopt;
+  index.dirs_.reserve(dirCount);
+  for (uint32_t i = 0; i < dirCount && in.ok; ++i) index.dirs_.push_back(in.getString());
+  const auto nodeCount = in.get<uint32_t>();
+  if (!in.ok) return std::nullopt;
+  index.nodes_.reserve(nodeCount);
+  for (uint32_t i = 0; i < nodeCount && in.ok; ++i) {
+    Node node{};
+    node.dir = in.get<uint32_t>();
+    node.kind = static_cast<EntryKind>(in.get<uint8_t>());
+    node.hidden = in.get<uint8_t>() != 0;
+    node.size = in.get<uint64_t>();
+    node.modifiedMs = in.get<int64_t>();
+    node.name = in.getString();
+    if (node.dir >= dirCount) in.ok = false;
+    node.lower = lowered(node.name);
+    index.nodes_.push_back(std::move(node));
+  }
+  if (!in.ok) return std::nullopt;
+  return index;
+}
+
+}  // namespace pandora

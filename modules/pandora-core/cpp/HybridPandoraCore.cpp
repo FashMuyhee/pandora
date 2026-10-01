@@ -1,5 +1,7 @@
 #include "HybridPandoraCore.hpp"
 
+#include <mutex>
+#include <pandora/index.hpp>
 #include <pandora/listing.hpp>
 #include <pandora/mutate.hpp>
 #include <pandora/scan.hpp>
@@ -59,7 +61,22 @@ core::Entry fromJs(const FileEntry& e) {
 }
 
 CategoryTotal toJs(const core::CategoryTotal& t) {
-  return CategoryTotal(static_cast<double>(t.bytes), static_cast<double>(t.files));
+  return CategoryTotal(static_cast<double>(t.bytes), static_cast<double>(t.files), t.latestPath);
+}
+
+// The loaded name index, shared by every search. Replaced whole when a rebuild finishes, so a
+// search running on another thread keeps the snapshot it started with.
+std::mutex indexMutex;
+std::shared_ptr<const core::NameIndex> currentIndex;
+
+std::shared_ptr<const core::NameIndex> loadedIndex() {
+  std::lock_guard lock(indexMutex);
+  return currentIndex;
+}
+
+IndexInfo infoOf(const std::shared_ptr<const core::NameIndex>& idx) {
+  if (!idx) return IndexInfo("", 0, 0);
+  return IndexInfo(idx->root(), static_cast<double>(idx->size()), static_cast<double>(idx->builtAtMs()));
 }
 
 std::vector<FileEntry> toJs(const std::vector<core::Entry>& entries) {
@@ -110,22 +127,45 @@ std::shared_ptr<Promise<SearchResult>> HybridPandoraCore::searchByName(const std
     searchOpts.includeHidden = opts.includeHidden.value_or(false);
     searchOpts.limit = static_cast<size_t>(opts.limit.value_or(200));
     searchOpts.maxDepth = static_cast<int>(opts.maxDepth.value_or(0));
-    const auto result = core::searchByName(root, query, searchOpts);
+    // Depth-limited searches keep walking; the index has no notion of depth.
+    const auto idx = searchOpts.maxDepth == 0 ? loadedIndex() : nullptr;
+    const bool indexed = idx && idx->covers(root);
+    const auto result = indexed ? idx->search(root, query, searchOpts) : core::searchByName(root, query, searchOpts);
 
     std::vector<SearchHit> hits;
     hits.reserve(result.hits.size());
     for (const auto& hit : result.hits) hits.emplace_back(hit.parentPath, toJs(hit.entry));
-    return SearchResult(std::move(hits), result.truncated, static_cast<double>(result.scanned));
+    return SearchResult(std::move(hits), result.truncated, static_cast<double>(result.scanned), indexed);
   });
 }
 
-std::shared_ptr<Promise<CategoryScan>> HybridPandoraCore::scanCategories(const std::string& root) {
-  return Promise<CategoryScan>::async([root]() {
-    const auto r = core::scanCategories(root);
+std::shared_ptr<Promise<CategoryScan>> HybridPandoraCore::indexStorage(const std::string& root,
+                                                                       const std::string& snapshotFile) {
+  return Promise<CategoryScan>::async([root, snapshotFile]() {
+    auto built = core::NameIndex::build(root);
+    const auto& r = built.scan;
+    auto idx = std::make_shared<const core::NameIndex>(std::move(built.index));
+    {
+      std::lock_guard lock(indexMutex);
+      currentIndex = idx;
+    }
+    if (!snapshotFile.empty()) idx->save(snapshotFile);
     using C = core::Category;
     return CategoryScan(toJs(r[C::Photos]), toJs(r[C::Videos]), toJs(r[C::Audio]), toJs(r[C::Documents]),
                         toJs(r[C::Apps]), toJs(r[C::Archives]), toJs(r[C::Other]), static_cast<double>(r.totalBytes),
                         static_cast<double>(r.totalFiles), static_cast<double>(r.folders));
+  });
+}
+
+std::shared_ptr<Promise<IndexInfo>> HybridPandoraCore::loadIndex(const std::string& snapshotFile) {
+  return Promise<IndexInfo>::async([snapshotFile]() {
+    if (auto idx = loadedIndex()) return infoOf(idx);
+    auto loaded = core::NameIndex::load(snapshotFile);
+    if (!loaded) return infoOf(nullptr);
+    std::lock_guard lock(indexMutex);
+    // A rebuild that finished while the snapshot was loading wins.
+    if (!currentIndex) currentIndex = std::make_shared<const core::NameIndex>(std::move(*loaded));
+    return infoOf(currentIndex);
   });
 }
 

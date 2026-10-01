@@ -18,7 +18,8 @@ namespace margelo::nitro::pandora {
       prototype.registerHybridMethod("listDirectory", &HybridPandoraCoreSpec::listDirectory);
       prototype.registerHybridMethod("sortEntries", &HybridPandoraCoreSpec::sortEntries);
       prototype.registerHybridMethod("searchByName", &HybridPandoraCoreSpec::searchByName);
-      prototype.registerHybridMethod("scanCategories", &HybridPandoraCoreSpec::scanCategories);
+      prototype.registerHybridMethod("indexStorage", &HybridPandoraCoreSpec::indexStorage);
+      prototype.registerHybridMethod("loadIndex", &HybridPandoraCoreSpec::loadIndex);
       prototype.registerHybridMethod("createFolder", &HybridPandoraCoreSpec::createFolder);
       prototype.registerHybridMethod("createFile", &HybridPandoraCoreSpec::createFile);
       prototype.registerHybridMethod("isValidName", &HybridPandoraCoreSpec::isValidName);

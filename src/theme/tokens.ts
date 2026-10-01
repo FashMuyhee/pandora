@@ -73,13 +73,15 @@ export type TypeVariant = keyof typeof type;
 
 /**
  * Reanimated spring presets (mass 1) from the Motion artboard.
- * smooth: open folder, sheets · bouncy: select · snappy: dock · gentle: list arrival.
+ * smooth: open folder, sheets · bouncy: select · snappy: toggles, chips · gentle: list arrival ·
+ * dock: tab bar pill and width, nearly critically damped (ζ ≈ 0.9) so it settles without wobble.
  */
 export const springs = {
   smooth: { damping: 30, stiffness: 260, mass: 1 },
   bouncy: { damping: 14, stiffness: 300, mass: 1 },
   snappy: { damping: 22, stiffness: 420, mass: 1 },
   gentle: { damping: 26, stiffness: 170, mass: 1 },
+  dock: { damping: 35, stiffness: 380, mass: 1 },
 } as const;
 
 export const motion = {

@@ -10,6 +10,7 @@ import { Icon, type IconName } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
 import { primaryRoot, useStorageAccess, volumeFor, volumeShortName } from '@/features/access/useStorageAccess';
 import { EntryThumb } from '@/features/browse/EntryViews';
+import { ensureSearchIndex } from '@/features/storage/useStorageScan';
 import { joinPath, kindOf } from '@/lib/files';
 import { formatBytes } from '@/lib/format';
 import { useTheme } from '@/theme';
@@ -49,13 +50,24 @@ export default function SearchScreen() {
   const [on, setOn] = useState<Record<FilterKey, boolean>>({ type: false, date: false, size: false, loc: !!folderRoot });
   const [result, setState] = useState<{ hits: SearchHit[]; truncated: boolean; ms: number; query: string } | null>(null);
   const [expanded, setExpanded] = useState<Partial<Record<Group, boolean>>>({});
+  // Searches wait for the name index; after the first launch that is a quick snapshot load.
+  const [indexReady, setIndexReady] = useState(false);
 
   const root = on.loc && folderRoot ? folderRoot : primaryRoot();
   const query = q.trim();
   const state = query && mode === 'all' ? result : null;
 
   useEffect(() => {
-    if (!query || mode !== 'all') return;
+    if (mode !== 'all') return;
+    let alive = true;
+    ensureSearchIndex(primaryRoot()).finally(() => alive && setIndexReady(true));
+    return () => {
+      alive = false;
+    };
+  }, [mode]);
+
+  useEffect(() => {
+    if (!query || mode !== 'all' || !indexReady) return;
     let cancelled = false;
     const t = setTimeout(() => {
       const started = Date.now();
@@ -64,12 +76,12 @@ export default function SearchScreen() {
         .then((r) => {
           if (!cancelled) setState({ hits: r.hits, truncated: r.truncated, ms: Date.now() - started, query });
         });
-    }, 220);
+    }, 90);
     return () => {
       cancelled = true;
       clearTimeout(t);
     };
-  }, [query, root, mode]);
+  }, [query, root, mode, indexReady]);
 
   const groups = useMemo(() => {
     const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime();
@@ -107,7 +119,9 @@ export default function SearchScreen() {
     ? mode === 'all'
       ? 'Type a name to search your phone'
       : 'Search needs All files access'
-    : `${state && state.query === query ? groups.total : '…'} ${groups.total === 1 ? 'result' : 'results'} for “${query}”${state?.truncated ? ' (first 500)' : ''}`;
+    : !indexReady
+      ? 'Preparing the search index…'
+      : `${state && state.query === query ? groups.total : '…'} ${groups.total === 1 ? 'result' : 'results'} for “${query}”${state?.truncated ? ' (first 500)' : ''}`;
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.ground }}>

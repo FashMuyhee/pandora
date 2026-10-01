@@ -27,4 +27,10 @@ export interface StorageAccess extends HybridObject<{ android: 'kotlin' }> {
   listTree(uri: string, countChildren: boolean): Promise<ListResult>;
   /** Direct children of a picker-granted folder, or -1 if it can't be read. */
   countTree(uri: string): Promise<number>;
+  /**
+   * A JPEG preview (longest side about `maxSize` px) of the video at `path`, cached in the app's
+   * cache folder; resolves with the JPEG's path, or '' when no frame can be read. Uses the media
+   * library's thumbnail when it has one, otherwise the first frame. Newest requests run first.
+   */
+  videoThumbnail(path: string, maxSize: number): Promise<string>;
 }

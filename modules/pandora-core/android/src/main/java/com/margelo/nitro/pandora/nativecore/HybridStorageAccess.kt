@@ -1,7 +1,10 @@
 package com.margelo.nitro.pandora.nativecore
 
+import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
@@ -9,11 +12,18 @@ import android.os.StatFs
 import android.os.storage.StorageManager
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
+import android.provider.MediaStore
 import android.provider.Settings
+import android.util.Size
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
 import com.margelo.nitro.NitroModules
 import com.margelo.nitro.core.Promise
+import java.io.File
+import java.io.FileOutputStream
+import java.util.concurrent.LinkedBlockingDeque
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.TimeUnit
 
 @DoNotStrip
 @Keep
@@ -115,6 +125,69 @@ class HybridStorageAccess : HybridStorageAccessSpec() {
       }
     }
 
+  override fun videoThumbnail(path: String, maxSize: Double): Promise<String> {
+    val promise = Promise<String>()
+    thumbnailer.execute {
+      val result =
+        try {
+          videoThumbnailSync(path, maxSize.toInt().coerceIn(64, 1024))
+        } catch (e: Throwable) {
+          ""
+        }
+      promise.resolve(result)
+    }
+    return promise
+  }
+
+  private fun videoThumbnailSync(path: String, maxSize: Int): String {
+    val source = File(path)
+    if (!source.isFile) return ""
+    // Keyed by path, size and mtime, so an edited or replaced video gets a fresh preview.
+    val key = "${path}|${source.length()}|${source.lastModified()}|$maxSize".hashCode().toUInt().toString(16)
+    val dir = File(context.cacheDir, "video-thumbs").apply { mkdirs() }
+    val out = File(dir, "$key.jpg")
+    if (out.length() > 0) return out.path
+
+    val bitmap = mediaStoreThumbnail(path, maxSize) ?: firstFrame(path, maxSize) ?: return ""
+    val tmp = File(dir, "$key.tmp")
+    FileOutputStream(tmp).use { bitmap.compress(Bitmap.CompressFormat.JPEG, 82, it) }
+    bitmap.recycle()
+    return if (tmp.renameTo(out)) out.path else ""
+  }
+
+  /** The media library usually has this cached already (the gallery made it). */
+  private fun mediaStoreThumbnail(path: String, maxSize: Int): Bitmap? {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
+    val resolver = context.contentResolver
+    val table = MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+    @Suppress("DEPRECATION")
+    val id =
+      resolver.query(table, arrayOf(MediaStore.Video.Media._ID), "${MediaStore.Video.Media.DATA} = ?", arrayOf(path), null)
+        ?.use { c -> if (c.moveToFirst()) c.getLong(0) else null } ?: return null
+    return try {
+      resolver.loadThumbnail(ContentUris.withAppendedId(table, id), Size(maxSize, maxSize), null)
+    } catch (e: Exception) {
+      null
+    }
+  }
+
+  /** First sync frame, scaled while decoding; cheap even for long screen recordings. */
+  private fun firstFrame(path: String, maxSize: Int): Bitmap? {
+    val retriever = MediaMetadataRetriever()
+    return try {
+      retriever.setDataSource(path)
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+        retriever.getScaledFrameAtTime(0, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, maxSize, maxSize)
+      } else {
+        retriever.getFrameAtTime(0, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+      }
+    } catch (e: Exception) {
+      null
+    } finally {
+      retriever.release()
+    }
+  }
+
   /** The folder's own document id: a tree root, or a document inside a granted tree. */
   private fun documentIdOf(tree: Uri): String =
     if (DocumentsContract.isDocumentUri(context, tree)) DocumentsContract.getDocumentId(tree)
@@ -144,6 +217,15 @@ class HybridStorageAccess : HybridStorageAccessSpec() {
 
   private companion object {
     const val EACCES = 13.0
+
+    /**
+     * Two workers taking the newest request first: after a fling, the tiles now on screen are
+     * decoded before the ones scrolled past.
+     */
+    val thumbnailer =
+      ThreadPoolExecutor(2, 2, 30, TimeUnit.SECONDS, object : LinkedBlockingDeque<Runnable>() {
+        override fun offer(e: Runnable): Boolean = offerFirst(e)
+      }).apply { allowCoreThreadTimeOut(true) }
     val ID_COLUMN = arrayOf(Document.COLUMN_DOCUMENT_ID)
     val CHILD_COLUMNS =
       arrayOf(

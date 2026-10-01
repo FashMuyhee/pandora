@@ -60,6 +60,7 @@ namespace margelo::nitro::pandora {
       virtual std::vector<StorageVolumeInfo> getVolumes() = 0;
       virtual std::shared_ptr<Promise<ListResult>> listTree(const std::string& uri, bool countChildren) = 0;
       virtual std::shared_ptr<Promise<double>> countTree(const std::string& uri) = 0;
+      virtual std::shared_ptr<Promise<std::string>> videoThumbnail(const std::string& path, double maxSize) = 0;
 
     protected:
       // Hybrid Setup
