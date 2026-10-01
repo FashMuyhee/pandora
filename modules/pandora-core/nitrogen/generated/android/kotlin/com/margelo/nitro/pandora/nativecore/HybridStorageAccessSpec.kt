@@ -57,6 +57,10 @@ abstract class HybridStorageAccessSpec: HybridObject() {
   @DoNotStrip
   @Keep
   abstract fun scanPaths(paths: Array<String>): Unit
+  
+  @DoNotStrip
+  @Keep
+  abstract fun startTransferService(): Unit
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {

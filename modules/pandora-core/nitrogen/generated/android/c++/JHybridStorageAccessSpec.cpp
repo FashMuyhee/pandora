@@ -146,5 +146,9 @@ namespace margelo::nitro::pandora {
       return __array;
     }(paths));
   }
+  void JHybridStorageAccessSpec::startTransferService() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void()>("startTransferService");
+    method(_javaPart);
+  }
 
 } // namespace margelo::nitro::pandora

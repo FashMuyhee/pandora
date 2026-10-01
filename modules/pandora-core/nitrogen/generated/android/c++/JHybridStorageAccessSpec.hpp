@@ -61,6 +61,7 @@ namespace margelo::nitro::pandora {
     std::shared_ptr<Promise<double>> countTree(const std::string& uri) override;
     std::shared_ptr<Promise<std::string>> videoThumbnail(const std::string& path, double maxSize) override;
     void scanPaths(const std::vector<std::string>& paths) override;
+    void startTransferService() override;
 
   private:
     jni::global_ref<JHybridStorageAccessSpec::JavaPart> _javaPart;

@@ -10,6 +10,7 @@ add_subdirectory(../../../native-core ${CMAKE_BINARY_DIR}/native-core)
 
 add_library(${PACKAGE_NAME} SHARED
   src/main/cpp/cpp-adapter.cpp
+  src/main/cpp/TransferQueueJni.cpp
   ../cpp/HybridPandoraCore.cpp
 )
 

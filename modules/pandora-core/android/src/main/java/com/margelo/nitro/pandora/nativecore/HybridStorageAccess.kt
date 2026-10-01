@@ -242,4 +242,8 @@ class HybridStorageAccess : HybridStorageAccessSpec() {
         Document.COLUMN_LAST_MODIFIED,
       )
   }
+
+  override fun startTransferService() {
+    TransferService.start(context)
+  }
 }

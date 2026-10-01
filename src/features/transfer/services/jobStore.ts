@@ -4,15 +4,18 @@
  */
 
 import type { TransferJob } from 'pandora-core';
+import { AppState } from 'react-native';
 
 import { isFinished } from '../utils/jobs';
 import { listTransfers, rescanAfter } from './transferService';
 
 /** How often the queue is read while something runs, in ms. */
 const POLL_MS = 250;
+/** Slower reads while jobs are only paused (they can be resumed from the notification). */
+const IDLE_POLL_MS = 1000;
 
 let jobs: TransferJob[] = [];
-let timer: ReturnType<typeof setInterval> | null = null;
+let timer: ReturnType<typeof setTimeout> | null = null;
 const listeners = new Set<() => void>();
 const waiters = new Map<string, (job: TransferJob) => void>();
 /** Finished jobs already reported. */
@@ -28,12 +31,11 @@ export function refreshJobs(): void {
     waiters.get(job.id)?.(job);
     waiters.delete(job.id);
   }
-  const active = jobs.some((j) => j.state === 'running' || j.state === 'queued');
-  if (active && !timer) timer = setInterval(refreshJobs, POLL_MS);
-  if (!active && timer) {
-    clearInterval(timer);
-    timer = null;
-  }
+  if (timer) clearTimeout(timer);
+  timer = null;
+  const moving = jobs.some((j) => j.state === 'running' || j.state === 'queued');
+  const paused = jobs.some((j) => j.state === 'paused');
+  if (moving || paused) timer = setTimeout(refreshJobs, moving ? POLL_MS : IDLE_POLL_MS);
   listeners.forEach((l) => l());
 }
 
@@ -61,6 +63,11 @@ export function subscribeJobs(listener: () => void): () => void {
   if (listeners.size === 1) queueMicrotask(refreshJobs);
   return () => listeners.delete(listener);
 }
+
+// Catch up on whatever happened while the app was in the background.
+AppState.addEventListener('change', (state) => {
+  if (state === 'active') refreshJobs();
+});
 
 /** @returns The latest snapshot, newest first. */
 export function jobsSnapshot(): TransferJob[] {

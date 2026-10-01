@@ -86,9 +86,10 @@ Status as of 2026-10-02. `[x]` done · `[~]` partly done · `[ ]` not started.
       jobs (copy via `.pandora-part` temp files, same-volume move as rename, cross-volume move as
       copy + delete, cancel cleanup), destination picker, clipboard + paste bar, conflict sheet.
       Search and galleries update immediately for every in-app change (`notifyFileChanges`).
-- [ ] **Slice 5 — Operations queue** (`OperationsQueue`, `JobDetail`) ← next: long jobs keep
-      running in a foreground service with a progress notification (as previewed in onboarding),
-      a queue screen with pause / resume / cancel, and job details.
+- [x] **Slice 5 — Operations queue** (`OperationsQueue`, `JobDetail`): native `JobQueue` (one
+      worker, ordered, pause / resume / cancel / remove), Operations and Job detail screens, and a
+      `dataSync` foreground service (`TransferService`) that keeps jobs running in the background
+      with a progress notification (Pause / Resume / Cancel) and stops itself when idle.
 
 ### M3 — Home & categories (partly done)
 - [x] Storage summary, category tiles with latest-file previews, quick chips, pinned folders.
@@ -113,8 +114,9 @@ Tablet/foldable dual pane, accessibility pass, performance profiling on 10k+ fol
 - Every file action is listed in `FILE_ACTIONS` (`src/features/browse/constants.ts`); a slice
   makes one live by adding it to `READY_ACTIONS` and passing a handler.
 - Trash: one per volume so trashing is a rename, never a copy; records survive app reinstalls.
-- Transfers run as native jobs on a background thread; JS polls `transferStatus` (slice 5 moves
-  them into a foreground service so they survive the app going to the background).
+- Transfers run in the process-wide native `JobQueue` on its own thread. JS polls `listTransfers`
+  while jobs are active; `TransferService` (Kotlin, JNI view in `TransferQueueJni.cpp`) keeps the
+  process alive in the background and drives the notification from the same queue.
 - Floating bottom bars use `BottomBar` (entrance after the dock leaves); conditional animated
   overlays sit in `OverlaySlot`s to avoid Fabric mount-index crashes.
 
@@ -127,6 +129,10 @@ Tablet/foldable dual pane, accessibility pass, performance profiling on 10k+ fol
 - Destination picker takes ~2 s to open the first time (native sheet setup); prefetch the tree.
 - Moving to an SD card (cross-volume copy + delete) is untested on a device with a card.
 - Deep links (`pandora://files/folder?path=…`) aren't handled in the dev build yet.
+- Pause / Resume / Cancel from the notification share the queue calls tested in-app, but weren't
+  tapped on a device (test copies finished in ~5 s). Try with a multi-GB job.
+- Android 15 caps `dataSync` services at ~6 h a day; on timeout the service stops but the job
+  keeps going only while the app stays alive.
 
 ## Conventions
 - Colours, radii, spacing come **only** from `src/theme` — no literal hex in components.

@@ -1,17 +1,23 @@
 /** Thin wrappers over the native transfer queue, plus what to report once a job finishes. */
 
-import { getPandoraCore, type TransferItem, type TransferJob, type TransferJobSpec, type TransferMode } from 'pandora-core';
+import { getPandoraCore, getStorageAccess, type TransferItem, type TransferJob, type TransferJobSpec, type TransferMode } from 'pandora-core';
 
 import { notifyFileChanges } from '@/features/storage/services/fileChanges';
 
+import { ensureNotificationPermission } from './notificationPermission';
+
 /**
- * Queues a copy or move. Jobs run natively, one at a time, in order.
+ * Queues a copy or move. Jobs run natively, one at a time, in order; the foreground service keeps
+ * them going in the background and shows their progress notification.
  *
  * @param spec - Items (conflicts already resolved), mode and the labels shown in Operations.
  * @returns The job id.
  */
 export function enqueueTransfer(spec: TransferJobSpec): string {
-  return getPandoraCore().enqueueTransfer(spec);
+  const id = getPandoraCore().enqueueTransfer(spec);
+  ensureNotificationPermission();
+  getStorageAccess().startTransferService();
+  return id;
 }
 
 /** @returns Every job the native queue knows, newest first. */

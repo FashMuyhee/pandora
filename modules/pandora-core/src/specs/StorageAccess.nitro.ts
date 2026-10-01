@@ -38,4 +38,9 @@ export interface StorageAccess extends HybridObject<{ android: 'kotlin' }> {
    * gallery, restored ones come back.
    */
   scanPaths(paths: string[]): void;
+  /**
+   * Starts (or wakes) the foreground service that keeps queued copies and moves running in the
+   * background and shows their progress notification. It stops itself when the queue is idle.
+   */
+  startTransferService(): void;
 }
