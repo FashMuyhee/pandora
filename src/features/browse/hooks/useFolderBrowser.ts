@@ -17,6 +17,7 @@ import { useDetailsSheet } from './useDetailsSheet';
 import { useFolderListing } from './useFolderListing';
 import { useFolderSelection } from './useFolderSelection';
 import { useDeleteFlow } from './useDeleteFlow';
+import { useFolderTransfer } from './useFolderTransfer';
 import { useRenameFlow } from './useRenameFlow';
 import { useViewOptions } from './useViewOptions';
 
@@ -28,7 +29,7 @@ import { useViewOptions } from './useViewOptions';
  * @param title - Optional title override (e.g. "Internal storage" at the root).
  * @returns Grouped state and handlers (including `selection`), plus the sheet refs
  *   (`viewSheet`, `newSheet`, `infoSheet`, `actionsSheet`, `renameSheet`, `batchSheet`,
- *   `deleteSheet`) as
+ *   `deleteSheet`, `conflictSheet`, `destSheet`) as
  *   top-level fields; every other
  *   group is plain render state or callbacks.
  */
@@ -50,6 +51,8 @@ export function useFolderBrowser(location: Location, title?: string) {
   const renameSheet = useRef<SheetHandle>(null);
   const batchSheet = useRef<SheetHandle>(null);
   const deleteSheet = useRef<SheetHandle>(null);
+  const conflictSheet = useRef<SheetHandle>(null);
+  const destSheet = useRef<SheetHandle>(null);
   const toast = useToast();
   const snackbar = useSnackbar();
   const create = useCreateItem(newSheet);
@@ -84,10 +87,22 @@ export function useFolderBrowser(location: Location, title?: string) {
     renameSheet,
     batchSheet,
     deleteSheet,
+    destSheet,
     canModify: isPosix && readable,
+    folderPath: posixPath,
   });
   const { selecting, toggle: toggleSelected, exit: exitSelection, targets } = selection;
   const { onRenamed, onBatchRenamed } = useRenameFlow({ targets, reload, exitSelection, showToast: toast.show });
+  const { paste, transfer } = useFolderTransfer({
+    folder: posixPath ?? '',
+    folderName,
+    entries,
+    draft: selection.transferDraft,
+    conflictSheet,
+    reload,
+    exitSelection,
+    showToast: toast.show,
+  });
   const { onDeleted } = useDeleteFlow({ reload, exitSelection, showToast: toast.show, showSnackbar: snackbar.show });
 
   /** Tap: toggles while selecting; otherwise folders open and files show their details. */
@@ -138,9 +153,13 @@ export function useFolderBrowser(location: Location, title?: string) {
     renameSheet,
     batchSheet,
     deleteSheet,
+    conflictSheet,
+    destSheet,
     create,
     details: details.details,
     selection,
+    paste,
+    transfer,
     operations: { targets, onRenamed, onBatchRenamed, onDeleted },
     feedback: { toast: toast.message, snackbar: snackbar.snackbar, actSnackbar: snackbar.act },
     actions: { openEntry, longPressEntry: selection.handleLongPress, showFolderDetails },

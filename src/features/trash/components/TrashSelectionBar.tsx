@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
 import { formatBytes } from '@/lib/format';
-import { bottomBarEntering, bottomBarExiting } from '@/lib/motion';
+import { bottomBarExiting, useBottomBarEntrance } from '@/lib/motion';
 import { useTheme } from '@/theme';
 
 /** Props for `TrashSelectionBar`. */
@@ -22,12 +22,12 @@ export interface TrashSelectionBarProps {
 export function TrashSelectionBar({ count, bytes, confirming, onRestore, onDelete }: TrashSelectionBarProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const entrance = useBottomBarEntrance(theme.reduceMotion);
   return (
     <Animated.View
-      entering={bottomBarEntering(theme.reduceMotion)}
       exiting={bottomBarExiting(theme.reduceMotion)}
       accessibilityRole="toolbar"
-      style={[styles.bar, { bottom: insets.bottom + 24, backgroundColor: theme.colors.sheet, borderColor: theme.colors.dock.border }]}
+      style={[styles.bar, { bottom: insets.bottom + 24, backgroundColor: theme.colors.sheet, borderColor: theme.colors.dock.border }, entrance]}
     >
       <View style={styles.text}>
         <Text variant="label" style={styles.count}>

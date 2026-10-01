@@ -32,6 +32,9 @@ class HybridPandoraCore : public HybridPandoraCoreSpec {
                                                                 const std::vector<std::string>& ids) override;
   std::shared_ptr<Promise<double>> purgeTrash(const std::string& trashRoot, double cutoffMs) override;
   std::shared_ptr<Promise<std::vector<double>>> deletePermanently(const std::vector<std::string>& paths) override;
+  std::string startTransfer(const std::vector<TransferItem>& items, TransferMode mode) override;
+  TransferStatus transferStatus(const std::string& jobId) override;
+  void cancelTransfer(const std::string& jobId) override;
 };
 
 }  // namespace margelo::nitro::pandora

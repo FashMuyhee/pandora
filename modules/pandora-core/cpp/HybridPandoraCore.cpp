@@ -8,6 +8,12 @@
 #include <pandora/search.hpp>
 #include <pandora/sort.hpp>
 #include <pandora/trash.hpp>
+#include <pandora/transfer.hpp>
+
+#include <atomic>
+#include <memory>
+#include <thread>
+#include <unordered_map>
 
 #include <chrono>
 #include <climits>
@@ -249,6 +255,78 @@ std::shared_ptr<Promise<std::vector<double>>> HybridPandoraCore::deletePermanent
     for (const auto& p : paths) out.push_back(core::deletePermanently(p));
     return out;
   });
+}
+
+namespace {
+
+/** A running or finished transfer. The worker thread owns writes; readers use atomics/locks. */
+struct TransferJob {
+  core::TransferControl control;
+  size_t itemsTotal = 0;
+  std::atomic<bool> finished{false};
+  std::mutex mutex;
+  std::vector<int> results;
+};
+
+std::mutex& jobsMutex() {
+  static std::mutex m;
+  return m;
+}
+
+std::unordered_map<std::string, std::shared_ptr<TransferJob>>& jobs() {
+  static std::unordered_map<std::string, std::shared_ptr<TransferJob>> map;
+  return map;
+}
+
+std::shared_ptr<TransferJob> findJob(const std::string& id) {
+  std::lock_guard<std::mutex> lock(jobsMutex());
+  const auto it = jobs().find(id);
+  return it == jobs().end() ? nullptr : it->second;
+}
+
+}  // namespace
+
+std::string HybridPandoraCore::startTransfer(const std::vector<TransferItem>& items, TransferMode mode) {
+  static std::atomic<uint64_t> counter{0};
+  const std::string id = "job-" + std::to_string(nowMs()) + "-" + std::to_string(counter++);
+  auto job = std::make_shared<TransferJob>();
+  job->itemsTotal = items.size();
+  std::vector<core::TransferItem> work;
+  work.reserve(items.size());
+  for (const auto& it : items) work.push_back({it.source, it.destination, it.overwrite});
+  {
+    std::lock_guard<std::mutex> lock(jobsMutex());
+    jobs()[id] = job;
+  }
+  const auto coreMode = mode == TransferMode::MOVE ? core::TransferMode::Move : core::TransferMode::Copy;
+  std::thread([job, work = std::move(work), coreMode]() {
+    auto results = core::transfer(work, coreMode, job->control);
+    {
+      std::lock_guard<std::mutex> lock(job->mutex);
+      job->results = std::move(results);
+    }
+    job->finished = true;
+  }).detach();
+  return id;
+}
+
+TransferStatus HybridPandoraCore::transferStatus(const std::string& jobId) {
+  const auto job = findJob(jobId);
+  if (!job) return TransferStatus(TransferState::CANCELLED, 0, 0, 0, 0, "", {});
+  const bool done = job->finished.load();
+  std::vector<double> errors;
+  if (done) {
+    std::lock_guard<std::mutex> lock(job->mutex);
+    errors.assign(job->results.begin(), job->results.end());
+  }
+  const TransferState state = !done ? TransferState::RUNNING : job->control.cancelled.load() ? TransferState::CANCELLED : TransferState::DONE;
+  return TransferStatus(state, static_cast<double>(job->control.bytesDone.load()), static_cast<double>(job->control.bytesTotal.load()),
+                        static_cast<double>(job->control.itemsDone.load()), static_cast<double>(job->itemsTotal),
+                        job->control.currentName(), errors);
+}
+
+void HybridPandoraCore::cancelTransfer(const std::string& jobId) {
+  if (const auto job = findJob(jobId)) job->control.cancelled = true;
 }
 
 }  // namespace margelo::nitro::pandora

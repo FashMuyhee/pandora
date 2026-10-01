@@ -16,6 +16,7 @@ export const keys = {
   toolsView: 'view.default.tools',
   storageScan: 'storage.scan',
   trashRetention: 'trash.retentionDays',
+  recentDestinations: 'transfer.recentDestinations',
 } as const;
 
 /**

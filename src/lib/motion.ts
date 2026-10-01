@@ -4,14 +4,15 @@ import { useEffect } from 'react';
 import {
   cancelAnimation,
   Easing,
+  Extrapolation,
   FadeOutDown,
+  interpolate,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
   withRepeat,
   withSpring,
   withTiming,
-  type EntryExitAnimationFunction,
   type WithSpringConfig,
 } from 'react-native-reanimated';
 
@@ -57,7 +58,7 @@ export function usePulse(disabled: boolean, from = 0.5, duration = 700) {
  * on the way back the bar fades out first and the dock returns after DOCK_RETURN_DELAY_MS.
  */
 export const DOCK_OUT_MS = 200;
-export const DOCK_RETURN_DELAY_MS = 120;
+export const DOCK_RETURN_DELAY_MS = 40;
 
 /** Entrance of floating bottom bars, starting once the dock has gone. */
 const BAR_DELAY_MS = DOCK_OUT_MS - 20;
@@ -68,28 +69,28 @@ const BAR_TRAVEL = 140;
 const BAR_OVERSHOOT = 0.8;
 
 /**
- * Entering animation for floating bottom bars (selection actions): waits for the dock to leave,
+ * Entrance for floating bottom bars (selection actions, paste bar): waits for the dock to leave,
  * then rises from just below the screen edge with an ease-out that overshoots by a few pixels and
- * settles, fading in as it comes. Uses a short custom travel; `SlideInDown` starts a full
- * screen-height away, which turns even a small overshoot into a large bounce.
+ * settles, fading in as it comes.
  *
- * @param reduceMotion - No animation (Reduced motion).
- * @returns A Reanimated entering animation, or undefined.
+ * Driven by a shared value started on mount rather than a custom layout animation: a delayed
+ * custom `entering` left the bar stuck at its initial (invisible) values on Android.
+ *
+ * @param reduceMotion - Show immediately (Reduced motion).
+ * @returns An animated style for the bar's `Animated.View`.
  */
-export function bottomBarEntering(reduceMotion: boolean): EntryExitAnimationFunction | undefined {
-  if (reduceMotion) return undefined;
-  return () => {
-    'worklet';
-    return {
-      initialValues: { opacity: 0, transform: [{ translateY: BAR_TRAVEL }] },
-      animations: {
-        opacity: withDelay(BAR_DELAY_MS, withTiming(1, { duration: 180 })),
-        transform: [
-          { translateY: withDelay(BAR_DELAY_MS, withTiming(0, { duration: BAR_IN_MS, easing: Easing.out(Easing.back(BAR_OVERSHOOT)) })) },
-        ],
-      },
-    };
-  };
+export function useBottomBarEntrance(reduceMotion: boolean) {
+  const progress = useSharedValue(reduceMotion ? 1 : 0);
+  useEffect(() => {
+    if (reduceMotion) return;
+    progress.value = withDelay(BAR_DELAY_MS, withTiming(1, { duration: BAR_IN_MS, easing: Easing.out(Easing.back(BAR_OVERSHOOT)) }));
+    // Runs once per mount: each appearance of a bar is a fresh mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return useAnimatedStyle(() => ({
+    opacity: interpolate(progress.value, [0, 0.35], [0, 1], Extrapolation.CLAMP),
+    transform: [{ translateY: (1 - progress.value) * BAR_TRAVEL }],
+  }));
 }
 
 /**

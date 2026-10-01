@@ -31,6 +31,9 @@ namespace margelo::nitro::pandora {
       prototype.registerHybridMethod("deleteFromTrash", &HybridPandoraCoreSpec::deleteFromTrash);
       prototype.registerHybridMethod("purgeTrash", &HybridPandoraCoreSpec::purgeTrash);
       prototype.registerHybridMethod("deletePermanently", &HybridPandoraCoreSpec::deletePermanently);
+      prototype.registerHybridMethod("startTransfer", &HybridPandoraCoreSpec::startTransfer);
+      prototype.registerHybridMethod("transferStatus", &HybridPandoraCoreSpec::transferStatus);
+      prototype.registerHybridMethod("cancelTransfer", &HybridPandoraCoreSpec::cancelTransfer);
     });
   }
 

@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 
 import { Snackbar } from '@/components/feedback/Snackbar';
+import { OverlaySlot } from '@/components/layout/OverlaySlot';
 import { Toast } from '@/components/feedback/Toast';
 import { EmptyTrashSheet } from '@/features/trash/components/EmptyTrashSheet';
 import { TrashEmptyState } from '@/features/trash/components/TrashEmptyState';
@@ -40,17 +41,23 @@ export default function TrashScreen() {
         }
         empty={items ? <TrashEmptyState /> : <View />}
       />
-      {trash.selecting && (
-        <TrashSelectionBar
-          count={trash.count}
-          bytes={trash.bytes}
-          confirming={trash.confirming}
-          onRestore={trash.restoreSelected}
-          onDelete={trash.deleteSelected}
-        />
-      )}
-      <Toast message={feedback.toast} />
-      <Snackbar snackbar={feedback.snackbar} onAction={feedback.actSnackbar} />
+      <OverlaySlot>
+        {trash.selecting && (
+          <TrashSelectionBar
+            count={trash.count}
+            bytes={trash.bytes}
+            confirming={trash.confirming}
+            onRestore={trash.restoreSelected}
+            onDelete={trash.deleteSelected}
+          />
+        )}
+      </OverlaySlot>
+      <OverlaySlot>
+        <Toast message={feedback.toast} />
+      </OverlaySlot>
+      <OverlaySlot>
+        <Snackbar snackbar={feedback.snackbar} onAction={feedback.actSnackbar} />
+      </OverlaySlot>
       <EmptyTrashSheet
         ref={emptySheet}
         items={list}

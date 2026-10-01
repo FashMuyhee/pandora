@@ -1,11 +1,13 @@
 import * as Haptics from 'expo-haptics';
 import { useFocusEffect } from 'expo-router';
-import type { FileEntry } from 'pandora-core';
+import type { FileEntry, TransferMode } from 'pandora-core';
 import { useCallback, useMemo, useState, type RefObject } from 'react';
 import { BackHandler } from 'react-native';
 
 import { useHideDock } from '@/components/dock/DockVisibility';
 import type { SheetHandle } from '@/components/sheet/Sheet';
+import type { Clipboard } from '@/features/transfer/types';
+import { joinPath } from '@/lib/files';
 
 import { SELECTION_BAR_ACTIONS } from '../constants';
 import type { DetailsAction, DetailsTarget } from '../types';
@@ -34,8 +36,12 @@ export interface FolderSelectionInput {
   renameSheet: RefObject<SheetHandle | null>;
   batchSheet: RefObject<SheetHandle | null>;
   deleteSheet: RefObject<SheetHandle | null>;
+  /** Ref of the destination picker; Copy and Move present it. */
+  destSheet: RefObject<SheetHandle | null>;
   /** Whether the folder supports file operations (real paths, readable). */
   canModify: boolean;
+  /** Absolute folder path (POSIX folders), the clipboard's source for Copy / Move. */
+  folderPath?: string;
 }
 
 /**
@@ -48,7 +54,8 @@ export interface FolderSelectionInput {
  * @param input - Folder entries and the details-sheet opener.
  * @returns Selection state, `count`/`bytes`/`allSelected`, `toggleAll()`, `exit()`,
  *   `handleLongPress(entry)`, `barActions` for the selection bar, `sheetEntries` and
- *   `sheetHandlers` for the Actions sheet, and `targets` (entries the operation sheets act on).
+ *   `sheetHandlers` for the Actions sheet, `targets` (entries the operation sheets act on) and
+ *   `transferDraft` (what the destination picker would copy or move).
  */
 export function useFolderSelection({
   entries,
@@ -61,7 +68,9 @@ export function useFolderSelection({
   renameSheet,
   batchSheet,
   deleteSheet,
+  destSheet,
   canModify,
+  folderPath,
 }: FolderSelectionInput) {
   const { selecting, selected, start, toggle, selectAll, exit } = useSelection(names);
 
@@ -108,8 +117,22 @@ export function useFolderSelection({
     sheet.current?.present();
   };
 
+  // Copy / Move open the destination picker for a snapshot of the selection.
+  const [draftMode, setDraftMode] = useState<TransferMode>('copy');
+  const openPicker = (mode: TransferMode) => {
+    setDraftMode(mode);
+    openSheet(destSheet);
+  };
+  const clipboardHandlers: FileActionHandlers =
+    canModify && folderPath && chosen.length > 0 ? { copy: () => openPicker('copy'), move: () => openPicker('move') } : {};
+  const transferDraft: Clipboard | null =
+    folderPath && targets.length > 0
+      ? { mode: draftMode, fromFolder: folderPath, items: targets.map((entry) => ({ entry, path: joinPath(folderPath, entry.name) })) }
+      : null;
+
   const single = chosen.length === 1 ? chosen[0]! : null;
   const sheetHandlers: FileActionHandlers = {
+    ...clipboardHandlers,
     rename: canModify && chosen.length > 0 ? () => openSheet(chosen.length === 1 ? renameSheet : batchSheet) : undefined,
     delete: canModify && chosen.length > 0 ? () => openSheet(deleteSheet) : undefined,
     details: single
@@ -120,6 +143,7 @@ export function useFolderSelection({
       : undefined,
   };
   const barHandlers: FileActionHandlers = {
+    ...clipboardHandlers,
     more: chosen.length > 0 ? () => actionsSheet.current?.present() : undefined,
     delete: canModify && chosen.length > 0 ? () => openSheet(deleteSheet) : undefined,
   };
@@ -138,5 +162,6 @@ export function useFolderSelection({
     sheetEntries: chosen,
     sheetHandlers,
     targets,
+    transferDraft,
   };
 }

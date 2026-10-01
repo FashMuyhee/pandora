@@ -106,6 +106,31 @@ export interface TrashRestore {
   restoredPath: string;
 }
 
+export type TransferMode = 'copy' | 'move';
+
+/** One thing to copy or move; `destination` is the final path (conflicts already resolved). */
+export interface TransferItem {
+  source: string;
+  destination: string;
+  /** Replace what's at `destination` (files replaced, folders merged). */
+  overwrite: boolean;
+}
+
+export type TransferState = 'running' | 'done' | 'cancelled';
+
+/** Live progress of a transfer job. */
+export interface TransferStatus {
+  state: TransferState;
+  bytesDone: number;
+  bytesTotal: number;
+  itemsDone: number;
+  itemsTotal: number;
+  /** File being copied right now; empty when idle. */
+  currentName: string;
+  /** One errno per item once finished (0 = done); empty while running. */
+  errors: number[];
+}
+
 export interface PandoraCore extends HybridObject<{ android: 'c++' }> {
   readonly version: string;
   /** Lists and sorts a directory on a background thread. */
@@ -152,4 +177,13 @@ export interface PandoraCore extends HybridObject<{ android: 'c++' }> {
   purgeTrash(trashRoot: string, cutoffMs: number): Promise<number>;
   /** Permanently deletes files or folders (recursively). One errno per path. */
   deletePermanently(paths: string[]): Promise<number[]>;
+  /**
+   * Starts copying or moving items on a background thread. Returns a job id to poll with
+   * `transferStatus` and stop with `cancelTransfer`.
+   */
+  startTransfer(items: TransferItem[], mode: TransferMode): string;
+  /** Progress of a job (cheap; safe to poll several times a second). */
+  transferStatus(jobId: string): TransferStatus;
+  /** Asks a job to stop; the interrupted item is cleaned up. */
+  cancelTransfer(jobId: string): void;
 }

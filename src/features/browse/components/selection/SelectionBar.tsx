@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
-import { bottomBarEntering, bottomBarExiting } from '@/lib/motion';
+import { bottomBarExiting, useBottomBarEntrance } from '@/lib/motion';
 import { useTheme } from '@/theme';
 
 import type { FileActionButton } from '../../utils/fileActions';
@@ -22,9 +22,9 @@ export interface SelectionBarProps {
 export function SelectionBar({ actions }: SelectionBarProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const entrance = useBottomBarEntrance(theme.reduceMotion);
   return (
     <Animated.View
-      entering={bottomBarEntering(theme.reduceMotion)}
       exiting={bottomBarExiting(theme.reduceMotion)}
       accessibilityRole="toolbar"
       style={[
@@ -36,6 +36,7 @@ export function SelectionBar({ actions }: SelectionBarProps) {
           borderColor: theme.colors.dock.border,
           boxShadow: theme.scheme === 'amoled' ? undefined : theme.isDark ? '0 16px 40px rgba(0,0,0,0.6)' : '0 10px 28px rgba(10,10,12,0.10)',
         },
+        entrance,
       ]}
     >
       {actions.map((a) => {
