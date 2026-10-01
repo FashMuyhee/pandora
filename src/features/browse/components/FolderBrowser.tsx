@@ -6,6 +6,7 @@ import { goBackToFolder, openSearch } from '@/lib/navigation';
 import { useTheme } from '@/theme';
 
 import { LAYOUT_COLUMNS } from '../constants';
+import { useCollapsingHeader } from '../hooks/useCollapsingHeader';
 import { useFolderBrowser } from '../hooks/useFolderBrowser';
 import type { Location } from '../types';
 import { CreateFab } from './CreateFab';
@@ -40,6 +41,7 @@ export function FolderBrowser({ location, isRoot, title }: FolderBrowserProps) {
   const { key, isPosix, posixPath, view, listing, filter, labels, status, create, details, actions, viewSheet, newSheet, infoSheet } = useFolderBrowser(location, title);
   const columns = LAYOUT_COLUMNS[view.options.layout];
   const canCreate = isPosix && status.readable;
+  const collapse = useCollapsingHeader(theme.reduceMotion);
 
   const body = folderBody({
     path: key,
@@ -53,7 +55,14 @@ export function FolderBrowser({ location, isRoot, title }: FolderBrowserProps) {
   });
 
   const header = (
-    <FolderHeader crumbs={labels.crumbs} folderName={labels.folderName} summary={labels.summary} onNavigate={goToAncestor}>
+    <FolderHeader
+      crumbs={labels.crumbs}
+      folderName={labels.folderName}
+      summary={labels.summary}
+      onNavigate={goToAncestor}
+      titleStyle={collapse.largeTitleStyle}
+      onTitleLayout={collapse.onTitleLayout}
+    >
       {status.readable && listing.entries.length > 0 && (
         <FolderFilterBar filter={filter.value} onFilter={filter.set} options={view.options} onFlipOrder={filter.flipOrder} />
       )}
@@ -64,6 +73,10 @@ export function FolderBrowser({ location, isRoot, title }: FolderBrowserProps) {
     <View style={{ flex: 1, backgroundColor: theme.colors.ground }}>
       <FolderTopBar
         showBack={!isRoot}
+        title={labels.folderName}
+        subtitle={labels.summary}
+        titleStyle={collapse.compactTitleStyle}
+        dividerStyle={collapse.dividerStyle}
         onSearch={() => openSearch(posixPath ? { root: posixPath } : {})}
         onViewOptions={() => viewSheet.current?.present()}
         onMore={actions.showFolderDetails}
@@ -77,6 +90,8 @@ export function FolderBrowser({ location, isRoot, title }: FolderBrowserProps) {
         insetBody={!!listing.result || status.restricted}
         onOpen={actions.openEntry}
         onLongPress={actions.showEntryDetails}
+        renderScrollComponent={collapse.renderScrollComponent}
+        onRemount={collapse.reset}
       />
       {canCreate && (
         <CreateFab open={create.menuOpen} onToggle={create.toggleMenu} onPick={create.start} bottom={insets.bottom + theme.size.dockBottom} />

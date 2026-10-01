@@ -1,7 +1,7 @@
 import { FlashList, type ListRenderItem } from '@shopify/flash-list';
 import type { FileEntry } from 'pandora-core';
-import { useCallback, type ReactElement, type ReactNode } from 'react';
-import { View } from 'react-native';
+import { useCallback, useEffect, type ReactElement, type ReactNode } from 'react';
+import { View, type ScrollViewProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { joinPath } from '@/lib/files';
@@ -29,13 +29,18 @@ export interface FolderEntryListProps {
   insetBody: boolean;
   onOpen: (entry: FileEntry) => void;
   onLongPress: (entry: FileEntry) => void;
+  /** Scroll view renderer that reports the offset on the UI thread (collapsing header). */
+  renderScrollComponent?: (props: ScrollViewProps) => ReactElement;
+  /** Called when the list remounts (layout change), so scroll-linked state can reset. */
+  onRemount?: () => void;
 }
 
 /**
  * Virtualised folder contents (FlashList) for every layout. Rows, tiles and section headers
- * recycle separately; the header scrolls with the list.
+ * recycle separately; the header scrolls with the list. Its scroll offset reaches the UI thread
+ * through `renderScrollComponent`, for the collapsing header.
  */
-export function FolderEntryList({ rows, columns, folderPath, header, body, insetBody, onOpen, onLongPress }: FolderEntryListProps) {
+export function FolderEntryList({ rows, columns, folderPath, header, body, insetBody, onOpen, onLongPress, renderScrollComponent, onRemount }: FolderEntryListProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   // Tiles carry their own 6 px padding, so the grid's gutter shrinks to keep edges aligned.
@@ -43,6 +48,11 @@ export function FolderEntryList({ rows, columns, folderPath, header, body, inset
   const inset = theme.space.gutter - gutter;
   const dockClearance = insets.bottom + theme.size.dockBottom + theme.size.dockHeight + 32;
   const staggerCap = theme.motion.staggerCap;
+
+  // Changing columns remounts the list at the top without a scroll event.
+  useEffect(() => {
+    onRemount?.();
+  }, [columns, onRemount]);
 
   const renderItem: ListRenderItem<Row> = useCallback(
     ({ item, index }) => {
@@ -58,6 +68,8 @@ export function FolderEntryList({ rows, columns, folderPath, header, body, inset
   return (
     <FlashList
       key={`cols-${columns}`}
+      renderScrollComponent={renderScrollComponent}
+      scrollEventThrottle={16}
       data={body ? NO_ROWS : rows}
       keyExtractor={rowKey}
       numColumns={columns}
