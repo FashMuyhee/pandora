@@ -1,0 +1,96 @@
+#include "HybridPandoraCore.hpp"
+
+#include <pandora/listing.hpp>
+#include <pandora/sort.hpp>
+
+namespace margelo::nitro::pandora {
+namespace core = ::pandora;
+
+namespace {
+
+EntryKind toJs(core::EntryKind kind) {
+  switch (kind) {
+    case core::EntryKind::File: return EntryKind::FILE;
+    case core::EntryKind::Directory: return EntryKind::DIRECTORY;
+    case core::EntryKind::Symlink: return EntryKind::SYMLINK;
+    case core::EntryKind::Other: return EntryKind::OTHER;
+  }
+  return EntryKind::OTHER;
+}
+
+core::EntryKind fromJs(EntryKind kind) {
+  switch (kind) {
+    case EntryKind::FILE: return core::EntryKind::File;
+    case EntryKind::DIRECTORY: return core::EntryKind::Directory;
+    case EntryKind::SYMLINK: return core::EntryKind::Symlink;
+    case EntryKind::OTHER: return core::EntryKind::Other;
+  }
+  return core::EntryKind::Other;
+}
+
+core::SortKey fromJs(SortKey key) {
+  switch (key) {
+    case SortKey::NAME: return core::SortKey::Name;
+    case SortKey::SIZE: return core::SortKey::Size;
+    case SortKey::MODIFIED: return core::SortKey::Modified;
+    case SortKey::KIND: return core::SortKey::Kind;
+  }
+  return core::SortKey::Name;
+}
+
+FileEntry toJs(const core::Entry& e) {
+  return FileEntry(e.name, toJs(e.kind), static_cast<double>(e.size), static_cast<double>(e.modifiedMs), e.hidden,
+                   e.isSymlink);
+}
+
+core::Entry fromJs(const FileEntry& e) {
+  core::Entry out;
+  out.name = e.name;
+  out.kind = fromJs(e.kind);
+  out.size = static_cast<uint64_t>(e.size);
+  out.modifiedMs = static_cast<int64_t>(e.modifiedMs);
+  out.hidden = e.hidden;
+  out.isSymlink = e.isSymlink;
+  return out;
+}
+
+std::vector<FileEntry> toJs(const std::vector<core::Entry>& entries) {
+  std::vector<FileEntry> out;
+  out.reserve(entries.size());
+  for (const auto& e : entries) out.push_back(toJs(e));
+  return out;
+}
+
+}  // namespace
+
+std::string HybridPandoraCore::getVersion() { return "0.1.0"; }
+
+std::shared_ptr<Promise<ListResult>> HybridPandoraCore::listDirectory(const std::string& path,
+                                                                     const std::optional<ListOptions>& options) {
+  const ListOptions opts = options.value_or(ListOptions());
+  return Promise<ListResult>::async([path, opts]() {
+    core::ListOptions listOpts;
+    listOpts.includeHidden = opts.includeHidden.value_or(false);
+    listOpts.followSymlinks = opts.followSymlinks.value_or(true);
+    auto result = core::listDirectory(path, listOpts);
+
+    core::SortOptions sortOpts;
+    sortOpts.key = fromJs(opts.sortKey.value_or(SortKey::NAME));
+    sortOpts.descending = opts.descending.value_or(false);
+    sortOpts.foldersFirst = opts.foldersFirst.value_or(true);
+    core::sortEntries(result.entries, sortOpts);
+
+    return ListResult(toJs(result.entries), static_cast<double>(result.errorCode), result.error);
+  });
+}
+
+std::vector<FileEntry> HybridPandoraCore::sortEntries(const std::vector<FileEntry>& entries, SortKey sortKey,
+                                                      bool descending, bool foldersFirst) {
+  std::vector<core::Entry> native;
+  native.reserve(entries.size());
+  for (const auto& e : entries) native.push_back(fromJs(e));
+  core::sortEntries(native, {fromJs(sortKey), descending, foldersFirst});
+  return toJs(native);
+}
+
+}  // namespace margelo::nitro::pandora

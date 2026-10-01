@@ -1,0 +1,15 @@
+{
+  "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "cxxNamespace": ["pandora"],
+  "ios": { "iosModuleName": "PandoraCore" },
+  "android": {
+    "androidNamespace": ["pandora", "nativecore"],
+    "androidCxxLibName": "PandoraCore"
+  },
+  "autolinking": {
+    "PandoraCore": {
+      "all": { "language": "c++", "implementationClassName": "HybridPandoraCore" }
+    }
+  },
+  "ignorePaths": ["node_modules"]
+}

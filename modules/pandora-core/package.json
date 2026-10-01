@@ -1,0 +1,16 @@
+{
+  "name": "pandora-core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pandora native core (C++) exposed to JS via Nitro Modules",
+  "main": "src/index.ts",
+  "react-native": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "codegen": "nitrogen --logLevel=\"warning\""
+  },
+  "peerDependencies": {
+    "react-native": "*",
+    "react-native-nitro-modules": "*"
+  }
+}
