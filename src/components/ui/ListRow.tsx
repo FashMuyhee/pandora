@@ -27,6 +27,8 @@ export interface ListRowProps {
   dimmed?: boolean;
   /** Use the semibold label font for the title. */
   strongTitle?: boolean;
+  /** Danger tone colours the title red (destructive actions). */
+  tone?: 'default' | 'danger';
   accessibilityLabel?: string;
   accessibilityRole?: AccessibilityRole;
 }
@@ -46,6 +48,7 @@ export function ListRow({
   minHeight = 56,
   dimmed,
   strongTitle,
+  tone = 'default',
   accessibilityLabel,
   accessibilityRole = 'button',
 }: ListRowProps) {
@@ -64,7 +67,12 @@ export function ListRow({
     <>
       {leading}
       <View style={styles.text}>
-        <Text variant="body" numberOfLines={1} style={strongTitle ? { fontFamily: theme.type.label.fontFamily } : undefined}>
+        <Text
+          variant="body"
+          numberOfLines={1}
+          color={tone === 'danger' ? theme.colors.danger : undefined}
+          style={strongTitle ? { fontFamily: theme.type.label.fontFamily } : undefined}
+        >
           {title}
         </Text>
         {subtitle ? (

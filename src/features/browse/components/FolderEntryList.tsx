@@ -29,6 +29,10 @@ export interface FolderEntryListProps {
   insetBody: boolean;
   onOpen: (entry: FileEntry) => void;
   onLongPress: (entry: FileEntry) => void;
+  /** Selection mode is on. */
+  selecting: boolean;
+  /** Selected entry names. */
+  selected: ReadonlySet<string>;
   /** Scroll view renderer that reports the offset on the UI thread (collapsing header). */
   renderScrollComponent?: (props: ScrollViewProps) => ReactElement;
   /** Called when the list remounts (layout change), so scroll-linked state can reset. */
@@ -40,7 +44,7 @@ export interface FolderEntryListProps {
  * recycle separately; the header scrolls with the list. Its scroll offset reaches the UI thread
  * through `renderScrollComponent`, for the collapsing header.
  */
-export function FolderEntryList({ rows, columns, folderPath, header, body, insetBody, onOpen, onLongPress, renderScrollComponent, onRemount }: FolderEntryListProps) {
+export function FolderEntryList({ rows, columns, folderPath, header, body, insetBody, onOpen, onLongPress, renderScrollComponent, onRemount, selecting, selected }: FolderEntryListProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   // Tiles carry their own 6 px padding, so the grid's gutter shrinks to keep edges aligned.
@@ -59,10 +63,12 @@ export function FolderEntryList({ rows, columns, folderPath, header, body, inset
       if (item.type === 'header') return <SectionHeader title={item.title} inset={inset} />;
       const path = folderPath ? joinPath(folderPath, item.entry.name) : undefined;
       const arriveIndex = index < staggerCap ? index : undefined;
-      if (columns === 1) return <EntryRow entry={item.entry} path={path} onOpen={onOpen} onLongPress={onLongPress} arriveIndex={arriveIndex} />;
-      return <EntryTile entry={item.entry} path={path} onOpen={onOpen} onLongPress={onLongPress} gallery={columns === 2} arriveIndex={arriveIndex} />;
+      const isSelected = selected.has(item.entry.name);
+      const common = { entry: item.entry, path, onOpen, onLongPress, arriveIndex, selecting, selected: isSelected };
+      if (columns === 1) return <EntryRow {...common} />;
+      return <EntryTile {...common} gallery={columns === 2} />;
     },
-    [columns, folderPath, inset, onLongPress, onOpen, staggerCap],
+    [columns, folderPath, inset, onLongPress, onOpen, staggerCap, selecting, selected],
   );
 
   return (
@@ -80,6 +86,8 @@ export function FolderEntryList({ rows, columns, folderPath, header, body, inset
       ListFooterComponent={body ? <View style={{ paddingHorizontal: insetBody ? inset : 0 }}>{body}</View> : null}
       contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: dockClearance }}
       renderItem={renderItem}
+      // Rows re-render when selection changes even though `data` didn't.
+      extraData={selected}
     />
   );
 }

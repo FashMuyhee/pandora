@@ -14,6 +14,9 @@ import { FolderEntryList } from './FolderEntryList';
 import { FolderFilterBar } from './FolderFilterBar';
 import { FolderHeader } from './FolderHeader';
 import { FolderTopBar } from './FolderTopBar';
+import { SelectionBar } from './selection/SelectionBar';
+import { SelectionTopBar } from './selection/SelectionTopBar';
+import { ActionsSheet } from './sheets/ActionsSheet';
 import { EntryInfoSheet } from './sheets/EntryInfoSheet';
 import { NewItemSheet } from './sheets/NewItemSheet';
 import { ViewOptionsSheet } from './sheets/ViewOptionsSheet';
@@ -38,7 +41,7 @@ const goToAncestor = (path: string) => goBackToFolder(path, path === primaryRoot
 export function FolderBrowser({ location, isRoot, title }: FolderBrowserProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { key, isPosix, posixPath, view, listing, filter, labels, status, create, details, actions, viewSheet, newSheet, infoSheet } = useFolderBrowser(location, title);
+  const { key, isPosix, posixPath, view, listing, filter, labels, status, create, details, actions, selection, viewSheet, newSheet, infoSheet, actionsSheet } = useFolderBrowser(location, title);
   const columns = LAYOUT_COLUMNS[view.options.layout];
   const canCreate = isPosix && status.readable;
   const collapse = useCollapsingHeader(theme.reduceMotion);
@@ -71,16 +74,26 @@ export function FolderBrowser({ location, isRoot, title }: FolderBrowserProps) {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.ground }}>
-      <FolderTopBar
-        showBack={!isRoot}
-        title={labels.folderName}
-        subtitle={labels.summary}
-        titleStyle={collapse.compactTitleStyle}
-        dividerStyle={collapse.dividerStyle}
-        onSearch={() => openSearch(posixPath ? { root: posixPath } : {})}
-        onViewOptions={() => viewSheet.current?.present()}
-        onMore={actions.showFolderDetails}
-      />
+      {selection.selecting ? (
+        <SelectionTopBar
+          count={selection.count}
+          bytes={selection.bytes}
+          allSelected={selection.allSelected}
+          onExit={selection.exit}
+          onToggleAll={selection.toggleAll}
+        />
+      ) : (
+        <FolderTopBar
+          showBack={!isRoot}
+          title={labels.folderName}
+          subtitle={labels.summary}
+          titleStyle={collapse.compactTitleStyle}
+          dividerStyle={collapse.dividerStyle}
+          onSearch={() => openSearch(posixPath ? { root: posixPath } : {})}
+          onViewOptions={() => viewSheet.current?.present()}
+          onMore={actions.showFolderDetails}
+        />
+      )}
       <FolderEntryList
         rows={listing.rows}
         columns={columns}
@@ -89,11 +102,13 @@ export function FolderBrowser({ location, isRoot, title }: FolderBrowserProps) {
         body={body}
         insetBody={!!listing.result || status.restricted}
         onOpen={actions.openEntry}
-        onLongPress={actions.showEntryDetails}
+        onLongPress={actions.longPressEntry}
+        selecting={selection.selecting}
+        selected={selection.selected}
         renderScrollComponent={collapse.renderScrollComponent}
         onRemount={collapse.reset}
       />
-      {canCreate && (
+      {canCreate && !selection.selecting && (
         <CreateFab open={create.menuOpen} onToggle={create.toggleMenu} onPick={create.start} bottom={insets.bottom + theme.size.dockBottom} />
       )}
 
@@ -116,6 +131,8 @@ export function FolderBrowser({ location, isRoot, title }: FolderBrowserProps) {
           onCreated={listing.reload}
         />
       )}
+      {selection.selecting && <SelectionBar actions={selection.barActions} />}
+      <ActionsSheet ref={actionsSheet} entries={selection.sheetEntries} folderPath={posixPath} handlers={selection.sheetHandlers} />
       <EntryInfoSheet ref={infoSheet} target={details?.target ?? null} actions={details?.actions} />
     </View>
   );

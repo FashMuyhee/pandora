@@ -4,6 +4,7 @@ import { TabList, TabSlot, TabTrigger, Tabs } from 'expo-router/ui';
 import { useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { DockVisibilityProvider } from '@/components/dock/DockVisibility';
 import { DockItem, GlassDock, type DockTab } from '@/components/dock/GlassDock';
 import type { IconName } from '@/components/ui/Icon';
 import { useTheme } from '@/theme';
@@ -22,19 +23,21 @@ export default function TabsLayout() {
   const blurTarget = useRef<View>(null);
 
   return (
-    <Tabs style={{ flex: 1, backgroundColor: theme.colors.ground }}>
-      <BlurTargetView ref={blurTarget} style={StyleSheet.absoluteFill}>
-        <TabSlot />
-      </BlurTargetView>
-      <TabList asChild>
-        <GlassDock blurTarget={blurTarget} tabs={TABS}>
-          {TABS.map((t) => (
-            <TabTrigger key={t.name} name={t.name} href={t.href} asChild>
-              <DockItem name={t.name} label={t.label} icon={t.icon} />
-            </TabTrigger>
-          ))}
-        </GlassDock>
-      </TabList>
-    </Tabs>
+    <DockVisibilityProvider>
+      <Tabs style={{ flex: 1, backgroundColor: theme.colors.ground }}>
+        <BlurTargetView ref={blurTarget} style={StyleSheet.absoluteFill}>
+          <TabSlot />
+        </BlurTargetView>
+        <TabList asChild>
+          <GlassDock blurTarget={blurTarget} tabs={TABS}>
+            {TABS.map((t) => (
+              <TabTrigger key={t.name} name={t.name} href={t.href} asChild>
+                <DockItem name={t.name} label={t.label} icon={t.icon} />
+              </TabTrigger>
+            ))}
+          </GlassDock>
+        </TabList>
+      </Tabs>
+    </DockVisibilityProvider>
   );
 }

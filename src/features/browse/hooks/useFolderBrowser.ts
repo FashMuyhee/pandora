@@ -7,12 +7,13 @@ import { openFolder } from '@/lib/navigation';
 
 import type { EntryFilter, Location } from '../types';
 import { buildBreadcrumbs, locationKey, locationName } from '../utils/breadcrumbs';
-import { entryActions, folderActions, folderDetailsTarget } from '../utils/entryActions';
+import { folderActions, folderDetailsTarget } from '../utils/entryActions';
 import { groupRows } from '../utils/groupRows';
 import { filterEntries, folderStats, folderSummary } from '../utils/listing';
 import { useCreateItem } from './useCreateItem';
 import { useDetailsSheet } from './useDetailsSheet';
 import { useFolderListing } from './useFolderListing';
+import { useFolderSelection } from './useFolderSelection';
 import { useViewOptions } from './useViewOptions';
 
 /**
@@ -21,8 +22,9 @@ import { useViewOptions } from './useViewOptions';
  *
  * @param location - The folder to show.
  * @param title - Optional title override (e.g. "Internal storage" at the root).
- * @returns Grouped state and handlers, plus the three sheet refs (`viewSheet`, `newSheet`,
- *   `infoSheet`) as top-level fields; every other group is plain render state or callbacks.
+ * @returns Grouped state and handlers (including `selection`), plus the sheet refs
+ *   (`viewSheet`, `newSheet`, `infoSheet`, `actionsSheet`) as top-level fields; every other
+ *   group is plain render state or callbacks.
  */
 export function useFolderBrowser(location: Location, title?: string) {
   const key = locationKey(location);
@@ -38,6 +40,7 @@ export function useFolderBrowser(location: Location, title?: string) {
   const viewSheet = useRef<SheetHandle>(null);
   const newSheet = useRef<SheetHandle>(null);
   const infoSheet = useRef<SheetHandle>(null);
+  const actionsSheet = useRef<SheetHandle>(null);
   const create = useCreateItem(newSheet);
   const details = useDetailsSheet(infoSheet);
 
@@ -59,9 +62,24 @@ export function useFolderBrowser(location: Location, title?: string) {
   const childPath = useCallback((entry: FileEntry) => (posixPath ? joinPath(posixPath, entry.name) : undefined), [posixPath]);
   const showDetails = details.show;
 
-  /** Tap: folders open, files show their details. */
+  const selection = useFolderSelection({
+    entries,
+    visible: filtered,
+    names: existingNames,
+    childPath,
+    safName,
+    showDetails,
+    actionsSheet,
+  });
+  const { selecting, toggle: toggleSelected } = selection;
+
+  /** Tap: toggles while selecting; otherwise folders open and files show their details. */
   const openEntry = useCallback(
     (entry: FileEntry) => {
+      if (selecting) {
+        toggleSelected(entry.name);
+        return;
+      }
       const path = childPath(entry);
       if (entry.kind === 'directory') {
         if (path) openFolder(path);
@@ -69,16 +87,7 @@ export function useFolderBrowser(location: Location, title?: string) {
       }
       showDetails({ entry, path, location: safName });
     },
-    [childPath, safName, showDetails],
-  );
-
-  /** Long press: details plus entry actions. */
-  const showEntryDetails = useCallback(
-    (entry: FileEntry) => {
-      const path = childPath(entry);
-      showDetails({ entry, path, location: safName }, entryActions(entry, path));
-    },
-    [childPath, safName, showDetails],
+    [childPath, safName, showDetails, selecting, toggleSelected],
   );
 
   const flipOrder = () => view.update({ order: view.options.order === 'a' ? 'b' : 'a' });
@@ -108,8 +117,10 @@ export function useFolderBrowser(location: Location, title?: string) {
     viewSheet,
     newSheet,
     infoSheet,
+    actionsSheet,
     create,
     details: details.details,
-    actions: { openEntry, showEntryDetails, showFolderDetails },
+    selection,
+    actions: { openEntry, longPressEntry: selection.handleLongPress, showFolderDetails },
   };
 }

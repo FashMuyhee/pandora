@@ -54,6 +54,13 @@ export const iconPaths = {
   chip: 'M7 7h10v10H7z M10 10h4v4h-4z M10 3v4 M14 3v4 M10 17v4 M14 17v4 M3 10h4 M3 14h4 M17 10h4 M17 14h4',
   bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 21h4',
   refresh: 'M20 11a8 8 0 1 0-2.3 5.7 M20 5v6h-6',
+  copy: 'M9 9h11v11H9z M5 15H4V4h11v1',
+  move: 'M4 12h12 M12 7l5 5-5 5 M20 5v14',
+  share: 'M12 3v12 M7 8l5-5 5 5 M5 14v6h14v-6',
+  pin: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',
+  rename: 'M4 20h4L19 9l-4-4L4 16z M13 7l4 4',
+  openWith: 'M14 4h6v6 M20 4l-9 9 M18 14v6H4V6h6',
+  tag: 'M3 12V4h8l10 10-8 8z M7.5 7.5h.01',
   eye: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
 } as const;
 

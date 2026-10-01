@@ -1,7 +1,8 @@
-import { useRef, type RefObject } from 'react';
+import type { RefObject } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Sheet, type SheetHandle } from '@/components/sheet/Sheet';
+import { useDeferredSheetAction } from '@/components/sheet/useDeferredSheetAction';
 import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
 
@@ -25,20 +26,11 @@ export interface EntryInfoSheetProps {
  * button on screen. Actions run once the sheet has closed, so they can open another sheet.
  */
 export function EntryInfoSheet({ ref, target, actions = [] }: EntryInfoSheetProps) {
-  const pending = useRef<(() => void) | null>(null);
-
-  const run = (action: DetailsAction) => {
-    pending.current = action.onPress;
-    ref.current?.dismiss();
-  };
-  const runPending = () => {
-    const next = pending.current;
-    pending.current = null;
-    next?.();
-  };
+  const deferred = useDeferredSheetAction(ref);
+  const run = (action: DetailsAction) => deferred.run(action.onPress);
 
   return (
-    <Sheet ref={ref} onDidDismiss={runPending}>
+    <Sheet ref={ref} onDidDismiss={deferred.onDidDismiss}>
       {target && (
         <View style={styles.body}>
           <DetailsHeader target={target} />

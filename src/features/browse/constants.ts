@@ -80,3 +80,50 @@ export const KIND_TITLES: Record<FileKind, string> = {
   archive: 'Archives',
   other: 'Other',
 };
+
+/** Every file action the selection bar and Actions sheet can offer. */
+export type FileActionKey =
+  | 'copy'
+  | 'move'
+  | 'share'
+  | 'delete'
+  | 'more'
+  | 'pin'
+  | 'rename'
+  | 'openWith'
+  | 'compress'
+  | 'tag'
+  | 'details';
+
+/** Label, icon and tone of each file action (Selection and Actions artboards). */
+export const FILE_ACTIONS: Record<FileActionKey, { label: string; icon: IconName; destructive?: boolean; hint?: string }> = {
+  copy: { label: 'Copy', icon: 'copy' },
+  move: { label: 'Move', icon: 'move' },
+  share: { label: 'Share', icon: 'share' },
+  delete: { label: 'Delete', icon: 'trash', destructive: true },
+  more: { label: 'More', icon: 'more' },
+  pin: { label: 'Pin', icon: 'pin' },
+  rename: { label: 'Rename', icon: 'rename' },
+  openWith: { label: 'Open with', icon: 'openWith' },
+  compress: { label: 'Compress', icon: 'archive', hint: 'zip · 7z' },
+  tag: { label: 'Add tag', icon: 'tag' },
+  details: { label: 'Details & checksums', icon: 'info' },
+};
+
+/**
+ * Actions that work today. Everything else shows dimmed with "Soon"; each M2 slice adds its
+ * keys here as the operation lands (rename → slice 2, delete → 3, copy/move → 4).
+ */
+export const READY_ACTIONS: ReadonlySet<FileActionKey> = new Set(['more', 'details']);
+
+/** Buttons of the floating selection bar, in order. */
+export const SELECTION_BAR_ACTIONS: FileActionKey[] = ['copy', 'move', 'share', 'delete', 'more'];
+
+/** Round quick buttons at the top of the Actions sheet. */
+export const QUICK_ACTIONS: FileActionKey[] = ['share', 'copy', 'move', 'pin'];
+
+/** Rows of the Actions sheet for a single item. */
+export const SINGLE_ITEM_ACTIONS: FileActionKey[] = ['rename', 'openWith', 'compress', 'tag', 'details', 'delete'];
+
+/** Rows of the Actions sheet when several items are selected. */
+export const MULTI_ITEM_ACTIONS: FileActionKey[] = ['compress', 'tag', 'delete'];

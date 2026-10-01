@@ -52,6 +52,10 @@ export interface DetailsAction {
   onPress: () => void;
   /** Trailing note, e.g. the current state of a toggle. */
   hint?: string;
+  /** Shown dimmed and not pressable (not built yet). */
+  disabled?: boolean;
+  /** Drawn in the danger colour (e.g. Move to Trash). */
+  destructive?: boolean;
 }
 
 /** Subject and actions of the details sheet. */

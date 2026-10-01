@@ -1,13 +1,14 @@
 import { BlurView } from 'expo-blur';
 import type { ReactNode, RefObject } from 'react';
 import { StyleSheet, Text as RNText, View } from 'react-native';
-import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/theme';
 
 import { DOCK } from './constants';
 import { DockContext } from './DockContext';
+import { useDockHidden } from './DockVisibility';
 import { useDockLayout, type DockTab } from './useDockLayout';
 
 // Re-exported so the tab layout imports everything dock-related from one file.
@@ -26,6 +27,7 @@ export interface GlassDockProps {
 /**
  * Floating glass dock from the Home artboard: a 64 px blurred pill 24 px above the bottom inset.
  * Labels are measured once off-screen; `useDockLayout` turns them into widths that spring.
+ * Slides away while a screen hides it (`useHideDock`), e.g. for the selection action bar.
  */
 export function GlassDock({ blurTarget, tabs, children }: GlassDockProps) {
   const theme = useTheme();
@@ -37,6 +39,15 @@ export function GlassDock({ blurTarget, tabs, children }: GlassDockProps) {
     'worklet';
     return spring ? withSpring(v, spring) : v;
   };
+  const hidden = useDockHidden();
+  const offscreen = theme.size.dockHeight + theme.size.dockBottom + insets.bottom + 24;
+  const hideStyle = useAnimatedStyle(() => {
+    const y = hidden ? offscreen : 0;
+    return {
+      opacity: withTiming(hidden ? 0 : 1, { duration: 160 }),
+      transform: [{ translateY: theme.reduceMotion ? y : withSpring(y, theme.springs.smooth) }],
+    };
+  }, [hidden, offscreen, theme.reduceMotion]);
   const pillStyle = useAnimatedStyle(() => ({ transform: [{ translateX: to(pillX) }], width: to(pillW) }), [pillX, pillW, spring]);
   const dockStyle = useAnimatedStyle(() => ({ width: to(dockW), transform: [{ translateX: to(shiftX) }] }), [dockW, shiftX, spring]);
 
@@ -45,7 +56,10 @@ export function GlassDock({ blurTarget, tabs, children }: GlassDockProps) {
   const shadow = theme.scheme === 'amoled' ? 'none' : theme.isDark ? '0 16px 40px rgba(0,0,0,0.55)' : '0 10px 28px rgba(10,10,12,0.08)';
 
   return (
-    <View pointerEvents="box-none" style={[styles.anchor, { bottom: insets.bottom + theme.size.dockBottom }]}>
+    <Animated.View
+      pointerEvents={hidden ? 'none' : 'box-none'}
+      style={[styles.anchor, { bottom: insets.bottom + theme.size.dockBottom }, hideStyle]}
+    >
       {/* Hidden label measurements. */}
       <View style={styles.measure} pointerEvents="none" aria-hidden>
         {tabs.map((t) => (
@@ -70,7 +84,7 @@ export function GlassDock({ blurTarget, tabs, children }: GlassDockProps) {
           </View>
         </View>
       </Animated.View>
-    </View>
+    </Animated.View>
   );
 }
 

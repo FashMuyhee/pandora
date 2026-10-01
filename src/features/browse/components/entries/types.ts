@@ -10,4 +10,8 @@ export interface EntryItemProps {
   onLongPress?: (entry: FileEntry) => void;
   /** Position among the first visible rows, for the staggered "arrive" motion. */
   arriveIndex?: number;
+  /** Selection mode is on: show the selection circle. */
+  selecting?: boolean;
+  /** This entry is selected. */
+  selected?: boolean;
 }
