@@ -13,6 +13,12 @@ class HybridPandoraCore : public HybridPandoraCoreSpec {
                                                      const std::optional<ListOptions>& options) override;
   std::vector<FileEntry> sortEntries(const std::vector<FileEntry>& entries, SortKey sortKey, bool descending,
                                      bool foldersFirst) override;
+  std::shared_ptr<Promise<SearchResult>> searchByName(const std::string& root, const std::string& query,
+                                                      const std::optional<SearchOptions>& options) override;
+  std::shared_ptr<Promise<CategoryScan>> scanCategories(const std::string& root) override;
+  double createFolder(const std::string& path) override;
+  double createFile(const std::string& path) override;
+  bool isValidName(const std::string& name) override;
 };
 
 }  // namespace margelo::nitro::pandora

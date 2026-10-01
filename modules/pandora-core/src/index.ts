@@ -1,15 +1,22 @@
 import { NitroModules } from 'react-native-nitro-modules';
 
 import type { PandoraCore } from './specs/PandoraCore.nitro';
+import type { StorageAccess } from './specs/StorageAccess.nitro';
 
 export type {
+  CategoryScan,
+  CategoryTotal,
   EntryKind,
   FileEntry,
   ListOptions,
   ListResult,
   PandoraCore,
+  SearchHit,
+  SearchOptions,
+  SearchResult,
   SortKey,
 } from './specs/PandoraCore.nitro';
+export type { StorageAccess, StorageVolumeInfo } from './specs/StorageAccess.nitro';
 
 let instance: PandoraCore | undefined;
 
@@ -17,4 +24,12 @@ let instance: PandoraCore | undefined;
 export function getPandoraCore(): PandoraCore {
   instance ??= NitroModules.createHybridObject<PandoraCore>('PandoraCore');
   return instance;
+}
+
+let storage: StorageAccess | undefined;
+
+/** Kotlin HybridObject for the All files access permission and mounted volumes. */
+export function getStorageAccess(): StorageAccess {
+  storage ??= NitroModules.createHybridObject<StorageAccess>('StorageAccess');
+  return storage;
 }

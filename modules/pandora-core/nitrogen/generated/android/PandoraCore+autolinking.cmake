@@ -34,8 +34,9 @@ target_sources(
   ../nitrogen/generated/android/PandoraCoreOnLoad.cpp
   # Shared Nitrogen C++ sources
   ../nitrogen/generated/shared/c++/HybridPandoraCoreSpec.cpp
+  ../nitrogen/generated/shared/c++/HybridStorageAccessSpec.cpp
   # Android-specific Nitrogen C++ sources
-  
+  ../nitrogen/generated/android/c++/JHybridStorageAccessSpec.cpp
 )
 
 # From node_modules/react-native/ReactAndroid/cmake-utils/folly-flags.cmake

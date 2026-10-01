@@ -1,15 +1,33 @@
 {
   "$schema": "https://nitro.margelo.com/nitro.schema.json",
-  "cxxNamespace": ["pandora"],
-  "ios": { "iosModuleName": "PandoraCore" },
+  "cxxNamespace": [
+    "pandora"
+  ],
+  "ios": {
+    "iosModuleName": "PandoraCore"
+  },
   "android": {
-    "androidNamespace": ["pandora", "nativecore"],
+    "androidNamespace": [
+      "pandora",
+      "nativecore"
+    ],
     "androidCxxLibName": "PandoraCore"
   },
   "autolinking": {
     "PandoraCore": {
-      "all": { "language": "c++", "implementationClassName": "HybridPandoraCore" }
+      "all": {
+        "language": "c++",
+        "implementationClassName": "HybridPandoraCore"
+      }
+    },
+    "StorageAccess": {
+      "android": {
+        "language": "kotlin",
+        "implementationClassName": "HybridStorageAccess"
+      }
     }
   },
-  "ignorePaths": ["node_modules"]
+  "ignorePaths": [
+    "node_modules"
+  ]
 }

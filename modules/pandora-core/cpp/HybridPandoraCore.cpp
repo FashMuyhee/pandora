@@ -1,6 +1,9 @@
 #include "HybridPandoraCore.hpp"
 
 #include <pandora/listing.hpp>
+#include <pandora/mutate.hpp>
+#include <pandora/scan.hpp>
+#include <pandora/search.hpp>
 #include <pandora/sort.hpp>
 
 namespace margelo::nitro::pandora {
@@ -40,7 +43,7 @@ core::SortKey fromJs(SortKey key) {
 
 FileEntry toJs(const core::Entry& e) {
   return FileEntry(e.name, toJs(e.kind), static_cast<double>(e.size), static_cast<double>(e.modifiedMs), e.hidden,
-                   e.isSymlink);
+                   e.isSymlink, static_cast<double>(e.childCount));
 }
 
 core::Entry fromJs(const FileEntry& e) {
@@ -51,7 +54,12 @@ core::Entry fromJs(const FileEntry& e) {
   out.modifiedMs = static_cast<int64_t>(e.modifiedMs);
   out.hidden = e.hidden;
   out.isSymlink = e.isSymlink;
+  out.childCount = static_cast<int32_t>(e.childCount);
   return out;
+}
+
+CategoryTotal toJs(const core::CategoryTotal& t) {
+  return CategoryTotal(static_cast<double>(t.bytes), static_cast<double>(t.files));
 }
 
 std::vector<FileEntry> toJs(const std::vector<core::Entry>& entries) {
@@ -72,6 +80,7 @@ std::shared_ptr<Promise<ListResult>> HybridPandoraCore::listDirectory(const std:
     core::ListOptions listOpts;
     listOpts.includeHidden = opts.includeHidden.value_or(false);
     listOpts.followSymlinks = opts.followSymlinks.value_or(true);
+    listOpts.countChildren = opts.countChildren.value_or(false);
     auto result = core::listDirectory(path, listOpts);
 
     core::SortOptions sortOpts;
@@ -92,5 +101,38 @@ std::vector<FileEntry> HybridPandoraCore::sortEntries(const std::vector<FileEntr
   core::sortEntries(native, {fromJs(sortKey), descending, foldersFirst});
   return toJs(native);
 }
+
+std::shared_ptr<Promise<SearchResult>> HybridPandoraCore::searchByName(const std::string& root, const std::string& query,
+                                                                       const std::optional<SearchOptions>& options) {
+  const SearchOptions opts = options.value_or(SearchOptions());
+  return Promise<SearchResult>::async([root, query, opts]() {
+    core::SearchOptions searchOpts;
+    searchOpts.includeHidden = opts.includeHidden.value_or(false);
+    searchOpts.limit = static_cast<size_t>(opts.limit.value_or(200));
+    searchOpts.maxDepth = static_cast<int>(opts.maxDepth.value_or(0));
+    const auto result = core::searchByName(root, query, searchOpts);
+
+    std::vector<SearchHit> hits;
+    hits.reserve(result.hits.size());
+    for (const auto& hit : result.hits) hits.emplace_back(hit.parentPath, toJs(hit.entry));
+    return SearchResult(std::move(hits), result.truncated, static_cast<double>(result.scanned));
+  });
+}
+
+std::shared_ptr<Promise<CategoryScan>> HybridPandoraCore::scanCategories(const std::string& root) {
+  return Promise<CategoryScan>::async([root]() {
+    const auto r = core::scanCategories(root);
+    using C = core::Category;
+    return CategoryScan(toJs(r[C::Photos]), toJs(r[C::Videos]), toJs(r[C::Audio]), toJs(r[C::Documents]),
+                        toJs(r[C::Apps]), toJs(r[C::Archives]), toJs(r[C::Other]), static_cast<double>(r.totalBytes),
+                        static_cast<double>(r.totalFiles), static_cast<double>(r.folders));
+  });
+}
+
+double HybridPandoraCore::createFolder(const std::string& path) { return core::createDirectory(path); }
+
+double HybridPandoraCore::createFile(const std::string& path) { return core::createEmptyFile(path); }
+
+bool HybridPandoraCore::isValidName(const std::string& name) { return core::isValidName(name); }
 
 }  // namespace margelo::nitro::pandora

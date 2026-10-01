@@ -46,10 +46,11 @@ namespace margelo::nitro::pandora {
     std::optional<SortKey> sortKey     SWIFT_PRIVATE;
     std::optional<bool> descending     SWIFT_PRIVATE;
     std::optional<bool> foldersFirst     SWIFT_PRIVATE;
+    std::optional<bool> countChildren     SWIFT_PRIVATE;
 
   public:
     ListOptions() = default;
-    explicit ListOptions(std::optional<bool> includeHidden, std::optional<bool> followSymlinks, std::optional<SortKey> sortKey, std::optional<bool> descending, std::optional<bool> foldersFirst): includeHidden(includeHidden), followSymlinks(followSymlinks), sortKey(sortKey), descending(descending), foldersFirst(foldersFirst) {}
+    explicit ListOptions(std::optional<bool> includeHidden, std::optional<bool> followSymlinks, std::optional<SortKey> sortKey, std::optional<bool> descending, std::optional<bool> foldersFirst, std::optional<bool> countChildren): includeHidden(includeHidden), followSymlinks(followSymlinks), sortKey(sortKey), descending(descending), foldersFirst(foldersFirst), countChildren(countChildren) {}
 
   public:
     friend bool operator==(const ListOptions& lhs, const ListOptions& rhs) = default;
@@ -69,7 +70,8 @@ namespace margelo::nitro {
         JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "followSymlinks"))),
         JSIConverter<std::optional<margelo::nitro::pandora::SortKey>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "sortKey"))),
         JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "descending"))),
-        JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "foldersFirst")))
+        JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "foldersFirst"))),
+        JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "countChildren")))
       );
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, const margelo::nitro::pandora::ListOptions& arg) {
@@ -79,6 +81,7 @@ namespace margelo::nitro {
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "sortKey"), JSIConverter<std::optional<margelo::nitro::pandora::SortKey>>::toJSI(runtime, arg.sortKey));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "descending"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.descending));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "foldersFirst"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.foldersFirst));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "countChildren"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.countChildren));
       return obj;
     }
     static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
@@ -94,6 +97,7 @@ namespace margelo::nitro {
       if (!JSIConverter<std::optional<margelo::nitro::pandora::SortKey>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "sortKey")))) return false;
       if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "descending")))) return false;
       if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "foldersFirst")))) return false;
+      if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "countChildren")))) return false;
       return true;
     }
   };

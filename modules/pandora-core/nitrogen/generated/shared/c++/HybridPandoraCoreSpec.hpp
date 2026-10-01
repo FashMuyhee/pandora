@@ -21,6 +21,12 @@ namespace margelo::nitro::pandora { struct ListOptions; }
 namespace margelo::nitro::pandora { struct FileEntry; }
 // Forward declaration of `SortKey` to properly resolve imports.
 namespace margelo::nitro::pandora { enum class SortKey; }
+// Forward declaration of `SearchResult` to properly resolve imports.
+namespace margelo::nitro::pandora { struct SearchResult; }
+// Forward declaration of `SearchOptions` to properly resolve imports.
+namespace margelo::nitro::pandora { struct SearchOptions; }
+// Forward declaration of `CategoryScan` to properly resolve imports.
+namespace margelo::nitro::pandora { struct CategoryScan; }
 
 #include <string>
 #include "ListResult.hpp"
@@ -30,6 +36,9 @@ namespace margelo::nitro::pandora { enum class SortKey; }
 #include "FileEntry.hpp"
 #include <vector>
 #include "SortKey.hpp"
+#include "SearchResult.hpp"
+#include "SearchOptions.hpp"
+#include "CategoryScan.hpp"
 
 namespace margelo::nitro::pandora {
 
@@ -64,6 +73,11 @@ namespace margelo::nitro::pandora {
       // Methods
       virtual std::shared_ptr<Promise<ListResult>> listDirectory(const std::string& path, const std::optional<ListOptions>& options) = 0;
       virtual std::vector<FileEntry> sortEntries(const std::vector<FileEntry>& entries, SortKey sortKey, bool descending, bool foldersFirst) = 0;
+      virtual std::shared_ptr<Promise<SearchResult>> searchByName(const std::string& root, const std::string& query, const std::optional<SearchOptions>& options) = 0;
+      virtual std::shared_ptr<Promise<CategoryScan>> scanCategories(const std::string& root) = 0;
+      virtual double createFolder(const std::string& path) = 0;
+      virtual double createFile(const std::string& path) = 0;
+      virtual bool isValidName(const std::string& name) = 0;
 
     protected:
       // Hybrid Setup

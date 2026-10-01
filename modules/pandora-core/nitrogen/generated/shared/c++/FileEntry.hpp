@@ -47,10 +47,11 @@ namespace margelo::nitro::pandora {
     double modifiedMs     SWIFT_PRIVATE;
     bool hidden     SWIFT_PRIVATE;
     bool isSymlink     SWIFT_PRIVATE;
+    double childCount     SWIFT_PRIVATE;
 
   public:
     FileEntry() = default;
-    explicit FileEntry(std::string name, EntryKind kind, double size, double modifiedMs, bool hidden, bool isSymlink): name(name), kind(kind), size(size), modifiedMs(modifiedMs), hidden(hidden), isSymlink(isSymlink) {}
+    explicit FileEntry(std::string name, EntryKind kind, double size, double modifiedMs, bool hidden, bool isSymlink, double childCount): name(name), kind(kind), size(size), modifiedMs(modifiedMs), hidden(hidden), isSymlink(isSymlink), childCount(childCount) {}
 
   public:
     friend bool operator==(const FileEntry& lhs, const FileEntry& rhs) = default;
@@ -71,7 +72,8 @@ namespace margelo::nitro {
         JSIConverter<double>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "size"))),
         JSIConverter<double>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "modifiedMs"))),
         JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "hidden"))),
-        JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "isSymlink")))
+        JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "isSymlink"))),
+        JSIConverter<double>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "childCount")))
       );
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, const margelo::nitro::pandora::FileEntry& arg) {
@@ -82,6 +84,7 @@ namespace margelo::nitro {
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "modifiedMs"), JSIConverter<double>::toJSI(runtime, arg.modifiedMs));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "hidden"), JSIConverter<bool>::toJSI(runtime, arg.hidden));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "isSymlink"), JSIConverter<bool>::toJSI(runtime, arg.isSymlink));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "childCount"), JSIConverter<double>::toJSI(runtime, arg.childCount));
       return obj;
     }
     static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
@@ -98,6 +101,7 @@ namespace margelo::nitro {
       if (!JSIConverter<double>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "modifiedMs")))) return false;
       if (!JSIConverter<bool>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "hidden")))) return false;
       if (!JSIConverter<bool>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "isSymlink")))) return false;
+      if (!JSIConverter<double>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "childCount")))) return false;
       return true;
     }
   };

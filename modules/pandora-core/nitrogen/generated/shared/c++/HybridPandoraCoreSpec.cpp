@@ -17,6 +17,11 @@ namespace margelo::nitro::pandora {
       prototype.registerHybridGetter("version", &HybridPandoraCoreSpec::getVersion);
       prototype.registerHybridMethod("listDirectory", &HybridPandoraCoreSpec::listDirectory);
       prototype.registerHybridMethod("sortEntries", &HybridPandoraCoreSpec::sortEntries);
+      prototype.registerHybridMethod("searchByName", &HybridPandoraCoreSpec::searchByName);
+      prototype.registerHybridMethod("scanCategories", &HybridPandoraCoreSpec::scanCategories);
+      prototype.registerHybridMethod("createFolder", &HybridPandoraCoreSpec::createFolder);
+      prototype.registerHybridMethod("createFile", &HybridPandoraCoreSpec::createFile);
+      prototype.registerHybridMethod("isValidName", &HybridPandoraCoreSpec::isValidName);
     });
   }
 

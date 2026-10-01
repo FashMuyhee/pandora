@@ -12,6 +12,8 @@ export interface FileEntry {
   modifiedMs: number;
   hidden: boolean;
   isSymlink: boolean;
+  /** Direct children of a folder when `countChildren` was set; -1 otherwise. */
+  childCount: number;
 }
 
 export interface ListOptions {
@@ -20,6 +22,8 @@ export interface ListOptions {
   sortKey?: SortKey;
   descending?: boolean;
   foldersFirst?: boolean;
+  /** Count each folder's direct children (for "24 items" meta). */
+  countChildren?: boolean;
 }
 
 export interface ListResult {
@@ -29,10 +33,56 @@ export interface ListResult {
   error: string;
 }
 
+export interface SearchHit {
+  /** Folder containing the match. */
+  parentPath: string;
+  entry: FileEntry;
+}
+
+export interface SearchOptions {
+  includeHidden?: boolean;
+  limit?: number;
+  maxDepth?: number;
+}
+
+export interface SearchResult {
+  hits: SearchHit[];
+  truncated: boolean;
+  scanned: number;
+}
+
+export interface CategoryTotal {
+  bytes: number;
+  files: number;
+}
+
+export interface CategoryScan {
+  photos: CategoryTotal;
+  videos: CategoryTotal;
+  audio: CategoryTotal;
+  documents: CategoryTotal;
+  apps: CategoryTotal;
+  archives: CategoryTotal;
+  other: CategoryTotal;
+  totalBytes: number;
+  totalFiles: number;
+  folders: number;
+}
+
 export interface PandoraCore extends HybridObject<{ android: 'c++' }> {
   readonly version: string;
   /** Lists and sorts a directory on a background thread. */
   listDirectory(path: string, options?: ListOptions): Promise<ListResult>;
   /** Re-sorts entries already in JS (e.g. after the user changes the sort). */
   sortEntries(entries: FileEntry[], sortKey: SortKey, descending: boolean, foldersFirst: boolean): FileEntry[];
+  /** Case-insensitive name search under `root`, on a background thread. */
+  searchByName(root: string, query: string, options?: SearchOptions): Promise<SearchResult>;
+  /** Sums file sizes per category under `root` (storage bar, analyzer). */
+  scanCategories(root: string): Promise<CategoryScan>;
+  /** mkdir; returns 0 or the POSIX errno (17 = already exists). */
+  createFolder(path: string): number;
+  /** Creates an empty file without overwriting; returns 0 or errno. */
+  createFile(path: string): number;
+  /** Rejects names with / \\ : * ? " < > |, control chars, trailing dot/space, "." and "..". */
+  isValidName(name: string): boolean;
 }

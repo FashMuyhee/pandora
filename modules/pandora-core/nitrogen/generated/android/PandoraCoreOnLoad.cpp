@@ -15,7 +15,9 @@
 #include <fbjni/fbjni.h>
 #include <NitroModules/HybridObjectRegistry.hpp>
 
+#include "JHybridStorageAccessSpec.hpp"
 #include "HybridPandoraCore.hpp"
+#include <NitroModules/DefaultConstructableObject.hpp>
 
 namespace margelo::nitro::pandora {
 
@@ -25,14 +27,21 @@ int initialize(JavaVM* vm) {
   });
 }
 
-
+struct JHybridStorageAccessSpecImpl: public jni::JavaClass<JHybridStorageAccessSpecImpl, JHybridStorageAccessSpec::JavaPart> {
+  static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/pandora/nativecore/HybridStorageAccess;";
+  static std::shared_ptr<JHybridStorageAccessSpec> create() {
+    static const auto constructorFn = javaClassStatic()->getConstructor<JHybridStorageAccessSpecImpl::javaobject()>();
+    jni::local_ref<JHybridStorageAccessSpec::JavaPart> javaPart = javaClassStatic()->newObject(constructorFn);
+    return javaPart->getJHybridStorageAccessSpec();
+  }
+};
 
 void registerAllNatives() {
   using namespace margelo::nitro;
   using namespace margelo::nitro::pandora;
 
   // Register native JNI methods
-  
+  margelo::nitro::pandora::JHybridStorageAccessSpec::CxxPart::registerNatives();
 
   // Register Nitro Hybrid Objects
   HybridObjectRegistry::registerHybridObjectConstructor(
@@ -42,6 +51,12 @@ void registerAllNatives() {
                     "The HybridObject \"HybridPandoraCore\" is not default-constructible! "
                     "Create a public constructor that takes zero arguments to be able to autolink this HybridObject.");
       return std::make_shared<HybridPandoraCore>();
+    }
+  );
+  HybridObjectRegistry::registerHybridObjectConstructor(
+    "StorageAccess",
+    []() -> std::shared_ptr<HybridObject> {
+      return JHybridStorageAccessSpecImpl::create();
     }
   );
 }
