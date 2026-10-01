@@ -1,5 +1,7 @@
-import { createContext, use, useMemo, useState, type ReactNode } from 'react';
+import { createContext, use, useMemo, type ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
+
+import { keys, usePersisted } from '@/lib/store';
 
 import { accents, palettes, type AccentName, type Palette, type SchemeName } from './palettes';
 import { motion, radius, size, space, springs, type } from './tokens';
@@ -74,15 +76,12 @@ export function buildTheme(scheme: SchemeName, settings: ThemeSettings): Theme {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-export function ThemeProvider({
-  children,
-  initialSettings = defaultThemeSettings,
-}: {
-  children: ReactNode;
-  initialSettings?: ThemeSettings;
-}) {
+/** Theme settings persist across launches (Settings › Appearance). */
+export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme();
-  const [settings, setSettings] = useState(initialSettings);
+  const [stored, setSettings] = usePersisted<ThemeSettings>(keys.theme, defaultThemeSettings);
+  // Older saves may lack newer keys.
+  const settings = useMemo(() => ({ ...defaultThemeSettings, ...stored }), [stored]);
 
   const scheme: SchemeName =
     settings.theme === 'system' ? (system === 'light' ? 'light' : 'dark') : settings.theme;
@@ -91,8 +90,9 @@ export function ThemeProvider({
     () => ({
       theme: buildTheme(scheme, settings),
       settings,
-      updateSettings: (patch) => setSettings((prev) => ({ ...prev, ...patch })),
+      updateSettings: (patch) => setSettings((prev) => ({ ...defaultThemeSettings, ...prev, ...patch })),
     }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- setter identity changes each render
     [scheme, settings],
   );
 

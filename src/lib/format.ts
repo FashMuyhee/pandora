@@ -19,11 +19,14 @@ export function splitBytes(bytes: number): { value: string; unit: string } {
   return { value: value ?? '0', unit: unit ?? 'B' };
 }
 
-/** "28 Sep", or "Yesterday" / "Today" for recent dates. */
+/** "09:14" today, "Yesterday", else "28 Sep" (Browser artboard). */
 export function formatDate(ms: number, now = Date.now()): string {
   const day = 86_400_000;
   const startOfToday = new Date(now).setHours(0, 0, 0, 0);
-  if (ms >= startOfToday) return 'Today';
+  if (ms >= startOfToday) {
+    const d = new Date(ms);
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
   if (ms >= startOfToday - day) return 'Yesterday';
   return new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }
@@ -31,4 +34,9 @@ export function formatDate(ms: number, now = Date.now()): string {
 /** Converts a file:// URI from expo-file-system into a POSIX path for pandora-core. */
 export function uriToPath(uri: string): string {
   return decodeURIComponent(uri.replace(/^file:\/\//, '')).replace(/\/$/, '');
+}
+
+/** "48,210" */
+export function formatCount(n: number): string {
+  return Math.round(n).toLocaleString('en-US');
 }

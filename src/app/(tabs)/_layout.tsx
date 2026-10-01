@@ -1,10 +1,19 @@
 import { BlurTargetView } from 'expo-blur';
+import type { Href } from 'expo-router';
 import { TabList, TabSlot, TabTrigger, Tabs } from 'expo-router/ui';
 import { useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { DockItem, GlassDock } from '@/components/dock/GlassDock';
+import { DockItem, GlassDock, type DockTab } from '@/components/dock/GlassDock';
+import type { IconName } from '@/components/ui/Icon';
 import { useTheme } from '@/theme';
+
+const TABS: (DockTab & { icon: IconName; href: Href })[] = [
+  { name: 'index', label: 'Home', icon: 'home', href: '/' },
+  { name: 'files', label: 'Files', icon: 'folder', href: '/files' },
+  { name: 'clean', label: 'Clean', icon: 'clean', href: '/clean' },
+  { name: 'tools', label: 'Tools', icon: 'tools', href: '/tools' },
+];
 
 export default function TabsLayout() {
   const theme = useTheme();
@@ -16,19 +25,12 @@ export default function TabsLayout() {
         <TabSlot />
       </BlurTargetView>
       <TabList asChild>
-        <GlassDock blurTarget={blurTarget}>
-          <TabTrigger name="index" href="/" asChild>
-            <DockItem name="index" label="Home" icon="home" />
-          </TabTrigger>
-          <TabTrigger name="files" href="/files" asChild>
-            <DockItem name="files" label="Files" icon="folder" />
-          </TabTrigger>
-          <TabTrigger name="clean" href="/clean" asChild>
-            <DockItem name="clean" label="Clean" icon="clean" />
-          </TabTrigger>
-          <TabTrigger name="tools" href="/tools" asChild>
-            <DockItem name="tools" label="Tools" icon="tools" />
-          </TabTrigger>
+        <GlassDock blurTarget={blurTarget} tabs={TABS}>
+          {TABS.map((t) => (
+            <TabTrigger key={t.name} name={t.name} href={t.href} asChild>
+              <DockItem name={t.name} label={t.label} icon={t.icon} />
+            </TabTrigger>
+          ))}
         </GlassDock>
       </TabList>
     </Tabs>
