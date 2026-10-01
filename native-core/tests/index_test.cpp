@@ -93,3 +93,30 @@ TEST(index_round_trips_through_a_snapshot) {
   writeFile(file, 3);
   CHECK(!NameIndex::load(file).has_value());
 }
+
+TEST(index_updates_for_changes_made_in_the_app) {
+  TempDir dir;
+  buildTree(dir);
+  const auto built = NameIndex::build(dir.path);
+
+  // Created after the build: invisible until the index learns about it.
+  makeDir(dir / "Projects");
+  makeDir(dir / "Projects/plans");
+  writeFile(dir / "Projects/plans/roadmap.txt", 3);
+  writeFile(dir / "Download/new_report.pdf", 4);
+  CHECK_EQ(built.index.search(dir.path, "roadmap").hits.size(), size_t{0});
+
+  const auto added = built.index.withChanges({}, {dir / "Projects", dir / "Download/new_report.pdf"});
+  CHECK_EQ(added.search(dir.path, "roadmap").hits.size(), size_t{1});
+  CHECK_EQ(added.search(dir.path, "plans").hits.size(), size_t{1});
+  CHECK_EQ(added.search(dir.path, "report").hits.size(), size_t{3});
+  // Scoped searches see the new folder too.
+  CHECK_EQ(added.search(dir / "Projects", "road").hits.size(), size_t{1});
+
+  // Removing a folder drops everything inside it; re-adding never duplicates.
+  const auto removed = added.withChanges({dir / "DCIM", dir / "Download/report.pdf"}, {dir / "Download/new_report.pdf"});
+  CHECK_EQ(removed.search(dir.path, "IMG").hits.size(), size_t{0});
+  CHECK_EQ(removed.search(dir.path, "clip").hits.size(), size_t{0});
+  CHECK_EQ(removed.search(dir.path, "report").hits.size(), size_t{2});  // old_report.txt + new_report.pdf
+  CHECK_EQ(removed.search(dir.path, "new_report").hits.size(), size_t{1});
+}

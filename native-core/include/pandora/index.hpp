@@ -27,6 +27,13 @@ class NameIndex {
   // True when `path` is the indexed root or inside it.
   bool covers(const std::string& path) const;
 
+  // A copy updated for changes Pandora made itself (create, rename, delete, copy, move), so new
+  // names are searchable without waiting for the next full rebuild. `removed` paths and
+  // everything inside them are dropped; `added` paths are read from disk and inserted (folders
+  // are walked recursively). Added paths are dropped first as well, so a replace never
+  // duplicates. Paths outside the root are ignored.
+  NameIndex withChanges(const std::vector<std::string>& removed, const std::vector<std::string>& added) const;
+
   // Binary snapshot, written to a temp file and renamed into place. Returns false on I/O error.
   bool save(const std::string& file) const;
   // nullopt when the file is missing, from another format version, or corrupt.

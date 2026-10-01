@@ -3,6 +3,7 @@ import { getPandoraCore, type FileEntry } from 'pandora-core';
 import { useEffect, useRef, useState } from 'react';
 
 import type { Phase } from '@/components/ui/PhaseButton';
+import { notifyFileChanges } from '@/features/storage/services/fileChanges';
 import { joinPath } from '@/lib/files';
 
 import { extensionWarning, joinName, splitName, validateRename } from '../utils/renameName';
@@ -87,6 +88,7 @@ export function useRenameForm({ entry, folderPath, existingNames, onRenamed }: R
     }
     setPhase('done');
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    notifyFileChanges({ removed: [joinPath(folderPath, entry.name)], added: [joinPath(folderPath, candidate)] });
     doneTimer.current = setTimeout(() => onRenamed(candidate), DONE_HOLD_MS);
   };
 

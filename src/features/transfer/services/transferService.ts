@@ -1,6 +1,8 @@
-/** Starts, polls and cancels native copy / move jobs, and resyncs the media library afterwards. */
+/** Starts, polls and cancels native copy / move jobs, and reports what changed afterwards. */
 
-import { getPandoraCore, getStorageAccess, type TransferItem, type TransferMode, type TransferStatus } from 'pandora-core';
+import { getPandoraCore, type TransferItem, type TransferMode, type TransferStatus } from 'pandora-core';
+
+import { notifyFileChanges } from '@/features/storage/services/fileChanges';
 
 /**
  * Starts a background copy or move.
@@ -31,8 +33,7 @@ export function cancelTransfer(jobId: string): void {
 }
 
 /**
- * Tells the media scanner about finished items: new copies appear in galleries, moved sources
- * disappear.
+ * Reports finished items: new copies appear in galleries and search, moved sources disappear.
  *
  * @param items - The job's items.
  * @param errors - The job's per-item errnos.
@@ -40,11 +41,5 @@ export function cancelTransfer(jobId: string): void {
  */
 export function rescanAfter(items: TransferItem[], errors: number[], mode: TransferMode): void {
   const ok = items.filter((_, i) => errors[i] === 0);
-  const paths = ok.map((i) => i.destination).concat(mode === 'move' ? ok.map((i) => i.source) : []);
-  if (paths.length === 0) return;
-  try {
-    getStorageAccess().scanPaths(paths);
-  } catch {
-    // Not fatal; the next media scan catches up.
-  }
+  notifyFileChanges({ added: ok.map((i) => i.destination), removed: mode === 'move' ? ok.map((i) => i.source) : [] });
 }

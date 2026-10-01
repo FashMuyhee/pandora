@@ -1,11 +1,10 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { BottomBar } from '@/components/layout/BottomBar';
 import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
 import { formatBytes } from '@/lib/format';
-import { bottomBarExiting, useBottomBarEntrance } from '@/lib/motion';
 import { useTheme } from '@/theme';
 
 /** Props for `TrashSelectionBar`. */
@@ -22,13 +21,8 @@ export interface TrashSelectionBarProps {
 export function TrashSelectionBar({ count, bytes, confirming, onRestore, onDelete }: TrashSelectionBarProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const entrance = useBottomBarEntrance(theme.reduceMotion);
   return (
-    <Animated.View
-      exiting={bottomBarExiting(theme.reduceMotion)}
-      accessibilityRole="toolbar"
-      style={[styles.bar, { bottom: insets.bottom + 24, backgroundColor: theme.colors.sheet, borderColor: theme.colors.dock.border }, entrance]}
-    >
+    <BottomBar bottom={insets.bottom + 24} accessibilityRole="toolbar" style={styles.bar}>
       <View style={styles.text}>
         <Text variant="label" style={styles.count}>
           {count} selected
@@ -62,12 +56,12 @@ export function TrashSelectionBar({ count, bytes, confirming, onRestore, onDelet
           {confirming ? 'Tap to confirm' : 'Delete forever'}
         </Text>
       </Pressable>
-    </Animated.View>
+    </BottomBar>
   );
 }
 
 const styles = StyleSheet.create({
-  bar: { position: 'absolute', left: 16, right: 16, height: 72, borderRadius: 36, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 20, paddingRight: 10 },
+  bar: { height: 72, borderRadius: 36, gap: 8, paddingLeft: 20, paddingRight: 10 },
   text: { flex: 1, minWidth: 0, gap: 2 },
   count: { fontSize: 15 },
   button: { height: 48, paddingHorizontal: 14, borderRadius: 24, flexDirection: 'row', alignItems: 'center', gap: 6 },

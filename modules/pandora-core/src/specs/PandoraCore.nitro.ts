@@ -147,6 +147,11 @@ export interface PandoraCore extends HybridObject<{ android: 'c++' }> {
    * per category (storage bar, analyzer).
    */
   indexStorage(root: string, snapshotFile: string): Promise<CategoryScan>;
+  /**
+   * Updates the loaded name index for changes Pandora made (so new names are searchable right
+   * away) and saves it to `snapshotFile`. No-op when no index is loaded.
+   */
+  updateIndex(removed: string[], added: string[], snapshotFile: string): Promise<void>;
   /** Loads a saved index snapshot unless one is already in memory; `entries` is 0 if none. */
   loadIndex(snapshotFile: string): Promise<IndexInfo>;
   /** mkdir; returns 0 or the POSIX errno (17 = already exists). */

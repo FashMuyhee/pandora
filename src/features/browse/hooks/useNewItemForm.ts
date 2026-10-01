@@ -2,6 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { getPandoraCore } from 'pandora-core';
 import { useCallback, useState } from 'react';
 
+import { notifyFileChanges } from '@/features/storage/services/fileChanges';
 import { joinPath } from '@/lib/files';
 
 import type { NewKind } from '../types';
@@ -52,6 +53,7 @@ export function useNewItemForm({ parentPath, existingNames, kind, onCreated }: N
       return false;
     }
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    notifyFileChanges({ added: [path] });
     onCreated(finalName);
     return true;
   };

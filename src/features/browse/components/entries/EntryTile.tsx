@@ -75,5 +75,7 @@ const styles = StyleSheet.create({
   well: { aspectRatio: 1, borderRadius: 16, overflow: 'hidden' },
   content: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, borderRadius: 16, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   check: { position: 'absolute', left: 8, top: 8 },
-  text: { gap: 1, paddingHorizontal: 2 },
+  // Fixed height: tall glyphs (emoji) must not make one tile taller than its row, or the grid
+  // drifts out of line after the folder's contents change.
+  text: { height: 34, gap: 1, paddingHorizontal: 2, overflow: 'hidden' },
 });

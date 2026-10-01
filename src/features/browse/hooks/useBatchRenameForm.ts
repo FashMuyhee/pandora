@@ -3,6 +3,7 @@ import { getPandoraCore, type FileEntry } from 'pandora-core';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { Phase } from '@/components/ui/PhaseButton';
+import { notifyFileChanges } from '@/features/storage/services/fileChanges';
 import { joinPath } from '@/lib/files';
 
 import { buildBatch, insertToken, type BatchOptions } from '../utils/batchPattern';
@@ -60,11 +61,11 @@ export function useBatchRenameForm({ entries, folderPath, existingNames, default
     if (check.tone !== 'ok' || phase !== 'idle') return;
     const changed = items.filter((it) => it.after !== it.before);
     setPhase('working');
-    const errs = await getPandoraCore().renameBatch(
-      changed.map((it) => joinPath(folderPath, it.before)),
-      changed.map((it) => joinPath(folderPath, it.after)),
-    );
+    const from = changed.map((it) => joinPath(folderPath, it.before));
+    const to = changed.map((it) => joinPath(folderPath, it.after));
+    const errs = await getPandoraCore().renameBatch(from, to);
     const failed = errs.filter((e) => e !== 0).length;
+    notifyFileChanges({ removed: from.filter((_, i) => errs[i] === 0), added: to.filter((_, i) => errs[i] === 0) });
     setPhase('done');
     Haptics.notificationAsync(failed ? Haptics.NotificationFeedbackType.Warning : Haptics.NotificationFeedbackType.Success);
     doneTimer.current = setTimeout(() => onRenamed(changed.length - failed, failed), DONE_HOLD_MS);

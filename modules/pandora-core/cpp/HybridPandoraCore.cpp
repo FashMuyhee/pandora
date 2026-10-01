@@ -179,6 +179,22 @@ std::shared_ptr<Promise<IndexInfo>> HybridPandoraCore::loadIndex(const std::stri
   });
 }
 
+std::shared_ptr<Promise<void>> HybridPandoraCore::updateIndex(const std::vector<std::string>& removed, const std::vector<std::string>& added,
+                                                              const std::string& snapshotFile) {
+  return Promise<void>::async([removed, added, snapshotFile]() {
+    const auto base = loadedIndex();
+    if (!base) return;
+    auto next = std::make_shared<const core::NameIndex>(base->withChanges(removed, added));
+    {
+      std::lock_guard lock(indexMutex);
+      // A full rebuild that finished meanwhile is fresher than this update; keep it.
+      if (currentIndex != base) return;
+      currentIndex = next;
+    }
+    if (!snapshotFile.empty()) next->save(snapshotFile);
+  });
+}
+
 double HybridPandoraCore::createFolder(const std::string& path) { return core::createDirectory(path); }
 
 double HybridPandoraCore::createFile(const std::string& path) { return core::createEmptyFile(path); }

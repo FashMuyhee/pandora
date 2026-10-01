@@ -1,22 +1,15 @@
 /**
  * Trash operations across volumes: groups items by their trash root, calls the native core,
- * and tells the media scanner what moved so galleries stay in sync.
+ * and reports what moved so galleries and search stay in sync.
  */
 
-import { getPandoraCore, getStorageAccess } from 'pandora-core';
+import { getPandoraCore } from 'pandora-core';
+
+import { notifyFileChanges } from '@/features/storage/services/fileChanges';
 
 import { DAY_MS } from '../constants';
 import type { TrashedRef, TrashItem } from '../types';
 import { allTrashRoots, groupByRoot, trashRootFor } from '../utils/trashPaths';
-
-/** Re-scans paths in the media library; failures are harmless (the next scan catches up). */
-function rescan(paths: string[]): void {
-  try {
-    getStorageAccess().scanPaths(paths);
-  } catch {
-    // Not fatal.
-  }
-}
 
 /**
  * Moves files and folders to their volume's trash.
@@ -36,7 +29,7 @@ export async function moveToTrash(paths: string[]): Promise<{ moved: TrashedRef[
       else failed.push(originalPath);
     });
   }
-  rescan(moved.map((m) => m.originalPath));
+  notifyFileChanges({ removed: moved.map((m) => m.originalPath) });
   return { moved, failed };
 }
 
@@ -57,7 +50,7 @@ export async function restore(refs: Pick<TrashedRef, 'root' | 'id'>[]): Promise<
       else failed++;
     }
   }
-  rescan(restored);
+  notifyFileChanges({ added: restored });
   return { restored, failed };
 }
 
@@ -86,7 +79,7 @@ export async function deleteForever(refs: Pick<TrashedRef, 'root' | 'id'>[]): Pr
 export async function deletePermanently(paths: string[]): Promise<string[]> {
   const errs = await getPandoraCore().deletePermanently(paths);
   const deleted = paths.filter((_, i) => errs[i] === 0);
-  rescan(deleted);
+  notifyFileChanges({ removed: deleted });
   return paths.filter((_, i) => errs[i] !== 0);
 }
 

@@ -20,7 +20,7 @@ let loading: Promise<IndexInfo> | null = null;
 let indexed: IndexInfo | null = null;
 
 /** Where the core keeps the name index between launches. */
-const snapshotFile = () => `${uriToPath(Paths.document.uri)}/name-index.bin`;
+export const snapshotFile = () => `${uriToPath(Paths.document.uri)}/name-index.bin`;
 
 /**
  * Walks storage under `root`, rebuilding the name index and category totals. Concurrent calls

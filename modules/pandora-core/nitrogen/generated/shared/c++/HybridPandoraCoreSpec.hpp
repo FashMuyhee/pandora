@@ -96,6 +96,7 @@ namespace margelo::nitro::pandora {
       virtual std::vector<FileEntry> sortEntries(const std::vector<FileEntry>& entries, SortKey sortKey, bool descending, bool foldersFirst) = 0;
       virtual std::shared_ptr<Promise<SearchResult>> searchByName(const std::string& root, const std::string& query, const std::optional<SearchOptions>& options) = 0;
       virtual std::shared_ptr<Promise<CategoryScan>> indexStorage(const std::string& root, const std::string& snapshotFile) = 0;
+      virtual std::shared_ptr<Promise<void>> updateIndex(const std::vector<std::string>& removed, const std::vector<std::string>& added, const std::string& snapshotFile) = 0;
       virtual std::shared_ptr<Promise<IndexInfo>> loadIndex(const std::string& snapshotFile) = 0;
       virtual double createFolder(const std::string& path) = 0;
       virtual double createFile(const std::string& path) = 0;

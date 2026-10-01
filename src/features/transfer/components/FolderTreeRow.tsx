@@ -10,6 +10,8 @@ import type { TreeRow } from '../utils/tree';
 
 /** Indent per tree level, in px. */
 const INDENT = 18;
+/** Height of one tree row, in px (used to scroll a row into view). */
+export const TREE_ROW_HEIGHT = 46;
 
 /** Props for `FolderTreeRow`. */
 export interface FolderTreeRowProps {
@@ -56,7 +58,7 @@ export const FolderTreeRow = memo(function FolderTreeRow({ row, selected, onTogg
 });
 
 const styles = StyleSheet.create({
-  row: { height: 46, borderRadius: 14, flexDirection: 'row', alignItems: 'center' },
+  row: { height: TREE_ROW_HEIGHT, borderRadius: 14, flexDirection: 'row', alignItems: 'center' },
   chevron: { width: 32, height: 44, alignItems: 'center', justifyContent: 'center' },
   pick: { flex: 1, minWidth: 0, height: 44, flexDirection: 'row', alignItems: 'center', gap: 10, paddingRight: 12 },
   name: { flex: 1 },

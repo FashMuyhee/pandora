@@ -1,5 +1,5 @@
 import { getStorageAccess, type StorageVolumeInfo } from 'pandora-core';
-import { useState, type RefObject } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Sheet, type SheetHandle } from '@/components/sheet/Sheet';
@@ -16,7 +16,7 @@ import { useTheme } from '@/theme';
 import { useFolderTree } from '../hooks/useFolderTree';
 import type { Clipboard } from '../types';
 import { destinationProblem } from '../utils/tree';
-import { FolderTreeRow } from './FolderTreeRow';
+import { FolderTreeRow, TREE_ROW_HEIGHT } from './FolderTreeRow';
 import { RecentDestinations } from './RecentDestinations';
 import { VolumeCards } from './VolumeCards';
 
@@ -40,20 +40,39 @@ export function DestinationSheet({ ref, draft, onConfirm, onBrowse }: Destinatio
   const tree = useFolderTree();
   const [volumes, setVolumes] = useState<StorageVolumeInfo[]>([]);
   const [recents, setRecents] = useState<string[]>([]);
+  const scroll = useRef<ScrollView>(null);
+  // Where the tree starts inside the scroll content, and whether the next tree update should
+  // scroll the selected folder into view (after opening or picking a recent folder).
+  const treeTop = useRef(0);
+  const reveal = useRef(false);
+
+  useEffect(() => {
+    if (!reveal.current || !tree.selected) return;
+    const index = tree.rows.findIndex((r) => r.path === tree.selected);
+    if (index < 0) return;
+    reveal.current = false;
+    // Leave a few rows above the selection so its parents stay visible.
+    scroll.current?.scrollTo({ y: Math.max(0, treeTop.current + (index - 3) * TREE_ROW_HEIGHT), animated: true });
+  }, [tree.rows, tree.selected]);
 
   /** Fresh volumes and recents each time; opens on the folder the items came from. */
   const prepare = () => {
+    // The sheet stays mounted between openings. Without this, the last destination would stay
+    // selected (and "Move here" tappable) until the new tree loads.
+    tree.reset();
     const vols = getStorageAccess().getVolumes();
     setVolumes(vols);
     setRecents(readPersisted<string[]>(keys.recentDestinations, []));
     const from = draft?.fromFolder;
     const volume = (from && volumeFor(from)?.path) || vols.find((v) => v.isPrimary)?.path;
+    reveal.current = true;
     if (volume && from) void tree.openTo(volume, from);
     else if (volume) tree.setRoot(volume);
   };
 
   const pickRecent = (folder: string) => {
     const volume = volumeFor(folder)?.path;
+    reveal.current = true;
     if (volume) void tree.openTo(volume, folder);
   };
 
@@ -72,7 +91,7 @@ export function DestinationSheet({ ref, draft, onConfirm, onBrowse }: Destinatio
             subtitle={`${bytes > 0 ? `${formatBytes(bytes)} · ` : ''}from ${pretty(draft.fromFolder)}`}
             monoSubtitle
           />
-          <ScrollView style={styles.scroll} contentContainerStyle={styles.content} nestedScrollEnabled>
+          <ScrollView ref={scroll} style={styles.scroll} contentContainerStyle={styles.content} nestedScrollEnabled>
             <RecentDestinations folders={recents} selected={dest} onPick={pickRecent} />
             <VolumeCards volumes={volumes} selected={tree.root} onSelect={tree.setRoot} />
             <View style={styles.foldersHeading}>
@@ -86,9 +105,11 @@ export function DestinationSheet({ ref, draft, onConfirm, onBrowse }: Destinatio
                 </Text>
               </Pressable>
             </View>
-            {tree.rows.map((row) => (
-              <FolderTreeRow key={row.path} row={row} selected={row.path === dest} onToggle={tree.toggle} onSelect={tree.select} />
-            ))}
+            <View onLayout={(e) => (treeTop.current = e.nativeEvent.layout.y)}>
+              {tree.rows.map((row) => (
+                <FolderTreeRow key={row.path} row={row} selected={row.path === dest} onToggle={tree.toggle} onSelect={tree.select} />
+              ))}
+            </View>
           </ScrollView>
           <View style={[styles.footer, { borderTopColor: theme.colors.separator }]}>
             <Text variant="caption" tone={problem ? undefined : 'secondary'} color={problem ? theme.colors.danger : undefined} numberOfLines={1}>

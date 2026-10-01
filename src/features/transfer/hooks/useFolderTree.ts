@@ -1,6 +1,7 @@
 import { getPandoraCore, type FileEntry } from 'pandora-core';
 import { useCallback, useMemo, useState } from 'react';
 
+import { notifyFileChanges } from '@/features/storage/services/fileChanges';
 import { joinPath } from '@/lib/files';
 
 import { uniqueName } from '../utils/conflicts';
@@ -17,8 +18,8 @@ async function subfolders(folder: string): Promise<FileEntry[]> {
  * lazily the first time a folder is expanded.
  *
  * @returns `root` / `setRoot(volume)`, visible `rows`, `selected` / `select(path)`,
- *   `toggle(path)`, `openTo(path)` (reveal a folder, e.g. a recent destination) and
- *   `createFolder()` (adds "New folder" inside the selection and selects it).
+ *   `toggle(path)`, `openTo(path)` (reveal a folder, e.g. a recent destination),
+ *   `createFolder()` (adds "New folder" inside the selection and selects it) and `reset()`.
  */
 export function useFolderTree() {
   const [root, setRootState] = useState<string | null>(null);
@@ -68,11 +69,20 @@ export function useFolderTree() {
     const name = uniqueName('New folder', new Set(existing.map((e) => e.name)), true);
     const path = joinPath(parent, name);
     if (getPandoraCore().createFolder(path) !== 0) return;
+    notifyFileChanges({ added: [path] });
     await load(parent);
     if (parent !== root) setExpanded((prev) => new Set(prev).add(parent));
     setSelected(path);
   };
 
+  /** Forgets the previous session (call when the picker opens). */
+  const reset = useCallback(() => {
+    setRootState(null);
+    setChildren(new Map());
+    setExpanded(new Set());
+    setSelected(null);
+  }, []);
+
   const rows = useMemo(() => (root ? flattenTree(root, children, expanded) : []), [root, children, expanded]);
-  return { root, setRoot, rows, selected, select: setSelected, toggle, openTo, createFolder };
+  return { root, setRoot, rows, selected, select: setSelected, toggle, openTo, createFolder, reset };
 }

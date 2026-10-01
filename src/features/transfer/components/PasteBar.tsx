@@ -1,12 +1,11 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ProgressRing } from '@/components/feedback/ProgressRing';
+import { BottomBar } from '@/components/layout/BottomBar';
 import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
 import { formatBytes, plural } from '@/lib/format';
-import { bottomBarExiting, useBottomBarEntrance } from '@/lib/motion';
 import { useTheme } from '@/theme';
 
 import type { Clipboard, TransferProgress } from '../types';
@@ -35,7 +34,6 @@ export interface PasteBarProps {
 export function PasteBar({ clipboard, progress, destName, canPaste, onPaste, onClear, onStop }: PasteBarProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const entrance = useBottomBarEntrance(theme.reduceMotion);
   const n = clipboard.items.length;
   const move = clipboard.mode === 'move';
   const bytes = clipboard.items.reduce((s, i) => s + (i.entry.kind === 'file' ? i.entry.size : 0), 0);
@@ -43,20 +41,7 @@ export function PasteBar({ clipboard, progress, destName, canPaste, onPaste, onC
   const sub = progress ? `${Math.round(progress.fraction * 100)}% · into ${destName}` : bytes > 0 ? formatBytes(bytes) : canPaste ? 'Open a folder, then paste' : 'Can’t paste into this folder';
 
   return (
-    <Animated.View
-      exiting={bottomBarExiting(theme.reduceMotion)}
-      accessibilityLabel="Clipboard"
-      style={[
-        styles.bar,
-        {
-          bottom: insets.bottom + theme.size.dockBottom + theme.size.dockHeight + 12,
-          backgroundColor: theme.colors.sheet,
-          borderColor: theme.colors.dock.border,
-          boxShadow: theme.scheme === 'amoled' ? undefined : theme.isDark ? '0 16px 40px rgba(0,0,0,0.6)' : '0 10px 28px rgba(10,10,12,0.12)',
-        },
-        entrance,
-      ]}
-    >
+    <BottomBar bottom={insets.bottom + theme.size.dockBottom + theme.size.dockHeight + 12} accessibilityLabel="Clipboard" style={styles.bar}>
       <ClipboardStack items={clipboard.items} />
       <View style={styles.text}>
         <Text variant="label" numberOfLines={1}>
@@ -92,12 +77,12 @@ export function PasteBar({ clipboard, progress, destName, canPaste, onPaste, onC
           </Pressable>
         </>
       )}
-    </Animated.View>
+    </BottomBar>
   );
 }
 
 const styles = StyleSheet.create({
-  bar: { position: 'absolute', left: 16, right: 16, height: 68, borderRadius: 34, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 16, paddingRight: 10 },
+  bar: { height: 68, borderRadius: 34, gap: 10, paddingLeft: 16, paddingRight: 10 },
   text: { flex: 1, minWidth: 0, gap: 2 },
   cancel: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   paste: { height: 48, paddingHorizontal: 16, borderRadius: 24, justifyContent: 'center' },

@@ -17,6 +17,8 @@ class HybridPandoraCore : public HybridPandoraCoreSpec {
                                                       const std::optional<SearchOptions>& options) override;
   std::shared_ptr<Promise<CategoryScan>> indexStorage(const std::string& root, const std::string& snapshotFile) override;
   std::shared_ptr<Promise<IndexInfo>> loadIndex(const std::string& snapshotFile) override;
+  std::shared_ptr<Promise<void>> updateIndex(const std::vector<std::string>& removed, const std::vector<std::string>& added,
+                                             const std::string& snapshotFile) override;
   double createFolder(const std::string& path) override;
   double createFile(const std::string& path) override;
   bool isValidName(const std::string& name) override;

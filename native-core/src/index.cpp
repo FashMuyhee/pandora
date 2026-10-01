@@ -5,7 +5,10 @@
 #include <chrono>
 #include <cstdio>
 #include <cstring>
+#include <sys/stat.h>
+
 #include <unordered_map>
+#include <unordered_set>
 
 #include "pandora/walk.hpp"
 
@@ -130,6 +133,82 @@ NameIndex::Built NameIndex::build(const std::string& rootPath) {
 }
 
 bool NameIndex::covers(const std::string& path) const { return !root_.empty() && isInside(trimmed(path), root_); }
+
+NameIndex NameIndex::withChanges(const std::vector<std::string>& removed, const std::vector<std::string>& added) const {
+  NameIndex out = *this;
+  std::vector<std::string> drop;
+  for (const auto* list : {&removed, &added}) {
+    for (const auto& p : *list) {
+      const std::string t = trimmed(p);
+      if (t != root_ && covers(t)) drop.push_back(t);
+    }
+  }
+
+  // Removals: dead folders keep their slot (node ids point into dirs_) but can never match.
+  if (!drop.empty()) {
+    const std::unordered_set<std::string> exact(drop.begin(), drop.end());
+    std::vector<uint8_t> dead(out.dirs_.size(), 0);
+    for (size_t i = 1; i < out.dirs_.size(); ++i) {
+      for (const auto& d : drop) {
+        if (isInside(out.dirs_[i], d)) {
+          dead[i] = 1;
+          break;
+        }
+      }
+    }
+    for (size_t i = 0; i < dead.size(); ++i) {
+      if (dead[i]) out.dirs_[i] = std::string(1, '\0');
+    }
+    out.nodes_.erase(std::remove_if(out.nodes_.begin(), out.nodes_.end(),
+                                    [&](const Node& n) { return dead[n.dir] || exact.count(out.dirs_[n.dir] + "/" + n.name) > 0; }),
+                     out.nodes_.end());
+  }
+  if (added.empty()) return out;
+
+  // Additions.
+  std::unordered_map<std::string, uint32_t> dirIds;
+  for (uint32_t i = 0; i < out.dirs_.size(); ++i) {
+    if (!out.dirs_[i].empty() && out.dirs_[i][0] != '\0') dirIds.emplace(out.dirs_[i], i);
+  }
+  const auto dirIdFor = [&](const std::string& path) -> uint32_t {
+    const auto it = dirIds.find(path);
+    if (it != dirIds.end()) return it->second;
+    const auto id = static_cast<uint32_t>(out.dirs_.size());
+    out.dirs_.push_back(path);
+    dirIds.emplace(path, id);
+    return id;
+  };
+  // Hidden when any component below the root starts with a dot.
+  const auto hiddenPath = [&](const std::string& path) {
+    return path.find("/.", root_.size()) != std::string::npos;
+  };
+  const auto addNode = [&](const std::string& parent, const Entry& e) {
+    const std::string full = parent + "/" + e.name;
+    out.nodes_.push_back({dirIdFor(parent), e.kind, hiddenPath(full), e.size, e.modifiedMs, e.name, lowered(e.name)});
+    if (e.kind == EntryKind::Directory) dirIdFor(full);
+  };
+
+  for (const auto& p : added) {
+    const std::string t = trimmed(p);
+    if (t == root_ || !covers(t)) continue;
+    struct stat st {};
+    if (lstat(t.c_str(), &st) != 0) continue;
+    const auto slash = t.rfind('/');
+    Entry self;
+    self.name = t.substr(slash + 1);
+    self.kind = S_ISDIR(st.st_mode) ? EntryKind::Directory : S_ISREG(st.st_mode) ? EntryKind::File : S_ISLNK(st.st_mode) ? EntryKind::Symlink : EntryKind::Other;
+    self.size = S_ISREG(st.st_mode) ? static_cast<uint64_t>(st.st_size) : 0;
+    self.modifiedMs = static_cast<int64_t>(st.st_mtime) * 1000;
+    addNode(t.substr(0, slash), self);
+    if (self.kind == EntryKind::Directory) {
+      walk(t, {.includeHidden = true, .maxDepth = 0}, [&](const std::string& parent, const Entry& e, int) {
+        addNode(parent, e);
+        return true;
+      });
+    }
+  }
+  return out;
+}
 
 SearchResult NameIndex::search(const std::string& scope, const std::string& query, const SearchOptions& options) const {
   SearchResult result;
