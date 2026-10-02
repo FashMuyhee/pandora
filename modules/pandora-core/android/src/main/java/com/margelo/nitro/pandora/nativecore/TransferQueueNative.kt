@@ -20,11 +20,14 @@ data class QueueSnapshot(
 ) {
   val paused: Boolean get() = state == 2
 
-  /** 0–1 by bytes, by files when there are no bytes to count. */
+  /** Several files are shown as a file count; a single file by its bytes. */
+  val countsFiles: Boolean get() = filesTotal > 1 || bytesTotal == 0L
+
+  /** 0–1, by files when they're what the notification counts, otherwise by bytes. */
   val fraction: Float
     get() = when {
+      countsFiles && filesTotal > 0 -> (filesDone.toFloat() / filesTotal).coerceIn(0f, 1f)
       bytesTotal > 0 -> (bytesDone.toFloat() / bytesTotal).coerceIn(0f, 1f)
-      filesTotal > 0 -> filesDone.toFloat() / filesTotal
       else -> 0f
     }
 }

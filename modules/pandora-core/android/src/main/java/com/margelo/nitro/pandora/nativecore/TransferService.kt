@@ -21,7 +21,9 @@ import java.text.NumberFormat
 /**
  * Foreground service that keeps the native transfer queue running while Pandora is in the
  * background (the copy itself runs on a C++ thread; this keeps the process and CPU alive) and
- * shows the current job as a progress notification with Pause / Resume and Cancel.
+ * shows the current job as a progress notification with Pause / Resume and Cancel. On Android 16+
+ * it is a Live Update: promoted to the top of the shade and the lock screen, with a status-bar
+ * chip showing the file count ("325/3000").
  * It polls the queue once a second and stops itself when nothing is left.
  */
 class TransferService : Service() {
@@ -79,7 +81,7 @@ class TransferService : Service() {
   private fun build(job: QueueSnapshot?): Notification {
     ensureChannel(this)
     val builder = NotificationCompat.Builder(this, CHANNEL_ID)
-      .setSmallIcon(if (job?.isMove == true) android.R.drawable.stat_sys_upload else android.R.drawable.stat_sys_download)
+      .setSmallIcon(R.drawable.pandora_ic_transfer)
       .setOngoing(true)
       .setOnlyAlertOnce(true)
       .setSilent(true)
@@ -91,7 +93,7 @@ class TransferService : Service() {
     val verb = if (job.isMove) "Moving" else "Copying"
     val pct = (job.fraction * 100).toInt()
     // Files for anything with more than one; bytes say more about a single big file.
-    val amount = if (job.filesTotal > 1 || job.bytesTotal == 0L) {
+    val amount = if (job.countsFiles) {
       "${count(job.filesDone)} of ${count(job.filesTotal)} files"
     } else {
       "${Formatter.formatShortFileSize(this, job.bytesDone)} of ${Formatter.formatShortFileSize(this, job.bytesTotal)}"
@@ -106,7 +108,9 @@ class TransferService : Service() {
       .setContentTitle("$verb ${job.title}")
       .setContentText("$status$waiting")
       .setSubText(job.to.substringAfterLast(" / "))
-      .setProgress(1000, (job.fraction * 1000).toInt(), job.state == 0)
+      .setStyle(progressStyle(job))
+      .setRequestPromotedOngoing(true)
+      .setShortCriticalText(chipText(job, pct))
     if (job.paused) {
       builder.addAction(0, "Resume", action(ACTION_RESUME, job.id, 1))
     } else if (job.state == 1) {
@@ -117,6 +121,20 @@ class TransferService : Service() {
   }
 
   private fun count(n: Int): String = NumberFormat.getIntegerInstance().format(n)
+
+  /** One segment the length of the bar; ProgressStyle takes its max from the segments. */
+  private fun progressStyle(job: QueueSnapshot): NotificationCompat.ProgressStyle =
+    NotificationCompat.ProgressStyle()
+      .setProgressSegments(listOf(NotificationCompat.ProgressStyle.Segment(PROGRESS_MAX)))
+      .setProgress((job.fraction * PROGRESS_MAX).toInt())
+      .setProgressIndeterminate(job.state == 0)
+
+  /** Status-bar chip: the chip is narrow, so no thousands separators ("325/3000", "42%"). */
+  private fun chipText(job: QueueSnapshot, pct: Int): String = when {
+    job.state == 0 -> "Waiting"
+    job.countsFiles -> "${job.filesDone}/${job.filesTotal}"
+    else -> "$pct%"
+  }
 
   private fun action(name: String, id: String, code: Int): PendingIntent {
     val intent = Intent(this, TransferService::class.java).setAction(name).putExtra(EXTRA_JOB, id)
@@ -142,6 +160,7 @@ class TransferService : Service() {
     private const val CHANNEL_ID = "transfers"
     private const val NOTIFICATION_ID = 4107
     private const val POLL_MS = 1000L
+    private const val PROGRESS_MAX = 1000
     private const val WAKE_LOCK_MAX_MS = 6 * 60 * 60 * 1000L
     private const val EXTRA_JOB = "job"
     private const val ACTION_PAUSE = "dev.pandora.transfers.PAUSE"

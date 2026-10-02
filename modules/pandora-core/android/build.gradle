@@ -84,4 +84,6 @@ repositories {
 dependencies {
   implementation "com.facebook.react:react-android"
   implementation project(":react-native-nitro-modules")
+  // Live Update notifications (ProgressStyle, promoted ongoing); the app already resolves this version.
+  implementation "androidx.core:core:1.18.0"
 }

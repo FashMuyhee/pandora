@@ -89,7 +89,9 @@ Status as of 2026-10-02. `[x]` done · `[~]` partly done · `[ ]` not started.
 - [x] **Slice 5 — Operations queue** (`OperationsQueue`, `JobDetail`): native `JobQueue` (one
       worker, ordered, pause / resume / cancel / remove), Operations and Job detail screens, and a
       `dataSync` foreground service (`TransferService`) that keeps jobs running in the background
-      with a progress notification (Pause / Resume / Cancel) and stops itself when idle.
+      with a progress notification (Pause / Resume / Cancel) and stops itself when idle. On
+      Android 16+ the notification is a Live Update (`ProgressStyle`, promoted ongoing) with an
+      hourglass status-bar chip showing the file count ("325/3000").
 
 ### M3 — Home & categories (partly done)
 - [x] Storage summary, category tiles with latest-file previews, quick chips, pinned folders.
@@ -129,10 +131,8 @@ Tablet/foldable dual pane, accessibility pass, performance profiling on 10k+ fol
 - Destination picker takes ~2 s to open the first time (native sheet setup); prefetch the tree.
 - Moving to an SD card (cross-volume copy + delete) is untested on a device with a card.
 - Deep links (`pandora://files/folder?path=…`) aren't handled in the dev build yet.
-- The notification shows byte progress, which reads oddly for many tiny files ("6.9 kB of 79 kB");
-  consider items ("1,059 of 8,000") when the average file is small.
-- Cancel keeps the files already copied (only the in-flight temp file is removed); decide whether
-  a cancelled copy should offer "Remove copied files".
+- Retrying a stopped folder re-copies the files that already made it (merge with overwrite);
+  skipping identical files (same size and mtime) would make retries much faster.
 - Android 15 caps `dataSync` services at ~6 h a day; on timeout the service stops but the job
   keeps going only while the app stays alive.
 
