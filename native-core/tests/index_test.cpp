@@ -194,3 +194,26 @@ TEST(index_in_category_lists_every_file_and_matches_the_scan) {
   CHECK_EQ(scoped.files, uint64_t{1});
   CHECK_EQ(scoped.bytes, uint64_t{30});
 }
+
+TEST(index_largest_lists_big_files_biggest_first_without_trash) {
+  TempDir dir;
+  buildTree(dir);  // sizes: clip.mp4 300, IMG_1.jpg 100, report.pdf 50, cover.jpg 9 ...
+  makeDir(dir / ".Pandora");
+  makeDir(dir / ".Pandora/Trash");
+  writeFile(dir / ".Pandora/Trash/old.mkv", 500);
+  const auto built = NameIndex::build(dir.path);
+
+  const auto big = built.index.largest(dir.path, 50, 100);
+  CHECK_EQ(big.files, uint64_t{3});
+  CHECK_EQ(big.bytes, uint64_t{450});
+  CHECK_EQ(big.hits[0].entry.name, std::string("clip.mp4"));
+  CHECK_EQ(big.hits[1].entry.name, std::string("IMG_1.jpg"));
+  CHECK_EQ(big.hits[2].entry.name, std::string("report.pdf"));
+
+  const auto capped = built.index.largest(dir.path, 50, 1);
+  CHECK_EQ(capped.hits.size(), size_t{1});
+  CHECK_EQ(capped.files, uint64_t{3});
+  CHECK(capped.truncated);
+
+  CHECK_EQ(built.index.largest(dir / "Download", 1, 100).files, uint64_t{2});
+}

@@ -18,12 +18,13 @@ export interface CategoryTopBarProps {
   titleStyle: AnimatedViewStyle;
   /** Bottom hairline that appears once content scrolls under the bar. */
   dividerStyle: AnimatedViewStyle;
-  onViewOptions: () => void;
+  /** Shows the View options button when set. */
+  onViewOptions?: () => void;
 }
 
 /**
  * Fixed top bar of a category screen, like the folder screen's: back on the left, a compact
- * title that appears once the large title scrolls away, and View options on the right.
+ * title that appears once the large title scrolls away, and View options on the right (when the screen has them).
  */
 export function CategoryTopBar({ title, subtitle, titleStyle, dividerStyle, onViewOptions }: CategoryTopBarProps) {
   const theme = useTheme();
@@ -32,7 +33,7 @@ export function CategoryTopBar({ title, subtitle, titleStyle, dividerStyle, onVi
     <View style={[styles.bar, { paddingTop: insets.top + 16, height: insets.top + 64 }]}>
       <BackButton />
       <CollapsedTitle title={title} subtitle={subtitle} style={titleStyle} />
-      <RoundButton icon="viewOptions" label="View options" onPress={onViewOptions} />
+      {onViewOptions ? <RoundButton icon="viewOptions" label="View options" onPress={onViewOptions} /> : <View style={styles.spacer} />}
       <Animated.View pointerEvents="none" style={[styles.divider, { backgroundColor: theme.colors.separator }, dividerStyle]} />
     </View>
   );
@@ -40,5 +41,7 @@ export function CategoryTopBar({ title, subtitle, titleStyle, dividerStyle, onVi
 
 const styles = StyleSheet.create({
   bar: { paddingLeft: 8, paddingRight: 12, flexDirection: 'row', alignItems: 'center', gap: 2 },
+  // Keeps the compact title centred-ish when there is no button on the right.
+  spacer: { width: 40 },
   divider: { position: 'absolute', left: 0, right: 0, bottom: 0, height: StyleSheet.hairlineWidth },
 });

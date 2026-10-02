@@ -1,5 +1,7 @@
 #include "HybridPandoraCore.hpp"
 
+#include "CoreShared.hpp"
+
 #include <algorithm>
 #include <mutex>
 #include <pandora/index.hpp>
@@ -20,15 +22,8 @@ namespace core = ::pandora;
 
 namespace {
 
-EntryKind toJs(core::EntryKind kind) {
-  switch (kind) {
-    case core::EntryKind::File: return EntryKind::FILE;
-    case core::EntryKind::Directory: return EntryKind::DIRECTORY;
-    case core::EntryKind::Symlink: return EntryKind::SYMLINK;
-    case core::EntryKind::Other: return EntryKind::OTHER;
-  }
-  return EntryKind::OTHER;
-}
+// The shared overloads (CoreShared.hpp) stay visible next to this file's own.
+using ::margelo::nitro::pandora::toJs;
 
 core::EntryKind fromJs(EntryKind kind) {
   switch (kind) {
@@ -48,11 +43,6 @@ core::SortKey fromJs(SortKey key) {
     case SortKey::KIND: return core::SortKey::Kind;
   }
   return core::SortKey::Name;
-}
-
-FileEntry toJs(const core::Entry& e) {
-  return FileEntry(e.name, toJs(e.kind), static_cast<double>(e.size), static_cast<double>(e.modifiedMs), e.hidden,
-                   e.isSymlink, static_cast<double>(e.childCount));
 }
 
 core::Entry fromJs(const FileEntry& e) {
@@ -89,11 +79,6 @@ CategoryTotal toJs(const core::CategoryTotal& t) {
 std::mutex indexMutex;
 std::shared_ptr<const core::NameIndex> currentIndex;
 
-std::shared_ptr<const core::NameIndex> loadedIndex() {
-  std::lock_guard lock(indexMutex);
-  return currentIndex;
-}
-
 IndexInfo infoOf(const std::shared_ptr<const core::NameIndex>& idx) {
   if (!idx) return IndexInfo("", 0, 0);
   return IndexInfo(idx->root(), static_cast<double>(idx->size()), static_cast<double>(idx->builtAtMs()));
@@ -107,6 +92,11 @@ std::vector<FileEntry> toJs(const std::vector<core::Entry>& entries) {
 }
 
 }  // namespace
+
+std::shared_ptr<const core::NameIndex> loadedIndex() {
+  std::lock_guard lock(indexMutex);
+  return currentIndex;
+}
 
 std::string HybridPandoraCore::getVersion() { return "0.1.0"; }
 
@@ -171,16 +161,33 @@ std::shared_ptr<Promise<std::vector<SearchHit>>> HybridPandoraCore::recentFiles(
   });
 }
 
+namespace {
+
+CategoryFiles toJs(const core::CategoryListing& listing) {
+  std::vector<SearchHit> hits;
+  hits.reserve(listing.hits.size());
+  for (const auto& hit : listing.hits) hits.emplace_back(hit.parentPath, toJs(hit.entry));
+  return CategoryFiles(hits, static_cast<double>(listing.files), static_cast<double>(listing.bytes), listing.truncated);
+}
+
+size_t toLimit(double limit) { return static_cast<size_t>(std::max(limit, 0.0)); }
+
+}  // namespace
+
 std::shared_ptr<Promise<CategoryFiles>> HybridPandoraCore::categoryFiles(const std::string& root, FileCategory category,
                                                                          double limit) {
   return Promise<CategoryFiles>::async([root, category, limit]() {
-    std::vector<SearchHit> hits;
     const auto idx = loadedIndex();
-    if (!idx || !idx->covers(root)) return CategoryFiles(hits, 0, 0, false);
-    const auto listing = idx->inCategory(root, fromJs(category), static_cast<size_t>(std::max(limit, 0.0)));
-    hits.reserve(listing.hits.size());
-    for (const auto& hit : listing.hits) hits.emplace_back(hit.parentPath, toJs(hit.entry));
-    return CategoryFiles(hits, static_cast<double>(listing.files), static_cast<double>(listing.bytes), listing.truncated);
+    if (!idx || !idx->covers(root)) return toJs(core::CategoryListing{});
+    return toJs(idx->inCategory(root, fromJs(category), toLimit(limit)));
+  });
+}
+
+std::shared_ptr<Promise<CategoryFiles>> HybridPandoraCore::largeFiles(const std::string& root, double minBytes, double limit) {
+  return Promise<CategoryFiles>::async([root, minBytes, limit]() {
+    const auto idx = loadedIndex();
+    if (!idx || !idx->covers(root)) return toJs(core::CategoryListing{});
+    return toJs(idx->largest(root, static_cast<uint64_t>(std::max(minBytes, 0.0)), toLimit(limit)));
   });
 }
 

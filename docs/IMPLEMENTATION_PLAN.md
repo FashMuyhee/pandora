@@ -95,7 +95,8 @@ Status as of 2026-10-02. `[x]` done · `[~]` partly done · `[ ]` not started.
 
 ### M3 — Home & categories (partly done)
 - [x] Storage summary, category tiles with latest-file previews, quick chips, pinned folders.
-- [~] Properties: details sheet done; checksums not yet.
+- [x] Properties: details sheet with Checksums (MD5, SHA-1, SHA-256 in one native read, progress,
+      Cancel, Copy, Compare with clipboard).
 - [x] Outside changes: Home totals and the search index rescan on resume / focus when
       MediaStore's change counter moved since the last walk (skipped while transfers run).
 - [x] Recent row on Home: newest visible files from the name index (`recentFiles`), refreshed on
@@ -127,6 +128,17 @@ Status as of 2026-10-02. `[x]` done · `[~]` partly done · `[ ]` not started.
 - [x] PDF thumbnail strip slides away while scrolling down and returns on scroll up or at the end.
 - [x] APK files show their app icon (native `apkIcon`, cached PNG) in lists, grids, search,
       Recent and conflict previews; split bundles (.apks / .xapk / .aab) keep the APK glyph.
+- [x] Collection screen (`/category?kind=`), one screen for every file list that isn't a folder:
+  - the six categories behind Home's tiles and chips, from the name index (native
+    `categoryFiles`), so the count and size always match the tile (Videos used to open only
+    `Movies`);
+  - "View all" for Recent and Favourites on Home;
+  - Large files (see M4).
+  Location chips (Camera, WhatsApp, Downloads…) or type chips, a sort chip, a View options sheet
+  saved per collection (layout, sort, order, group by location / type / date / size, hidden
+  folders), the folder screen's collapsing header with the chips pinned under the bar once the
+  title has collapsed, and long-press selection with the folder actions (copy, move, share,
+  delete with Undo, rename, pin, open with, details with "Show in folder").
 - [x] APK "Extract": unpacks the APK (native `extractZip`, zip-slip safe) into
       `Download/<label>-<version>`, adding " (2)" when taken.
 
@@ -140,8 +152,15 @@ Status as of 2026-10-02. `[x]` done · `[~]` partly done · `[ ]` not started.
 - [x] Folder filter chips only show kinds the folder has, with counts (Images 12, Docs 3).
 
 ### M4 — Clean & Tools
-Clean screen, analyzer treemap, duplicates (C++ hashing), large files, app manager,
-archives (compress/extract/browse/password). Tools hub and Trash are already in place.
+- [x] Large files (`LargeFiles`): files over 100 MB, biggest first (native `largeFiles`, skips
+      Pandora's trash), type chips, from Tools and the Clean tab. Uses the collection screen.
+- [x] Duplicates (`Duplicates`): native scan from the name index (same size → sampled hash → full
+      SHA-256, skipping the trash and Android/data|obb, files over 100 KB) as a background task with
+      progress and Cancel; groups by type chip, best copy suggested (visible, oldest), tap a copy to
+      keep it or "Keep all"; extra copies go to the Trash with Undo. The result survives leaving
+      the screen and drops copies removed anywhere in the app. From Tools and the Clean tab.
+- [ ] Clean screen scan (junk, caches), analyzer treemap, app manager,
+      archives (compress / extract / browse / password). Tools hub and Trash are already in place.
 
 ### M5 — Network, Vault, Settings, AI
 SMB/SFTP/LAN discovery/host-key trust, Wi-Fi transfer, Vault (setup, recovery, browser),
@@ -165,9 +184,12 @@ Tablet/foldable dual pane, accessibility pass, performance profiling on 10k+ fol
 ## Known follow-ups
 - The category scan counts files in the trash (they still use space); decide whether Home
   should exclude them.
-- Share, Compress and Add tag still show "Soon" (M3 / M4). Every viewer has Share (native `shareFile`) and Move to Trash.
-- Home's "View all" for Recent isn't built. Viewer zoom scales from the centre, not the pinch
-  focal point. Favourites on Home have no "View all" yet.
+- Compress and Add tag still show "Soon" (M4). Share works for single files (Actions sheet,
+  selection bar and every viewer); sharing several files at once isn't built.
+- Viewer zoom scales from the centre, not the pinch focal point.
+- Collection screens load at most 5,000 files (newest first for categories, biggest first for
+  Large files). Sorting a bigger category by size or name only orders those 5,000.
+- Duplicates hash with SHA-256 (the design says BLAKE3); reads through FUSE dominate either way.
 - PDF pages don't zoom yet, and search marks pages, not words. Video has no landscape
   fullscreen (the app is portrait). Audio stops when its screen closes (no mini player); the
   waveform is decorative, not real loudness. APK Extract has no progress or cancel (fine for APKs; M4 archives need both). Pins only follow changes made in the app (outside renames leave a dead pin).

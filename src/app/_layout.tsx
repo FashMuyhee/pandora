@@ -31,6 +31,7 @@ function RootStack() {
           <BlankStack.Screen name="search" options={rise(theme)} />
           <BlankStack.Screen name="folder" />
           <BlankStack.Screen name="category" />
+          <BlankStack.Screen name="duplicates" />
           <BlankStack.Screen name="trash" />
           <BlankStack.Screen name="viewer" options={crossFade(theme)} />
           <BlankStack.Screen name="operations/index" />

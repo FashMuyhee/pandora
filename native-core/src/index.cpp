@@ -325,6 +325,43 @@ CategoryListing NameIndex::inCategory(const std::string& scope, Category categor
   return out;
 }
 
+CategoryListing NameIndex::largest(const std::string& scope, uint64_t minBytes, size_t limit) const {
+  CategoryListing out;
+  const std::string within = trimmed(scope);
+  const std::string trashDir = root_ + "/.Pandora";
+  std::vector<uint8_t> eligible(dirs_.size());
+  for (size_t i = 0; i < dirs_.size(); ++i) eligible[i] = isInside(dirs_[i], within) && !isInside(dirs_[i], trashDir) ? 1 : 0;
+
+  std::vector<uint32_t> picks;
+  for (uint32_t i = 0; i < nodes_.size(); ++i) {
+    const Node& n = nodes_[i];
+    if (n.kind != EntryKind::File || n.size < minBytes || !eligible[n.dir]) continue;
+    out.bytes += n.size;
+    picks.push_back(i);
+  }
+  out.files = picks.size();
+  out.truncated = picks.size() > limit;
+  const size_t take = std::min(limit, picks.size());
+  // Ties fall back to the name so the list doesn't reshuffle between calls.
+  std::partial_sort(picks.begin(), picks.begin() + static_cast<std::ptrdiff_t>(take), picks.end(), [&](uint32_t a, uint32_t b) {
+    const Node& x = nodes_[a];
+    const Node& y = nodes_[b];
+    return x.size != y.size ? x.size > y.size : x.name < y.name;
+  });
+  out.hits.reserve(take);
+  for (size_t k = 0; k < take; ++k) {
+    const Node& n = nodes_[picks[k]];
+    Entry entry;
+    entry.name = n.name;
+    entry.kind = n.kind;
+    entry.size = n.size;
+    entry.modifiedMs = n.modifiedMs;
+    entry.hidden = n.hidden;
+    out.hits.push_back({dirs_[n.dir], std::move(entry)});
+  }
+  return out;
+}
+
 bool NameIndex::save(const std::string& file) const {
   std::string out;
   out.reserve(nodes_.size() * 48 + dirs_.size() * 64);

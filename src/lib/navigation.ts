@@ -74,12 +74,23 @@ export function openViewer(path: string): void {
 }
 
 /**
- * Opens the list of every file in a category (Home's tiles and chips).
- *
- * @param kind - Category to list.
+ * A list of files the collection screen can show: a file category (Home's tiles and chips),
+ * files over 100 MB (`large`), or Home's `recent` and `favourites` ("View all").
  */
-export function openCategory(kind: FileCategory): void {
+export type CollectionKind = FileCategory | 'large' | 'recent' | 'favourites';
+
+/**
+ * Opens the collection screen: every file of a category, large files, recents or favourites.
+ *
+ * @param kind - Which collection to list.
+ */
+export function openCollection(kind: CollectionKind): void {
   router.push({ pathname: '/category', params: { kind } });
+}
+
+/** Opens the Duplicates tool. */
+export function openDuplicates(): void {
+  router.push('/duplicates');
 }
 
 /** Opens the Trash screen. */

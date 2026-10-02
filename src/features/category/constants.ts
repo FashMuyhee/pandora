@@ -1,20 +1,42 @@
-import type { FileCategory } from 'pandora-core';
+import type { CollectionKind } from '@/lib/navigation';
 
 import type { CategoryGroupBy, CategoryView } from './types';
 
-/** Display copy for each file category's screen. */
-export const CATEGORY_COPY: Record<FileCategory, { title: string; noun: string }> = {
-  photos: { title: 'Photos', noun: 'photo' },
-  videos: { title: 'Videos', noun: 'video' },
-  audio: { title: 'Audio', noun: 'audio file' },
-  documents: { title: 'Documents', noun: 'document' },
-  apps: { title: 'APKs', noun: 'APK' },
-  archives: { title: 'Archives', noun: 'archive' },
-  other: { title: 'Other files', noun: 'file' },
+/** How a collection screen reads and what its chips sort files into. */
+export interface CollectionConfig {
+  title: string;
+  /** Singular noun for counts ("video"). */
+  noun: string;
+  /** Appended to the count, e.g. " over 100 MB". */
+  suffix?: string;
+  /** Location chips (Camera, WhatsApp…) or file-type chips (Videos, Archives…). */
+  chips: 'location' | 'type';
+  /** Defaults that differ from `DEFAULT_CATEGORY_VIEW` (e.g. biggest first). */
+  view?: Partial<CategoryView>;
+}
+
+/** Large files: anything at least this big, in bytes (the design's "Over 100 MB"). */
+export const LARGE_FILE_BYTES = 100e6;
+
+/** Every collection screen. */
+export const COLLECTIONS: Record<CollectionKind, CollectionConfig> = {
+  photos: { title: 'Photos', noun: 'photo', chips: 'location' },
+  videos: { title: 'Videos', noun: 'video', chips: 'location' },
+  audio: { title: 'Audio', noun: 'audio file', chips: 'location' },
+  documents: { title: 'Documents', noun: 'document', chips: 'location' },
+  apps: { title: 'APKs', noun: 'APK', chips: 'location' },
+  archives: { title: 'Archives', noun: 'archive', chips: 'location' },
+  other: { title: 'Other files', noun: 'file', chips: 'location' },
+  large: { title: 'Large files', noun: 'file', suffix: ' over 100 MB', chips: 'type', view: { sort: 'size' } },
+  recent: { title: 'Recent', noun: 'file', chips: 'type' },
+  favourites: { title: 'Favourites', noun: 'favourite', chips: 'type' },
 };
 
-/** Most rows a category screen lists (newest first); totals still cover every file. */
+/** Most rows a category or Large files screen lists; totals still cover every file. */
 export const CATEGORY_LIMIT = 5000;
+
+/** How many recent files "View all" lists. */
+export const RECENT_LIMIT = 500;
 
 /** View used until the user changes it: newest first, every file (so totals match Home). */
 export const DEFAULT_CATEGORY_VIEW: CategoryView = { layout: 'list', sort: 'modified', order: 'a', group: 'none', showHidden: true };

@@ -73,6 +73,41 @@ export interface CategoryFiles {
   truncated: boolean;
 }
 
+/** Lifecycle of a background task (duplicate scan, checksum). */
+export type TaskState = 'running' | 'done' | 'cancelled' | 'failed';
+
+/** Files with identical content: same size and SHA-256. */
+export interface DuplicateGroup {
+  sha256: string;
+  /** Bytes per copy. */
+  size: number;
+  files: SearchHit[];
+}
+
+/** A duplicate scan as of the call. Phase 1 samples same-size files; phase 2 hashes whole files. */
+export interface DuplicateScan {
+  state: TaskState;
+  phase: number;
+  filesDone: number;
+  filesTotal: number;
+  bytesDone: number;
+  bytesTotal: number;
+  /** Most space to free first; filled once `state` is done. */
+  groups: DuplicateGroup[];
+}
+
+/** A checksum job as of the call. Digests are lowercase hex, filled once `state` is done. */
+export interface ChecksumJob {
+  state: TaskState;
+  bytesDone: number;
+  bytesTotal: number;
+  md5: string;
+  sha1: string;
+  sha256: string;
+  /** POSIX errno when `state` is failed, else 0. */
+  error: number;
+}
+
 export interface IndexInfo {
   /** Indexed root; empty when no index is loaded. */
   root: string;
@@ -192,6 +227,11 @@ export interface PandoraCore extends HybridObject<{ android: 'c++' }> {
    */
   categoryFiles(root: string, category: FileCategory, limit: number): Promise<CategoryFiles>;
   /**
+   * Files of at least `minBytes` under `root` from the name index, largest first (the Large
+   * files tool). Pandora's trash is left out. Empty when no loaded index covers `root`.
+   */
+  largeFiles(root: string, minBytes: number, limit: number): Promise<CategoryFiles>;
+  /**
    * One walk of `root` that rebuilds the name index (saved to `snapshotFile`) and sums file sizes
    * per category (storage bar, analyzer).
    */
@@ -203,6 +243,22 @@ export interface PandoraCore extends HybridObject<{ android: 'c++' }> {
   updateIndex(removed: string[], added: string[], snapshotFile: string): Promise<void>;
   /** Loads a saved index snapshot unless one is already in memory; `entries` is 0 if none. */
   loadIndex(snapshotFile: string): Promise<IndexInfo>;
+  /**
+   * Starts looking for identical files of at least `minBytes` under `root` (from the name index:
+   * same size, then sampled hash, then full SHA-256) on a background thread. Skips Pandora's
+   * trash and app-private data. Returns the scan id; poll `getDuplicateScan`.
+   */
+  startDuplicateScan(root: string, minBytes: number): string;
+  /** A scan's progress and, once done, its groups; undefined for unknown ids. */
+  getDuplicateScan(scanId: string): DuplicateScan | undefined;
+  /** Stops a scan (it ends as cancelled). */
+  cancelDuplicateScan(scanId: string): void;
+  /** Starts MD5, SHA-1 and SHA-256 of a file in one read on a background thread; returns the job id. */
+  startChecksum(path: string): string;
+  /** A checksum job's progress and digests; undefined for unknown ids. */
+  getChecksum(jobId: string): ChecksumJob | undefined;
+  /** Stops a checksum job (it ends as cancelled). */
+  cancelChecksum(jobId: string): void;
   /** mkdir; returns 0 or the POSIX errno (17 = already exists). */
   createFolder(path: string): number;
   /** Creates an empty file without overwriting; returns 0 or errno. */

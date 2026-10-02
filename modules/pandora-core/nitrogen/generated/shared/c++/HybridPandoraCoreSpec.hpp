@@ -35,6 +35,10 @@ namespace margelo::nitro::pandora { enum class FileCategory; }
 namespace margelo::nitro::pandora { struct CategoryScan; }
 // Forward declaration of `IndexInfo` to properly resolve imports.
 namespace margelo::nitro::pandora { struct IndexInfo; }
+// Forward declaration of `DuplicateScan` to properly resolve imports.
+namespace margelo::nitro::pandora { struct DuplicateScan; }
+// Forward declaration of `ChecksumJob` to properly resolve imports.
+namespace margelo::nitro::pandora { struct ChecksumJob; }
 // Forward declaration of `TrashMove` to properly resolve imports.
 namespace margelo::nitro::pandora { struct TrashMove; }
 // Forward declaration of `TrashRecord` to properly resolve imports.
@@ -61,6 +65,8 @@ namespace margelo::nitro::pandora { struct TransferJob; }
 #include "FileCategory.hpp"
 #include "CategoryScan.hpp"
 #include "IndexInfo.hpp"
+#include "DuplicateScan.hpp"
+#include "ChecksumJob.hpp"
 #include "TrashMove.hpp"
 #include "TrashRecord.hpp"
 #include "TrashRestore.hpp"
@@ -103,9 +109,16 @@ namespace margelo::nitro::pandora {
       virtual std::shared_ptr<Promise<SearchResult>> searchByName(const std::string& root, const std::string& query, const std::optional<SearchOptions>& options) = 0;
       virtual std::shared_ptr<Promise<std::vector<SearchHit>>> recentFiles(const std::string& root, double limit) = 0;
       virtual std::shared_ptr<Promise<CategoryFiles>> categoryFiles(const std::string& root, FileCategory category, double limit) = 0;
+      virtual std::shared_ptr<Promise<CategoryFiles>> largeFiles(const std::string& root, double minBytes, double limit) = 0;
       virtual std::shared_ptr<Promise<CategoryScan>> indexStorage(const std::string& root, const std::string& snapshotFile) = 0;
       virtual std::shared_ptr<Promise<void>> updateIndex(const std::vector<std::string>& removed, const std::vector<std::string>& added, const std::string& snapshotFile) = 0;
       virtual std::shared_ptr<Promise<IndexInfo>> loadIndex(const std::string& snapshotFile) = 0;
+      virtual std::string startDuplicateScan(const std::string& root, double minBytes) = 0;
+      virtual std::optional<DuplicateScan> getDuplicateScan(const std::string& scanId) = 0;
+      virtual void cancelDuplicateScan(const std::string& scanId) = 0;
+      virtual std::string startChecksum(const std::string& path) = 0;
+      virtual std::optional<ChecksumJob> getChecksum(const std::string& jobId) = 0;
+      virtual void cancelChecksum(const std::string& jobId) = 0;
       virtual double createFolder(const std::string& path) = 0;
       virtual double createFile(const std::string& path) = 0;
       virtual bool isValidName(const std::string& name) = 0;

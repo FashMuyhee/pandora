@@ -29,11 +29,11 @@ namespace margelo::nitro::pandora {
    * An enum which can be represented as a JavaScript union (JobState).
    */
   enum class JobState {
-    QUEUED      SWIFT_NAME(queued) = 0,
-    RUNNING      SWIFT_NAME(running) = 1,
-    PAUSED      SWIFT_NAME(paused) = 2,
-    DONE      SWIFT_NAME(done) = 3,
-    CANCELLED      SWIFT_NAME(cancelled) = 4,
+    RUNNING      SWIFT_NAME(running) = 0,
+    DONE      SWIFT_NAME(done) = 1,
+    CANCELLED      SWIFT_NAME(cancelled) = 2,
+    QUEUED      SWIFT_NAME(queued) = 3,
+    PAUSED      SWIFT_NAME(paused) = 4,
   } CLOSED_ENUM;
 
 } // namespace margelo::nitro::pandora
@@ -46,22 +46,22 @@ namespace margelo::nitro {
     static inline margelo::nitro::pandora::JobState fromJSI(jsi::Runtime& runtime, const jsi::Value& arg) {
       std::string unionValue = JSIConverter<std::string>::fromJSI(runtime, arg);
       switch (hashString(unionValue.c_str(), unionValue.size())) {
-        case hashString("queued"): return margelo::nitro::pandora::JobState::QUEUED;
         case hashString("running"): return margelo::nitro::pandora::JobState::RUNNING;
-        case hashString("paused"): return margelo::nitro::pandora::JobState::PAUSED;
         case hashString("done"): return margelo::nitro::pandora::JobState::DONE;
         case hashString("cancelled"): return margelo::nitro::pandora::JobState::CANCELLED;
+        case hashString("queued"): return margelo::nitro::pandora::JobState::QUEUED;
+        case hashString("paused"): return margelo::nitro::pandora::JobState::PAUSED;
         default: [[unlikely]]
           throw std::invalid_argument("Cannot convert \"" + unionValue + "\" to enum JobState - invalid value!");
       }
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, margelo::nitro::pandora::JobState arg) {
       switch (arg) {
-        case margelo::nitro::pandora::JobState::QUEUED: return JSIConverter<std::string>::toJSI(runtime, "queued");
         case margelo::nitro::pandora::JobState::RUNNING: return JSIConverter<std::string>::toJSI(runtime, "running");
-        case margelo::nitro::pandora::JobState::PAUSED: return JSIConverter<std::string>::toJSI(runtime, "paused");
         case margelo::nitro::pandora::JobState::DONE: return JSIConverter<std::string>::toJSI(runtime, "done");
         case margelo::nitro::pandora::JobState::CANCELLED: return JSIConverter<std::string>::toJSI(runtime, "cancelled");
+        case margelo::nitro::pandora::JobState::QUEUED: return JSIConverter<std::string>::toJSI(runtime, "queued");
+        case margelo::nitro::pandora::JobState::PAUSED: return JSIConverter<std::string>::toJSI(runtime, "paused");
         default: [[unlikely]]
           throw std::invalid_argument("Cannot convert JobState to JS - invalid value: "
                                     + std::to_string(static_cast<int>(arg)) + "!");
@@ -73,11 +73,11 @@ namespace margelo::nitro {
       }
       std::string unionValue = JSIConverter<std::string>::fromJSI(runtime, value);
       switch (hashString(unionValue.c_str(), unionValue.size())) {
-        case hashString("queued"):
         case hashString("running"):
-        case hashString("paused"):
         case hashString("done"):
         case hashString("cancelled"):
+        case hashString("queued"):
+        case hashString("paused"):
           return true;
         default:
           return false;
