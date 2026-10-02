@@ -35,6 +35,7 @@ export function PasteOverlay({ paste, conflictSheet, destName, hidden, canPaste 
             onPaste={paste.paste}
             onClear={paste.clear}
             onStop={paste.stop}
+            onTogglePause={paste.togglePause}
           />
         )}
       </OverlaySlot>

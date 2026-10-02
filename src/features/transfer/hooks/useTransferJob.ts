@@ -2,7 +2,7 @@ import type { TransferJobSpec } from 'pandora-core';
 import { useCallback, useState } from 'react';
 
 import { refreshJobs, waitForJob } from '../services/jobStore';
-import { cancelTransfer, enqueueTransfer } from '../services/transferService';
+import { cancelTransfer, enqueueTransfer, pauseTransfer, resumeTransfer } from '../services/transferService';
 import type { TransferProgress } from '../types';
 import { fileCounts, jobFraction, jobOutcome } from '../utils/jobs';
 import { useTransferJobById } from './useTransferJobs';
@@ -21,7 +21,8 @@ export interface TransferResult {
  * Queues one transfer at a time from a screen and follows it. The job itself lives in the native
  * queue, so it keeps going (and is reported) if the screen goes away.
  *
- * @returns `progress` (null when idle), `run(spec)` resolving when the job ends, and `cancel()`.
+ * @returns `progress` (null when idle), `run(spec)` resolving when the job ends, `cancel()` and
+ *   `togglePause()` (pauses a running or waiting job, resumes a paused one).
  */
 export function useTransferJob() {
   const [jobId, setJobId] = useState<string | null>(null);
@@ -42,6 +43,13 @@ export function useTransferJob() {
     refreshJobs();
   }, [jobId]);
 
+  const paused = job?.state === 'paused';
+  const togglePause = useCallback(() => {
+    if (!jobId) return;
+    (paused ? resumeTransfer : pauseTransfer)(jobId);
+    refreshJobs();
+  }, [jobId, paused]);
+
   const progress: TransferProgress | null = jobId
     ? {
         fraction: job ? jobFraction(job) : 0,
@@ -52,5 +60,5 @@ export function useTransferJob() {
       }
     : null;
 
-  return { progress, run, cancel };
+  return { progress, run, cancel, togglePause };
 }

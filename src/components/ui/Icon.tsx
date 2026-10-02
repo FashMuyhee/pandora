@@ -67,6 +67,7 @@ export const iconPaths = {
   eye: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
   play: 'M7 5l12 7-12 7z',
   pause: 'M8 5v14 M16 5v14',
+  stop: 'M8 7h8a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z',
   stopped: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M8 12h8',
 } as const;
 

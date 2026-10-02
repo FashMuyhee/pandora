@@ -48,7 +48,7 @@ export interface PasteInput {
  * @param input - The folder on screen and callbacks.
  * @returns `clipboard`, `progress`, `target` (where the paste is going), `paste()` (into the
  *   folder on screen), `pasteInto(folder, name, clipboard?)` (anywhere, e.g. from the picker),
- *   `stop()`, `clear()`, the `conflict` being asked about, `resolve(choice, all)` and
+ *   `stop()`, `togglePause()`, `clear()`, the `conflict` being asked about, `resolve(choice, all)` and
  *   `onConflictDismissed()`.
  */
 export function usePaste({ current, conflictSheet, reload, showToast }: PasteInput) {
@@ -136,5 +136,5 @@ export function usePaste({ current, conflictSheet, reload, showToast }: PasteInp
   };
 
   const conflict = pending ? { conflict: pending.list[pending.index]!, remaining: pending.list.length - pending.index - 1 } : null;
-  return { clipboard, progress: job.progress, target, paste, pasteInto, stop: job.cancel, clear, conflict, resolve, onConflictDismissed };
+  return { clipboard, progress: job.progress, target, paste, pasteInto, stop: job.cancel, togglePause: job.togglePause, clear, conflict, resolve, onConflictDismissed };
 }

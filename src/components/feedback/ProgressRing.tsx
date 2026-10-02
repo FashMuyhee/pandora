@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedProps, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
@@ -16,10 +16,12 @@ export interface ProgressRingProps {
   size?: number;
   /** Show the percentage in the middle. */
   showPercent?: boolean;
+  /** Drawn in the middle instead of the percentage (e.g. a pause glyph). */
+  children?: ReactNode;
 }
 
 /** Circular determinate progress in the accent colour; eases between updates. */
-export function ProgressRing({ value, size = 40, showPercent }: ProgressRingProps) {
+export function ProgressRing({ value, size = 40, showPercent, children }: ProgressRingProps) {
   const theme = useTheme();
   const stroke = 3;
   const radius = (size - stroke) / 2;
@@ -49,7 +51,9 @@ export function ProgressRing({ value, size = 40, showPercent }: ProgressRingProp
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
         />
       </Svg>
-      {showPercent && (
+      {children ? (
+        <View style={styles.center}>{children}</View>
+      ) : showPercent && (
         <View style={styles.center}>
           <Text variant="mono" style={styles.percent}>
             {Math.round(value * 100)}

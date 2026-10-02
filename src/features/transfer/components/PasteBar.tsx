@@ -27,15 +27,18 @@ export interface PasteBarProps {
   onPaste: () => void;
   /** Empties the clipboard. */
   onClear: () => void;
-  /** Stops the running paste. */
+  /** Stops the running paste (what's already copied stays). */
   onStop: () => void;
+  /** Pauses the paste, or resumes it when paused. */
+  onTogglePause: () => void;
 }
 
 /**
  * Floating clipboard bar above the dock (PasteBar artboard): what's waiting to be copied or
- * moved, with Cancel and "Paste here"; while pasting, a progress ring you can tap to stop.
+ * moved, with Cancel and "Paste here"; while pasting, a progress ring that pauses / resumes and a
+ * Stop button.
  */
-export function PasteBar({ clipboard, progress, destName, canPaste, onPaste, onClear, onStop }: PasteBarProps) {
+export function PasteBar({ clipboard, progress, destName, canPaste, onPaste, onClear, onStop, onTogglePause }: PasteBarProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const n = clipboard.items.length;
@@ -56,9 +59,26 @@ export function PasteBar({ clipboard, progress, destName, canPaste, onPaste, onC
         </Text>
       </View>
       {progress ? (
-        <Pressable accessibilityRole="button" accessibilityLabel="Stop pasting" onPress={onStop} style={styles.ring}>
-          <ProgressRing value={progress.fraction} />
-        </Pressable>
+        <>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={progress.state === 'paused' ? 'Resume pasting' : 'Pause pasting'}
+            hitSlop={2}
+            onPress={onTogglePause}
+          >
+            <ProgressRing value={progress.fraction} size={44}>
+              <Icon name={progress.state === 'paused' ? 'play' : 'pause'} size={16} color={theme.colors.text} strokeWidth={2.2} />
+            </ProgressRing>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Stop pasting"
+            onPress={onStop}
+            style={({ pressed }) => [styles.cancel, { backgroundColor: pressed ? theme.colors.pressed : theme.colors.surfaceRaised }]}
+          >
+            <Icon name="stop" size={16} color={theme.colors.text} strokeWidth={2.2} />
+          </Pressable>
+        </>
       ) : (
         <>
           <Pressable
@@ -90,5 +110,4 @@ const styles = StyleSheet.create({
   text: { flex: 1, minWidth: 0, gap: 2 },
   cancel: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   paste: { height: 48, paddingHorizontal: 16, borderRadius: 24, justifyContent: 'center' },
-  ring: { marginRight: 6 },
 });
