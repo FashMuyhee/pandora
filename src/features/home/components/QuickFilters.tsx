@@ -1,8 +1,7 @@
-import type { CategoryScan } from 'pandora-core';
+import type { CategoryScan, FileCategory } from 'pandora-core';
 import { StyleSheet, View } from 'react-native';
 
 import { formatCount } from '@/lib/format';
-import { openSearch } from '@/lib/navigation';
 import { useTheme } from '@/theme';
 
 import { QUICK_FILTERS } from '../constants';
@@ -13,10 +12,12 @@ export interface QuickFiltersProps {
   scan: CategoryScan | null;
   /** Opens a folder under internal storage by name. */
   onOpenFolder: (name: string) => void;
+  /** Opens the list of every file in a category. */
+  onOpenCategory: (kind: FileCategory) => void;
 }
 
-/** Row of quick chips: Downloads opens its folder; the others run an extension search. */
-export function QuickFilters({ scan, onOpenFolder }: QuickFiltersProps) {
+/** Row of quick chips: Downloads opens its folder; the others list every file of their category. */
+export function QuickFilters({ scan, onOpenFolder, onOpenCategory }: QuickFiltersProps) {
   const theme = useTheme();
   return (
     <View style={styles.row}>
@@ -27,7 +28,7 @@ export function QuickFilters({ scan, onOpenFolder }: QuickFiltersProps) {
           icon={f.icon}
           color={f.color(theme)}
           count={scan && f.countOf ? formatCount(scan[f.countOf].files) : undefined}
-          onPress={() => ('folder' in f.target ? onOpenFolder(f.target.folder) : openSearch({ q: f.target.query }))}
+          onPress={() => ('folder' in f.target ? onOpenFolder(f.target.folder) : onOpenCategory(f.target.category))}
         />
       ))}
     </View>

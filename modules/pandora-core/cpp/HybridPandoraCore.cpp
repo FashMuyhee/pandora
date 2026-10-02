@@ -67,6 +67,19 @@ core::Entry fromJs(const FileEntry& e) {
   return out;
 }
 
+core::Category fromJs(FileCategory category) {
+  switch (category) {
+    case FileCategory::PHOTOS: return core::Category::Photos;
+    case FileCategory::VIDEOS: return core::Category::Videos;
+    case FileCategory::AUDIO: return core::Category::Audio;
+    case FileCategory::DOCUMENTS: return core::Category::Documents;
+    case FileCategory::APPS: return core::Category::Apps;
+    case FileCategory::ARCHIVES: return core::Category::Archives;
+    case FileCategory::OTHER: return core::Category::Other;
+  }
+  return core::Category::Other;
+}
+
 CategoryTotal toJs(const core::CategoryTotal& t) {
   return CategoryTotal(static_cast<double>(t.bytes), static_cast<double>(t.files), t.latestPath);
 }
@@ -155,6 +168,19 @@ std::shared_ptr<Promise<std::vector<SearchHit>>> HybridPandoraCore::recentFiles(
     hits.reserve(recent.size());
     for (const auto& hit : recent) hits.emplace_back(hit.parentPath, toJs(hit.entry));
     return hits;
+  });
+}
+
+std::shared_ptr<Promise<CategoryFiles>> HybridPandoraCore::categoryFiles(const std::string& root, FileCategory category,
+                                                                         double limit) {
+  return Promise<CategoryFiles>::async([root, category, limit]() {
+    std::vector<SearchHit> hits;
+    const auto idx = loadedIndex();
+    if (!idx || !idx->covers(root)) return CategoryFiles(hits, 0, 0, false);
+    const auto listing = idx->inCategory(root, fromJs(category), static_cast<size_t>(std::max(limit, 0.0)));
+    hits.reserve(listing.hits.size());
+    for (const auto& hit : listing.hits) hits.emplace_back(hit.parentPath, toJs(hit.entry));
+    return CategoryFiles(hits, static_cast<double>(listing.files), static_cast<double>(listing.bytes), listing.truncated);
   });
 }
 

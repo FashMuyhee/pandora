@@ -3,9 +3,9 @@ import { StyleSheet, View } from 'react-native';
 
 import { IconWell } from '@/components/ui/IconWell';
 import { Text } from '@/components/ui/Text';
-import { joinPath } from '@/lib/files';
 import { useTheme } from '@/theme';
 
+import type { PathOf } from '../../types';
 import { selectionMeta } from '../../utils/selection';
 import { EntryThumb } from '../entries/EntryThumb';
 
@@ -13,18 +13,18 @@ import { EntryThumb } from '../entries/EntryThumb';
 export interface ActionsHeaderProps {
   /** Selected entries (one or more). */
   entries: FileEntry[];
-  /** Folder path, for the single item's thumbnail. */
-  folderPath?: string;
+  /** Where entries live, for the single item's thumbnail (omitted for picker folders). */
+  pathOf?: PathOf;
 }
 
 /** Top of the Actions sheet: thumbnail, name (or "3 items") and a mono meta line. */
-export function ActionsHeader({ entries, folderPath }: ActionsHeaderProps) {
+export function ActionsHeader({ entries, pathOf }: ActionsHeaderProps) {
   const theme = useTheme();
   const single = entries.length === 1 ? entries[0]! : null;
   return (
     <View style={styles.row}>
       {single ? (
-        <EntryThumb entry={single} path={folderPath ? joinPath(folderPath, single.name) : undefined} size={56} radius={16} />
+        <EntryThumb entry={single} path={pathOf?.(single)} size={56} radius={16} />
       ) : (
         <IconWell icon="copy" size={56} radius={16} iconSize={24} background={theme.colors.accentSoft} color={theme.colors.accent} />
       )}

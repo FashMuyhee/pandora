@@ -117,7 +117,7 @@ export const FILE_ACTIONS: Record<
  * Actions that work today. Everything else shows dimmed with "Soon"; each M2 slice adds its
  * keys here as the operation lands (rename → slice 2, delete → 3, copy/move → 4, pin / openWith → M3).
  */
-export const READY_ACTIONS: ReadonlySet<FileActionKey> = new Set(['more', 'details', 'rename', 'delete', 'copy', 'move', 'pin', 'openWith']);
+export const READY_ACTIONS: ReadonlySet<FileActionKey> = new Set(['more', 'details', 'rename', 'delete', 'copy', 'move', 'pin', 'openWith', 'share']);
 
 /** Actions that switch something on and off (drawn filled while on, run without closing the sheet). */
 export const TOGGLE_ACTIONS: ReadonlySet<FileActionKey> = new Set(['pin']);

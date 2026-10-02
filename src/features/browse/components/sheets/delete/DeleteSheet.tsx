@@ -13,6 +13,7 @@ import { formatBytes, plural } from '@/lib/format';
 import { useTheme } from '@/theme';
 
 import { useDeleteForm, type DeleteOutcome } from '../../../hooks/useDeleteForm';
+import type { PathOf } from '../../../types';
 import { selectionBytes } from '../../../utils/selection';
 import { DeleteItemList } from './DeleteItemList';
 import { DeleteModeOption } from './DeleteModeOption';
@@ -22,8 +23,9 @@ export interface DeleteSheetProps {
   ref: RefObject<SheetHandle | null>;
   /** Entries to delete; nothing renders while empty. */
   entries: FileEntry[];
-  folderPath: string;
-  /** Folder name, for "2 photos and 1 video from Camera". */
+  /** Where each entry lives. */
+  pathOf: PathOf;
+  /** Where they come from, for "2 photos and 1 video from Camera". */
   folderName: string;
   /** Called after the delete, once the sheet starts closing. */
   onDeleted: (outcome: DeleteOutcome) => void;
@@ -36,11 +38,11 @@ const sentence = (parts: string[]) => (parts.length <= 1 ? (parts[0] ?? '') : `$
  * Delete confirmation (DeleteConfirm artboard): what's going, and how — Move to Trash (default,
  * undoable) or Delete permanently.
  */
-export function DeleteSheet({ ref, entries, folderPath, folderName, onDeleted }: DeleteSheetProps) {
+export function DeleteSheet({ ref, entries, pathOf, folderName, onDeleted }: DeleteSheetProps) {
   const theme = useTheme();
   const form = useDeleteForm({
     entries,
-    folderPath,
+    pathOf,
     onDone: (outcome) => {
       ref.current?.dismiss();
       onDeleted(outcome);
@@ -55,7 +57,7 @@ export function DeleteSheet({ ref, entries, folderPath, folderName, onDeleted }:
       {n > 0 && (
         <View style={styles.body}>
           <SheetHeader title={`Delete ${n === 1 ? entries[0]!.name : plural(n, 'item')}?`} subtitle={`${sentence(mixParts(entries))} from ${folderName}`} />
-          <DeleteItemList entries={entries} folderPath={folderPath} />
+          <DeleteItemList entries={entries} pathOf={pathOf} />
           <View accessibilityRole="radiogroup" style={styles.modes}>
             <Text variant="callout" tone="secondary">
               How to delete

@@ -60,6 +60,19 @@ export interface CategoryTotal {
   latestPath: string;
 }
 
+/** File categories the storage scan sums (classified by extension). */
+export type FileCategory = 'photos' | 'videos' | 'audio' | 'documents' | 'apps' | 'archives' | 'other';
+
+/** Every file of one category, newest first (see `categoryFiles`). */
+export interface CategoryFiles {
+  /** Up to the requested limit. */
+  hits: SearchHit[];
+  /** All matching files, including those past the limit. */
+  files: number;
+  bytes: number;
+  truncated: boolean;
+}
+
 export interface IndexInfo {
   /** Indexed root; empty when no index is loaded. */
   root: string;
@@ -172,6 +185,12 @@ export interface PandoraCore extends HybridObject<{ android: 'c++' }> {
    * row). Empty when no loaded index covers `root`.
    */
   recentFiles(root: string, limit: number): Promise<SearchHit[]>;
+  /**
+   * Every file of `category` under `root` from the name index, most recent first. Hidden files and
+   * app data are included, so the totals match the category scan. Empty when no loaded index
+   * covers `root`.
+   */
+  categoryFiles(root: string, category: FileCategory, limit: number): Promise<CategoryFiles>;
   /**
    * One walk of `root` that rebuilds the name index (saved to `snapshotFile`) and sums file sizes
    * per category (storage bar, analyzer).

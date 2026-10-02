@@ -6,7 +6,7 @@ import { BackHandler } from 'react-native';
 
 import { useHideDock } from '@/components/dock/DockVisibility';
 import { usePins } from '@/features/pins/hooks/usePins';
-import { openWithOtherApp } from '@/features/viewer/services/openFile';
+import { openWithOtherApp, shareWithOtherApp } from '@/features/viewer/services/openFile';
 import type { SheetHandle } from '@/components/sheet/Sheet';
 import type { Clipboard } from '@/features/transfer/types';
 import { joinPath } from '@/lib/files';
@@ -55,7 +55,7 @@ export interface FolderSelectionInput {
  * - The dock hides while selecting; the selection bar takes its place.
  *
  * @param input - Folder entries and the details-sheet opener.
- * @returns Selection state, `count`/`bytes`/`allSelected`, `toggleAll()`, `exit()`,
+ * @returns `pathOf` (entry → path, POSIX folders only), selection state, `count`/`bytes`/`allSelected`, `toggleAll()`, `exit()`,
  *   `handleLongPress(entry)`, `barActions` for the selection bar, `sheetEntries` and
  *   `sheetHandlers` / `sheetActive` (toggles that are on) for the Actions sheet, `targets` (entries the operation sheets act on) and
  *   `transferDraft` (what the destination picker would copy or move).
@@ -147,6 +147,7 @@ export function useFolderSelection({
     ...clipboardHandlers,
     pin: singlePath ? pinSingle : undefined,
     openWith: single?.kind === 'file' && singlePath ? () => openWithOtherApp(singlePath) : undefined,
+    share: single?.kind === 'file' && singlePath ? () => shareWithOtherApp(singlePath) : undefined,
     rename: canModify && chosen.length > 0 ? () => openSheet(chosen.length === 1 ? renameSheet : batchSheet) : undefined,
     delete: canModify && chosen.length > 0 ? () => openSheet(deleteSheet) : undefined,
     details: single
@@ -159,10 +160,14 @@ export function useFolderSelection({
   const barHandlers: FileActionHandlers = {
     ...clipboardHandlers,
     more: chosen.length > 0 ? () => actionsSheet.current?.present() : undefined,
+    share: single?.kind === 'file' && singlePath ? () => shareWithOtherApp(singlePath) : undefined,
     delete: canModify && chosen.length > 0 ? () => openSheet(deleteSheet) : undefined,
   };
 
+  const pathOf = useMemo(() => (folderPath ? (e: FileEntry) => joinPath(folderPath, e.name) : undefined), [folderPath]);
+
   return {
+    pathOf,
     selecting,
     selected,
     count: chosen.length,

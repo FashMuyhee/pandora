@@ -9,7 +9,7 @@ import { StorageSummary } from '@/features/home/components/StorageSummary';
 import { useHomeShortcuts } from '@/features/home/hooks/useHomeShortcuts';
 import { useStorageScan } from '@/features/storage/hooks/useStorageScan';
 import { joinPath } from '@/lib/files';
-import { openFolder } from '@/lib/navigation';
+import { openCategory, openFolder } from '@/lib/navigation';
 
 /** Home (Main.dc.html): storage summary, categories, quick filters, recent files, favourites and pins. */
 export default function HomeScreen() {
@@ -23,8 +23,8 @@ export default function HomeScreen() {
     <Screen>
       <HomeHeader />
       <StorageSummary primary={primary} used={used} removable={removable} scan={scan} scanning={scanning} />
-      <CategoryTiles scan={scan} onOpenFolder={openNamedFolder} />
-      <QuickFilters scan={scan} onOpenFolder={openNamedFolder} />
+      <CategoryTiles scan={scan} onOpenCategory={openCategory} />
+      <QuickFilters scan={scan} onOpenFolder={openNamedFolder} onOpenCategory={openCategory} />
       <RecentFiles hits={recents} onOpen={openRecent} />
       <FavouriteFiles hits={favourites} onOpen={openRecent} />
       <PinnedFolders pins={pins} onOpen={openPin} />

@@ -25,6 +25,7 @@ const DEFAULT_TITLE_BOTTOM = 80;
  * - `onTitleLayout`: attach to the large title to measure where it ends.
  * - `largeTitleStyle`, `compactTitleStyle`, `dividerStyle`: animated styles.
  * - `reset()`: jump back to the top state (e.g. after the list remounts).
+ * - `scrollY`, `titleBottom`: the shared values behind them, for extra scroll-linked UI.
  */
 export function useCollapsingHeader(reduceMotion: boolean) {
   const { scrollY, renderScrollComponent } = useListScrollOffset();
@@ -61,5 +62,5 @@ export function useCollapsingHeader(reduceMotion: boolean) {
     opacity: interpolate(scrollY.value, [titleBottom.value, titleBottom.value + 16], [0, 1], Extrapolation.CLAMP),
   }));
 
-  return { renderScrollComponent, onTitleLayout, reset, largeTitleStyle, compactTitleStyle, dividerStyle };
+  return { renderScrollComponent, onTitleLayout, reset, largeTitleStyle, compactTitleStyle, dividerStyle, scrollY, titleBottom };
 }

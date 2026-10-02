@@ -3,22 +3,23 @@ import { StyleSheet, View } from 'react-native';
 
 import { Group } from '@/components/ui/Group';
 import { Text } from '@/components/ui/Text';
-import { joinPath } from '@/lib/files';
 import { formatBytes } from '@/lib/format';
 import { useTheme } from '@/theme';
 
+import type { PathOf } from '../../../types';
 import { EntryThumb } from '../../entries/EntryThumb';
 
 /** Props for `DeleteItemList`. */
 export interface DeleteItemListProps {
   entries: FileEntry[];
-  folderPath: string;
+  /** Where each entry lives (for thumbnails). */
+  pathOf: PathOf;
   /** Rows before "+ N more" (default 3). */
   max?: number;
 }
 
 /** What is about to be deleted: thumb, name and size per item, with a "+ N more" line. */
-export function DeleteItemList({ entries, folderPath, max = 3 }: DeleteItemListProps) {
+export function DeleteItemList({ entries, pathOf, max = 3 }: DeleteItemListProps) {
   const theme = useTheme();
   const shown = entries.slice(0, max);
   const more = entries.length - shown.length;
@@ -29,7 +30,7 @@ export function DeleteItemList({ entries, folderPath, max = 3 }: DeleteItemListP
           key={e.name}
           style={[styles.row, { borderBottomWidth: i === shown.length - 1 && !more ? 0 : 1, borderBottomColor: theme.colors.separator }]}
         >
-          <EntryThumb entry={e} path={joinPath(folderPath, e.name)} size={38} radius={11} />
+          <EntryThumb entry={e} path={pathOf(e)} size={38} radius={11} />
           <Text variant="body" numberOfLines={1} style={styles.name}>
             {e.name}
           </Text>
