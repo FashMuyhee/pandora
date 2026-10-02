@@ -103,6 +103,7 @@ namespace margelo::nitro::pandora {
       virtual std::shared_ptr<Promise<SearchResult>> searchByName(const std::string& root, const std::string& query, const std::optional<SearchOptions>& options) = 0;
       virtual std::shared_ptr<Promise<std::vector<SearchHit>>> recentFiles(const std::string& root, double limit) = 0;
       virtual std::shared_ptr<Promise<CategoryFiles>> categoryFiles(const std::string& root, FileCategory category, double limit) = 0;
+      virtual std::shared_ptr<Promise<CategoryFiles>> largeFiles(const std::string& root, double minBytes, double limit) = 0;
       virtual std::shared_ptr<Promise<CategoryScan>> indexStorage(const std::string& root, const std::string& snapshotFile) = 0;
       virtual std::shared_ptr<Promise<void>> updateIndex(const std::vector<std::string>& removed, const std::vector<std::string>& added, const std::string& snapshotFile) = 0;
       virtual std::shared_ptr<Promise<IndexInfo>> loadIndex(const std::string& snapshotFile) = 0;

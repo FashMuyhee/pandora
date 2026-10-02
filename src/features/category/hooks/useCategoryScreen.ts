@@ -1,20 +1,22 @@
-import type { FileCategory } from 'pandora-core';
 import { useCallback, useMemo, useRef, useState } from 'react';
 
 import type { SheetHandle } from '@/components/sheet/Sheet';
 import { primaryRoot } from '@/features/access/utils/volumes';
+import type { CollectionKind } from '@/lib/navigation';
 
+import { COLLECTIONS } from '../constants';
 import { buildCategoryRows, filterItems, sortItems } from '../utils/categoryRows';
 import { countSources, toItems } from '../utils/sources';
-import { useCategoryFiles } from './useCategoryFiles';
+
 import { useCategoryOperations } from './useCategoryOperations';
+import { useCollectionFiles } from './useCollectionFiles';
 import { useCategoryView } from './useCategoryView';
 
 /**
- * State for a category screen: the listing, the location chip, saved view options, and the rows
+ * State for a collection screen: the listing, the location / type chip, saved view options, and the rows
  * and totals that follow from them.
  *
- * @param category - Category to list.
+ * @param kind - Collection to list.
  * @returns
  * - `listing`: raw result from the core (null while loading).
  * - `rows`: sorted, filtered and grouped rows.
@@ -24,13 +26,13 @@ import { useCategoryView } from './useCategoryView';
  * - `operations`: long-press selection and file actions (see `useCategoryOperations`).
  * - Sheet refs as top-level fields: `viewSheet` and the operation sheets (`actionsSheet`, …).
  */
-export function useCategoryScreen(category: FileCategory) {
-  const { listing, reload } = useCategoryFiles(category);
-  const { view, setView, update } = useCategoryView(category);
+export function useCategoryScreen(kind: CollectionKind) {
+  const { listing, reload } = useCollectionFiles(kind);
+  const { view, setView, update } = useCategoryView(kind);
   const [source, setSource] = useState<string | null>(null);
   const viewSheet = useRef<SheetHandle>(null);
 
-  const items = useMemo(() => toItems(listing?.hits ?? [], primaryRoot()), [listing]);
+  const items = useMemo(() => toItems(listing?.hits ?? [], primaryRoot(), COLLECTIONS[kind].chips), [listing, kind]);
   // Chips count what the hidden toggle leaves, so every chip's number matches its list.
   const visible = useMemo(() => filterItems(items, view.showHidden, null), [items, view.showHidden]);
   const sources = useMemo(() => countSources(visible), [visible]);

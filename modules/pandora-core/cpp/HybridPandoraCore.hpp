@@ -17,6 +17,7 @@ class HybridPandoraCore : public HybridPandoraCoreSpec {
                                                       const std::optional<SearchOptions>& options) override;
   std::shared_ptr<Promise<std::vector<SearchHit>>> recentFiles(const std::string& root, double limit) override;
   std::shared_ptr<Promise<CategoryFiles>> categoryFiles(const std::string& root, FileCategory category, double limit) override;
+  std::shared_ptr<Promise<CategoryFiles>> largeFiles(const std::string& root, double minBytes, double limit) override;
   std::shared_ptr<Promise<CategoryScan>> indexStorage(const std::string& root, const std::string& snapshotFile) override;
   std::shared_ptr<Promise<IndexInfo>> loadIndex(const std::string& snapshotFile) override;
   std::shared_ptr<Promise<void>> updateIndex(const std::vector<std::string>& removed, const std::vector<std::string>& added,

@@ -42,6 +42,11 @@ class NameIndex {
   // `hits` stops at `limit`.
   CategoryListing inCategory(const std::string& scope, Category category, size_t limit) const;
 
+  // Files of at least `minBytes` under `scope`, largest first (the Large files tool). Hidden
+  // files and app data are included; Pandora's own trash (<root>/.Pandora) is not, since its
+  // files are already on their way out. `files`/`bytes` count all matches.
+  CategoryListing largest(const std::string& scope, uint64_t minBytes, size_t limit) const;
+
   // True when `path` is the indexed root or inside it.
   bool covers(const std::string& path) const;
 

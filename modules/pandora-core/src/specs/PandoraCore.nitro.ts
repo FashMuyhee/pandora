@@ -192,6 +192,11 @@ export interface PandoraCore extends HybridObject<{ android: 'c++' }> {
    */
   categoryFiles(root: string, category: FileCategory, limit: number): Promise<CategoryFiles>;
   /**
+   * Files of at least `minBytes` under `root` from the name index, largest first (the Large
+   * files tool). Pandora's trash is left out. Empty when no loaded index covers `root`.
+   */
+  largeFiles(root: string, minBytes: number, limit: number): Promise<CategoryFiles>;
+  /**
    * One walk of `root` that rebuilds the name index (saved to `snapshotFile`) and sums file sizes
    * per category (storage bar, analyzer).
    */

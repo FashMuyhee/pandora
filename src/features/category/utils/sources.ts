@@ -2,7 +2,10 @@
 
 import type { SearchHit } from 'pandora-core';
 
-import { APP_NAMES, FOLDER_NAMES, MEDIA_ROOTS } from '../constants';
+import { KIND_TITLES } from '@/features/browse/constants';
+import { kindOf } from '@/lib/files';
+
+import { APP_NAMES, FOLDER_NAMES, MEDIA_ROOTS, type CollectionConfig } from '../constants';
 import type { CategoryItem, SourceCount } from '../types';
 
 /** "com.example.app" → "App" for packages without a known name. */
@@ -30,13 +33,15 @@ export function sourceOf(parentPath: string, root: string): string {
 }
 
 /**
- * Adds paths and location labels to raw hits.
+ * Adds paths and chip labels to raw hits.
  *
- * @param hits - Category hits from the core.
+ * @param hits - Hits from the core.
  * @param root - Storage root they were listed under.
+ * @param chips - Label files by location (Camera, WhatsApp…) or by type (Videos, Archives…).
  * @returns One item per hit, in the same order.
  */
-export function toItems(hits: SearchHit[], root: string): CategoryItem[] {
+export function toItems(hits: SearchHit[], root: string, chips: CollectionConfig['chips'] = 'location'): CategoryItem[] {
+  if (chips === 'type') return hits.map((hit) => ({ hit, path: `${hit.parentPath}/${hit.entry.name}`, source: KIND_TITLES[kindOf(hit.entry)] }));
   // Many files share a folder, so each folder's label is worked out once.
   const labels = new Map<string, string>();
   return hits.map((hit) => {

@@ -171,16 +171,33 @@ std::shared_ptr<Promise<std::vector<SearchHit>>> HybridPandoraCore::recentFiles(
   });
 }
 
+namespace {
+
+CategoryFiles toJs(const core::CategoryListing& listing) {
+  std::vector<SearchHit> hits;
+  hits.reserve(listing.hits.size());
+  for (const auto& hit : listing.hits) hits.emplace_back(hit.parentPath, toJs(hit.entry));
+  return CategoryFiles(hits, static_cast<double>(listing.files), static_cast<double>(listing.bytes), listing.truncated);
+}
+
+size_t toLimit(double limit) { return static_cast<size_t>(std::max(limit, 0.0)); }
+
+}  // namespace
+
 std::shared_ptr<Promise<CategoryFiles>> HybridPandoraCore::categoryFiles(const std::string& root, FileCategory category,
                                                                          double limit) {
   return Promise<CategoryFiles>::async([root, category, limit]() {
-    std::vector<SearchHit> hits;
     const auto idx = loadedIndex();
-    if (!idx || !idx->covers(root)) return CategoryFiles(hits, 0, 0, false);
-    const auto listing = idx->inCategory(root, fromJs(category), static_cast<size_t>(std::max(limit, 0.0)));
-    hits.reserve(listing.hits.size());
-    for (const auto& hit : listing.hits) hits.emplace_back(hit.parentPath, toJs(hit.entry));
-    return CategoryFiles(hits, static_cast<double>(listing.files), static_cast<double>(listing.bytes), listing.truncated);
+    if (!idx || !idx->covers(root)) return toJs(core::CategoryListing{});
+    return toJs(idx->inCategory(root, fromJs(category), toLimit(limit)));
+  });
+}
+
+std::shared_ptr<Promise<CategoryFiles>> HybridPandoraCore::largeFiles(const std::string& root, double minBytes, double limit) {
+  return Promise<CategoryFiles>::async([root, minBytes, limit]() {
+    const auto idx = loadedIndex();
+    if (!idx || !idx->covers(root)) return toJs(core::CategoryListing{});
+    return toJs(idx->largest(root, static_cast<uint64_t>(std::max(minBytes, 0.0)), toLimit(limit)));
   });
 }
 

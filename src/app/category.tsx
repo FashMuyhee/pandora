@@ -1,5 +1,4 @@
 import { useLocalSearchParams } from 'expo-router';
-import type { FileCategory } from 'pandora-core';
 import { View } from 'react-native';
 
 import { Text } from '@/components/ui/Text';
@@ -14,23 +13,28 @@ import { PinnedChips } from '@/features/category/components/PinnedChips';
 import { CategoryTopBar } from '@/features/category/components/CategoryTopBar';
 import { CategorySourceBar } from '@/features/category/components/CategorySourceBar';
 import { CategoryViewSheet } from '@/features/category/components/CategoryViewSheet';
-import { CATEGORY_COPY } from '@/features/category/constants';
+import { COLLECTIONS } from '@/features/category/constants';
 import { useCategoryScreen } from '@/features/category/hooks/useCategoryScreen';
 import { useStickyChips } from '@/features/category/hooks/useStickyChips';
 import { categorySummary } from '@/features/category/utils/summary';
+import type { CollectionKind } from '@/lib/navigation';
 import { useTheme } from '@/theme';
 
-/** Every file of one category (Home's tiles and chips): location filter, view options and long-press actions. */
+/**
+ * A collection of files: a category (Home's tiles and chips), Large files, or Home's Recent and
+ * Favourites. Chips filter by location or type; view options and long-press actions as in folders.
+ */
 export default function CategoryScreen() {
   const theme = useTheme();
-  const { kind } = useLocalSearchParams<{ kind: FileCategory }>();
-  const copy = CATEGORY_COPY[kind] ?? CATEGORY_COPY.other;
+  const params = useLocalSearchParams<{ kind: CollectionKind }>();
+  const kind = params.kind in COLLECTIONS ? params.kind : 'other';
+  const copy = COLLECTIONS[kind];
   const { viewSheet, actionsSheet, deleteSheet, destSheet, renameSheet, batchSheet, infoSheet, conflictSheet, operations, ...screen } =
     useCategoryScreen(kind);
   const { selection, press } = operations;
   const collapse = useCollapsingHeader(theme.reduceMotion);
   const sticky = useStickyChips(collapse.scrollY, collapse.titleBottom);
-  const summary = categorySummary(copy.noun, screen.listing, screen.shown);
+  const summary = categorySummary(copy.noun, screen.listing, screen.shown, copy.suffix);
   const chips = (
     <CategorySourceBar sources={screen.sources} source={screen.source} onSource={screen.setSource} view={screen.view} onFlipOrder={screen.flipOrder} />
   );
@@ -72,7 +76,7 @@ export default function CategoryScreen() {
         empty={
           screen.listing ? (
             <Text variant="callout" tone="tertiary" style={{ paddingTop: 24 }}>
-              No {copy.noun}s here.
+              No {copy.noun}s{copy.suffix ?? ''} here.
             </Text>
           ) : undefined
         }
@@ -85,6 +89,7 @@ export default function CategoryScreen() {
         title={copy.title}
         noun={copy.noun}
         count={screen.shown.files}
+        chips={copy.chips}
         view={screen.view}
         onApply={screen.setView}
       />

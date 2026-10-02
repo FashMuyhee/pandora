@@ -26,13 +26,15 @@ export interface CategoryViewSheetProps {
   /** Singular noun for the subtitle count ("video"). */
   noun: string;
   count: number;
+  /** What the chips (and "group by source") sort files into: location or type. */
+  chips: 'location' | 'type';
   /** Saved view; seeds the draft each time the sheet opens. */
   view: CategoryView;
   onApply: (view: CategoryView) => void;
 }
 
 /** View options for a category: layout, sort, order, group by (incl. location) and hidden files. Draft until Done. */
-export function CategoryViewSheet({ ref, title, noun, count, view, onApply }: CategoryViewSheetProps) {
+export function CategoryViewSheet({ ref, title, noun, count, chips, view, onApply }: CategoryViewSheetProps) {
   const [draft, setDraft] = useState(view);
   const set = (patch: Partial<CategoryView>) => setDraft((d) => ({ ...d, ...patch }));
   const [first, second] = ORDER_LABELS[draft.sort];
@@ -64,7 +66,7 @@ export function CategoryViewSheet({ ref, title, noun, count, view, onApply }: Ca
           />
         </OptionSection>
         <OptionSection label="Group by">
-          <ChipChoice options={CATEGORY_GROUPS} value={draft.group} onChange={(group) => set({ group })} />
+          <ChipChoice options={chips === 'type' ? CATEGORY_GROUPS.map((g) => (g.value === 'source' ? { ...g, label: 'Type' } : g)) : CATEGORY_GROUPS} value={draft.group} onChange={(group) => set({ group })} />
         </OptionSection>
         <Group bordered={false}>
           <SwitchRow
