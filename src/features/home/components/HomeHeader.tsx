@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
+import { PandoraMark } from '@/components/brand/PandoraMark';
 import { IconButton } from '@/components/ui/IconButton';
-import { IconWell } from '@/components/ui/IconWell';
 import { Text } from '@/components/ui/Text';
 import { openSearch } from '@/lib/navigation';
 import { useTheme } from '@/theme';
@@ -13,7 +13,7 @@ export function HomeHeader() {
   return (
     <View style={styles.row}>
       <View style={styles.brand}>
-        <IconWell icon="logo" size={26} radius={theme.radius.sm} iconSize={16} strokeWidth={2.4} background={theme.colors.accent} color={theme.colors.onPrimary} />
+        <PandoraMark size={28} />
         <Text variant="title" accessibilityRole="header">
           Pandora
         </Text>

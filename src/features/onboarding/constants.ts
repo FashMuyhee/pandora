@@ -8,25 +8,64 @@ export const STEP_COUNT = 3;
 /** Width of the design canvas; Welcome layout values scale from it. */
 export const CANVAS_WIDTH = 390;
 
-/** Collage tile on the Welcome artboard (x, y, height on the 390 px canvas; tiles are 118 wide). */
+/** Width of a Welcome collage tile on the 390 px canvas. */
+export const COLLAGE_TILE_WIDTH = 118;
+
+/** Vertical gap between tiles in a collage column, on the canvas. */
+export const COLLAGE_GAP = 10;
+
+/** Canvas px per second a drifting collage column moves. */
+export const COLLAGE_DRIFT_SPEED = 14;
+
+/** Which way a collage column scrolls on its own. */
+export type DriftDirection = 'up' | 'down' | 'still';
+
+/** A photo in a collage column (height on the canvas). */
 export interface CollageTile {
   src: ImageSourcePropType;
-  x: number;
-  y: number;
   h: number;
 }
 
-/** Photo collage behind the Welcome screen. */
-export const WELCOME_TILES: CollageTile[] = [
-  { src: require('@/assets/images/onboarding/photo-1.jpg'), x: 10, y: -44, h: 196 },
-  { src: require('@/assets/images/onboarding/photo-2.jpg'), x: 10, y: 162, h: 150 },
-  { src: require('@/assets/images/onboarding/photo-3.jpg'), x: 10, y: 322, h: 150 },
-  { src: require('@/assets/images/onboarding/photo-4.jpg'), x: 136, y: -12, h: 150 },
-  { src: require('@/assets/images/onboarding/photo-5.jpg'), x: 136, y: 148, h: 200 },
-  { src: require('@/assets/images/onboarding/photo-6.jpg'), x: 136, y: 358, h: 140 },
-  { src: require('@/assets/images/onboarding/photo-7.jpg'), x: 262, y: -62, h: 172 },
-  { src: require('@/assets/images/onboarding/photo-8.jpg'), x: 262, y: 120, h: 150 },
-  { src: require('@/assets/images/onboarding/photo-9.jpg'), x: 262, y: 280, h: 200 },
+/** A column of the Welcome collage (x and first tile's top on the 390 px canvas). */
+export interface CollageColumnSpec {
+  x: number;
+  top: number;
+  drift: DriftDirection;
+  tiles: CollageTile[];
+}
+
+/** Photo collage behind the Welcome screen: the left column drifts down, the right one up. */
+export const WELCOME_COLUMNS: CollageColumnSpec[] = [
+  {
+    x: 10,
+    top: -44,
+    drift: 'down',
+    tiles: [
+      { src: require('@/assets/images/onboarding/photo-1.jpg'), h: 196 },
+      { src: require('@/assets/images/onboarding/photo-2.jpg'), h: 150 },
+      { src: require('@/assets/images/onboarding/photo-3.jpg'), h: 150 },
+    ],
+  },
+  {
+    x: 136,
+    top: -12,
+    drift: 'still',
+    tiles: [
+      { src: require('@/assets/images/onboarding/photo-4.jpg'), h: 150 },
+      { src: require('@/assets/images/onboarding/photo-5.jpg'), h: 200 },
+      { src: require('@/assets/images/onboarding/photo-6.jpg'), h: 140 },
+    ],
+  },
+  {
+    x: 262,
+    top: -62,
+    drift: 'up',
+    tiles: [
+      { src: require('@/assets/images/onboarding/photo-7.jpg'), h: 172 },
+      { src: require('@/assets/images/onboarding/photo-8.jpg'), h: 150 },
+      { src: require('@/assets/images/onboarding/photo-9.jpg'), h: 200 },
+    ],
+  },
 ];
 
 /** An expandable value proposition on the Welcome screen. */
