@@ -70,6 +70,10 @@ abstract class HybridStorageAccessSpec: HybridObject() {
   @Keep
   abstract fun openWith(path: String): Boolean
   
+  @DoNotStrip
+  @Keep
+  abstract fun shareFile(path: String): Boolean
+  
   abstract fun setVolumeListener(listener: () -> Unit): Unit
   
   @DoNotStrip

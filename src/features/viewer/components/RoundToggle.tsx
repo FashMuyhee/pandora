@@ -11,10 +11,12 @@ export interface RoundToggleProps {
   pressed?: boolean;
   /** Missing: dimmed ("coming soon"). */
   onPress?: () => void;
+  /** Red icon (Move to Trash). */
+  destructive?: boolean;
 }
 
 /** 40 px round header button of the document viewers (Find, Share, More); inverts while on. */
-export function RoundToggle({ icon, accessibilityLabel, pressed, onPress }: RoundToggleProps) {
+export function RoundToggle({ icon, accessibilityLabel, pressed, onPress, destructive }: RoundToggleProps) {
   const theme = useTheme();
   const on = !!pressed;
   return (
@@ -29,7 +31,7 @@ export function RoundToggle({ icon, accessibilityLabel, pressed, onPress }: Roun
         { backgroundColor: on ? theme.colors.primary : down ? theme.colors.pressed : theme.colors.control, opacity: onPress ? 1 : 0.4 },
       ]}
     >
-      <Icon name={icon} size={18} color={on ? theme.colors.onPrimary : theme.colors.text} />
+      <Icon name={icon} size={18} color={on ? theme.colors.onPrimary : destructive ? theme.colors.danger : theme.colors.text} />
     </Pressable>
   );
 }

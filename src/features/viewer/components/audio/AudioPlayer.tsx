@@ -1,6 +1,7 @@
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Toast } from '@/components/feedback/Toast';
 import { BackButton } from '@/components/ui/BackButton';
 import { Text } from '@/components/ui/Text';
 import { FavouriteButton } from '@/features/favourites/components/FavouriteButton';
@@ -8,6 +9,7 @@ import { goBack } from '@/lib/navigation';
 import { useTheme } from '@/theme';
 
 import { useAudioScreen } from '../../hooks/useAudioScreen';
+import { useViewerFileActions } from '../../hooks/useViewerFileActions';
 import { formatLine, trackByline, trackTitle } from '../../utils/audioLabels';
 import { formatClock, formatRemaining } from '../../utils/mediaTime';
 import { RoundToggle } from '../RoundToggle';
@@ -25,6 +27,7 @@ export function AudioPlayer({ path }: { path: string }) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const a = useAudioScreen(path);
+  const f = useViewerFileActions(a.currentPath);
   const name = a.track?.name ?? '';
 
   return (
@@ -39,7 +42,9 @@ export function AudioPlayer({ path }: { path: string }) {
             {a.folderLabel}
           </Text>
         </View>
+        <RoundToggle icon="share" accessibilityLabel="Share" onPress={f.share} />
         <RoundToggle icon="openWith" accessibilityLabel="Open with" onPress={a.openWith} />
+        <RoundToggle icon="trash" accessibilityLabel="Move to Trash" onPress={f.trash} destructive />
       </View>
 
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}>
@@ -98,6 +103,7 @@ export function AudioPlayer({ path }: { path: string }) {
           </View>
         )}
       </ScrollView>
+      <Toast message={f.toast} />
     </View>
   );
 }

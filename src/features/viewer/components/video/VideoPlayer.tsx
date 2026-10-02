@@ -4,11 +4,13 @@ import { useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Toast } from '@/components/feedback/Toast';
 import { BackButton } from '@/components/ui/BackButton';
 import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
 
 import { VIEWER_COLORS } from '../../constants';
+import { useViewerFileActions } from '../../hooks/useViewerFileActions';
 import { useVideoScreen } from '../../hooks/useVideoScreen';
 import { RoundToggle } from '../RoundToggle';
 import { ViewerChrome } from '../ViewerChrome';
@@ -23,6 +25,7 @@ export function VideoPlayer({ path }: { path: string }) {
   const insets = useSafeAreaInsets();
   const view = useRef<VideoView>(null);
   const v = useVideoScreen(path);
+  const f = useViewerFileActions(path);
   const c = VIEWER_COLORS;
   const shown = v.controls && !v.locked;
 
@@ -57,8 +60,9 @@ export function VideoPlayer({ path }: { path: string }) {
               </Text>
             )}
           </View>
-          <RoundToggle icon="share" accessibilityLabel="Share" />
+          <RoundToggle icon="share" accessibilityLabel="Share" onPress={f.share} />
           <RoundToggle icon="openWith" accessibilityLabel="Open with" onPress={v.openWith} />
+          <RoundToggle icon="trash" accessibilityLabel="Move to Trash" onPress={f.trash} destructive />
         </View>
       </ViewerChrome>
 
@@ -97,6 +101,7 @@ export function VideoPlayer({ path }: { path: string }) {
           </Text>
         </Pressable>
       </ViewerChrome>
+      <Toast message={f.toast} />
     </View>
   );
 }

@@ -8,6 +8,7 @@ import { basename, dirname } from '@/lib/files';
 import { useTheme } from '@/theme';
 
 import { PERMISSIONS_PREVIEW, useApkDetails } from '../../hooks/useApkDetails';
+import { useViewerFileActions } from '../../hooks/useViewerFileActions';
 import { DocumentTopBar } from '../DocumentTopBar';
 import { RoundToggle } from '../RoundToggle';
 import { ViewerUnavailable } from '../ViewerUnavailable';
@@ -21,6 +22,7 @@ export function ApkDetails({ path }: { path: string }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const d = useApkDetails(path);
+  const f = useViewerFileActions(path);
   const info = d.info;
   const perms = info?.permissions ?? [];
   const shown = d.showAll ? perms : perms.slice(0, PERMISSIONS_PREVIEW);
@@ -28,8 +30,9 @@ export function ApkDetails({ path }: { path: string }) {
   return (
     <View style={[styles.screen, { backgroundColor: theme.colors.ground, paddingTop: insets.top }]}>
       <DocumentTopBar title="APK details" subtitle={d.name}>
-        <RoundToggle icon="share" accessibilityLabel="Share" />
+        <RoundToggle icon="share" accessibilityLabel="Share" onPress={f.share} />
         <RoundToggle icon="openWith" accessibilityLabel="Open with" onPress={d.openWith} />
+        <RoundToggle icon="trash" accessibilityLabel="Move to Trash" onPress={f.trash} destructive />
       </DocumentTopBar>
 
       {info?.error ? (
@@ -81,7 +84,7 @@ export function ApkDetails({ path }: { path: string }) {
           />
         </>
       ) : null}
-      <Toast message={d.toast} />
+      <Toast message={f.toast ?? d.toast} />
     </View>
   );
 }

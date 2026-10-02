@@ -49,7 +49,7 @@ export function ImageViewer({ path }: { path: string }) {
           <ViewerStrip folder={v.folder} images={v.images} index={v.index} onPick={v.setIndex} />
           <ViewerActionBar
             actions={[
-              { label: 'Share', icon: 'share' },
+              { label: 'Share', icon: 'share', onPress: v.share },
               {
                 label: v.favourite ? 'Remove from favourites' : 'Add to favourites',
                 icon: 'heart',

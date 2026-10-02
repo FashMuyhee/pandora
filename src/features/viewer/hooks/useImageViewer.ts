@@ -8,7 +8,7 @@ import { moveToTrash } from '@/features/trash/services/trashService';
 import { joinPath } from '@/lib/files';
 import { goBack } from '@/lib/navigation';
 
-import { openWithOtherApp } from '../services/openFile';
+import { openWithOtherApp, shareWithOtherApp } from '../services/openFile';
 import { imageChips, type ImageSize } from '../utils/imageChips';
 import { useFolderSiblings } from './useFolderSiblings';
 
@@ -23,7 +23,7 @@ import { useFolderSiblings } from './useFolderSiblings';
  * - `chrome` / `toggleChrome`: whether the bars are shown.
  * - `chips`, `onImageSize(name, size)`: info chips, fed by decoded sizes.
  * - `favourite` / `toggleFavourite()`: the heart for the current picture.
- * - `openWith()`, `trash()`, `showDetails()`, `toast` (message or null).
+ * - `share()`, `openWith()`, `trash()`, `showDetails()`, `toast` (message or null).
  */
 export function useImageViewer(path: string, infoSheet: RefObject<SheetHandle | null>) {
   const { folder, items: listed, start } = useFolderSiblings(path, 'image');
@@ -50,6 +50,10 @@ export function useImageViewer(path: string, infoSheet: RefObject<SheetHandle | 
 
   const toast = useToast();
   const fav = useFavourite(current ? currentPath : undefined);
+
+  const share = () => {
+    if (!shareWithOtherApp(currentPath)) toast.show("Couldn't share this file");
+  };
 
   const openWith = () => {
     if (!openWithOtherApp(currentPath)) toast.show("Couldn't open this file in another app");
@@ -88,6 +92,7 @@ export function useImageViewer(path: string, infoSheet: RefObject<SheetHandle | 
     onImageSize,
     favourite: fav.favourite,
     toggleFavourite: fav.toggle,
+    share,
     openWith,
     trash,
     showDetails,

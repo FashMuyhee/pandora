@@ -1,10 +1,12 @@
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Toast } from '@/components/feedback/Toast';
 import { formatBytes } from '@/lib/format';
 import { useTheme } from '@/theme';
 
 import { useTextViewer } from '../hooks/useTextViewer';
+import { useViewerFileActions } from '../hooks/useViewerFileActions';
 import { MAX_TEXT_BYTES } from '../services/textFile';
 import { CodeView } from './CodeView';
 import { DocumentTopBar } from './DocumentTopBar';
@@ -20,6 +22,7 @@ export function TextViewer({ path }: { path: string }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const t = useTextViewer(path);
+  const f = useViewerFileActions(path);
   const bottomInset = insets.bottom + 104;
   const { load } = t;
 
@@ -29,8 +32,9 @@ export function TextViewer({ path }: { path: string }) {
     <View style={[styles.screen, { backgroundColor: theme.colors.ground, paddingTop: insets.top }]}>
       <DocumentTopBar title={t.name} subtitle={t.subtitle} subtitleColor={t.dirty ? theme.colors.warning : undefined}>
         <RoundToggle icon="search" accessibilityLabel="Find in file" pressed={t.finding} onPress={load?.ok && !t.editing ? t.toggleFind : undefined} />
-        <RoundToggle icon="share" accessibilityLabel="Share" />
+        <RoundToggle icon="share" accessibilityLabel="Share" onPress={f.share} />
         <RoundToggle icon="openWith" accessibilityLabel="Open with" onPress={t.openWith} />
+        <RoundToggle icon="trash" accessibilityLabel="Move to Trash" onPress={f.trash} destructive />
       </DocumentTopBar>
       {t.finding && <FindBar label="Find in file" query={t.query} onChange={t.setQuery} position={position} onPrev={t.prevMatch} onNext={t.nextMatch} />}
 
@@ -71,6 +75,7 @@ export function TextViewer({ path }: { path: string }) {
           />
         </>
       )}
+      <Toast message={f.toast} />
     </View>
   );
 }

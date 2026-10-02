@@ -2,10 +2,13 @@ import { useCallback, useMemo, useRef } from 'react';
 import { FlatList, PixelRatio, StyleSheet, useWindowDimensions, View, type ViewToken } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Toast } from '@/components/feedback/Toast';
 import { Text } from '@/components/ui/Text';
+import { useHideOnScroll } from '@/lib/useHideOnScroll';
 import { useTheme } from '@/theme';
 
 import { usePdfViewer } from '../../hooks/usePdfViewer';
+import { useViewerFileActions } from '../../hooks/useViewerFileActions';
 import { fileSize } from '../../services/fileInfo';
 import { DocumentTopBar } from '../DocumentTopBar';
 import { FindBar } from '../FindBar';
@@ -23,6 +26,8 @@ export function PdfViewer({ path }: { path: string }) {
   const { width } = useWindowDimensions();
   const size = useMemo(() => fileSize(path), [path]);
   const v = usePdfViewer(path, size);
+  const f = useViewerFileActions(path);
+  const strip = useHideOnScroll();
   const list = useRef<FlatList<number>>(null);
   const doc = v.doc;
 
@@ -34,6 +39,7 @@ export function PdfViewer({ path }: { path: string }) {
   const offsets = useMemo(() => heights.reduce<number[]>((acc, h, i) => [...acc, i === 0 ? 0 : acc[i - 1]! + heights[i - 1]! + GAP], []), [heights]);
 
   const goTo = (page: number) => {
+    strip.show();
     v.setPage(page);
     list.current?.scrollToIndex({ index: page, animated: true });
   };
@@ -53,11 +59,12 @@ export function PdfViewer({ path }: { path: string }) {
   return (
     <View style={[styles.screen, { backgroundColor: theme.colors.ground, paddingTop: insets.top }]}>
       <DocumentTopBar title={v.name} subtitle={v.subtitle}>
-        <RoundToggle icon="share" accessibilityLabel="Share" />
+        <RoundToggle icon="share" accessibilityLabel="Share" onPress={f.share} />
         <RoundToggle icon="openWith" accessibilityLabel="Open with" onPress={v.openWith} />
         {doc?.searchable && (
           <RoundToggle icon="search" accessibilityLabel={v.searching ? 'Close search' : 'Search in document'} pressed={v.searching} onPress={v.toggleSearch} />
         )}
+        <RoundToggle icon="trash" accessibilityLabel="Move to Trash" onPress={f.trash} destructive />
       </DocumentTopBar>
       {v.searching && (
         <FindBar
@@ -95,6 +102,7 @@ export function PdfViewer({ path }: { path: string }) {
             ItemSeparatorComponent={() => <View style={{ height: GAP }} />}
             onViewableItemsChanged={onViewable}
             viewabilityConfig={{ itemVisiblePercentThreshold: 50 }}
+            {...strip.scrollProps}
             windowSize={5}
             initialNumToRender={2}
             contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 140 }]}
@@ -111,9 +119,10 @@ export function PdfViewer({ path }: { path: string }) {
               </View>
             </View>
           )}
-          {pages.length > 1 && <PdfThumbStrip path={path} count={pages.length} page={v.page} hitPages={v.hitPages} onPick={goTo} />}
+          {pages.length > 1 && <PdfThumbStrip path={path} count={pages.length} page={v.page} hitPages={v.hitPages} onPick={goTo} visible={strip.visible} />}
         </>
       )}
+      <Toast message={f.toast} />
     </View>
   );
 }
