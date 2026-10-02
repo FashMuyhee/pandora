@@ -43,4 +43,10 @@ export interface StorageAccess extends HybridObject<{ android: 'kotlin' }> {
    * background and shows their progress notification. It stops itself when the queue is idle.
    */
   startTransferService(): void;
+  /**
+   * MediaStore's change counter for internal storage. It goes up whenever a file there is added,
+   * removed or changed, by any app, so comparing it says whether a rescan is needed. -1 before
+   * Android 11, where it isn't available.
+   */
+  mediaGeneration(): number;
 }

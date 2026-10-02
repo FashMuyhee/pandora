@@ -246,4 +246,11 @@ class HybridStorageAccess : HybridStorageAccessSpec() {
   override fun startTransferService() {
     TransferService.start(context)
   }
+
+  override fun mediaGeneration(): Double =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+      MediaStore.getGeneration(context, MediaStore.VOLUME_EXTERNAL_PRIMARY).toDouble()
+    } else {
+      -1.0
+    }
 }

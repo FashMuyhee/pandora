@@ -1,10 +1,11 @@
 /**
  * Module-level coordination of the storage walk. One walk at a time across all screens: it
- * rebuilds the search index (saved to disk) and the category totals (cached in MMKV).
+ * rebuilds the search index (saved to disk) and the category totals (cached in MMKV). A walk is
+ * due when the last one is old or when MediaStore says files changed since (in or outside the app).
  */
 
 import { Paths } from 'expo-file-system';
-import { getPandoraCore, type IndexInfo } from 'pandora-core';
+import { getPandoraCore, getStorageAccess, type IndexInfo } from 'pandora-core';
 
 import { uriToPath } from '@/lib/format';
 import { keys, readPersisted, writePersisted } from '@/lib/store';
@@ -15,6 +16,7 @@ import type { CachedScan } from '../types';
 export const STALE_MS = 10 * 60 * 1000;
 
 let inFlight: Promise<CachedScan> | null = null;
+const scanListeners = new Set<(scan: CachedScan) => void>();
 let loading: Promise<IndexInfo> | null = null;
 /** What the core has in memory, as far as JS knows. */
 let indexed: IndexInfo | null = null;
@@ -30,18 +32,56 @@ export const snapshotFile = () => `${uriToPath(Paths.document.uri)}/name-index.b
  * @returns A promise of the new (also persisted) scan.
  */
 export function scanStorage(root: string): Promise<CachedScan> {
+  // Read before walking: anything that changes during the walk makes the next check rescan.
+  const generation = mediaGeneration();
   inFlight ??= getPandoraCore()
     .indexStorage(root, snapshotFile())
     .then((result) => {
-      const cached: CachedScan = { at: Date.now(), root, scan: result };
+      const cached: CachedScan = { at: Date.now(), root, scan: result, generation };
       writePersisted(keys.storageScan, cached);
       indexed = { root, entries: result.totalFiles + result.folders, builtAtMs: cached.at };
+      scanListeners.forEach((l) => l(cached));
       return cached;
     })
     .finally(() => {
       inFlight = null;
     });
   return inFlight;
+}
+
+/**
+ * Calls `listener` whenever a walk finishes, so screens showing totals update in place.
+ *
+ * @param listener - Receives the new scan.
+ * @returns Unsubscribe.
+ */
+export function subscribeScans(listener: (scan: CachedScan) => void): () => void {
+  scanListeners.add(listener);
+  return () => scanListeners.delete(listener);
+}
+
+/**
+ * @returns MediaStore's change counter for internal storage, or -1 when unknown.
+ */
+export function mediaGeneration(): number {
+  try {
+    return getStorageAccess().mediaGeneration();
+  } catch {
+    return -1;
+  }
+}
+
+/**
+ * Whether files changed since a scan, by MediaStore's counter. Unknown counters count as
+ * unchanged, leaving it to the age check.
+ *
+ * @param generation - The counter stored with the scan.
+ * @returns True when the counter has moved since.
+ */
+export function changedSince(generation: number | undefined): boolean {
+  if (generation === undefined || generation < 0) return false;
+  const now = mediaGeneration();
+  return now >= 0 && now !== generation;
 }
 
 /**
@@ -66,7 +106,9 @@ export function loadSearchIndex(): Promise<IndexInfo> {
 export async function ensureSearchIndex(root: string): Promise<IndexInfo> {
   const info = indexed ?? (await loadSearchIndex());
   const usable = info.entries > 0 && info.root === root;
-  if (usable && Date.now() - info.builtAtMs < STALE_MS) return info;
+  // The index comes from the same walk as the cached scan, so it shares its counter.
+  const fresh = Date.now() - info.builtAtMs < STALE_MS && !changedSince(readCachedScan()?.generation);
+  if (usable && fresh) return info;
   // A failed walk leaves search on the slower disk walk.
   const rebuild = scanStorage(root).catch(() => null);
   if (usable) return info;
@@ -91,10 +133,11 @@ export function readCachedScan(): CachedScan | null {
  *
  * @param cached - The persisted scan.
  * @param root - The volume root we want totals for.
- * @returns True when it is for `root`, recent, and has the preview fields newer builds expect.
+ * @returns True when it is for `root`, recent, nothing changed since, and it has the preview
+ *   fields newer builds expect.
  */
 export function isScanFresh(cached: CachedScan | null, root: string): cached is CachedScan {
   // Scans cached before previews existed lack `latestPath`.
   const complete = cached?.scan.photos.latestPath !== undefined;
-  return !!cached && complete && cached.root === root && Date.now() - cached.at < STALE_MS;
+  return !!cached && complete && cached.root === root && Date.now() - cached.at < STALE_MS && !changedSince(cached.generation);
 }

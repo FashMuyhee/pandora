@@ -7,6 +7,8 @@ export interface CachedScan {
   /** Volume root that was scanned. */
   root: string;
   scan: CategoryScan;
+  /** MediaStore change counter when the walk started (-1 or missing when unknown). */
+  generation?: number;
 }
 
 /** One coloured slice of the storage bar. */

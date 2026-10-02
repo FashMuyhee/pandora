@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="456" height="608" viewBox="30 23 48 64"><defs><radialGradient id="glow"><stop offset="0" stop-color="#6FE0CF" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#6FE0CF" stop-opacity="0"/></radialGradient></defs>
+    <g >
+    <path d="M32 69 L54 81 L54 85 L32 73 Z" fill="#1D4843"/>
+    <path d="M54 81 L76 69 L76 73 L54 85 Z" fill="#183D39"/>
+    <path d="M54 57 L76 69 L54 81 L32 69 Z" fill="#305B56"/>
+  </g>
+    <g >
+    <path d="M32 58 L54 70 L54 74 L32 62 Z" fill="#2B7A6F"/>
+    <path d="M54 70 L76 58 L76 62 L54 74 Z" fill="#23645C"/>
+    <path d="M54 46 L76 58 L54 70 L32 58 Z" fill="#4F9C91"/>
+  </g>
+    
+    <g >
+    <path d="M32 37 L54 49 L54 53 L32 41 Z" fill="#3BAE9E"/>
+    <path d="M54 49 L76 37 L76 41 L54 53 Z" fill="#2F8F82"/>
+    <path d="M54 25 L76 37 L54 49 L32 37 Z" fill="#6FE0CF"/>
+  </g></svg>

@@ -168,6 +168,11 @@ export interface PandoraCore extends HybridObject<{ android: 'c++' }> {
    */
   searchByName(root: string, query: string, options?: SearchOptions): Promise<SearchResult>;
   /**
+   * Newest visible files under `root` from the name index, most recent first (Home's "Recent"
+   * row). Empty when no loaded index covers `root`.
+   */
+  recentFiles(root: string, limit: number): Promise<SearchHit[]>;
+  /**
    * One walk of `root` that rebuilds the name index (saved to `snapshotFile`) and sums file sizes
    * per category (storage bar, analyzer).
    */

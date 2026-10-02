@@ -2,11 +2,22 @@
 
 import type { IconName } from '@/components/ui/Icon';
 
-import { FILE_ACTIONS, MULTI_ITEM_ACTIONS, QUICK_ACTIONS, READY_ACTIONS, SINGLE_ITEM_ACTIONS, type FileActionKey } from '../constants';
+import {
+  FILE_ACTIONS,
+  MULTI_ITEM_ACTIONS,
+  QUICK_ACTIONS,
+  READY_ACTIONS,
+  SINGLE_ITEM_ACTIONS,
+  TOGGLE_ACTIONS,
+  type FileActionKey,
+} from '../constants';
 import type { DetailsAction } from '../types';
 
 /** Callbacks for the actions a screen can perform; missing keys show as "Soon". */
 export type FileActionHandlers = Partial<Record<FileActionKey, () => void>>;
+
+/** Toggle actions that are currently on (e.g. the item is already pinned). */
+export type ActiveActions = ReadonlySet<FileActionKey>;
 
 /** A resolved button: what to draw and whether it can be pressed. */
 export interface FileActionButton {
@@ -16,6 +27,10 @@ export interface FileActionButton {
   destructive: boolean;
   /** Not built yet, or no handler: drawn dimmed. */
   disabled: boolean;
+  /** Switches on and off; runs in place instead of after the sheet closes. */
+  toggle: boolean;
+  /** For toggles: currently on (label is then e.g. "Pinned"). */
+  active: boolean;
   onPress: () => void;
 }
 
@@ -26,13 +41,24 @@ const noop = () => {};
  *
  * @param key - Action to resolve.
  * @param handlers - The screen's callbacks.
+ * @param active - Toggle actions that are on.
  * @returns The button description.
  */
-export function resolveAction(key: FileActionKey, handlers: FileActionHandlers): FileActionButton {
+export function resolveAction(key: FileActionKey, handlers: FileActionHandlers, active: ActiveActions = new Set()): FileActionButton {
   const meta = FILE_ACTIONS[key];
   const handler = handlers[key];
   const enabled = READY_ACTIONS.has(key) && !!handler;
-  return { key, label: meta.label, icon: meta.icon, destructive: !!meta.destructive, disabled: !enabled, onPress: handler ?? noop };
+  const on = active.has(key);
+  return {
+    key,
+    label: on && meta.activeLabel ? meta.activeLabel : meta.label,
+    icon: meta.icon,
+    destructive: !!meta.destructive,
+    disabled: !enabled,
+    toggle: TOGGLE_ACTIONS.has(key),
+    active: on,
+    onPress: handler ?? noop,
+  };
 }
 
 /**
@@ -40,9 +66,14 @@ export function resolveAction(key: FileActionKey, handlers: FileActionHandlers):
  *
  * @param count - Number of selected items (1 shows the single-item rows and Pin).
  * @param handlers - The screen's callbacks.
+ * @param active - Toggle actions that are on (Pin on an already pinned item).
  * @returns `quick`: round buttons; `rows`: list rows (disabled rows say "Soon").
  */
-export function buildSheetActions(count: number, handlers: FileActionHandlers): { quick: FileActionButton[]; rows: DetailsAction[] } {
+export function buildSheetActions(
+  count: number,
+  handlers: FileActionHandlers,
+  active?: ActiveActions,
+): { quick: FileActionButton[]; rows: DetailsAction[] } {
   const quickKeys = count === 1 ? QUICK_ACTIONS : QUICK_ACTIONS.filter((k) => k !== 'pin');
   const rowKeys = count === 1 ? SINGLE_ITEM_ACTIONS : MULTI_ITEM_ACTIONS;
   const rows = rowKeys.map((key): DetailsAction => {
@@ -56,5 +87,5 @@ export function buildSheetActions(count: number, handlers: FileActionHandlers): 
       hint: action.disabled ? 'Soon' : key === 'delete' ? '30 days' : FILE_ACTIONS[key].hint,
     };
   });
-  return { quick: quickKeys.map((k) => resolveAction(k, handlers)), rows };
+  return { quick: quickKeys.map((k) => resolveAction(k, handlers, active)), rows };
 }

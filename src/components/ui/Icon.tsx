@@ -83,15 +83,18 @@ export interface IconProps {
   color: string;
   /** Stroke width in viewBox units (default 1.8). */
   strokeWidth?: number;
+  /** Fill colour for closed shapes (e.g. a pinned star); none by default. */
+  fill?: string;
 }
 
 /** Stroke icon drawn from `iconPaths` with react-native-svg. */
-export function Icon({ name, size = 20, color, strokeWidth = 1.8 }: IconProps) {
+export function Icon({ name, size = 20, color, strokeWidth = 1.8, fill = 'none' }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
         d={iconPaths[name]}
         stroke={color}
+        fill={fill}
         strokeWidth={strokeWidth}
         strokeLinecap="round"
         strokeLinejoin="round"

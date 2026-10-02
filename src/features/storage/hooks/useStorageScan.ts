@@ -1,16 +1,18 @@
 import { useFocusEffect } from 'expo-router';
 import type { StorageVolumeInfo } from 'pandora-core';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { useStorageAccess } from '@/features/access/hooks/useStorageAccess';
 import { getVolumes } from '@/features/access/utils/volumes';
 
+import { rescanIfStale } from '../services/rescan';
 import type { CachedScan } from '../types';
-import { isScanFresh, loadSearchIndex, readCachedScan, scanStorage } from '../utils/storageIndex';
+import { isIndexing, loadSearchIndex, readCachedScan, subscribeScans } from '../utils/storageIndex';
 
 /**
  * Volume totals (StatFs) plus per-category sizes from the native scan. The cached scan shows
- * instantly; a fresh one starts on focus when the cache is stale.
+ * instantly; a fresh one starts on focus when the cache is stale or files changed since, and any
+ * walk that finishes (e.g. one started on resume) updates the totals in place.
  *
  * @returns
  * - `primary`: internal storage volume (undefined if unavailable).
@@ -24,7 +26,16 @@ export function useStorageScan() {
   const { allFiles } = useStorageAccess();
   const [volumes, setVolumes] = useState<StorageVolumeInfo[]>(getVolumes);
   const [cached, setCached] = useState<CachedScan | null>(readCachedScan);
-  const [scanning, setScanning] = useState(false);
+  const [scanning, setScanning] = useState(isIndexing);
+
+  useEffect(
+    () =>
+      subscribeScans((scan) => {
+        setCached(scan);
+        setScanning(false);
+      }),
+    [],
+  );
 
   useFocusEffect(
     useCallback(() => {
@@ -37,15 +48,10 @@ export function useStorageScan() {
       const current = readCachedScan();
       // Pick up a scan that finished while this screen was away.
       if (current) setCached((prev) => (prev?.at === current.at ? prev : current));
-      if (isScanFresh(current, primary.path)) {
-        setScanning(false);
-        return;
-      }
-      setScanning(true);
       // Not cancelled on blur: the tab stays mounted and the result is worth keeping.
-      scanStorage(primary.path)
-        .then(setCached)
-        .finally(() => setScanning(false));
+      const walk = rescanIfStale(primary.path);
+      setScanning(!!walk || isIndexing());
+      walk?.catch(() => undefined).finally(() => setScanning(isIndexing()));
     }, [allFiles]),
   );
 

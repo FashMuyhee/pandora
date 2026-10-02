@@ -25,6 +25,8 @@ namespace margelo::nitro::pandora { enum class SortKey; }
 namespace margelo::nitro::pandora { struct SearchResult; }
 // Forward declaration of `SearchOptions` to properly resolve imports.
 namespace margelo::nitro::pandora { struct SearchOptions; }
+// Forward declaration of `SearchHit` to properly resolve imports.
+namespace margelo::nitro::pandora { struct SearchHit; }
 // Forward declaration of `CategoryScan` to properly resolve imports.
 namespace margelo::nitro::pandora { struct CategoryScan; }
 // Forward declaration of `IndexInfo` to properly resolve imports.
@@ -50,6 +52,7 @@ namespace margelo::nitro::pandora { struct TransferJob; }
 #include "SortKey.hpp"
 #include "SearchResult.hpp"
 #include "SearchOptions.hpp"
+#include "SearchHit.hpp"
 #include "CategoryScan.hpp"
 #include "IndexInfo.hpp"
 #include "TrashMove.hpp"
@@ -92,6 +95,7 @@ namespace margelo::nitro::pandora {
       virtual std::shared_ptr<Promise<ListResult>> listDirectory(const std::string& path, const std::optional<ListOptions>& options) = 0;
       virtual std::vector<FileEntry> sortEntries(const std::vector<FileEntry>& entries, SortKey sortKey, bool descending, bool foldersFirst) = 0;
       virtual std::shared_ptr<Promise<SearchResult>> searchByName(const std::string& root, const std::string& query, const std::optional<SearchOptions>& options) = 0;
+      virtual std::shared_ptr<Promise<std::vector<SearchHit>>> recentFiles(const std::string& root, double limit) = 0;
       virtual std::shared_ptr<Promise<CategoryScan>> indexStorage(const std::string& root, const std::string& snapshotFile) = 0;
       virtual std::shared_ptr<Promise<void>> updateIndex(const std::vector<std::string>& removed, const std::vector<std::string>& added, const std::string& snapshotFile) = 0;
       virtual std::shared_ptr<Promise<IndexInfo>> loadIndex(const std::string& snapshotFile) = 0;

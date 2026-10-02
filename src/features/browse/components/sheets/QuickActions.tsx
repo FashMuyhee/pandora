@@ -13,7 +13,7 @@ export interface QuickActionsProps {
   onRun: (action: FileActionButton) => void;
 }
 
-/** Row of 56 px round quick buttons (Share, Copy, Move, Pin) in the Actions sheet. */
+/** Row of 56 px round quick buttons (Share, Copy, Move, Pin) in the Actions sheet; toggles that are on use the accent. */
 export function QuickActions({ actions, onRun }: QuickActionsProps) {
   const theme = useTheme();
   return (
@@ -23,21 +23,29 @@ export function QuickActions({ actions, onRun }: QuickActionsProps) {
           key={a.key}
           accessibilityRole="button"
           accessibilityLabel={a.disabled ? `${a.label}, coming soon` : a.label}
-          accessibilityState={{ disabled: a.disabled }}
+          accessibilityState={a.toggle ? { disabled: a.disabled, checked: a.active } : { disabled: a.disabled }}
           disabled={a.disabled}
           onPress={() => onRun(a)}
           style={[styles.item, { opacity: a.disabled ? 0.4 : 1 }]}
         >
-          {({ pressed }) => (
-            <>
-              <View style={[styles.circle, { backgroundColor: pressed ? theme.colors.pressed : theme.colors.surfaceRaised }]}>
-                <Icon name={a.icon} size={22} color={theme.colors.text} />
-              </View>
-              <Text variant="caption" tone="secondary">
-                {a.label}
-              </Text>
-            </>
-          )}
+          {({ pressed }) => {
+            const idle = a.active ? theme.colors.accentSoft : theme.colors.surfaceRaised;
+            return (
+              <>
+                <View style={[styles.circle, { backgroundColor: pressed ? theme.colors.pressed : idle }]}>
+                  <Icon
+                    name={a.icon}
+                    size={22}
+                    color={a.active ? theme.colors.accent : theme.colors.text}
+                    fill={a.active ? theme.colors.accent : undefined}
+                  />
+                </View>
+                <Text variant="caption" tone="secondary" color={a.active ? theme.colors.accentInk : undefined}>
+                  {a.label}
+                </Text>
+              </>
+            );
+          }}
         </Pressable>
       ))}
     </View>

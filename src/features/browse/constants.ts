@@ -96,13 +96,16 @@ export type FileActionKey =
   | 'details';
 
 /** Label, icon and tone of each file action (Selection and Actions artboards). */
-export const FILE_ACTIONS: Record<FileActionKey, { label: string; icon: IconName; destructive?: boolean; hint?: string }> = {
+export const FILE_ACTIONS: Record<
+  FileActionKey,
+  { label: string; icon: IconName; destructive?: boolean; hint?: string; /** Label while the toggle is on. */ activeLabel?: string }
+> = {
   copy: { label: 'Copy', icon: 'copy' },
   move: { label: 'Move', icon: 'move' },
   share: { label: 'Share', icon: 'share' },
   delete: { label: 'Delete', icon: 'trash', destructive: true },
   more: { label: 'More', icon: 'more' },
-  pin: { label: 'Pin', icon: 'pin' },
+  pin: { label: 'Pin', icon: 'pin', activeLabel: 'Pinned' },
   rename: { label: 'Rename', icon: 'rename' },
   openWith: { label: 'Open with', icon: 'openWith' },
   compress: { label: 'Compress', icon: 'archive', hint: 'zip · 7z' },
@@ -112,9 +115,12 @@ export const FILE_ACTIONS: Record<FileActionKey, { label: string; icon: IconName
 
 /**
  * Actions that work today. Everything else shows dimmed with "Soon"; each M2 slice adds its
- * keys here as the operation lands (rename → slice 2, delete → 3, copy/move → 4).
+ * keys here as the operation lands (rename → slice 2, delete → 3, copy/move → 4, pin → M3).
  */
-export const READY_ACTIONS: ReadonlySet<FileActionKey> = new Set(['more', 'details', 'rename', 'delete', 'copy', 'move']);
+export const READY_ACTIONS: ReadonlySet<FileActionKey> = new Set(['more', 'details', 'rename', 'delete', 'copy', 'move', 'pin']);
+
+/** Actions that switch something on and off (drawn filled while on, run without closing the sheet). */
+export const TOGGLE_ACTIONS: ReadonlySet<FileActionKey> = new Set(['pin']);
 
 /** Buttons of the floating selection bar, in order. */
 export const SELECTION_BAR_ACTIONS: FileActionKey[] = ['copy', 'move', 'share', 'delete', 'more'];
