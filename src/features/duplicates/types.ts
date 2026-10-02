@@ -17,6 +17,8 @@ export interface ReviewGroup {
   /** Bytes per copy. */
   size: number;
   copies: DuplicateCopy[];
+  /** Name to show (one with an extension when any copy has one). */
+  name: string;
   kind: DuplicateKind;
   /** Path of the copy suggested to keep. */
   best: string;

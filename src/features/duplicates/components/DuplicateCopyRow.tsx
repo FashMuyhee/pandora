@@ -4,9 +4,10 @@ import { StyleSheet, View } from 'react-native';
 import { Pill } from '@/components/ui/Pill';
 import { Text } from '@/components/ui/Text';
 import { Touchable } from '@/components/ui/Touchable';
-import { displayPath } from '@/features/access/utils/volumes';
+import { primaryRoot } from '@/features/access/utils/volumes';
 import { EntryThumb } from '@/features/browse/components/entries/EntryThumb';
 import { SelectCheck } from '@/features/browse/components/selection/SelectCheck';
+import { friendlyLocation } from '@/features/category/utils/sources';
 import { formatBytes, formatDate } from '@/lib/format';
 
 import type { DuplicateCopy } from '../types';
@@ -25,7 +26,7 @@ export interface DuplicateCopyRowProps {
 
 /** One copy in a duplicate group: thumb, folder, size and date; tap to keep this one instead. */
 export const DuplicateCopyRow = memo(function DuplicateCopyRow({ copy, kept, keepingAll, best, onKeep }: DuplicateCopyRowProps) {
-  const where = displayPath(copy.hit.parentPath);
+  const where = friendlyLocation(copy.hit.parentPath, primaryRoot());
   const { entry } = copy.hit;
   const dropped = !kept && !keepingAll;
   return (

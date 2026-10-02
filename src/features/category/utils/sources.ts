@@ -33,6 +33,31 @@ export function sourceOf(parentPath: string, root: string): string {
 }
 
 /**
+ * Short, readable folder for a file in lists where full paths get cut off: app media becomes
+ * "WhatsApp · Documents/Sent" (the app's own folder names trimmed), anything else its path from
+ * the storage root ("DCIM/Camera", "Download"), or "Internal storage" at the root.
+ *
+ * @param parentPath - Absolute folder holding the file.
+ * @param root - Storage root the folder is under.
+ * @returns The label.
+ */
+export function friendlyLocation(parentPath: string, root: string): string {
+  const rel = parentPath.startsWith(root) ? parentPath.slice(root.length) : parentPath;
+  const parts = rel.split('/').filter(Boolean);
+  if (parts.length === 0) return 'Internal storage';
+  if (parts[0] === 'Android' && parts[1] === 'media' && parts[2]) {
+    const app = APP_NAMES[parts[2]] ?? packageLabel(parts[2]);
+    // WhatsApp/Media/WhatsApp Documents/Sent → Documents/Sent
+    const tail = parts
+      .slice(3)
+      .filter((p, i) => !(i === 0 && p === app) && p !== 'Media')
+      .map((p) => (p.startsWith(`${app} `) ? p.slice(app.length + 1) : p));
+    return tail.length > 0 ? `${app} · ${tail.join('/')}` : app;
+  }
+  return parts.join('/');
+}
+
+/**
  * Adds paths and chip labels to raw hits.
  *
  * @param hits - Hits from the core.

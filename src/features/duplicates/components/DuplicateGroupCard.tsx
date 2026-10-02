@@ -22,13 +22,12 @@ export interface DuplicateGroupCardProps {
 export const DuplicateGroupCard = memo(function DuplicateGroupCard({ group, keep, onKeep, onToggleKeepAll }: DuplicateGroupCardProps) {
   const theme = useTheme();
   const keepingAll = keep === 'all';
-  const name = group.copies.find((c) => c.path === group.best)?.hit.entry.name ?? group.copies[0]!.hit.entry.name;
   return (
     <View style={styles.root}>
       <View style={styles.head}>
         <View style={styles.titles}>
           <Text variant="callout" numberOfLines={1} style={{ fontFamily: theme.type.label.fontFamily }}>
-            {name} · {group.copies.length} copies
+            {group.name} · {group.copies.length} copies
           </Text>
           <Text variant="mono" tone="tertiary">
             {shortHash(group.sha256)}

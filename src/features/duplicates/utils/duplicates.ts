@@ -2,7 +2,7 @@
 
 import type { DuplicateGroup } from 'pandora-core';
 
-import { isDocumentKind, kindOf } from '@/lib/files';
+import { extensionOf, isDocumentKind, kindOf } from '@/lib/files';
 
 import type { DuplicateCopy, DuplicateKind, KeepChoice, ReviewGroup } from '../types';
 
@@ -45,6 +45,19 @@ export function kindOfName(name: string): DuplicateKind {
 }
 
 /**
+ * The name to show for a group: the kept copy's, unless it has no extension (WhatsApp saves
+ * documents as "DOC-…-WA0002."), then the first copy that has one.
+ *
+ * @param copies - Identical files.
+ * @param best - Path of the suggested copy.
+ * @returns A file name.
+ */
+export function groupName(copies: DuplicateCopy[], best: string): string {
+  const names = [copies.find((c) => c.path === best), ...copies].map((c) => c?.hit.entry.name ?? '');
+  return names.find((n) => extensionOf(n) !== '') ?? names[0]!;
+}
+
+/**
  * Turns native groups into review groups with a suggested keeper.
  *
  * @param groups - Groups from the scan.
@@ -54,7 +67,9 @@ export function kindOfName(name: string): DuplicateKind {
 export function toReviewGroups(groups: DuplicateGroup[], root: string): ReviewGroup[] {
   return groups.map((g) => {
     const copies = g.files.map((hit) => ({ hit, path: `${hit.parentPath}/${hit.entry.name}` }));
-    return { sha256: g.sha256, size: g.size, copies, kind: kindOfName(copies[0]!.hit.entry.name), best: bestCopy(copies, root) };
+    const best = bestCopy(copies, root);
+    const name = groupName(copies, best);
+    return { sha256: g.sha256, size: g.size, copies, name, kind: kindOfName(name), best };
   });
 }
 

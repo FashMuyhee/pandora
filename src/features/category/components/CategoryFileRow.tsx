@@ -4,13 +4,14 @@ import { StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/ui/Text';
 import { Touchable } from '@/components/ui/Touchable';
-import { displayPath } from '@/features/access/utils/volumes';
+import { primaryRoot } from '@/features/access/utils/volumes';
 import { EntryThumb } from '@/features/browse/components/entries/EntryThumb';
 import { SelectCheck } from '@/features/browse/components/selection/SelectCheck';
 import { formatBytes } from '@/lib/format';
 import { useTheme } from '@/theme';
 
 import type { CategoryItem } from '../types';
+import { friendlyLocation } from '../utils/sources';
 
 /** Props for `CategoryFileRow`. */
 export interface CategoryFileRowProps {
@@ -26,7 +27,7 @@ export interface CategoryFileRowProps {
 export const CategoryFileRow = memo(function CategoryFileRow({ item, onOpen, onLongPress, selecting, selected }: CategoryFileRowProps) {
   const theme = useTheme();
   const { entry } = item.hit;
-  const where = displayPath(item.hit.parentPath);
+  const where = friendlyLocation(item.hit.parentPath, primaryRoot());
   return (
     <Touchable
       accessibilityRole="button"
