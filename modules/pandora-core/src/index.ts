@@ -4,9 +4,11 @@ import type { PandoraCore } from './specs/PandoraCore.nitro';
 import type { StorageAccess } from './specs/StorageAccess.nitro';
 
 export type {
+  CategoryFiles,
   CategoryScan,
   CategoryTotal,
   EntryKind,
+  FileCategory,
   FileEntry,
   IndexInfo,
   ListOptions,

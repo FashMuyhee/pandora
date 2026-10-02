@@ -155,3 +155,42 @@ TEST(index_recent_lists_newest_visible_files_first) {
   CHECK_EQ(scoped[0].entry.name, std::string("report.pdf"));
   CHECK_EQ(built.index.recent(dir.path, 0).size(), size_t{0});
 }
+
+TEST(index_in_category_lists_every_file_and_matches_the_scan) {
+  TempDir dir;
+  buildTree(dir);
+  makeDir(dir / "Movies");
+  makeDir(dir / "Android/media/chat");
+  writeFile(dir / "Android/media/chat/video1.mp4", 40);
+  writeFile(dir / "Movies/film.MKV", 30);
+  writeFile(dir / ".hidden/old.mp4", 20);
+  const auto stamp = [&](const std::string& path, time_t seconds) {
+    struct timeval times[2] = {{seconds, 0}, {seconds, 0}};
+    utimes(path.c_str(), times);
+  };
+  stamp(dir / "Movies/film.MKV", 5000);
+  stamp(dir / "Android/media/chat/video1.mp4", 4000);
+  stamp(dir / "DCIM/Camera/clip.mp4", 3000);
+  stamp(dir / ".hidden/old.mp4", 1000);
+  const auto built = NameIndex::build(dir.path);
+  const auto& total = built.scan[Category::Videos];
+
+  const auto all = built.index.inCategory(dir.path, Category::Videos, 100);
+  CHECK_EQ(all.files, total.files);
+  CHECK_EQ(all.bytes, total.bytes);
+  CHECK_EQ(all.hits.size(), static_cast<size_t>(total.files));
+  CHECK(!all.truncated);
+  CHECK_EQ(all.hits[0].entry.name, std::string("film.MKV"));
+  CHECK_EQ(all.hits[1].entry.name, std::string("video1.mp4"));
+  CHECK_EQ(all.hits[3].entry.name, std::string("old.mp4"));
+  CHECK(all.hits[3].entry.hidden);
+
+  const auto capped = built.index.inCategory(dir.path, Category::Videos, 1);
+  CHECK_EQ(capped.hits.size(), size_t{1});
+  CHECK_EQ(capped.files, total.files);
+  CHECK(capped.truncated);
+
+  const auto scoped = built.index.inCategory(dir / "Movies", Category::Videos, 100);
+  CHECK_EQ(scoped.files, uint64_t{1});
+  CHECK_EQ(scoped.bytes, uint64_t{30});
+}

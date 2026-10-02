@@ -1,7 +1,8 @@
 import type { FileEntry } from 'pandora-core';
-import type { RefObject } from 'react';
+import { useCallback, type RefObject } from 'react';
 
 import type { SheetHandle } from '@/components/sheet/Sheet';
+import { joinPath } from '@/lib/files';
 
 import type { DeleteOutcome } from '../../hooks/useDeleteForm';
 import { DeleteSheet } from './delete/DeleteSheet';
@@ -25,6 +26,8 @@ export interface FileOperationSheetsProps {
 
 /** Every sheet that changes files in a folder (rename, batch rename, delete). */
 export function FileOperationSheets({ deleteSheet, onDeleted, ...rest }: FileOperationSheetsProps) {
+  const { folderPath } = rest;
+  const pathOf = useCallback((e: FileEntry) => joinPath(folderPath, e.name), [folderPath]);
   return (
     <>
       <RenameSheets
@@ -38,7 +41,7 @@ export function FileOperationSheets({ deleteSheet, onDeleted, ...rest }: FileOpe
         onRenamed={rest.onRenamed}
         onBatchRenamed={rest.onBatchRenamed}
       />
-      <DeleteSheet ref={deleteSheet} entries={rest.targets} folderPath={rest.folderPath} folderName={rest.folderName} onDeleted={onDeleted} />
+      <DeleteSheet ref={deleteSheet} entries={rest.targets} pathOf={pathOf} folderName={rest.folderName} onDeleted={onDeleted} />
     </>
   );
 }

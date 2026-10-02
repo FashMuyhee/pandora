@@ -11,7 +11,7 @@ import { isDescending } from '../utils/viewOptions';
 
 /** Props for `SortChip`. */
 export interface SortChipProps {
-  options: ViewOptions;
+  options: Pick<ViewOptions, 'sort' | 'order'>;
   /** Reverses the sort order. */
   onFlip: () => void;
 }

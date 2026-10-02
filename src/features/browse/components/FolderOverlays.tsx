@@ -48,7 +48,7 @@ export function FolderOverlays({
         onApply={view.apply}
       />
       <OverlaySlot>{selection.selecting && <SelectionBar actions={selection.barActions} />}</OverlaySlot>
-      <ActionsSheet ref={actionsSheet} entries={selection.sheetEntries} folderPath={posixPath} handlers={selection.sheetHandlers} active={selection.sheetActive} />
+      <ActionsSheet ref={actionsSheet} entries={selection.sheetEntries} pathOf={selection.pathOf} handlers={selection.sheetHandlers} active={selection.sheetActive} />
       {posixPath && (
         <>
           <NewItemSheet

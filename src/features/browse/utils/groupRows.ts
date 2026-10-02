@@ -8,8 +8,14 @@ import type { GroupBy, Row } from '../types';
 
 const WEEK_MS = 7 * 86_400_000;
 
-/** "Today", "Yesterday", "This week", "Earlier this month", else "Sep 2026". */
-function dateBucket(ms: number, now: number): string {
+/**
+ * Date section title for a modification time.
+ *
+ * @param ms - Modified time (ms since epoch).
+ * @param now - Reference "now".
+ * @returns "Today", "Yesterday", "This week", "Earlier this month", else "Sep 2026".
+ */
+export function dateBucket(ms: number, now: number): string {
   const label = formatDate(ms, now);
   if (label === 'Yesterday') return label;
   if (/^\d\d:\d\d$/.test(label)) return 'Today';
@@ -20,8 +26,13 @@ function dateBucket(ms: number, now: number): string {
   return d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
 }
 
-/** Folders, then Large / Medium / Small file buckets. */
-function sizeBucket(e: FileEntry): string {
+/**
+ * Size section title for an entry.
+ *
+ * @param e - The entry.
+ * @returns "Folders", or the Large / Medium / Small file bucket.
+ */
+export function sizeBucket(e: FileEntry): string {
   if (e.kind === 'directory') return 'Folders';
   if (e.size >= 100e6) return 'Large · over 100 MB';
   if (e.size >= 1e6) return 'Medium · 1 to 100 MB';

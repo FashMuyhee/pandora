@@ -11,6 +11,14 @@
 
 namespace pandora {
 
+// Files of one category (see NameIndex::inCategory).
+struct CategoryListing {
+  std::vector<SearchHit> hits;
+  uint64_t files = 0;
+  uint64_t bytes = 0;
+  bool truncated = false;
+};
+
 // In-memory name index of a storage root (SearchIndexing artboard). One walk fills it and the
 // category scan; a search is then a scan over lowercased names in memory instead of a FUSE walk.
 class NameIndex {
@@ -28,6 +36,11 @@ class NameIndex {
   // Skips hidden entries, empty files, unfinished copies (".pandora-part") and app-private data
   // under <root>/Android.
   std::vector<SearchHit> recent(const std::string& scope, size_t limit) const;
+
+  // Every file of `category` under `scope` (hidden ones and app data included, so the totals
+  // match the category scan), most recently modified first. `files`/`bytes` count all matches;
+  // `hits` stops at `limit`.
+  CategoryListing inCategory(const std::string& scope, Category category, size_t limit) const;
 
   // True when `path` is the indexed root or inside it.
   bool covers(const std::string& path) const;

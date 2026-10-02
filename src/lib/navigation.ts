@@ -4,6 +4,7 @@
  */
 
 import { router } from 'expo-router';
+import type { FileCategory } from 'pandora-core';
 
 /** Params accepted by the search screen. */
 export interface SearchParams {
@@ -70,6 +71,15 @@ export function openSearch(params: SearchParams = {}): void {
  */
 export function openViewer(path: string): void {
   router.push({ pathname: '/viewer', params: { path } });
+}
+
+/**
+ * Opens the list of every file in a category (Home's tiles and chips).
+ *
+ * @param kind - Category to list.
+ */
+export function openCategory(kind: FileCategory): void {
+  router.push({ pathname: '/category', params: { kind } });
 }
 
 /** Opens the Trash screen. */

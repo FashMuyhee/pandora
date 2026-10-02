@@ -11,6 +11,9 @@ export interface Listing {
   sortSig: string | null;
 }
 
+/** Absolute path of an entry (entries from one folder, or from many, e.g. a category list). */
+export type PathOf = (entry: FileEntry) => string;
+
 /** Quick filter chips above the list. */
 export type EntryFilter = 'all' | 'images' | 'docs';
 

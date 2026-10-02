@@ -14,6 +14,8 @@ export const keys = {
   viewDefault: 'view.default',
   viewPerFolder: 'view.folders',
   toolsView: 'view.default.tools',
+  /** Prefix: one key per category screen (`view.category.videos`). */
+  categoryView: 'view.category',
   storageScan: 'storage.scan',
   trashRetention: 'trash.retentionDays',
   recentDestinations: 'transfer.recentDestinations',
