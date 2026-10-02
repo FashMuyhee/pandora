@@ -5,11 +5,11 @@
 
 import { subscribeFileChanges } from '@/features/storage/services/fileChanges';
 import { joinPath } from '@/lib/files';
+import { remapPaths } from '@/lib/remapPaths';
 import { keys, readPersisted, writePersisted } from '@/lib/store';
 
 import { DEFAULT_PINNED_FOLDERS } from '../constants';
 import type { Pin } from '../types';
-import { remapPins } from '../utils/remapPins';
 
 /**
  * Pins used while the user has never changed them.
@@ -48,6 +48,6 @@ export function togglePin(pin: Pin, root: string): boolean {
 subscribeFileChanges(({ removed, added }) => {
   const stored = readPersisted<Pin[] | null>(keys.pins, null);
   if (!stored) return;
-  const next = remapPins(stored, removed, added);
+  const next = remapPaths(stored, removed, added);
   if (next !== stored) writePersisted(keys.pins, next);
 });

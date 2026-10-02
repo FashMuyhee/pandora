@@ -9,6 +9,7 @@ import { useTheme } from '@/theme';
 import { LAYOUT_COLUMNS } from '../constants';
 import { useCollapsingHeader } from '../hooks/useCollapsingHeader';
 import { useFolderBrowser } from '../hooks/useFolderBrowser';
+import { useFolderStack } from '../hooks/useFolderStack';
 import type { Location } from '../types';
 import { CreateFab } from './CreateFab';
 import { FolderEntryList } from './FolderEntryList';
@@ -28,9 +29,6 @@ export interface FolderBrowserProps {
   title?: string;
 }
 
-/** Jumps to a tapped breadcrumb; the volume root is the Files tab's own route. */
-const goToAncestor = (path: string) => goBackToFolder(path, path === primaryRoot());
-
 /**
  * Folder screen (Browser.dc.html) for real paths and picker-granted (SAF) folders. All state
  * lives in `useFolderBrowser`; this lays out the bars and the list, and `FolderOverlays` draws
@@ -39,6 +37,9 @@ const goToAncestor = (path: string) => goBackToFolder(path, path === primaryRoot
 export function FolderBrowser({ location, isRoot, title }: FolderBrowserProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const stack = useFolderStack();
+  // Breadcrumbs jump back within this screen's stack; in Files the volume root has its own route.
+  const goToAncestor = (path: string) => goBackToFolder(path, stack, path === primaryRoot());
   const { viewSheet, newSheet, infoSheet, actionsSheet, renameSheet, batchSheet, deleteSheet, conflictSheet, destSheet, ...browser } =
     useFolderBrowser(location, title);
   const { key, isPosix, posixPath, view, listing, filter, labels, status, create, actions, selection } = browser;
@@ -67,7 +68,7 @@ export function FolderBrowser({ location, isRoot, title }: FolderBrowserProps) {
       onTitleLayout={collapse.onTitleLayout}
     >
       {status.readable && listing.entries.length > 0 && (
-        <FolderFilterBar filter={filter.value} onFilter={filter.set} options={view.options} onFlipOrder={filter.flipOrder} />
+        <FolderFilterBar filter={filter.value} counts={filter.counts} onFilter={filter.set} options={view.options} onFlipOrder={filter.flipOrder} />
       )}
     </FolderHeader>
   );

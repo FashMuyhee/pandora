@@ -12,6 +12,77 @@ export interface StorageVolumeInfo {
   freeBytes: number;
 }
 
+/** Page count and page sizes (PDF points) of a PDF. */
+export interface PdfDocumentInfo {
+  pageCount: number;
+  pageWidths: number[];
+  pageHeights: number[];
+  /** Text search works (Android 15+). */
+  searchable: boolean;
+  /** Empty when the document opened; otherwise why it didn't (e.g. "password"). */
+  error: string;
+}
+
+/** Pages of a PDF where a search matched. */
+export interface PdfSearchHit {
+  /** 0-based page index. */
+  page: number;
+  count: number;
+}
+
+/** Tags and stream details of an audio file. */
+export interface AudioFileInfo {
+  /** Empty when the file has no title tag. */
+  title: string;
+  artist: string;
+  album: string;
+  durationMs: number;
+  mimeType: string;
+  /** Bits per second; 0 when unknown. */
+  bitrate: number;
+  /** Hz; 0 when unknown. */
+  sampleRate: number;
+  /** Bits per sample; 0 when unknown (lossy formats). */
+  bitsPerSample: number;
+  /** JPEG of the embedded cover in the app cache; empty when there is none. */
+  artPath: string;
+}
+
+/** A permission an APK asks for. */
+export interface ApkPermission {
+  /** e.g. "android.permission.CAMERA". */
+  name: string;
+  /** Short system label ("take pictures and videos"); empty when unknown. */
+  label: string;
+  /** Runtime ("dangerous") or special-access permission. */
+  sensitive: boolean;
+}
+
+/** What an APK file contains, read without installing it. */
+export interface ApkInfo {
+  label: string;
+  packageName: string;
+  versionName: string;
+  versionCode: number;
+  minSdk: number;
+  targetSdk: number;
+  /** Native code ABIs ("arm64-v8a"); empty for pure Java/Kotlin apps. */
+  abis: string[];
+  /** PNG of the app icon in the app cache; empty when it couldn't be drawn. */
+  iconPath: string;
+  permissions: ApkPermission[];
+  /** SHA-256 of the signing certificate, lowercase hex; empty when unsigned. */
+  certSha256: string;
+  /** Certificate subject, e.g. "CN=Chris". */
+  certSubject: string;
+  /** Version of the same package already installed; empty when it isn't. */
+  installedVersion: string;
+  /** Installed copy is signed by the same certificate (an update would succeed). */
+  sameSigner: boolean;
+  /** Empty when the APK could be read. */
+  error: string;
+}
+
 /** Android storage permission + volumes (Kotlin). */
 export interface StorageAccess extends HybridObject<{ android: 'kotlin' }> {
   /** MANAGE_EXTERNAL_STORAGE granted (Android 11+), or legacy storage on older releases. */
@@ -49,4 +120,49 @@ export interface StorageAccess extends HybridObject<{ android: 'kotlin' }> {
    * Android 11, where it isn't available.
    */
   mediaGeneration(): number;
+  /**
+   * Shows the system "Open with" chooser for the file at `path` (type from its extension), handing
+   * apps a read-only content:// URI. False when the file is missing or
+   * outside shared storage.
+   */
+  openWith(path: string): boolean;
+  /**
+   * Calls `listener` (on any thread) whenever a volume is mounted, unmounted or removed, e.g. a
+   * USB drive plugged in over OTG. Replaces the previous listener.
+   */
+  setVolumeListener(listener: () => void): void;
+  /**
+   * Opens the system Storage settings, where removable drives can be ejected (apps can't unmount
+   * volumes themselves).
+   */
+  openStorageSettings(): void;
+  /** Opens a PDF and reads its page sizes (off the JS thread). */
+  pdfInfo(path: string): Promise<PdfDocumentInfo>;
+  /**
+   * Renders one page `width` px wide to a JPEG in the app cache (reused while the PDF is unchanged).
+   * Resolves with the JPEG's path, or '' when the page can't be drawn.
+   */
+  renderPdfPage(path: string, page: number, width: number): Promise<string>;
+  /** Pages containing `query` (case-insensitive). Empty before Android 15. */
+  searchPdf(path: string, query: string): Promise<PdfSearchHit[]>;
+  /** Tags, stream details and cover art of an audio file. */
+  audioInfo(path: string): Promise<AudioFileInfo>;
+  /** Reads an APK's manifest, icon, permissions and signature without installing it. */
+  apkInfo(path: string): Promise<ApkInfo>;
+  /**
+   * PNG of an APK's app icon in the app cache (reused while the APK is unchanged), for list
+   * thumbnails. Resolves with '' when the APK can't be read.
+   */
+  apkIcon(path: string): Promise<string>;
+  /** Starts the system installer for an APK. False when it couldn't be started. */
+  installApk(path: string): boolean;
+  /** Opens an installed app. False when it has no launcher screen. */
+  launchApp(packageName: string): boolean;
+  /**
+   * Unpacks a zip file (APKs are zips) into a new folder named `folderName` inside `parent`;
+   * " (2)", " (3)"… is added when that name is taken. Entries that would land outside the folder
+   * are skipped. Resolves with the new folder's path, or '' when nothing could be extracted (a
+   * partial folder is removed).
+   */
+  extractZip(path: string, parent: string, folderName: string): Promise<string>;
 }

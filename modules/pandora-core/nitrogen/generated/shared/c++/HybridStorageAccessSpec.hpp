@@ -17,12 +17,25 @@
 namespace margelo::nitro::pandora { struct StorageVolumeInfo; }
 // Forward declaration of `ListResult` to properly resolve imports.
 namespace margelo::nitro::pandora { struct ListResult; }
+// Forward declaration of `PdfDocumentInfo` to properly resolve imports.
+namespace margelo::nitro::pandora { struct PdfDocumentInfo; }
+// Forward declaration of `PdfSearchHit` to properly resolve imports.
+namespace margelo::nitro::pandora { struct PdfSearchHit; }
+// Forward declaration of `AudioFileInfo` to properly resolve imports.
+namespace margelo::nitro::pandora { struct AudioFileInfo; }
+// Forward declaration of `ApkInfo` to properly resolve imports.
+namespace margelo::nitro::pandora { struct ApkInfo; }
 
 #include "StorageVolumeInfo.hpp"
 #include <vector>
 #include "ListResult.hpp"
 #include <NitroModules/Promise.hpp>
 #include <string>
+#include <functional>
+#include "PdfDocumentInfo.hpp"
+#include "PdfSearchHit.hpp"
+#include "AudioFileInfo.hpp"
+#include "ApkInfo.hpp"
 
 namespace margelo::nitro::pandora {
 
@@ -64,6 +77,18 @@ namespace margelo::nitro::pandora {
       virtual void scanPaths(const std::vector<std::string>& paths) = 0;
       virtual void startTransferService() = 0;
       virtual double mediaGeneration() = 0;
+      virtual bool openWith(const std::string& path) = 0;
+      virtual void setVolumeListener(const std::function<void()>& listener) = 0;
+      virtual void openStorageSettings() = 0;
+      virtual std::shared_ptr<Promise<PdfDocumentInfo>> pdfInfo(const std::string& path) = 0;
+      virtual std::shared_ptr<Promise<std::string>> renderPdfPage(const std::string& path, double page, double width) = 0;
+      virtual std::shared_ptr<Promise<std::vector<PdfSearchHit>>> searchPdf(const std::string& path, const std::string& query) = 0;
+      virtual std::shared_ptr<Promise<AudioFileInfo>> audioInfo(const std::string& path) = 0;
+      virtual std::shared_ptr<Promise<ApkInfo>> apkInfo(const std::string& path) = 0;
+      virtual std::shared_ptr<Promise<std::string>> apkIcon(const std::string& path) = 0;
+      virtual bool installApk(const std::string& path) = 0;
+      virtual bool launchApp(const std::string& packageName) = 0;
+      virtual std::shared_ptr<Promise<std::string>> extractZip(const std::string& path, const std::string& parent, const std::string& folderName) = 0;
 
     protected:
       // Hybrid Setup

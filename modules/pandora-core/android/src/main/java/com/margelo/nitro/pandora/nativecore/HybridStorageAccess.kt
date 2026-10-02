@@ -1,8 +1,10 @@
 package com.margelo.nitro.pandora.nativecore
 
+import android.content.BroadcastReceiver
 import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
 import android.media.MediaScannerConnection
@@ -16,6 +18,9 @@ import android.provider.DocumentsContract.Document
 import android.provider.MediaStore
 import android.provider.Settings
 import android.util.Size
+import android.webkit.MimeTypeMap
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
 import com.margelo.nitro.NitroModules
@@ -29,6 +34,7 @@ import java.util.concurrent.TimeUnit
 @DoNotStrip
 @Keep
 class HybridStorageAccess : HybridStorageAccessSpec() {
+
   private val context: Context
     get() = NitroModules.applicationContext ?: throw IllegalStateException("React context is not ready")
 
@@ -58,6 +64,94 @@ class HybridStorageAccess : HybridStorageAccessSpec() {
       }
     }
   }
+
+  override fun openWith(path: String): Boolean {
+    val ctx = context
+    val file = File(path)
+    if (!file.isFile) return false
+    val uri =
+      try {
+        FileProvider.getUriForFile(ctx, "${ctx.packageName}.pandora.files", file)
+      } catch (e: IllegalArgumentException) {
+        return false
+      }
+    val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(file.extension.lowercase()) ?: "*/*"
+    val view =
+      Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    // No resolveActivity() check: without <queries> it can't see other apps on Android 11+; the
+    // chooser itself says when nothing can open the file.
+    val chooser = Intent.createChooser(view, "Open with").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    return try {
+      ctx.startActivity(chooser)
+      true
+    } catch (e: Exception) {
+      false
+    }
+  }
+
+  override fun setVolumeListener(listener: () -> Unit) {
+    volumeListener = listener
+    if (volumeReceiver != null) return
+    val receiver =
+      object : BroadcastReceiver() {
+        override fun onReceive(c: Context, intent: Intent) {
+          volumeListener?.invoke()
+        }
+      }
+    val filter =
+      IntentFilter().apply {
+        addAction(Intent.ACTION_MEDIA_MOUNTED)
+        addAction(Intent.ACTION_MEDIA_UNMOUNTED)
+        addAction(Intent.ACTION_MEDIA_REMOVED)
+        addAction(Intent.ACTION_MEDIA_EJECT)
+        addAction(Intent.ACTION_MEDIA_BAD_REMOVAL)
+        // Media broadcasts carry the mount point as a file:// URI and only match with this scheme.
+        addDataScheme("file")
+      }
+    // System broadcasts still reach a not-exported receiver.
+    ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+    volumeReceiver = receiver
+  }
+
+  override fun openStorageSettings() {
+    val intent = Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    try {
+      context.startActivity(intent)
+    } catch (e: Exception) {
+      context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+  }
+
+  override fun pdfInfo(path: String): Promise<PdfDocumentInfo> = Promise.async { PdfPages.info(path) }
+
+  override fun renderPdfPage(path: String, page: Double, width: Double): Promise<String> {
+    val ctx = context
+    return Promise.async { PdfPages.render(ctx, path, page.toInt(), width.toInt()) }
+  }
+
+  override fun searchPdf(path: String, query: String): Promise<Array<PdfSearchHit>> = Promise.async { PdfPages.search(path, query) }
+
+  override fun audioInfo(path: String): Promise<AudioFileInfo> {
+    val ctx = context
+    return Promise.async { AudioInfoReader.read(ctx, path) }
+  }
+
+  override fun apkInfo(path: String): Promise<ApkInfo> {
+    val ctx = context
+    return Promise.async { ApkInspector.read(ctx, path) }
+  }
+
+  override fun apkIcon(path: String): Promise<String> {
+    val ctx = context
+    return Promise.async { ApkInspector.icon(ctx, path) }
+  }
+
+  override fun installApk(path: String): Boolean = ApkInspector.install(context, path)
+
+  override fun launchApp(packageName: String): Boolean = ApkInspector.launch(context, packageName)
+
+  override fun extractZip(path: String, parent: String, folderName: String): Promise<String> =
+    Promise.async { ZipExtractor.extract(path, parent, folderName) }
 
   override fun getVolumes(): Array<StorageVolumeInfo> {
     val manager = context.getSystemService(Context.STORAGE_SERVICE) as StorageManager
@@ -223,6 +317,10 @@ class HybridStorageAccess : HybridStorageAccessSpec() {
 
   private companion object {
     const val EACCES = 13.0
+
+    // Process-wide: one receiver, whichever HybridStorageAccess instance set the listener last.
+    @Volatile var volumeListener: (() -> Unit)? = null
+    var volumeReceiver: BroadcastReceiver? = null
 
     /**
      * Two workers taking the newest request first: after a fling, the tiles now on screen are

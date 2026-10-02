@@ -3,7 +3,7 @@ import type { StorageVolumeInfo } from 'pandora-core';
 import { useCallback, useEffect, useState } from 'react';
 
 import { useStorageAccess } from '@/features/access/hooks/useStorageAccess';
-import { getVolumes } from '@/features/access/utils/volumes';
+import { getVolumes, subscribeVolumes } from '@/features/access/utils/volumes';
 
 import { rescanIfStale } from '../services/rescan';
 import type { CachedScan } from '../types';
@@ -27,6 +27,9 @@ export function useStorageScan() {
   const [volumes, setVolumes] = useState<StorageVolumeInfo[]>(getVolumes);
   const [cached, setCached] = useState<CachedScan | null>(readCachedScan);
   const [scanning, setScanning] = useState(isIndexing);
+
+  // Drives plugged in (or pulled out) while the app is open show up right away.
+  useEffect(() => subscribeVolumes(() => setVolumes(getVolumes())), []);
 
   useEffect(
     () =>

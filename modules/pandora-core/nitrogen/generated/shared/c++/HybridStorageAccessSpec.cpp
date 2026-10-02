@@ -23,6 +23,18 @@ namespace margelo::nitro::pandora {
       prototype.registerHybridMethod("scanPaths", &HybridStorageAccessSpec::scanPaths);
       prototype.registerHybridMethod("startTransferService", &HybridStorageAccessSpec::startTransferService);
       prototype.registerHybridMethod("mediaGeneration", &HybridStorageAccessSpec::mediaGeneration);
+      prototype.registerHybridMethod("openWith", &HybridStorageAccessSpec::openWith);
+      prototype.registerHybridMethod("setVolumeListener", &HybridStorageAccessSpec::setVolumeListener);
+      prototype.registerHybridMethod("openStorageSettings", &HybridStorageAccessSpec::openStorageSettings);
+      prototype.registerHybridMethod("pdfInfo", &HybridStorageAccessSpec::pdfInfo);
+      prototype.registerHybridMethod("renderPdfPage", &HybridStorageAccessSpec::renderPdfPage);
+      prototype.registerHybridMethod("searchPdf", &HybridStorageAccessSpec::searchPdf);
+      prototype.registerHybridMethod("audioInfo", &HybridStorageAccessSpec::audioInfo);
+      prototype.registerHybridMethod("apkInfo", &HybridStorageAccessSpec::apkInfo);
+      prototype.registerHybridMethod("apkIcon", &HybridStorageAccessSpec::apkIcon);
+      prototype.registerHybridMethod("installApk", &HybridStorageAccessSpec::installApk);
+      prototype.registerHybridMethod("launchApp", &HybridStorageAccessSpec::launchApp);
+      prototype.registerHybridMethod("extractZip", &HybridStorageAccessSpec::extractZip);
     });
   }
 

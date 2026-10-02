@@ -9,17 +9,31 @@ import { SortChip } from './SortChip';
 /** Props for `FolderFilterBar`. */
 export interface FolderFilterBarProps {
   filter: EntryFilter;
+  /** Matches per filter; filters with none are hidden, so every chip shown has results. */
+  counts: Record<EntryFilter, number>;
   onFilter: (filter: EntryFilter) => void;
   options: ViewOptions;
   onFlipOrder: () => void;
 }
 
-/** Row of quick filter chips (All, Images, Docs) followed by the sort chip. */
-export function FolderFilterBar({ filter, onFilter, options, onFlipOrder }: FolderFilterBarProps) {
+/**
+ * Quick filter chips (All, Images, Docs) for the files in this folder, followed by the sort chip.
+ * Images and Docs only appear when the folder has some (with their count); All only appears
+ * next to them.
+ */
+export function FolderFilterBar({ filter, counts, onFilter, options, onFlipOrder }: FolderFilterBarProps) {
+  const shown = ENTRY_FILTERS.filter((f) => f.value !== 'all' && counts[f.value] > 0);
+  const chips = shown.length > 0 ? [ENTRY_FILTERS[0]!, ...shown] : [];
   return (
     <View style={styles.row}>
-      {ENTRY_FILTERS.map((f) => (
-        <Chip key={f.value} label={f.label} selected={filter === f.value} onPress={() => onFilter(f.value)} />
+      {chips.map((f) => (
+        <Chip
+          key={f.value}
+          label={f.value === 'all' ? f.label : `${f.label} ${counts[f.value]}`}
+          accessibilityLabel={f.value === 'all' ? f.label : `${f.label}, ${counts[f.value]}`}
+          selected={filter === f.value}
+          onPress={() => onFilter(f.value)}
+        />
       ))}
       <SortChip options={options} onFlip={onFlipOrder} />
     </View>

@@ -102,7 +102,41 @@ Status as of 2026-10-02. `[x]` done · `[~]` partly done · `[ ]` not started.
       focus, after each walk and after in-app changes.
 - [x] Pin action (Actions sheet toggle, files or folders) and real Pinned list on Home; pins
       follow in-app renames / moves and drop when trashed. Grid tiles support selection.
-- [ ] Image / video / audio / PDF / text viewers ("Open with"), APK details.
+- [~] Viewers, in slices:
+  - [x] **Slice 1 — Image viewer + Open with** (`Viewer`): tapping a picture (Files, Search, Home)
+        opens a full-screen pager over the folder's pictures in its Files sort order, with pinch /
+        double-tap zoom, info chips, thumbnail strip, Details and Move to Trash. Other files go to
+        the system "Open with" chooser (`openWith`, FileProvider `<app>.pandora.files`), also live
+        in the Actions sheet.
+  - [x] Slice 2 — Text / code viewer (`TextViewer`): virtualised numbered lines, light syntax
+        colours, Wrap, language / encoding / line-ending chips, Find with prev / next, tap a line,
+        Edit + Save (keeps the file's line endings). Files over 2 MB offer Open with.
+  - [x] Slice 3 — PDF viewer (`PdfViewer`): native `PdfRenderer` pages cached as JPEGs, page
+        pill, thumbnail strip, search with hit dots (Android 15+ `searchText`).
+  - [x] Slice 4 — Video and audio players (`VideoPlayer`, `AudioPlayer`, expo-video / expo-audio):
+        video with auto-hiding controls, ±10 s, seek, speed, subtitles, PiP, lock, fit / fill;
+        audio with embedded cover, tags, format line, waveform seek, shuffle / repeat folder,
+        Up next, background playback with lock-screen controls.
+  - [x] Slice 5 — APK details (`ApkDetails`): label, icon, version, min Android, ABIs,
+        permissions (sensitive first), signing certificate SHA-256 (copy) vs the installed app,
+        Install / Update / Reinstall through the system installer, Open.
+  - All viewers open from one route (`/viewer?path=`) picked by `viewerKindOf`.
+- [x] Favourites: heart in the image viewer's bar and beside the track in the audio player,
+      persisted in MMKV (`files.favourites`); they follow in-app renames / moves and drop when trashed.
+      Home shows the six newest as cards under Recent.
+- [x] APK files show their app icon (native `apkIcon`, cached PNG) in lists, grids, search,
+      Recent and conflict previews; split bundles (.apks / .xapk / .aab) keep the APK glyph.
+- [x] APK "Extract": unpacks the APK (native `extractZip`, zip-slip safe) into
+      `Download/<label>-<version>`, adding " (2)" when taken.
+
+### Fixes from device testing (2026-10-02)
+- [x] USB / OTG drives appear as soon as they're mounted (native media-mount receiver →
+      `subscribeVolumes`), not only after restarting the app.
+- [x] Eject: a button on removable volume cards and "Eject <drive>" in a drive root's More menu
+      open the system Storage settings (apps can't unmount volumes themselves).
+- [x] Folders opened from Home, Search, pins and recents stack above the tabs (`/folder`), so
+      each opens the right folder and Back returns to Home; the Files tab keeps its own stack.
+- [x] Folder filter chips only show kinds the folder has, with counts (Images 12, Docs 3).
 
 ### M4 — Clean & Tools
 Clean screen, analyzer treemap, duplicates (C++ hashing), large files, app manager,
@@ -130,9 +164,12 @@ Tablet/foldable dual pane, accessibility pass, performance profiling on 10k+ fol
 ## Known follow-ups
 - The category scan counts files in the trash (they still use space); decide whether Home
   should exclude them.
-- Share, Compress, Add tag and Open with still show "Soon" (M3 / M4).
-- Recent and pinned files open their folder until the viewers land; Home's "View all" for
-  Recent isn't built. Pins only follow changes made in the app (outside renames leave a dead pin).
+- Share, Compress and Add tag still show "Soon" (M3 / M4); the viewer's Share too.
+- Home's "View all" for Recent isn't built. Viewer zoom scales from the centre, not the pinch
+  focal point. Favourites on Home have no "View all" yet.
+- PDF pages don't zoom yet, and search marks pages, not words. Video has no landscape
+  fullscreen (the app is portrait). Audio stops when its screen closes (no mini player); the
+  waveform is decorative, not real loudness. APK Extract has no progress or cancel (fine for APKs; M4 archives need both). Pins only follow changes made in the app (outside renames leave a dead pin).
 - Destination picker takes ~2 s to open the first time (native sheet setup); prefetch the tree.
 - Moving to an SD card (cross-volume copy + delete) is untested on a device with a card.
 - Deep links (`pandora://files/folder?path=…`) aren't handled in the dev build yet.

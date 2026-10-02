@@ -25,7 +25,15 @@ export type {
   TrashRecord,
   TrashRestore,
 } from './specs/PandoraCore.nitro';
-export type { StorageAccess, StorageVolumeInfo } from './specs/StorageAccess.nitro';
+export type {
+  ApkInfo,
+  ApkPermission,
+  AudioFileInfo,
+  PdfDocumentInfo,
+  PdfSearchHit,
+  StorageAccess,
+  StorageVolumeInfo,
+} from './specs/StorageAccess.nitro';
 
 let instance: PandoraCore | undefined;
 

@@ -16,6 +16,7 @@
 #include <NitroModules/HybridObjectRegistry.hpp>
 
 #include "JHybridStorageAccessSpec.hpp"
+#include "JFunc_void.hpp"
 #include "HybridPandoraCore.hpp"
 #include <NitroModules/DefaultConstructableObject.hpp>
 
@@ -42,6 +43,7 @@ void registerAllNatives() {
 
   // Register native JNI methods
   margelo::nitro::pandora::JHybridStorageAccessSpec::CxxPart::registerNatives();
+  margelo::nitro::pandora::JFunc_void_cxx::registerNatives();
 
   // Register Nitro Hybrid Objects
   HybridObjectRegistry::registerHybridObjectConstructor(

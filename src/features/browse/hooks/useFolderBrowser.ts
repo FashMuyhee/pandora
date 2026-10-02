@@ -6,16 +6,18 @@ import { useToast } from '@/components/feedback/useToast';
 import type { SheetHandle } from '@/components/sheet/Sheet';
 import { isRestrictedPath, joinPath } from '@/lib/files';
 import { openFolder } from '@/lib/navigation';
+import { openFile } from '@/features/viewer/services/openFile';
 
 import type { EntryFilter, Location } from '../types';
 import { buildBreadcrumbs, locationKey, locationName } from '../utils/breadcrumbs';
 import { folderActions, folderDetailsTarget } from '../utils/entryActions';
 import { groupRows } from '../utils/groupRows';
-import { filterEntries, folderStats, folderSummary } from '../utils/listing';
+import { filterCounts, filterEntries, folderStats, folderSummary } from '../utils/listing';
 import { useCreateItem } from './useCreateItem';
 import { useDetailsSheet } from './useDetailsSheet';
 import { useFolderListing } from './useFolderListing';
 import { useFolderSelection } from './useFolderSelection';
+import { useFolderStack } from './useFolderStack';
 import { useDeleteFlow } from './useDeleteFlow';
 import { useFolderTransfer } from './useFolderTransfer';
 import { useRenameFlow } from './useRenameFlow';
@@ -40,9 +42,10 @@ export function useFolderBrowser(location: Location, title?: string) {
   /** Picker folders have no path; their details show the folder's name as the location. */
   const safName = location.kind === 'saf' ? location.name : undefined;
 
+  const stack = useFolderStack();
   const view = useViewOptions(key);
   const { result, entries, reload } = useFolderListing(location, view.options);
-  const [filter, setFilter] = useState<EntryFilter>('all');
+  const [chosenFilter, setFilter] = useState<EntryFilter>('all');
   // Sheet refs live here and are returned on their own, never mixed into render state.
   const viewSheet = useRef<SheetHandle>(null);
   const newSheet = useRef<SheetHandle>(null);
@@ -59,6 +62,9 @@ export function useFolderBrowser(location: Location, title?: string) {
   const details = useDetailsSheet(infoSheet);
 
   // ---- Derived content ----
+  const counts = useMemo(() => filterCounts(entries), [entries]);
+  // A filter with nothing left to show (after a delete or move) falls back to All.
+  const filter = counts[chosenFilter] > 0 ? chosenFilter : 'all';
   const filtered = useMemo(() => filterEntries(entries, filter), [entries, filter]);
   const rows = useMemo(() => groupRows(filtered, view.options.group), [filtered, view.options.group]);
   const stats = useMemo(() => (result ? folderStats(entries) : null), [result, entries]);
@@ -105,7 +111,10 @@ export function useFolderBrowser(location: Location, title?: string) {
   });
   const { onDeleted } = useDeleteFlow({ reload, exitSelection, showToast: toast.show, showSnackbar: snackbar.show });
 
-  /** Tap: toggles while selecting; otherwise folders open and files show their details. */
+  /**
+   * Tap: toggles while selecting; otherwise folders open and files open in a viewer or another
+   * app. Picker files (no path) and files nothing could open show their details.
+   */
   const openEntry = useCallback(
     (entry: FileEntry) => {
       if (selecting) {
@@ -114,12 +123,13 @@ export function useFolderBrowser(location: Location, title?: string) {
       }
       const path = childPath(entry);
       if (entry.kind === 'directory') {
-        if (path) openFolder(path);
+        if (path) openFolder(path, stack);
         return;
       }
+      if (path && openFile(path)) return;
       showDetails({ entry, path, location: safName });
     },
-    [childPath, safName, showDetails, selecting, toggleSelected],
+    [childPath, safName, showDetails, selecting, toggleSelected, stack],
   );
 
   const flipOrder = () => view.update({ order: view.options.order === 'a' ? 'b' : 'a' });
@@ -143,7 +153,7 @@ export function useFolderBrowser(location: Location, title?: string) {
     posixPath,
     view,
     listing: { result, entries, filtered, rows, existingNames, reload },
-    filter: { value: filter, set: setFilter, flipOrder },
+    filter: { value: filter, counts, set: setFilter, flipOrder },
     labels: { folderName, crumbs, locationLabel, summary: folderSummary(stats) },
     status: { restricted, failed, readable },
     viewSheet,

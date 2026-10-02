@@ -6,6 +6,7 @@ import { kindIcon } from '@/lib/files';
 import { useTheme } from '@/theme';
 
 import { useEntryPreview } from '../../hooks/useEntryPreview';
+import { AppIcon } from './AppIcon';
 import { MediaPreview } from './MediaPreview';
 
 /** Props for `EntryThumb`. */
@@ -18,10 +19,10 @@ export interface EntryThumbProps {
   radius?: number;
 }
 
-/** Square thumbnail: the picture or video frame when there is one, else a tinted kind icon. */
+/** Square thumbnail: the picture or video frame when there is one, an APK's app icon, else a tinted kind icon. */
 export function EntryThumb({ entry, path, size = 42, radius = 12 }: EntryThumbProps) {
   const theme = useTheme();
-  const { kind, show, video, uri, fail } = useEntryPreview(entry, path);
+  const { kind, show, video, uri, appIcon, fail } = useEntryPreview(entry, path);
   const tone = theme.colors.kinds[kind];
   if (show) {
     return (
@@ -30,5 +31,6 @@ export function EntryThumb({ entry, path, size = 42, radius = 12 }: EntryThumbPr
       </View>
     );
   }
+  if (appIcon) return <AppIcon uri={appIcon} size={size} radius={radius} onError={fail} />;
   return <IconWell icon={kindIcon[kind]} size={size} radius={radius} background={tone.bg} color={tone.fg} />;
 }

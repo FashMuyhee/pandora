@@ -25,3 +25,6 @@ export const QUICK_FILTERS: QuickFilter[] = [
 
 /** How many files the "Recent" row on Home shows. */
 export const RECENT_COUNT = 3;
+
+/** How many favourites Home shows, newest first (two rows of cards). */
+export const FAVOURITES_COUNT = 6;

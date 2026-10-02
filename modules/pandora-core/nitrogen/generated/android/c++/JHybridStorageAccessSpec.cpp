@@ -15,6 +15,16 @@ namespace margelo::nitro::pandora { struct ListResult; }
 namespace margelo::nitro::pandora { struct FileEntry; }
 // Forward declaration of `EntryKind` to properly resolve imports.
 namespace margelo::nitro::pandora { enum class EntryKind; }
+// Forward declaration of `PdfDocumentInfo` to properly resolve imports.
+namespace margelo::nitro::pandora { struct PdfDocumentInfo; }
+// Forward declaration of `PdfSearchHit` to properly resolve imports.
+namespace margelo::nitro::pandora { struct PdfSearchHit; }
+// Forward declaration of `AudioFileInfo` to properly resolve imports.
+namespace margelo::nitro::pandora { struct AudioFileInfo; }
+// Forward declaration of `ApkInfo` to properly resolve imports.
+namespace margelo::nitro::pandora { struct ApkInfo; }
+// Forward declaration of `ApkPermission` to properly resolve imports.
+namespace margelo::nitro::pandora { struct ApkPermission; }
 
 #include "StorageVolumeInfo.hpp"
 #include <vector>
@@ -28,6 +38,19 @@ namespace margelo::nitro::pandora { enum class EntryKind; }
 #include "JFileEntry.hpp"
 #include "EntryKind.hpp"
 #include "JEntryKind.hpp"
+#include "PdfDocumentInfo.hpp"
+#include "JPdfDocumentInfo.hpp"
+#include "PdfSearchHit.hpp"
+#include "JPdfSearchHit.hpp"
+#include "AudioFileInfo.hpp"
+#include "JAudioFileInfo.hpp"
+#include "ApkInfo.hpp"
+#include "JApkInfo.hpp"
+#include "ApkPermission.hpp"
+#include "JApkPermission.hpp"
+#include <functional>
+#include "JFunc_void.hpp"
+#include <NitroModules/JNICallable.hpp>
 
 namespace margelo::nitro::pandora {
 
@@ -154,6 +177,150 @@ namespace margelo::nitro::pandora {
     static const auto method = _javaPart->javaClassStatic()->getMethod<double()>("mediaGeneration");
     auto __result = method(_javaPart);
     return __result;
+  }
+  bool JHybridStorageAccessSpec::openWith(const std::string& path) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jboolean(jni::alias_ref<jni::JString> /* path */)>("openWith");
+    auto __result = method(_javaPart, jni::make_jstring(path));
+    return static_cast<bool>(__result);
+  }
+  void JHybridStorageAccessSpec::setVolumeListener(const std::function<void()>& listener) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<JFunc_void::javaobject> /* listener */)>("setVolumeListener_cxx");
+    method(_javaPart, JFunc_void_cxx::fromCpp(listener));
+  }
+  void JHybridStorageAccessSpec::openStorageSettings() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void()>("openStorageSettings");
+    method(_javaPart);
+  }
+  std::shared_ptr<Promise<PdfDocumentInfo>> JHybridStorageAccessSpec::pdfInfo(const std::string& path) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* path */)>("pdfInfo");
+    auto __result = method(_javaPart, jni::make_jstring(path));
+    return [&]() {
+      auto __promise = Promise<PdfDocumentInfo>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<JPdfDocumentInfo>(__boxedResult);
+        __promise->resolve(__result->toCpp());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<std::string>> JHybridStorageAccessSpec::renderPdfPage(const std::string& path, double page, double width) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* path */, double /* page */, double /* width */)>("renderPdfPage");
+    auto __result = method(_javaPart, jni::make_jstring(path), page, width);
+    return [&]() {
+      auto __promise = Promise<std::string>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<jni::JString>(__boxedResult);
+        __promise->resolve(__result->toStdString());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<std::vector<PdfSearchHit>>> JHybridStorageAccessSpec::searchPdf(const std::string& path, const std::string& query) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* path */, jni::alias_ref<jni::JString> /* query */)>("searchPdf");
+    auto __result = method(_javaPart, jni::make_jstring(path), jni::make_jstring(query));
+    return [&]() {
+      auto __promise = Promise<std::vector<PdfSearchHit>>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<jni::JArrayClass<JPdfSearchHit>>(__boxedResult);
+        __promise->resolve([&](auto&& __input) {
+          size_t __size = __input->size();
+          std::vector<PdfSearchHit> __vector;
+          __vector.reserve(__size);
+          for (size_t __i = 0; __i < __size; __i++) {
+            auto __element = __input->getElement(__i);
+            __vector.push_back(__element->toCpp());
+          }
+          return __vector;
+        }(__result));
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<AudioFileInfo>> JHybridStorageAccessSpec::audioInfo(const std::string& path) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* path */)>("audioInfo");
+    auto __result = method(_javaPart, jni::make_jstring(path));
+    return [&]() {
+      auto __promise = Promise<AudioFileInfo>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<JAudioFileInfo>(__boxedResult);
+        __promise->resolve(__result->toCpp());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<ApkInfo>> JHybridStorageAccessSpec::apkInfo(const std::string& path) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* path */)>("apkInfo");
+    auto __result = method(_javaPart, jni::make_jstring(path));
+    return [&]() {
+      auto __promise = Promise<ApkInfo>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<JApkInfo>(__boxedResult);
+        __promise->resolve(__result->toCpp());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<std::string>> JHybridStorageAccessSpec::apkIcon(const std::string& path) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* path */)>("apkIcon");
+    auto __result = method(_javaPart, jni::make_jstring(path));
+    return [&]() {
+      auto __promise = Promise<std::string>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<jni::JString>(__boxedResult);
+        __promise->resolve(__result->toStdString());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  bool JHybridStorageAccessSpec::installApk(const std::string& path) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jboolean(jni::alias_ref<jni::JString> /* path */)>("installApk");
+    auto __result = method(_javaPart, jni::make_jstring(path));
+    return static_cast<bool>(__result);
+  }
+  bool JHybridStorageAccessSpec::launchApp(const std::string& packageName) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jboolean(jni::alias_ref<jni::JString> /* packageName */)>("launchApp");
+    auto __result = method(_javaPart, jni::make_jstring(packageName));
+    return static_cast<bool>(__result);
+  }
+  std::shared_ptr<Promise<std::string>> JHybridStorageAccessSpec::extractZip(const std::string& path, const std::string& parent, const std::string& folderName) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* path */, jni::alias_ref<jni::JString> /* parent */, jni::alias_ref<jni::JString> /* folderName */)>("extractZip");
+    auto __result = method(_javaPart, jni::make_jstring(path), jni::make_jstring(parent), jni::make_jstring(folderName));
+    return [&]() {
+      auto __promise = Promise<std::string>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<jni::JString>(__boxedResult);
+        __promise->resolve(__result->toStdString());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
   }
 
 } // namespace margelo::nitro::pandora

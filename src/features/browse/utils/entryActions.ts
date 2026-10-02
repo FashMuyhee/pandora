@@ -2,8 +2,8 @@
 
 import type { FileEntry } from 'pandora-core';
 
-import { volumeFor, volumeShortName } from '@/features/access/utils/volumes';
-import { openFolder, openSearch } from '@/lib/navigation';
+import { openEjectSettings, volumeFor, volumeShortName } from '@/features/access/utils/volumes';
+import { openFolder, openSearch, type FolderStack } from '@/lib/navigation';
 
 import type { DetailsAction, DetailsTarget, FolderStats, NewKind } from '../types';
 
@@ -12,12 +12,13 @@ import type { DetailsAction, DetailsTarget, FolderStats, NewKind } from '../type
  *
  * @param entry - The entry.
  * @param path - Its absolute path, if known.
+ * @param stack - Stack the folder screen lives in ("Open" pushes onto it).
  * @returns "Open" and "Search inside" for real folders; nothing for files (yet).
  */
-export function entryActions(entry: FileEntry, path: string | undefined): DetailsAction[] {
+export function entryActions(entry: FileEntry, path: string | undefined, stack: FolderStack): DetailsAction[] {
   if (entry.kind !== 'directory' || !path) return [];
   return [
-    { label: 'Open', icon: 'folder', onPress: () => openFolder(path) },
+    { label: 'Open', icon: 'folder', onPress: () => openFolder(path, stack) },
     { label: 'Search inside', icon: 'search', onPress: () => openSearch({ root: path }) },
   ];
 }
@@ -37,7 +38,8 @@ export interface FolderActionsInput {
  * The "More" menu for the folder on screen: actions that have no button of their own.
  *
  * @param input - Folder state and callbacks.
- * @returns Create and search actions (readable POSIX folders only), then view, hidden files and refresh.
+ * @returns Create and search actions (readable POSIX folders only), then view, hidden files and
+ *   refresh, and Eject at the root of a removable drive.
  */
 export function folderActions({ writablePath, showHidden, onCreate, onViewOptions, onToggleHidden, onRefresh }: FolderActionsInput): DetailsAction[] {
   const actions: DetailsAction[] = [];
@@ -53,6 +55,11 @@ export function folderActions({ writablePath, showHidden, onCreate, onViewOption
     { label: 'Hidden files', icon: 'eye', hint: showHidden ? 'Shown' : 'Hidden', onPress: onToggleHidden },
     { label: 'Refresh', icon: 'refresh', onPress: onRefresh },
   );
+  // At the top of an SD card or USB drive: eject it (through system settings).
+  const volume = writablePath ? volumeFor(writablePath) : undefined;
+  if (volume?.isRemovable && volume.path === writablePath) {
+    actions.push({ label: `Eject ${volume.label}`, icon: 'eject', onPress: openEjectSettings });
+  }
   return actions;
 }
 

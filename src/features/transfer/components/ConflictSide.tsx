@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { IconWell } from '@/components/ui/IconWell';
 import { Text } from '@/components/ui/Text';
+import { AppIcon } from '@/features/browse/components/entries/AppIcon';
 import { MediaPreview } from '@/features/browse/components/entries/MediaPreview';
 import { useEntryPreview } from '@/features/browse/hooks/useEntryPreview';
 import { kindIcon } from '@/lib/files';
@@ -38,6 +39,8 @@ export function ConflictSide({ entry, path, label, newer, kept, onPress }: Confl
         <View style={[styles.preview, { backgroundColor: tone.bg, opacity: kept ? 1 : 0.55 }]}>
           {preview.show ? (
             <MediaPreview uri={preview.uri} video={preview.video} badge={36} onError={preview.fail} />
+          ) : preview.appIcon ? (
+            <AppIcon uri={preview.appIcon} size={56} radius={16} onError={preview.fail} />
           ) : (
             <IconWell icon={kindIcon[preview.kind]} size={56} radius={18} iconSize={28} background="transparent" color={tone.fg} />
           )}
