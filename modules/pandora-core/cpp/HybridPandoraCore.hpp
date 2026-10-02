@@ -44,6 +44,13 @@ class HybridPandoraCore : public HybridPandoraCoreSpec {
   void resumeTransfer(const std::string& jobId) override;
   void cancelTransfer(const std::string& jobId) override;
   void removeTransfer(const std::string& jobId) override;
+  // Background tasks (HybridPandoraCoreTasks.cpp).
+  std::string startDuplicateScan(const std::string& root, double minBytes) override;
+  std::optional<DuplicateScan> getDuplicateScan(const std::string& scanId) override;
+  void cancelDuplicateScan(const std::string& scanId) override;
+  std::string startChecksum(const std::string& path) override;
+  std::optional<ChecksumJob> getChecksum(const std::string& jobId) override;
+  void cancelChecksum(const std::string& jobId) override;
 };
 
 }  // namespace margelo::nitro::pandora

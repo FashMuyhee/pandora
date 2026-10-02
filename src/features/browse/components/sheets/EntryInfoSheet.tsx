@@ -5,6 +5,7 @@ import { Sheet, type SheetHandle } from '@/components/sheet/Sheet';
 import { useDeferredSheetAction } from '@/components/sheet/useDeferredSheetAction';
 import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
+import { ChecksumSection } from '@/features/checksums/components/ChecksumSection';
 
 import type { DetailsAction, DetailsTarget } from '../../types';
 import { buildDetailRows } from '../../utils/details';
@@ -22,8 +23,8 @@ export interface EntryInfoSheetProps {
 }
 
 /**
- * Details for a file or folder (Properties artboard, condensed) with the actions that have no
- * button on screen. Actions run once the sheet has closed, so they can open another sheet.
+ * Details for a file or folder (Properties artboard, condensed): the table, checksums for files,
+ * and the actions that have no button on screen. Actions run once the sheet has closed, so they can open another sheet.
  */
 export function EntryInfoSheet({ ref, target, actions = [] }: EntryInfoSheetProps) {
   const deferred = useDeferredSheetAction(ref);
@@ -35,6 +36,7 @@ export function EntryInfoSheet({ ref, target, actions = [] }: EntryInfoSheetProp
         <View style={styles.body}>
           <DetailsHeader target={target} />
           <DetailsTable rows={buildDetailRows(target)} />
+          {target.entry.kind === 'file' && target.path && <ChecksumSection path={target.path} />}
           {actions.length > 0 ? (
             <DetailsActionList actions={actions} onRun={run} />
           ) : (

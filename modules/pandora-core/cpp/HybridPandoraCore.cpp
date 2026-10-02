@@ -1,5 +1,7 @@
 #include "HybridPandoraCore.hpp"
 
+#include "CoreShared.hpp"
+
 #include <algorithm>
 #include <mutex>
 #include <pandora/index.hpp>
@@ -20,15 +22,8 @@ namespace core = ::pandora;
 
 namespace {
 
-EntryKind toJs(core::EntryKind kind) {
-  switch (kind) {
-    case core::EntryKind::File: return EntryKind::FILE;
-    case core::EntryKind::Directory: return EntryKind::DIRECTORY;
-    case core::EntryKind::Symlink: return EntryKind::SYMLINK;
-    case core::EntryKind::Other: return EntryKind::OTHER;
-  }
-  return EntryKind::OTHER;
-}
+// The shared overloads (CoreShared.hpp) stay visible next to this file's own.
+using ::margelo::nitro::pandora::toJs;
 
 core::EntryKind fromJs(EntryKind kind) {
   switch (kind) {
@@ -48,11 +43,6 @@ core::SortKey fromJs(SortKey key) {
     case SortKey::KIND: return core::SortKey::Kind;
   }
   return core::SortKey::Name;
-}
-
-FileEntry toJs(const core::Entry& e) {
-  return FileEntry(e.name, toJs(e.kind), static_cast<double>(e.size), static_cast<double>(e.modifiedMs), e.hidden,
-                   e.isSymlink, static_cast<double>(e.childCount));
 }
 
 core::Entry fromJs(const FileEntry& e) {
@@ -89,11 +79,6 @@ CategoryTotal toJs(const core::CategoryTotal& t) {
 std::mutex indexMutex;
 std::shared_ptr<const core::NameIndex> currentIndex;
 
-std::shared_ptr<const core::NameIndex> loadedIndex() {
-  std::lock_guard lock(indexMutex);
-  return currentIndex;
-}
-
 IndexInfo infoOf(const std::shared_ptr<const core::NameIndex>& idx) {
   if (!idx) return IndexInfo("", 0, 0);
   return IndexInfo(idx->root(), static_cast<double>(idx->size()), static_cast<double>(idx->builtAtMs()));
@@ -107,6 +92,11 @@ std::vector<FileEntry> toJs(const std::vector<core::Entry>& entries) {
 }
 
 }  // namespace
+
+std::shared_ptr<const core::NameIndex> loadedIndex() {
+  std::lock_guard lock(indexMutex);
+  return currentIndex;
+}
 
 std::string HybridPandoraCore::getVersion() { return "0.1.0"; }
 

@@ -5,6 +5,9 @@ import type { StorageAccess } from './specs/StorageAccess.nitro';
 
 export type {
   CategoryFiles,
+  ChecksumJob,
+  DuplicateGroup,
+  DuplicateScan,
   CategoryScan,
   CategoryTotal,
   EntryKind,
@@ -18,6 +21,7 @@ export type {
   SearchOptions,
   SearchResult,
   SortKey,
+  TaskState,
   JobState,
   TransferItem,
   TransferJob,

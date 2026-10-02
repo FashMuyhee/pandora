@@ -24,6 +24,12 @@ namespace margelo::nitro::pandora {
       prototype.registerHybridMethod("indexStorage", &HybridPandoraCoreSpec::indexStorage);
       prototype.registerHybridMethod("updateIndex", &HybridPandoraCoreSpec::updateIndex);
       prototype.registerHybridMethod("loadIndex", &HybridPandoraCoreSpec::loadIndex);
+      prototype.registerHybridMethod("startDuplicateScan", &HybridPandoraCoreSpec::startDuplicateScan);
+      prototype.registerHybridMethod("getDuplicateScan", &HybridPandoraCoreSpec::getDuplicateScan);
+      prototype.registerHybridMethod("cancelDuplicateScan", &HybridPandoraCoreSpec::cancelDuplicateScan);
+      prototype.registerHybridMethod("startChecksum", &HybridPandoraCoreSpec::startChecksum);
+      prototype.registerHybridMethod("getChecksum", &HybridPandoraCoreSpec::getChecksum);
+      prototype.registerHybridMethod("cancelChecksum", &HybridPandoraCoreSpec::cancelChecksum);
       prototype.registerHybridMethod("createFolder", &HybridPandoraCoreSpec::createFolder);
       prototype.registerHybridMethod("createFile", &HybridPandoraCoreSpec::createFile);
       prototype.registerHybridMethod("isValidName", &HybridPandoraCoreSpec::isValidName);

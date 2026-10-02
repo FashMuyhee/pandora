@@ -12,6 +12,7 @@ add_library(${PACKAGE_NAME} SHARED
   src/main/cpp/cpp-adapter.cpp
   src/main/cpp/TransferQueueJni.cpp
   ../cpp/HybridPandoraCore.cpp
+  ../cpp/HybridPandoraCoreTasks.cpp
 )
 
 # Nitrogen-generated sources, includes and link setup.
