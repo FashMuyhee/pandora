@@ -150,5 +150,10 @@ namespace margelo::nitro::pandora {
     static const auto method = _javaPart->javaClassStatic()->getMethod<void()>("startTransferService");
     method(_javaPart);
   }
+  double JHybridStorageAccessSpec::mediaGeneration() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<double()>("mediaGeneration");
+    auto __result = method(_javaPart);
+    return __result;
+  }
 
 } // namespace margelo::nitro::pandora

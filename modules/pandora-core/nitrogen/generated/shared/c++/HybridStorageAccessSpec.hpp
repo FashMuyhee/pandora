@@ -63,6 +63,7 @@ namespace margelo::nitro::pandora {
       virtual std::shared_ptr<Promise<std::string>> videoThumbnail(const std::string& path, double maxSize) = 0;
       virtual void scanPaths(const std::vector<std::string>& paths) = 0;
       virtual void startTransferService() = 0;
+      virtual double mediaGeneration() = 0;
 
     protected:
       // Hybrid Setup

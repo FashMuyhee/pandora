@@ -7,6 +7,7 @@ import { StyleSheet, View } from 'react-native';
 import { DockVisibilityProvider } from '@/components/dock/DockVisibility';
 import { DockItem, GlassDock, type DockTab } from '@/components/dock/GlassDock';
 import type { IconName } from '@/components/ui/Icon';
+import { useRescanOnResume } from '@/features/storage/hooks/useRescanOnResume';
 import { useTheme } from '@/theme';
 
 /** Dock tabs in order. */
@@ -17,9 +18,13 @@ const TABS: (DockTab & { icon: IconName; href: Href })[] = [
   { name: 'tools', label: 'Tools', icon: 'tools', href: '/tools' },
 ];
 
-/** Tab navigator with the floating glass dock; the dock blurs the tab content behind it. */
+/**
+ * Tab navigator with the floating glass dock; the dock blurs the tab content behind it. Also
+ * rescans storage when the app comes back after files changed elsewhere.
+ */
 export default function TabsLayout() {
   const theme = useTheme();
+  useRescanOnResume();
   const blurTarget = useRef<View>(null);
 
   return (

@@ -61,6 +61,10 @@ abstract class HybridStorageAccessSpec: HybridObject() {
   @DoNotStrip
   @Keep
   abstract fun startTransferService(): Unit
+  
+  @DoNotStrip
+  @Keep
+  abstract fun mediaGeneration(): Double
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {

@@ -22,6 +22,7 @@ namespace margelo::nitro::pandora {
       prototype.registerHybridMethod("videoThumbnail", &HybridStorageAccessSpec::videoThumbnail);
       prototype.registerHybridMethod("scanPaths", &HybridStorageAccessSpec::scanPaths);
       prototype.registerHybridMethod("startTransferService", &HybridStorageAccessSpec::startTransferService);
+      prototype.registerHybridMethod("mediaGeneration", &HybridStorageAccessSpec::mediaGeneration);
     });
   }
 

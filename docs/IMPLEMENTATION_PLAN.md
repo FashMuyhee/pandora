@@ -96,6 +96,8 @@ Status as of 2026-10-02. `[x]` done · `[~]` partly done · `[ ]` not started.
 ### M3 — Home & categories (partly done)
 - [x] Storage summary, category tiles with latest-file previews, quick chips, pinned folders.
 - [~] Properties: details sheet done; checksums not yet.
+- [x] Outside changes: Home totals and the search index rescan on resume / focus when
+      MediaStore's change counter moved since the last walk (skipped while transfers run).
 - [ ] Recents, real pinned folders (Pin action), selection grid.
 - [ ] Image / video / audio / PDF / text viewers ("Open with"), APK details.
 
@@ -123,8 +125,6 @@ Tablet/foldable dual pane, accessibility pass, performance profiling on 10k+ fol
   overlays sit in `OverlaySlot`s to avoid Fabric mount-index crashes.
 
 ## Known follow-ups
-- Changes made outside Pandora still reach search only on the next index rebuild (stale after
-  10 minutes). Consider a file observer or rebuild on app resume.
 - The category scan counts files in the trash (they still use space); decide whether Home
   should exclude them.
 - Share, Pin, Compress, Add tag and Open with still show "Soon" (M3 / M4).
