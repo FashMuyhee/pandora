@@ -1,4 +1,4 @@
-/** Opening files: in Pandora's own viewer when it has one, otherwise in another app. */
+/** Opening and sharing files: in Pandora's own viewer when it has one, otherwise in another app. */
 
 import { getStorageAccess } from 'pandora-core';
 
@@ -16,6 +16,20 @@ import { viewerKindOf } from '../utils/viewerKind';
 export function openWithOtherApp(path: string): boolean {
   try {
     return getStorageAccess().openWith(path);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Shows the system share sheet for a file.
+ *
+ * @param path - Absolute file path on shared storage.
+ * @returns False when the sheet couldn't be shown (file gone, path not shareable).
+ */
+export function shareWithOtherApp(path: string): boolean {
+  try {
+    return getStorageAccess().shareFile(path);
   } catch {
     return false;
   }

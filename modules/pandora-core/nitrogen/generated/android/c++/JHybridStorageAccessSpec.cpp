@@ -183,6 +183,11 @@ namespace margelo::nitro::pandora {
     auto __result = method(_javaPart, jni::make_jstring(path));
     return static_cast<bool>(__result);
   }
+  bool JHybridStorageAccessSpec::shareFile(const std::string& path) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jboolean(jni::alias_ref<jni::JString> /* path */)>("shareFile");
+    auto __result = method(_javaPart, jni::make_jstring(path));
+    return static_cast<bool>(__result);
+  }
   void JHybridStorageAccessSpec::setVolumeListener(const std::function<void()>& listener) {
     static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<JFunc_void::javaobject> /* listener */)>("setVolumeListener_cxx");
     method(_javaPart, JFunc_void_cxx::fromCpp(listener));

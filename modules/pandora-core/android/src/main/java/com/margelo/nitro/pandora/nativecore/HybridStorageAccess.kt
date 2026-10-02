@@ -1,6 +1,7 @@
 package com.margelo.nitro.pandora.nativecore
 
 import android.content.BroadcastReceiver
+import android.content.ClipData
 import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
@@ -66,28 +67,47 @@ class HybridStorageAccess : HybridStorageAccessSpec() {
   }
 
   override fun openWith(path: String): Boolean {
-    val ctx = context
-    val file = File(path)
-    if (!file.isFile) return false
-    val uri =
-      try {
-        FileProvider.getUriForFile(ctx, "${ctx.packageName}.pandora.files", file)
-      } catch (e: IllegalArgumentException) {
-        return false
-      }
-    val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(file.extension.lowercase()) ?: "*/*"
+    val (uri, mime) = shareableUri(path) ?: return false
     val view =
       Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     // No resolveActivity() check: without <queries> it can't see other apps on Android 11+; the
     // chooser itself says when nothing can open the file.
-    val chooser = Intent.createChooser(view, "Open with").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    return try {
-      ctx.startActivity(chooser)
+    return startChooser(Intent.createChooser(view, "Open with"))
+  }
+
+  override fun shareFile(path: String): Boolean {
+    val (uri, mime) = shareableUri(path) ?: return false
+    val send =
+      Intent(Intent.ACTION_SEND)
+        .setType(mime)
+        .putExtra(Intent.EXTRA_STREAM, uri)
+        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    // The chooser only passes the read grant on to the picked app through ClipData.
+    send.clipData = ClipData.newRawUri(File(path).name, uri)
+    return startChooser(Intent.createChooser(send, "Share").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+  }
+
+  /** A read-only content:// URI and MIME type for a file on shared storage; null when it isn't one. */
+  private fun shareableUri(path: String): Pair<Uri, String>? {
+    val file = File(path)
+    if (!file.isFile) return null
+    val uri =
+      try {
+        FileProvider.getUriForFile(context, "${context.packageName}.pandora.files", file)
+      } catch (e: IllegalArgumentException) {
+        return null
+      }
+    return uri to (MimeTypeMap.getSingleton().getMimeTypeFromExtension(file.extension.lowercase()) ?: "*/*")
+  }
+
+  private fun startChooser(chooser: Intent): Boolean =
+    try {
+      context.startActivity(chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
       true
     } catch (e: Exception) {
       false
     }
-  }
+
 
   override fun setVolumeListener(listener: () -> Unit) {
     volumeListener = listener

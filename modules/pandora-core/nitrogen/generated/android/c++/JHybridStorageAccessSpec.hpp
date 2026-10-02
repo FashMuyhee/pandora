@@ -64,6 +64,7 @@ namespace margelo::nitro::pandora {
     void startTransferService() override;
     double mediaGeneration() override;
     bool openWith(const std::string& path) override;
+    bool shareFile(const std::string& path) override;
     void setVolumeListener(const std::function<void()>& listener) override;
     void openStorageSettings() override;
     std::shared_ptr<Promise<PdfDocumentInfo>> pdfInfo(const std::string& path) override;

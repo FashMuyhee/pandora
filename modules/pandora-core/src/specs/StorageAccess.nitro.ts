@@ -127,6 +127,11 @@ export interface StorageAccess extends HybridObject<{ android: 'kotlin' }> {
    */
   openWith(path: string): boolean;
   /**
+   * Shows the system share sheet for the file at `path` (read-only content:// URI, type from its
+   * extension). False when the file is missing or outside shared storage.
+   */
+  shareFile(path: string): boolean;
+  /**
    * Calls `listener` (on any thread) whenever a volume is mounted, unmounted or removed, e.g. a
    * USB drive plugged in over OTG. Replaces the previous listener.
    */

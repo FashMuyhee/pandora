@@ -124,6 +124,7 @@ Status as of 2026-10-02. `[x]` done · `[~]` partly done · `[ ]` not started.
 - [x] Favourites: heart in the image viewer's bar and beside the track in the audio player,
       persisted in MMKV (`files.favourites`); they follow in-app renames / moves and drop when trashed.
       Home shows the six newest as cards under Recent.
+- [x] PDF thumbnail strip slides away while scrolling down and returns on scroll up or at the end.
 - [x] APK files show their app icon (native `apkIcon`, cached PNG) in lists, grids, search,
       Recent and conflict previews; split bundles (.apks / .xapk / .aab) keep the APK glyph.
 - [x] APK "Extract": unpacks the APK (native `extractZip`, zip-slip safe) into
@@ -164,7 +165,7 @@ Tablet/foldable dual pane, accessibility pass, performance profiling on 10k+ fol
 ## Known follow-ups
 - The category scan counts files in the trash (they still use space); decide whether Home
   should exclude them.
-- Share, Compress and Add tag still show "Soon" (M3 / M4); the viewer's Share too.
+- Share, Compress and Add tag still show "Soon" (M3 / M4). Every viewer has Share (native `shareFile`) and Move to Trash.
 - Home's "View all" for Recent isn't built. Viewer zoom scales from the centre, not the pinch
   focal point. Favourites on Home have no "View all" yet.
 - PDF pages don't zoom yet, and search marks pages, not words. Video has no landscape
