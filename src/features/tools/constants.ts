@@ -16,7 +16,7 @@ export type ToolsView = 'grid' | 'list';
 
 /** Tools in display order. */
 export const TOOLS: Tool[] = [
-  { title: 'Duplicates', sub: 'Identical files', icon: 'duplicates' },
+  { title: 'Duplicates', sub: 'Identical files', icon: 'duplicates', href: '/duplicates' },
   { title: 'Large files', sub: 'Over 100 MB', icon: 'largeFiles', href: { pathname: '/category', params: { kind: 'large' } } },
   { title: 'Apps', sub: 'Installed apps', icon: 'apps' },
   { title: 'Network', sub: 'SMB, SFTP, LAN', icon: 'network' },

@@ -95,7 +95,8 @@ Status as of 2026-10-02. `[x]` done · `[~]` partly done · `[ ]` not started.
 
 ### M3 — Home & categories (partly done)
 - [x] Storage summary, category tiles with latest-file previews, quick chips, pinned folders.
-- [~] Properties: details sheet done; checksums not yet.
+- [x] Properties: details sheet with Checksums (MD5, SHA-1, SHA-256 in one native read, progress,
+      Cancel, Copy, Compare with clipboard).
 - [x] Outside changes: Home totals and the search index rescan on resume / focus when
       MediaStore's change counter moved since the last walk (skipped while transfers run).
 - [x] Recent row on Home: newest visible files from the name index (`recentFiles`), refreshed on
@@ -153,7 +154,12 @@ Status as of 2026-10-02. `[x]` done · `[~]` partly done · `[ ]` not started.
 ### M4 — Clean & Tools
 - [x] Large files (`LargeFiles`): files over 100 MB, biggest first (native `largeFiles`, skips
       Pandora's trash), type chips, from Tools and the Clean tab. Uses the collection screen.
-- [ ] Clean screen scan (junk, caches), analyzer treemap, duplicates (C++ hashing), app manager,
+- [x] Duplicates (`Duplicates`): native scan from the name index (same size → sampled hash → full
+      SHA-256, skipping the trash and Android/data|obb, files over 100 KB) as a background task with
+      progress and Cancel; groups by type chip, best copy suggested (visible, oldest), tap a copy to
+      keep it or "Keep all"; extra copies go to the Trash with Undo. The result survives leaving
+      the screen and drops copies removed anywhere in the app. From Tools and the Clean tab.
+- [ ] Clean screen scan (junk, caches), analyzer treemap, app manager,
       archives (compress / extract / browse / password). Tools hub and Trash are already in place.
 
 ### M5 — Network, Vault, Settings, AI
@@ -183,7 +189,7 @@ Tablet/foldable dual pane, accessibility pass, performance profiling on 10k+ fol
 - Viewer zoom scales from the centre, not the pinch focal point.
 - Collection screens load at most 5,000 files (newest first for categories, biggest first for
   Large files). Sorting a bigger category by size or name only orders those 5,000.
-- Checksums in the details sheet aren't built yet.
+- Duplicates hash with SHA-256 (the design says BLAKE3); reads through FUSE dominate either way.
 - PDF pages don't zoom yet, and search marks pages, not words. Video has no landscape
   fullscreen (the app is portrait). Audio stops when its screen closes (no mini player); the
   waveform is decorative, not real loudness. APK Extract has no progress or cancel (fine for APKs; M4 archives need both). Pins only follow changes made in the app (outside renames leave a dead pin).

@@ -88,6 +88,11 @@ export function openCollection(kind: CollectionKind): void {
   router.push({ pathname: '/category', params: { kind } });
 }
 
+/** Opens the Duplicates tool. */
+export function openDuplicates(): void {
+  router.push('/duplicates');
+}
+
 /** Opens the Trash screen. */
 export function openTrash(): void {
   router.push('/trash');

@@ -1,11 +1,10 @@
 import { Group } from '@/components/ui/Group';
 import { Icon } from '@/components/ui/Icon';
 import { ListRow } from '@/components/ui/ListRow';
-import { Pill } from '@/components/ui/Pill';
-import { openCollection } from '@/lib/navigation';
+import { openCollection, openDuplicates } from '@/lib/navigation';
 import { useTheme } from '@/theme';
 
-/** What the Clean tab offers today: Large files is live; the rest arrive with the rest of M4. */
+/** What the Clean tab offers today: Large files and Duplicates; the junk scan arrives later in M4. */
 export function CleanList() {
   const theme = useTheme();
   return (
@@ -19,10 +18,10 @@ export function CleanList() {
       />
       <ListRow
         title="Duplicates"
-        subtitle="Identical files"
-        accessibilityLabel="Duplicates, coming soon"
+        subtitle="Identical files, compared byte for byte"
         leading={<Icon name="duplicates" color={theme.colors.text} />}
-        trailing={<Pill label="Soon" />}
+        chevron
+        onPress={openDuplicates}
         last
       />
     </Group>
