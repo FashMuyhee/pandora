@@ -2,8 +2,8 @@
 
 import type { TransferJob, TransferMode } from 'pandora-core';
 
-import { jobOutcome } from '@/features/transfer/utils/jobs';
-import { formatBytes, formatDate, plural } from '@/lib/format';
+import { fileCounts, jobOutcome } from '@/features/transfer/utils/jobs';
+import { formatBytes, formatCount, formatDate, plural } from '@/lib/format';
 
 const VERBS: Record<TransferMode, { base: string; ing: string; past: string }> = {
   copy: { base: 'Copy', ing: 'Copying', past: 'Copied' },
@@ -79,7 +79,12 @@ export function finishedLine(job: TransferJob): { name: string; meta: string; to
   const when = formatDate(job.finishedAtMs);
   const to = routeTail(job.spec.to);
   if (job.state === 'cancelled') {
-    return { name: `${jobVerb(job.spec.mode, 'ing')} ${job.spec.title}`, meta: `Cancelled · ${ok} of ${total} · ${when}`, tone: 'muted' };
+    const files = fileCounts(job);
+    return {
+      name: `${jobVerb(job.spec.mode, 'ing')} ${job.spec.title}`,
+      meta: `Cancelled · ${formatCount(files.done)} of ${plural(files.total, 'file')} · ${when}`,
+      tone: 'muted',
+    };
   }
   const verb = jobVerb(job.spec.mode, 'past');
   if (failed > 0) return { name: `${verb} ${ok} of ${total} to ${to}`, meta: `${failed} failed · ${when}`, tone: 'bad' };

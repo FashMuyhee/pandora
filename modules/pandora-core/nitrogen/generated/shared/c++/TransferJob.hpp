@@ -51,6 +51,8 @@ namespace margelo::nitro::pandora {
     double bytesDone     SWIFT_PRIVATE;
     double bytesTotal     SWIFT_PRIVATE;
     double itemsDone     SWIFT_PRIVATE;
+    double filesDone     SWIFT_PRIVATE;
+    double filesTotal     SWIFT_PRIVATE;
     std::string currentName     SWIFT_PRIVATE;
     double queuedAtMs     SWIFT_PRIVATE;
     double startedAtMs     SWIFT_PRIVATE;
@@ -60,7 +62,7 @@ namespace margelo::nitro::pandora {
 
   public:
     TransferJob() = default;
-    explicit TransferJob(std::string id, TransferJobSpec spec, JobState state, double bytesDone, double bytesTotal, double itemsDone, std::string currentName, double queuedAtMs, double startedAtMs, double finishedAtMs, double speed, std::vector<double> errors): id(id), spec(spec), state(state), bytesDone(bytesDone), bytesTotal(bytesTotal), itemsDone(itemsDone), currentName(currentName), queuedAtMs(queuedAtMs), startedAtMs(startedAtMs), finishedAtMs(finishedAtMs), speed(speed), errors(errors) {}
+    explicit TransferJob(std::string id, TransferJobSpec spec, JobState state, double bytesDone, double bytesTotal, double itemsDone, double filesDone, double filesTotal, std::string currentName, double queuedAtMs, double startedAtMs, double finishedAtMs, double speed, std::vector<double> errors): id(id), spec(spec), state(state), bytesDone(bytesDone), bytesTotal(bytesTotal), itemsDone(itemsDone), filesDone(filesDone), filesTotal(filesTotal), currentName(currentName), queuedAtMs(queuedAtMs), startedAtMs(startedAtMs), finishedAtMs(finishedAtMs), speed(speed), errors(errors) {}
 
   public:
     friend bool operator==(const TransferJob& lhs, const TransferJob& rhs) = default;
@@ -82,6 +84,8 @@ namespace margelo::nitro {
         JSIConverter<double>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "bytesDone"))),
         JSIConverter<double>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "bytesTotal"))),
         JSIConverter<double>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "itemsDone"))),
+        JSIConverter<double>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "filesDone"))),
+        JSIConverter<double>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "filesTotal"))),
         JSIConverter<std::string>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "currentName"))),
         JSIConverter<double>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "queuedAtMs"))),
         JSIConverter<double>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "startedAtMs"))),
@@ -98,6 +102,8 @@ namespace margelo::nitro {
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "bytesDone"), JSIConverter<double>::toJSI(runtime, arg.bytesDone));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "bytesTotal"), JSIConverter<double>::toJSI(runtime, arg.bytesTotal));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "itemsDone"), JSIConverter<double>::toJSI(runtime, arg.itemsDone));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "filesDone"), JSIConverter<double>::toJSI(runtime, arg.filesDone));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "filesTotal"), JSIConverter<double>::toJSI(runtime, arg.filesTotal));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "currentName"), JSIConverter<std::string>::toJSI(runtime, arg.currentName));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "queuedAtMs"), JSIConverter<double>::toJSI(runtime, arg.queuedAtMs));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "startedAtMs"), JSIConverter<double>::toJSI(runtime, arg.startedAtMs));
@@ -120,6 +126,8 @@ namespace margelo::nitro {
       if (!JSIConverter<double>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "bytesDone")))) return false;
       if (!JSIConverter<double>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "bytesTotal")))) return false;
       if (!JSIConverter<double>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "itemsDone")))) return false;
+      if (!JSIConverter<double>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "filesDone")))) return false;
+      if (!JSIConverter<double>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "filesTotal")))) return false;
       if (!JSIConverter<std::string>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "currentName")))) return false;
       if (!JSIConverter<double>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "queuedAtMs")))) return false;
       if (!JSIConverter<double>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "startedAtMs")))) return false;

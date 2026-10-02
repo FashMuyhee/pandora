@@ -11,6 +11,7 @@ import { ScreenTitle } from '@/features/operations/components/ScreenTitle';
 import { useJobDetail } from '@/features/operations/hooks/useJobDetail';
 import { jobStatus, jobVerb, routeTail } from '@/features/operations/utils/operationsFormat';
 import { isFinished } from '@/features/transfer/utils/jobs';
+import { plural } from '@/lib/format';
 import { goBack } from '@/lib/navigation';
 import { useTheme } from '@/theme';
 
@@ -51,7 +52,7 @@ export default function JobDetailScreen() {
             </Text>
           )}
           <View collapsable={false} style={styles.actions}>
-            {finished && detail.problems.length > 0 && <Button label={`Retry ${detail.problems.length} ${detail.problems.length === 1 ? 'file' : 'files'}`} icon="refresh" onPress={detail.retry} />}
+            {finished && detail.problems.length > 0 && <Button label={`Retry ${plural(detail.problems.length, 'item')}`} icon="refresh" onPress={detail.retry} />}
             <Button label="Done · back to Operations" variant="secondary" onPress={goBack} />
           </View>
         </View>

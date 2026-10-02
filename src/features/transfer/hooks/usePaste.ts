@@ -77,7 +77,7 @@ export function usePaste({ current, conflictSheet, reload, showToast }: PasteInp
     setClipboard(null);
     rememberDestination(dest.folder);
     reload();
-    if (result.cancelled) showToast(`Stopped · ${plural(result.done, 'item')} ${verb.toLowerCase()}`);
+    if (result.cancelled) showToast(`Stopped · ${plural(result.filesDone, 'file')} ${verb.toLowerCase()}`);
     else showToast(`${verb} ${plural(result.done, 'item')} to ${dest.name}${result.failed ? ` · ${result.failed} failed` : ''}`);
   };
 

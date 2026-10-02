@@ -76,6 +76,8 @@ JobSnapshot JobQueue::snapshot(const Job& job) const {
   s.bytesDone = job.control.bytesDone.load();
   s.bytesTotal = job.control.bytesTotal.load();
   s.itemsDone = job.control.itemsDone.load();
+  s.filesDone = job.control.filesDone.load();
+  s.filesTotal = job.control.filesTotal.load();
   s.currentName = job.control.currentName();
   s.queuedAtMs = job.queuedAtMs;
   s.startedAtMs = job.startedAtMs;

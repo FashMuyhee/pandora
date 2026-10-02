@@ -35,6 +35,9 @@ struct JobSnapshot {
   uint64_t bytesDone = 0;
   uint64_t bytesTotal = 0;
   int itemsDone = 0;
+  // Files and links inside the items; filesTotal is 0 until the job starts counting.
+  int filesDone = 0;
+  int filesTotal = 0;
   std::string currentName;
   int64_t queuedAtMs = 0;
   int64_t startedAtMs = 0;

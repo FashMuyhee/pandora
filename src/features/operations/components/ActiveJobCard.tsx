@@ -4,8 +4,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Icon } from '@/components/ui/Icon';
 import { IconWell } from '@/components/ui/IconWell';
 import { Text } from '@/components/ui/Text';
-import { jobFraction } from '@/features/transfer/utils/jobs';
-import { formatBytes } from '@/lib/format';
+import { fileCounts, jobFraction } from '@/features/transfer/utils/jobs';
+import { formatBytes, formatCount } from '@/lib/format';
 import { useTheme } from '@/theme';
 
 import { formatEta, formatSpeed, jobRoute, jobVerb } from '../utils/operationsFormat';
@@ -26,7 +26,7 @@ export function ActiveJobCard({ job, onToggle, onCancel, onOpen }: ActiveJobCard
   const theme = useTheme();
   const paused = job.state === 'paused';
   const fraction = jobFraction(job);
-  const total = job.spec.items.length;
+  const files = fileCounts(job);
   const dim = theme.colors.textTertiary;
 
   return (
@@ -62,7 +62,7 @@ export function ActiveJobCard({ job, onToggle, onCancel, onOpen }: ActiveJobCard
         stats={[
           { label: 'Speed', value: paused ? '—' : formatSpeed(job.speed), color: paused ? dim : undefined },
           { label: 'Time left', value: paused ? 'Paused' : formatEta(job), color: paused ? dim : undefined },
-          { label: 'Files', value: `${job.itemsDone}/${total}` },
+          { label: 'Files', value: `${formatCount(files.done)}/${formatCount(files.total)}` },
         ]}
       />
       <View style={styles.buttons}>

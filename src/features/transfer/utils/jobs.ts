@@ -28,6 +28,18 @@ export function jobFraction(job: TransferJob): number {
 }
 
 /**
+ * Files done and in total, counting what's inside folders. Before the job has counted its files
+ * (queued, or just started) it falls back to the selected items.
+ *
+ * @param job - A queued job.
+ * @returns `done` and `total`, e.g. 1,059 of 8,000.
+ */
+export function fileCounts(job: TransferJob): { done: number; total: number } {
+  if (job.filesTotal > 0) return { done: job.filesDone, total: job.filesTotal };
+  return { done: job.itemsDone, total: job.spec.items.length };
+}
+
+/**
  * Friendly folder label for routes.
  *
  * @param path - Absolute folder path.

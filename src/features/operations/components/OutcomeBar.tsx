@@ -21,7 +21,7 @@ export function OutcomeBar({ ok, failed, cancelled, total }: OutcomeBarProps) {
   ].filter((p) => p.n > 0);
   return (
     <View
-      accessibilityLabel={`${ok} done, ${failed} failed${cancelled ? `, ${cancelled} not copied` : ''}`}
+      accessibilityLabel={`${ok} done, ${failed} failed${cancelled ? `, ${cancelled} not finished` : ''}`}
       style={[styles.track, { backgroundColor: theme.colors.control }]}
     >
       {parts.map((p) => (

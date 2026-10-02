@@ -28,6 +28,9 @@ struct TransferControl {
   std::atomic<uint64_t> bytesTotal{0};
   std::atomic<uint64_t> bytesDone{0};
   std::atomic<int> itemsDone{0};
+  // Files (and links) inside the items, for "1,059 of 8,000 files".
+  std::atomic<int> filesTotal{0};
+  std::atomic<int> filesDone{0};
 
   // Name of the file being copied right now (for "Copying IMG_2291.jpg").
   std::string currentName() const;
@@ -44,9 +47,9 @@ struct TransferControl {
 //
 // Copies write each file to "<dest>.pandora-part" and rename it into place, so an interrupted
 // copy never leaves a half-written file under the real name; modification times and permission
-// bits are kept. Moves within one volume are a rename; across volumes they copy, then delete
-// the source only after the copy succeeded. Cancelling stops between chunks and removes what the
-// interrupted item had written.
+// bits are kept. Moves within one volume are a rename; across volumes they copy each file and
+// delete its source only once that copy is in place. Cancelling stops between chunks, removes
+// only the half-written file and keeps everything already copied (or moved).
 std::vector<int> transfer(const std::vector<TransferItem>& items, TransferMode mode, TransferControl& control);
 
 }  // namespace pandora

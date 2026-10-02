@@ -24,7 +24,8 @@ extern "C" {
 
 // The job holding the queue (running, or paused after it started) as fields separated by
 // U+001F: id, state (0 queued, 1 running, 2 paused), mode (0 copy, 1 move), title, to,
-// bytesDone, bytesTotal, itemsDone, itemsTotal, waiting (other unfinished jobs).
+// bytesDone, bytesTotal, filesDone, filesTotal, waiting (other unfinished jobs). Before the job
+// has counted its files, the files fields fall back to the selected items.
 // Empty when nothing is unfinished.
 JNIEXPORT jstring JNICALL Java_com_margelo_nitro_pandora_nativecore_TransferQueueNative_snapshot(JNIEnv* env, jclass) {
   const auto jobs = core::JobQueue::shared().list();
@@ -55,8 +56,9 @@ JNIEXPORT jstring JNICALL Java_com_margelo_nitro_pandora_nativecore_TransferQueu
   out += active->spec.to + sep;
   out += std::to_string(active->bytesDone) + sep;
   out += std::to_string(active->bytesTotal) + sep;
-  out += std::to_string(active->itemsDone) + sep;
-  out += std::to_string(active->spec.items.size()) + sep;
+  const bool counted = active->filesTotal > 0;
+  out += std::to_string(counted ? active->filesDone : active->itemsDone) + sep;
+  out += std::to_string(counted ? active->filesTotal : static_cast<int>(active->spec.items.size())) + sep;
   out += std::to_string(unfinished - 1);
   return env->NewStringUTF(out.c_str());
 }

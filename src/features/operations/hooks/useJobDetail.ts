@@ -23,7 +23,8 @@ export interface ProblemFile extends Problem {
  *
  * @param jobId - Job to show.
  * @returns `job` (undefined once removed), `fraction`, outcome counts, `problems` (failed and
- *   unfinished files) and `retry()` (queues the problem files as a new job and shows it).
+ *   unfinished files) and `retry()` (queues the problem files as a new job and shows it; stopped
+ *   items merge into whatever part of them was already copied).
  */
 export function useJobDetail(jobId: string) {
   const job = useTransferJobById(jobId);
@@ -37,7 +38,11 @@ export function useJobDetail(jobId: string) {
 
   const retry = () => {
     if (!job || problems.length === 0) return;
-    const items = problems.map((p) => job.spec.items[p.index]!);
+    // A cancel keeps what finished, so a stopped item may exist in part: merge into it.
+    const items = problems.map((p) => {
+      const item = job.spec.items[p.index]!;
+      return p.notReached ? { ...item, overwrite: true } : item;
+    });
     const id = enqueueTransfer({ ...job.spec, items, title: itemsLabel(items.map((i) => i.source)) });
     refreshJobs();
     replaceJob(id);

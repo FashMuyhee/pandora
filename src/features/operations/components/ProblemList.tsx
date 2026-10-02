@@ -11,12 +11,15 @@ export interface ProblemListProps {
   problems: ProblemFile[];
 }
 
-/** "3 files failed · 2 not copied" and one expandable row per file; nothing when all went well. */
+/**
+ * "3 items failed · 2 not finished" and one expandable row per item (a file or a folder, which a
+ * cancel may have left partly copied); nothing when all went well.
+ */
 export function ProblemList({ problems }: ProblemListProps) {
   if (problems.length === 0) return null;
   const notReached = problems.filter((p) => p.notReached).length;
   const failed = problems.length - notReached;
-  const title = [failed && `${plural(failed, 'file')} failed`, notReached && `${plural(notReached, 'file')} not copied`].filter(Boolean).join(' · ');
+  const title = [failed && `${plural(failed, 'item')} failed`, notReached && `${plural(notReached, 'item')} not finished`].filter(Boolean).join(' · ');
   return (
     <View style={styles.root}>
       <Text variant="callout" tone="secondary" accessibilityRole="header" style={styles.title}>

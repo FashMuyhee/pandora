@@ -2,8 +2,8 @@ import type { TransferJob } from 'pandora-core';
 import { StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/ui/Text';
-import { isFinished } from '@/features/transfer/utils/jobs';
-import { formatBytes } from '@/lib/format';
+import { fileCounts, isFinished } from '@/features/transfer/utils/jobs';
+import { formatBytes, formatCount } from '@/lib/format';
 import { useTheme } from '@/theme';
 
 import { formatDuration, formatSpeed, jobVerb } from '../utils/operationsFormat';
@@ -25,7 +25,7 @@ export function JobSummaryCard({ job, fraction, ok, failed, cancelled }: JobSumm
   const theme = useTheme();
   const total = job.spec.items.length;
   const finished = isFinished(job);
-  const done = finished ? ok : job.itemsDone;
+  const files = fileCounts(job);
   const took = finished && job.startedAtMs > 0 ? job.finishedAtMs - job.startedAtMs : 0;
   const stats: Stat[] = [
     { label: jobVerb(job.spec.mode, 'past'), value: formatBytes(job.bytesDone) },
@@ -38,10 +38,10 @@ export function JobSummaryCard({ job, fraction, ok, failed, cancelled }: JobSumm
     <View style={[styles.card, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
       <View style={styles.count}>
         <Text variant="display" tabular style={styles.big}>
-          {done}
+          {formatCount(files.done)}
         </Text>
         <Text variant="bodyRegular" tone="secondary">
-          of {total} {total === 1 ? 'file' : 'files'} {jobVerb(job.spec.mode, 'past').toLowerCase()}
+          of {formatCount(files.total)} {files.total === 1 ? 'file' : 'files'} {jobVerb(job.spec.mode, 'past').toLowerCase()}
         </Text>
       </View>
       {finished ? <OutcomeBar ok={ok} failed={failed} cancelled={cancelled} total={total} /> : <JobProgressBar fraction={fraction} paused={job.state !== 'running'} />}

@@ -44,16 +44,22 @@ bool isInside(const std::string& path, const std::string& folder) {
   return path.size() > folder.size() && path.compare(0, folder.size(), folder) == 0 && path[folder.size()] == '/';
 }
 
-// Total bytes of regular files under `path` (the path itself when it's a file).
-uint64_t bytesUnder(const std::string& path) {
+// Bytes of regular files, and the number of files and links, under `path` (or `path` itself).
+struct Totals {
+  uint64_t bytes = 0;
+  int files = 0;
+};
+
+Totals totalsUnder(const std::string& path) {
   struct stat st {};
-  if (lstat(path.c_str(), &st) != 0) return 0;
-  if (!S_ISDIR(st.st_mode)) return S_ISREG(st.st_mode) ? static_cast<uint64_t>(st.st_size) : 0;
-  uint64_t total = 0;
+  if (lstat(path.c_str(), &st) != 0) return {};
+  if (!S_ISDIR(st.st_mode)) return {S_ISREG(st.st_mode) ? static_cast<uint64_t>(st.st_size) : 0, 1};
+  Totals total;
   WalkOptions opts;
   opts.includeHidden = true;
   walk(path, opts, [&](const std::string&, const Entry& e, int) {
-    if (e.kind == EntryKind::File) total += e.size;
+    if (e.kind == EntryKind::File || e.kind == EntryKind::Symlink) total.files++;
+    if (e.kind == EntryKind::File) total.bytes += e.size;
     return true;
   });
   return total;
@@ -128,19 +134,31 @@ int copyFile(const std::string& from, const std::string& to, const struct stat& 
   return 0;
 }
 
-// Copies a file, folder (recursively, merging into an existing folder) or symlink.
-int copyAny(const std::string& from, const std::string& to, bool overwrite, TransferControl& ctl) {
+// A file or link is in place: count it and, for a move, delete its source.
+int finishFile(const std::string& from, bool move, TransferControl& ctl) {
+  ++ctl.filesDone;
+  return move && ::remove(from.c_str()) != 0 ? errno : 0;
+}
+
+// Copies a file, folder (recursively, merging into an existing folder) or symlink. With `move`,
+// each source file is deleted as soon as its copy is in place and emptied folders are removed,
+// so an interrupted move never leaves a file in both places or in neither.
+int copyAny(const std::string& from, const std::string& to, bool overwrite, bool move, TransferControl& ctl) {
   if (ctl.cancelled.load()) return ECANCELED;
   struct stat st {};
   if (lstat(from.c_str(), &st) != 0) return errno;
-  if (S_ISREG(st.st_mode)) return copyFile(from, to, st, overwrite, ctl);
+  if (S_ISREG(st.st_mode)) {
+    const int err = copyFile(from, to, st, overwrite, ctl);
+    return err ? err : finishFile(from, move, ctl);
+  }
   if (S_ISLNK(st.st_mode)) {
     std::vector<char> target(4096);
     const ssize_t n = readlink(from.c_str(), target.data(), target.size() - 1);
     if (n < 0) return errno;
     target[static_cast<size_t>(n)] = '\0';
     if (overwrite) ::remove(to.c_str());
-    return symlink(target.data(), to.c_str()) == 0 ? 0 : errno;
+    if (symlink(target.data(), to.c_str()) != 0) return errno;
+    return finishFile(from, move, ctl);
   }
   if (!S_ISDIR(st.st_mode)) return ENOTSUP;
 
@@ -156,12 +174,19 @@ int copyAny(const std::string& from, const std::string& to, bool overwrite, Tran
   opts.includeHidden = true;
   opts.maxDepth = 1;
   opts.typeOnly = true;
+  // Names first: a move deletes entries as it goes, and deleting during readdir can skip some.
+  std::vector<std::string> names;
   walk(from, opts, [&](const std::string&, const Entry& e, int) {
-    const int err = copyAny(from + "/" + e.name, to + "/" + e.name, overwrite, ctl);
-    if (err && !first) first = err;
-    return err != ECANCELED;
+    names.push_back(e.name);
+    return true;
   });
+  for (const auto& name : names) {
+    const int err = copyAny(from + "/" + name, to + "/" + name, overwrite, move, ctl);
+    if (err && !first) first = err;
+    if (err == ECANCELED) break;
+  }
   if (!first) keepTimes(to, st);
+  if (!first && move && rmdir(from.c_str()) != 0) first = errno;
   return first;
 }
 
@@ -182,31 +207,35 @@ int transferOne(const TransferItem& item, TransferMode mode, TransferControl& ct
     ctl.setCurrentName(basenameOf(item.source));
     // A file replaces atomically; a folder onto an existing folder falls through to copy-merge.
     if (!existed || !S_ISDIR(dst.st_mode)) {
-      const uint64_t bytes = bytesUnder(item.source);
+      const Totals totals = totalsUnder(item.source);
       if (::rename(item.source.c_str(), item.destination.c_str()) == 0) {
-        ctl.bytesDone += bytes;
+        ctl.bytesDone += totals.bytes;
+        ctl.filesDone += totals.files;
         return 0;
       }
       if (errno != EXDEV && errno != ENOTEMPTY && errno != EEXIST) return errno;
     }
   }
 
-  const int err = copyAny(item.source, item.destination, item.overwrite, ctl);
-  if (err) {
-    // Don't leave half of a new item behind.
-    if (!existed) deletePermanently(item.destination);
-    return err;
-  }
-  if (mode == TransferMode::Move) return deletePermanently(item.source);
-  return 0;
+  const bool move = mode == TransferMode::Move;
+  const int err = copyAny(item.source, item.destination, item.overwrite, move, ctl);
+  // A failed copy doesn't leave half of a new item behind. A cancel keeps what finished (only
+  // the interrupted file was removed), and a move never deletes copies whose sources are gone.
+  if (err && err != ECANCELED && !move && !existed) deletePermanently(item.destination);
+  return err;
 }
 
 }  // namespace
 
 std::vector<int> transfer(const std::vector<TransferItem>& items, TransferMode mode, TransferControl& control) {
-  uint64_t total = 0;
-  for (const auto& item : items) total += bytesUnder(item.source);
-  control.bytesTotal = total;
+  Totals total;
+  for (const auto& item : items) {
+    const Totals t = totalsUnder(item.source);
+    total.bytes += t.bytes;
+    total.files += t.files;
+  }
+  control.bytesTotal = total.bytes;
+  control.filesTotal = total.files;
 
   std::vector<int> results(items.size(), 0);
   for (size_t i = 0; i < items.size(); ++i) {

@@ -16,6 +16,7 @@ import android.os.PowerManager
 import android.text.format.Formatter
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import java.text.NumberFormat
 
 /**
  * Foreground service that keeps the native transfer queue running while Pandora is in the
@@ -89,10 +90,11 @@ class TransferService : Service() {
 
     val verb = if (job.isMove) "Moving" else "Copying"
     val pct = (job.fraction * 100).toInt()
-    val amount = if (job.bytesTotal > 0) {
-      "${Formatter.formatShortFileSize(this, job.bytesDone)} of ${Formatter.formatShortFileSize(this, job.bytesTotal)}"
+    // Files for anything with more than one; bytes say more about a single big file.
+    val amount = if (job.filesTotal > 1 || job.bytesTotal == 0L) {
+      "${count(job.filesDone)} of ${count(job.filesTotal)} files"
     } else {
-      "${job.itemsDone} of ${job.itemsTotal}"
+      "${Formatter.formatShortFileSize(this, job.bytesDone)} of ${Formatter.formatShortFileSize(this, job.bytesTotal)}"
     }
     val status = when (job.state) {
       0 -> "Waiting"
@@ -113,6 +115,8 @@ class TransferService : Service() {
     builder.addAction(0, "Cancel", action(ACTION_CANCEL, job.id, 2))
     return builder.build()
   }
+
+  private fun count(n: Int): String = NumberFormat.getIntegerInstance().format(n)
 
   private fun action(name: String, id: String, code: Int): PendingIntent {
     val intent = Intent(this, TransferService::class.java).setAction(name).putExtra(EXTRA_JOB, id)

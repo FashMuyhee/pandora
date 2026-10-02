@@ -1,9 +1,12 @@
+#include <dirent.h>
 #include <sys/stat.h>
 
 #include <cerrno>
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <thread>
+#include <vector>
 
 #include "fs_helpers.hpp"
 #include "harness.hpp"
@@ -27,6 +30,27 @@ std::string read(const std::string& p) {
   return ss.str();
 }
 void writeText(const std::string& p, const std::string& text) { std::ofstream(p) << text; }
+std::vector<std::string> namesIn(const std::string& p) {
+  std::vector<std::string> out;
+  if (DIR* d = opendir(p.c_str())) {
+    while (const dirent* e = readdir(d)) {
+      const std::string n = e->d_name;
+      if (n != "." && n != "..") out.push_back(n);
+    }
+    closedir(d);
+  }
+  return out;
+}
+// Runs a transfer of `count` 2 MiB files in `from` and cancels it once the first file is done.
+std::vector<int> cancelAfterFirstFile(const std::string& from, const std::string& to, pandora::TransferMode mode,
+                                      bool overwrite, pandora::TransferControl& ctl) {
+  std::vector<int> errs;
+  std::thread worker([&] { errs = pandora::transfer({{from, to, overwrite}}, mode, ctl); });
+  while (ctl.filesDone.load() < 1) std::this_thread::yield();
+  ctl.cancelled = true;
+  worker.join();
+  return errs;
+}
 }  // namespace
 
 TEST(copy_files_and_folders_with_progress) {
@@ -107,4 +131,54 @@ TEST(cancelled_transfer_leaves_nothing_half_done) {
   CHECK_EQ(errs[0], ECANCELED);
   CHECK(!exists(dir / "copy"));
   CHECK(exists(dir / "big/a.bin"));
+}
+
+TEST(cancel_keeps_finished_files_and_drops_the_half_written_one) {
+  TempDir dir;
+  test::makeDir(dir / "src");
+  for (int i = 0; i < 20; ++i) test::writeFile(dir / ("src/f" + std::to_string(i)), 2 << 20);
+  pandora::TransferControl ctl;
+  const auto errs = cancelAfterFirstFile(dir / "src", dir / "copy", pandora::TransferMode::Copy, false, ctl);
+  CHECK_EQ(errs[0], ECANCELED);
+  CHECK_EQ(ctl.filesTotal.load(), 20);
+  const auto copied = namesIn(dir / "copy");
+  CHECK(!copied.empty());
+  CHECK(copied.size() < 20);
+  CHECK_EQ(static_cast<int>(copied.size()), ctl.filesDone.load());
+  for (const auto& n : copied) {
+    CHECK(n.find(".pandora-part") == std::string::npos);
+    CHECK_EQ(sizeOf(dir / ("copy/" + n)), 2 << 20);
+  }
+  CHECK_EQ(namesIn(dir / "src").size(), 20u);
+}
+
+TEST(cancelled_move_leaves_each_file_in_exactly_one_place) {
+  TempDir dir;
+  test::makeDir(dir / "src");
+  test::makeDir(dir / "dst");  // Moving onto an existing folder merges by copying, file by file.
+  for (int i = 0; i < 20; ++i) test::writeFile(dir / ("src/f" + std::to_string(i)), 2 << 20);
+  pandora::TransferControl ctl;
+  const auto errs = cancelAfterFirstFile(dir / "src", dir / "dst", pandora::TransferMode::Move, true, ctl);
+  CHECK_EQ(errs[0], ECANCELED);
+  const auto moved = namesIn(dir / "dst");
+  CHECK(!moved.empty());
+  CHECK_EQ(moved.size() + namesIn(dir / "src").size(), 20u);
+  for (const auto& n : moved) CHECK(!exists(dir / ("src/" + n)));
+}
+
+TEST(merge_move_removes_the_emptied_source) {
+  TempDir dir;
+  test::makeDir(dir / "src");
+  test::makeDir(dir / "src/sub");
+  test::writeFile(dir / "src/sub/a", 10);
+  test::writeFile(dir / "src/b", 10);
+  test::makeDir(dir / "dst");
+  pandora::TransferControl ctl;
+  const auto errs = pandora::transfer({{dir / "src", dir / "dst", true}}, pandora::TransferMode::Move, ctl);
+  CHECK_EQ(errs[0], 0);
+  CHECK(!exists(dir / "src"));
+  CHECK(exists(dir / "dst/sub/a"));
+  CHECK(exists(dir / "dst/b"));
+  CHECK_EQ(ctl.filesTotal.load(), 2);
+  CHECK_EQ(ctl.filesDone.load(), 2);
 }

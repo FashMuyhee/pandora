@@ -4,12 +4,15 @@ import { useCallback, useState } from 'react';
 import { refreshJobs, waitForJob } from '../services/jobStore';
 import { cancelTransfer, enqueueTransfer } from '../services/transferService';
 import type { TransferProgress } from '../types';
-import { jobFraction, jobOutcome } from '../utils/jobs';
+import { fileCounts, jobFraction, jobOutcome } from '../utils/jobs';
 import { useTransferJobById } from './useTransferJobs';
 
 /** Result of a finished job. */
 export interface TransferResult {
+  /** Items fully done. */
   done: number;
+  /** Files done, counting inside folders; a cancel keeps these. */
+  filesDone: number;
   failed: number;
   cancelled: boolean;
 }
@@ -30,7 +33,7 @@ export function useTransferJob() {
     const finished = await waitForJob(id);
     setJobId(null);
     const { ok, failed } = jobOutcome(finished);
-    return { done: ok, failed, cancelled: finished.state === 'cancelled' };
+    return { done: ok, filesDone: fileCounts(finished).done, failed, cancelled: finished.state === 'cancelled' };
   }, []);
 
   const cancel = useCallback(() => {

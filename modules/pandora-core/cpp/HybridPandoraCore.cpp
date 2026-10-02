@@ -290,7 +290,8 @@ TransferJob toJs(const core::JobSnapshot& s) {
   items.reserve(s.spec.items.size());
   for (const auto& it : s.spec.items) items.emplace_back(it.source, it.destination, it.overwrite);
   return TransferJob(s.id, TransferJobSpec(items, toJs(s.spec.mode), s.spec.title, s.spec.from, s.spec.to), toJs(s.state),
-                     static_cast<double>(s.bytesDone), static_cast<double>(s.bytesTotal), static_cast<double>(s.itemsDone), s.currentName,
+                     static_cast<double>(s.bytesDone), static_cast<double>(s.bytesTotal), static_cast<double>(s.itemsDone),
+                     static_cast<double>(s.filesDone), static_cast<double>(s.filesTotal), s.currentName,
                      static_cast<double>(s.queuedAtMs), static_cast<double>(s.startedAtMs), static_cast<double>(s.finishedAtMs), s.speed,
                      std::vector<double>(s.errors.begin(), s.errors.end()));
 }

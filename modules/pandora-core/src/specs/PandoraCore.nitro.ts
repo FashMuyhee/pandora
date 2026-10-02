@@ -139,6 +139,10 @@ export interface TransferJob {
   bytesDone: number;
   bytesTotal: number;
   itemsDone: number;
+  /** Files and links inside the items done so far (a cancel keeps these). */
+  filesDone: number;
+  /** Files and links inside the items; 0 until the job starts. */
+  filesTotal: number;
   /** File being copied right now; empty when idle. */
   currentName: string;
   queuedAtMs: number;

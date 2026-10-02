@@ -13,18 +13,18 @@ data class QueueSnapshot(
   val to: String,
   val bytesDone: Long,
   val bytesTotal: Long,
-  val itemsDone: Int,
-  val itemsTotal: Int,
+  val filesDone: Int,
+  val filesTotal: Int,
   /** Other unfinished jobs behind it. */
   val waiting: Int,
 ) {
   val paused: Boolean get() = state == 2
 
-  /** 0–1 by bytes, by items when there are no bytes to count. */
+  /** 0–1 by bytes, by files when there are no bytes to count. */
   val fraction: Float
     get() = when {
       bytesTotal > 0 -> (bytesDone.toFloat() / bytesTotal).coerceIn(0f, 1f)
-      itemsTotal > 0 -> itemsDone.toFloat() / itemsTotal
+      filesTotal > 0 -> filesDone.toFloat() / filesTotal
       else -> 0f
     }
 }
@@ -56,8 +56,8 @@ object TransferQueueNative {
       to = f[4],
       bytesDone = f[5].toLong(),
       bytesTotal = f[6].toLong(),
-      itemsDone = f[7].toInt(),
-      itemsTotal = f[8].toInt(),
+      filesDone = f[7].toInt(),
+      filesTotal = f[8].toInt(),
       waiting = f[9].toInt(),
     )
   }
