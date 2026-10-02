@@ -18,6 +18,7 @@ export const keys = {
   trashRetention: 'trash.retentionDays',
   recentDestinations: 'transfer.recentDestinations',
   pins: 'home.pins',
+  favourites: 'files.favourites',
 } as const;
 
 /**

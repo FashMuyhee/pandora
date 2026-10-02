@@ -1,0 +1,37 @@
+/** Opening files: in Pandora's own viewer when it has one, otherwise in another app. */
+
+import { getStorageAccess } from 'pandora-core';
+
+import { basename } from '@/lib/files';
+import { openViewer } from '@/lib/navigation';
+
+import { viewerKindOf } from '../utils/viewerKind';
+
+/**
+ * Shows the system "Open with" chooser for a file.
+ *
+ * @param path - Absolute file path on shared storage.
+ * @returns False when the chooser couldn't be shown (file gone, path not shareable).
+ */
+export function openWithOtherApp(path: string): boolean {
+  try {
+    return getStorageAccess().openWith(path);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Opens a file the way a tap should: in Pandora's own viewer when it has one (pictures, video,
+ * audio, PDF, text, APK), otherwise through the "Open with" chooser.
+ *
+ * @param path - Absolute file path.
+ * @returns False when nothing could open it.
+ */
+export function openFile(path: string): boolean {
+  if (viewerKindOf(basename(path))) {
+    openViewer(path);
+    return true;
+  }
+  return openWithOtherApp(path);
+}

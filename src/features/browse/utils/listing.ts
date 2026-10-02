@@ -37,6 +37,23 @@ export function sameListing(a: Listing, b: Listing): boolean {
  * @param filter - Selected chip.
  * @returns The same array for "all", else the matching subset.
  */
+/**
+ * How many entries each quick filter would show.
+ *
+ * @param entries - The folder's entries.
+ * @returns Counts per filter (`all` is every entry).
+ */
+export function filterCounts(entries: FileEntry[]): Record<EntryFilter, number> {
+  let images = 0;
+  let docs = 0;
+  for (const e of entries) {
+    const kind = kindOf(e);
+    if (kind === 'image') images++;
+    else if (isDocumentKind(kind)) docs++;
+  }
+  return { all: entries.length, images, docs };
+}
+
 export function filterEntries(entries: FileEntry[], filter: EntryFilter): FileEntry[] {
   if (filter === 'all') return entries;
   return entries.filter((e) => {

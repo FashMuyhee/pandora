@@ -65,6 +65,59 @@ abstract class HybridStorageAccessSpec: HybridObject() {
   @DoNotStrip
   @Keep
   abstract fun mediaGeneration(): Double
+  
+  @DoNotStrip
+  @Keep
+  abstract fun openWith(path: String): Boolean
+  
+  abstract fun setVolumeListener(listener: () -> Unit): Unit
+  
+  @DoNotStrip
+  @Keep
+  private fun setVolumeListener_cxx(listener: Func_void): Unit {
+    val __result = setVolumeListener(listener)
+    return __result
+  }
+  
+  @DoNotStrip
+  @Keep
+  abstract fun openStorageSettings(): Unit
+  
+  @DoNotStrip
+  @Keep
+  abstract fun pdfInfo(path: String): Promise<PdfDocumentInfo>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun renderPdfPage(path: String, page: Double, width: Double): Promise<String>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun searchPdf(path: String, query: String): Promise<Array<PdfSearchHit>>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun audioInfo(path: String): Promise<AudioFileInfo>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun apkInfo(path: String): Promise<ApkInfo>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun apkIcon(path: String): Promise<String>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun installApk(path: String): Boolean
+  
+  @DoNotStrip
+  @Keep
+  abstract fun launchApp(packageName: String): Boolean
+  
+  @DoNotStrip
+  @Keep
+  abstract fun extractZip(path: String, parent: String, folderName: String): Promise<String>
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {

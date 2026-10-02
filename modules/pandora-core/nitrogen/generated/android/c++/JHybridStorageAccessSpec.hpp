@@ -63,6 +63,18 @@ namespace margelo::nitro::pandora {
     void scanPaths(const std::vector<std::string>& paths) override;
     void startTransferService() override;
     double mediaGeneration() override;
+    bool openWith(const std::string& path) override;
+    void setVolumeListener(const std::function<void()>& listener) override;
+    void openStorageSettings() override;
+    std::shared_ptr<Promise<PdfDocumentInfo>> pdfInfo(const std::string& path) override;
+    std::shared_ptr<Promise<std::string>> renderPdfPage(const std::string& path, double page, double width) override;
+    std::shared_ptr<Promise<std::vector<PdfSearchHit>>> searchPdf(const std::string& path, const std::string& query) override;
+    std::shared_ptr<Promise<AudioFileInfo>> audioInfo(const std::string& path) override;
+    std::shared_ptr<Promise<ApkInfo>> apkInfo(const std::string& path) override;
+    std::shared_ptr<Promise<std::string>> apkIcon(const std::string& path) override;
+    bool installApk(const std::string& path) override;
+    bool launchApp(const std::string& packageName) override;
+    std::shared_ptr<Promise<std::string>> extractZip(const std::string& path, const std::string& parent, const std::string& folderName) override;
 
   private:
     jni::global_ref<JHybridStorageAccessSpec::JavaPart> _javaPart;

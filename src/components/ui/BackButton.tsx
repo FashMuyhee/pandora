@@ -11,10 +11,12 @@ export interface BackButtonProps {
   onPress?: () => void;
   /** Spoken label (default "Back"). */
   accessibilityLabel?: string;
+  /** Chevron colour (default the theme's text colour; the viewer draws it on black). */
+  color?: string;
 }
 
 /** 44 px round back chevron used at the top-left of stacked screens. */
-export function BackButton({ onPress = router.back, accessibilityLabel = 'Back' }: BackButtonProps) {
+export function BackButton({ onPress = router.back, accessibilityLabel = 'Back', color }: BackButtonProps) {
   const theme = useTheme();
   return (
     <Pressable
@@ -23,7 +25,7 @@ export function BackButton({ onPress = router.back, accessibilityLabel = 'Back' 
       onPress={onPress}
       style={({ pressed }) => [styles.button, { backgroundColor: pressed ? theme.colors.pressed : 'transparent' }]}
     >
-      <Icon name="back" size={22} color={theme.colors.text} strokeWidth={1.9} />
+      <Icon name="back" size={22} color={color ?? theme.colors.text} strokeWidth={1.9} />
     </Pressable>
   );
 }

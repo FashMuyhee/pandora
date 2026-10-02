@@ -6,6 +6,7 @@ import { BackHandler } from 'react-native';
 
 import { useHideDock } from '@/components/dock/DockVisibility';
 import { usePins } from '@/features/pins/hooks/usePins';
+import { openWithOtherApp } from '@/features/viewer/services/openFile';
 import type { SheetHandle } from '@/components/sheet/Sheet';
 import type { Clipboard } from '@/features/transfer/types';
 import { joinPath } from '@/lib/files';
@@ -15,6 +16,7 @@ import type { DetailsAction, DetailsTarget } from '../types';
 import { entryActions } from '../utils/entryActions';
 import { resolveAction, type ActiveActions, type FileActionHandlers } from '../utils/fileActions';
 import { selectedEntries, selectionBytes } from '../utils/selection';
+import { useFolderStack } from './useFolderStack';
 import { useSelection } from '@/lib/useSelection';
 
 /** Inputs for `useFolderSelection`. */
@@ -74,6 +76,7 @@ export function useFolderSelection({
   folderPath,
 }: FolderSelectionInput) {
   const { selecting, selected, start, toggle, selectAll, exit } = useSelection(names);
+  const stack = useFolderStack();
 
   useHideDock(selecting);
 
@@ -143,12 +146,13 @@ export function useFolderSelection({
   const sheetHandlers: FileActionHandlers = {
     ...clipboardHandlers,
     pin: singlePath ? pinSingle : undefined,
+    openWith: single?.kind === 'file' && singlePath ? () => openWithOtherApp(singlePath) : undefined,
     rename: canModify && chosen.length > 0 ? () => openSheet(chosen.length === 1 ? renameSheet : batchSheet) : undefined,
     delete: canModify && chosen.length > 0 ? () => openSheet(deleteSheet) : undefined,
     details: single
       ? () => {
           const path = childPath(single);
-          showDetails({ entry: single, path, location: safName }, entryActions(single, path));
+          showDetails({ entry: single, path, location: safName }, entryActions(single, path, stack));
         }
       : undefined,
   };

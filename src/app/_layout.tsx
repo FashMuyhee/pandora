@@ -6,7 +6,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { BlankStack } from 'react-native-screen-transitions/expo-router';
 
 import { useOnboarded } from '@/features/onboarding/hooks/useOnboarded';
-import { rise, slide } from '@/lib/transitions';
+import { crossFade, rise, slide } from '@/lib/transitions';
 import { ThemeProvider, useTheme } from '@/theme';
 
 // Geist / Geist Mono are embedded at build time (expo-font plugin), so they are
@@ -29,7 +29,9 @@ function RootStack() {
         <BlankStack.Protected guard={onboarded}>
           <BlankStack.Screen name="(tabs)" />
           <BlankStack.Screen name="search" options={rise(theme)} />
+          <BlankStack.Screen name="folder" />
           <BlankStack.Screen name="trash" />
+          <BlankStack.Screen name="viewer" options={crossFade(theme)} />
           <BlankStack.Screen name="operations/index" />
           <BlankStack.Screen name="operations/[id]" />
           <BlankStack.Screen name="settings/index" />

@@ -30,6 +30,8 @@ export interface Palette {
   /** Primary button: inverted ink. */
   primary: string;
   onPrimary: string;
+  /** Document paper behind PDF pages (white in every scheme). */
+  paper: string;
   grabber: string;
   scrim: string;
   /** Overlay drawn on rows/tiles while pressed. */
@@ -51,6 +53,8 @@ export interface Palette {
   warning: string;
   danger: string;
   dangerSoft: string;
+  /** Filled heart of a favourite (Viewer artboard). */
+  favourite: string;
   /** Row icon wells per file kind (Browser artboard): icon colour + tinted well. */
   kinds: Record<FileKindTone, { fg: string; bg: string }>;
   /** Per-file-type colours (storage bar, category icons). */
@@ -125,6 +129,7 @@ export const palettes: Record<SchemeName, Palette> = {
     textTertiary: '#7E7E89',
     primary: '#F5F5F7',
     onPrimary: '#0A0A0C',
+    paper: '#FFFFFF',
     grabber: '#3A3A42',
     scrim: 'rgba(0,0,0,0.5)',
     pressed: 'rgba(255,255,255,0.06)',
@@ -144,6 +149,7 @@ export const palettes: Record<SchemeName, Palette> = {
     warning: '#FBBF24',
     danger: '#FF6B6B',
     dangerSoft: '#2A1416',
+    favourite: '#FF8A9C',
     kinds: darkKinds,
     category,
   },
@@ -161,6 +167,7 @@ export const palettes: Record<SchemeName, Palette> = {
     textTertiary: '#7E7E89',
     primary: '#F5F5F7',
     onPrimary: '#000000',
+    paper: '#FFFFFF',
     grabber: '#2A2A30',
     scrim: 'rgba(0,0,0,0.7)',
     pressed: 'rgba(255,255,255,0.07)',
@@ -181,6 +188,7 @@ export const palettes: Record<SchemeName, Palette> = {
     warning: '#FBBF24',
     danger: '#FF6B6B',
     dangerSoft: '#2A1416',
+    favourite: '#FF8A9C',
     kinds: darkKinds,
     category,
   },
@@ -198,6 +206,7 @@ export const palettes: Record<SchemeName, Palette> = {
     textTertiary: '#6B6B75',
     primary: '#0A0A0C',
     onPrimary: '#FFFFFF',
+    paper: '#FFFFFF',
     grabber: '#C9C9CF',
     scrim: 'rgba(10,10,12,0.3)',
     pressed: 'rgba(10,10,12,0.05)',
@@ -218,6 +227,8 @@ export const palettes: Record<SchemeName, Palette> = {
     // Not drawn on a light artboard yet; chosen for 4.5:1 on white.
     danger: '#DC2626',
     dangerSoft: '#FDECEC',
+    // Not drawn on a light artboard yet; chosen for 4.5:1 on white.
+    favourite: '#E11D48',
     kinds: lightKinds,
     category: { ...category, free: '#E9E9EC' },
   },

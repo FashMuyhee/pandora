@@ -6,8 +6,9 @@ import { Text } from '@/components/ui/Text';
 import { Touchable } from '@/components/ui/Touchable';
 import { displayPath } from '@/features/access/utils/volumes';
 import { EntryThumb } from '@/features/browse/components/entries/EntryThumb';
+import { openFile } from '@/features/viewer/services/openFile';
 import { formatBytes } from '@/lib/format';
-import { navigateToFolder } from '@/lib/navigation';
+import { openFolder } from '@/lib/navigation';
 import { useTheme } from '@/theme';
 
 import { hitFolder, hitPath } from '../utils/results';
@@ -20,7 +21,7 @@ export interface HitRowProps {
   query: string;
 }
 
-/** One search result: thumb, highlighted name, and where it lives. Tapping opens its folder. */
+/** One search result: thumb, highlighted name, and where it lives. Folders open; files open in a viewer or app. */
 export const HitRow = memo(function HitRow({ hit, query }: HitRowProps) {
   const theme = useTheme();
   const where = displayPath(hit.parentPath);
@@ -29,7 +30,7 @@ export const HitRow = memo(function HitRow({ hit, query }: HitRowProps) {
     <Touchable
       accessibilityRole="button"
       accessibilityLabel={`${hit.entry.name}, in ${where}`}
-      onPress={() => navigateToFolder(hitFolder(hit))}
+      onPress={() => (hit.entry.kind === 'file' && openFile(hitPath(hit))) || openFolder(hitFolder(hit))}
       style={[styles.row, { borderBottomColor: theme.colors.separator }]}
     >
       <EntryThumb entry={hit.entry} path={hitPath(hit)} />

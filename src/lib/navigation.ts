@@ -14,22 +14,22 @@ export interface SearchParams {
 }
 
 /**
+ * Which stack a folder screen lives in. `files`: the Files tab (dock visible). `root`: folders
+ * opened from Home, Search and other screens outside Files; they stack above the tabs, so Back
+ * walks back through them and then returns to where they were opened from.
+ */
+export type FolderStack = 'files' | 'root';
+
+const FOLDER_ROUTE = { files: '/files/folder', root: '/folder' } as const;
+
+/**
  * Pushes the folder browser for a real (POSIX) folder.
  *
  * @param path - Absolute folder path.
+ * @param stack - Stack to push onto (default `root`: screens outside the Files tab).
  */
-export function openFolder(path: string): void {
-  router.push({ pathname: '/files/folder', params: { path } });
-}
-
-/**
- * Navigates to a folder, reusing an existing screen for it when one is already on the stack
- * (used by search results so repeated taps don't pile up screens).
- *
- * @param path - Absolute folder path.
- */
-export function navigateToFolder(path: string): void {
-  router.navigate({ pathname: '/files/folder', params: { path } });
+export function openFolder(path: string, stack: FolderStack = 'root'): void {
+  router.push({ pathname: FOLDER_ROUTE[stack], params: { path } });
 }
 
 /**
@@ -43,14 +43,15 @@ export function openPickedFolder(uri: string, name: string): void {
 }
 
 /**
- * Pops back to a folder already on the Files stack (pushing it if it isn't there).
+ * Pops back to a folder already on the stack (pushing it if it isn't there).
  *
  * @param path - Absolute folder path of the ancestor.
+ * @param stack - Stack the current folder screen lives in.
  * @param isFilesRoot - True when `path` is the Files tab's root folder, which has its own route.
  */
-export function goBackToFolder(path: string, isFilesRoot: boolean): void {
-  if (isFilesRoot) router.dismissTo('/files');
-  else router.dismissTo({ pathname: '/files/folder', params: { path } });
+export function goBackToFolder(path: string, stack: FolderStack, isFilesRoot: boolean): void {
+  if (stack === 'files' && isFilesRoot) router.dismissTo('/files');
+  else router.dismissTo({ pathname: FOLDER_ROUTE[stack], params: { path } });
 }
 
 /**
@@ -60,6 +61,15 @@ export function goBackToFolder(path: string, isFilesRoot: boolean): void {
  */
 export function openSearch(params: SearchParams = {}): void {
   router.push({ pathname: '/search', params: { ...params } });
+}
+
+/**
+ * Opens a file in Pandora's viewer for its type (pictures page through their folder).
+ *
+ * @param path - Absolute path of the file.
+ */
+export function openViewer(path: string): void {
+  router.push({ pathname: '/viewer', params: { path } });
 }
 
 /** Opens the Trash screen. */

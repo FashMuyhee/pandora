@@ -1,0 +1,126 @@
+import { useCallback, useMemo, useRef } from 'react';
+import { FlatList, PixelRatio, StyleSheet, useWindowDimensions, View, type ViewToken } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Text } from '@/components/ui/Text';
+import { useTheme } from '@/theme';
+
+import { usePdfViewer } from '../../hooks/usePdfViewer';
+import { fileSize } from '../../services/fileInfo';
+import { DocumentTopBar } from '../DocumentTopBar';
+import { FindBar } from '../FindBar';
+import { RoundToggle } from '../RoundToggle';
+import { ViewerUnavailable } from '../ViewerUnavailable';
+import { PdfPage } from './PdfPage';
+import { PdfThumbStrip } from './PdfThumbStrip';
+
+const GAP = 16;
+
+/** PDF viewer (PdfViewer artboard): scrolling pages, page pill, search and a thumbnail strip. */
+export function PdfViewer({ path }: { path: string }) {
+  const theme = useTheme();
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const size = useMemo(() => fileSize(path), [path]);
+  const v = usePdfViewer(path, size);
+  const list = useRef<FlatList<number>>(null);
+  const doc = v.doc;
+
+  const pageW = width - 40;
+  const heights = useMemo(
+    () => (doc ? doc.pageWidths.map((w, i) => (w > 0 ? (pageW * doc.pageHeights[i]!) / w : pageW * 1.414)) : []),
+    [doc, pageW],
+  );
+  const offsets = useMemo(() => heights.reduce<number[]>((acc, h, i) => [...acc, i === 0 ? 0 : acc[i - 1]! + heights[i - 1]! + GAP], []), [heights]);
+
+  const goTo = (page: number) => {
+    v.setPage(page);
+    list.current?.scrollToIndex({ index: page, animated: true });
+  };
+  const { setPage } = v;
+  // FlatList needs a stable callback here; `setPage` is a state setter, so this never changes.
+  const onViewable = useCallback(
+    ({ viewableItems }: { viewableItems: ViewToken<number>[] }) => {
+      const first = viewableItems.find((t) => t.isViewable);
+      if (first?.index != null) setPage(first.index);
+    },
+    [setPage],
+  );
+
+  const pages = useMemo(() => Array.from({ length: doc?.pageCount ?? 0 }, (_, i) => i), [doc]);
+  const unavailable = doc && (doc.error || doc.pageCount === 0);
+
+  return (
+    <View style={[styles.screen, { backgroundColor: theme.colors.ground, paddingTop: insets.top }]}>
+      <DocumentTopBar title={v.name} subtitle={v.subtitle}>
+        <RoundToggle icon="share" accessibilityLabel="Share" />
+        <RoundToggle icon="openWith" accessibilityLabel="Open with" onPress={v.openWith} />
+        {doc?.searchable && (
+          <RoundToggle icon="search" accessibilityLabel={v.searching ? 'Close search' : 'Search in document'} pressed={v.searching} onPress={v.toggleSearch} />
+        )}
+      </DocumentTopBar>
+      {v.searching && (
+        <FindBar
+          label="Find in document"
+          query={v.query}
+          onChange={v.setQuery}
+          position={v.position}
+          onPrev={() => {
+            const p = v.step(-1);
+            if (p !== null) goTo(p);
+          }}
+          onNext={() => {
+            const p = v.step(1);
+            if (p !== null) goTo(p);
+          }}
+        />
+      )}
+
+      {unavailable ? (
+        <ViewerUnavailable
+          title={doc.error === 'password' ? 'This PDF is password-protected' : "Can't open this PDF"}
+          message={doc.error === 'password' ? 'Open it in an app that can unlock it.' : 'The file may be damaged or not a PDF.'}
+          onOpenWith={v.openWith}
+        />
+      ) : (
+        <>
+          <FlatList
+            ref={list}
+            data={pages}
+            keyExtractor={String}
+            renderItem={({ item }) => (
+              <PdfPage path={path} page={item} count={pages.length} width={pageW} height={heights[item]!} pixelRatio={PixelRatio.get()} />
+            )}
+            getItemLayout={(_, i) => ({ length: heights[i]! + GAP, offset: offsets[i]!, index: i })}
+            ItemSeparatorComponent={() => <View style={{ height: GAP }} />}
+            onViewableItemsChanged={onViewable}
+            viewabilityConfig={{ itemVisiblePercentThreshold: 50 }}
+            windowSize={5}
+            initialNumToRender={2}
+            contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 140 }]}
+          />
+          {pages.length > 0 && (
+            <View pointerEvents="none" style={[styles.pillRow, { bottom: insets.bottom + 132 }]}>
+              <View style={[styles.pill, { backgroundColor: theme.colors.sheet, borderColor: theme.colors.dock.border }]}>
+                <Text variant="mono" tabular>
+                  {v.page + 1}
+                  <Text variant="mono" tone="tertiary">
+                    {` / ${pages.length}`}
+                  </Text>
+                </Text>
+              </View>
+            </View>
+          )}
+          {pages.length > 1 && <PdfThumbStrip path={path} count={pages.length} page={v.page} hitPages={v.hitPages} onPick={goTo} />}
+        </>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  content: { paddingHorizontal: 20, paddingTop: 12, alignItems: 'center' },
+  pillRow: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+  pill: { height: 32, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1, justifyContent: 'center' },
+});

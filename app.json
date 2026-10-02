@@ -45,6 +45,20 @@
             "./node_modules/@expo-google-fonts/geist-mono/500Medium/GeistMono_500Medium.ttf"
           ]
         }
+      ],
+      [
+        "expo-video",
+        {
+          "supportsPictureInPicture": true
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": true
+        }
       ]
     ],
     "experiments": {

@@ -27,6 +27,44 @@ export function getVolumes(): StorageVolumeInfo[] {
   return volumes;
 }
 
+const volumeListeners = new Set<() => void>();
+let nativeListening = false;
+
+/**
+ * Calls `listener` when a volume is mounted, unmounted or removed (SD card, USB drive over OTG).
+ * The volume cache is dropped first, so `getVolumes()` inside the listener is fresh.
+ *
+ * @param listener - Called with no arguments.
+ * @returns Unsubscribe.
+ */
+export function subscribeVolumes(listener: () => void): () => void {
+  volumeListeners.add(listener);
+  if (!nativeListening) {
+    nativeListening = true;
+    try {
+      getStorageAccess().setVolumeListener(() => {
+        volumeCache = null;
+        volumeListeners.forEach((l) => l());
+      });
+    } catch {
+      nativeListening = false;
+    }
+  }
+  return () => volumeListeners.delete(listener);
+}
+
+/**
+ * Opens the system Storage settings, where a removable drive can be ejected. Apps can't unmount
+ * volumes themselves.
+ */
+export function openEjectSettings(): void {
+  try {
+    getStorageAccess().openStorageSettings();
+  } catch {
+    // Nothing else to offer.
+  }
+}
+
 /** Cached volumes, refreshed when older than the TTL. */
 function cachedVolumes(): StorageVolumeInfo[] {
   if (!volumeCache || Date.now() - volumeCache.at > VOLUME_TTL_MS) getVolumes();
