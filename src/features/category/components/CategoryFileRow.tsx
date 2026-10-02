@@ -7,6 +7,7 @@ import { Touchable } from '@/components/ui/Touchable';
 import { primaryRoot } from '@/features/access/utils/volumes';
 import { EntryThumb } from '@/features/browse/components/entries/EntryThumb';
 import { SelectCheck } from '@/features/browse/components/selection/SelectCheck';
+import { TagDots } from '@/features/tags/components/TagDots';
 import { formatBytes } from '@/lib/format';
 import { useTheme } from '@/theme';
 
@@ -47,6 +48,7 @@ export const CategoryFileRow = memo(function CategoryFileRow({ item, onOpen, onL
           {where} · {formatBytes(entry.size)}
         </Text>
       </View>
+      <TagDots path={item.path} />
       {selecting && <SelectCheck selected={selected} />}
     </Touchable>
   );

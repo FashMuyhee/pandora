@@ -1,12 +1,15 @@
 import * as Haptics from 'expo-haptics';
 import { useFocusEffect } from 'expo-router';
 import type { FileEntry, TransferMode } from 'pandora-core';
-import { useCallback, useMemo, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useMemo, useState, type RefObject } from 'react';
 import { BackHandler } from 'react-native';
 
 import { useHideDock } from '@/components/dock/DockVisibility';
+import type { CompressSource } from '@/features/archives/hooks/useCompressForm';
+import { isBrowsableArchive } from '@/features/archives/utils/archiveTree';
 import { usePins } from '@/features/pins/hooks/usePins';
-import { openWithOtherApp, shareWithOtherApp } from '@/features/viewer/services/openFile';
+import { prefetchFolderTree } from '@/features/transfer/services/folderTreeCache';
+import { openWithOtherApp, shareManyWithOtherApps, shareWithOtherApp } from '@/features/viewer/services/openFile';
 import type { SheetHandle } from '@/components/sheet/Sheet';
 import type { Clipboard } from '@/features/transfer/types';
 import { joinPath } from '@/lib/files';
@@ -41,10 +44,14 @@ export interface FolderSelectionInput {
   deleteSheet: RefObject<SheetHandle | null>;
   /** Ref of the destination picker; Copy and Move present it. */
   destSheet: RefObject<SheetHandle | null>;
+  /** Ref of the Tags sheet; Add tag presents it. */
+  tagsSheet: RefObject<SheetHandle | null>;
   /** Whether the folder supports file operations (real paths, readable). */
   canModify: boolean;
   /** Absolute folder path (POSIX folders), the clipboard's source for Copy / Move. */
   folderPath?: string;
+  /** Opens the Compress / Extract sheets (POSIX folders only). */
+  archives?: { compress: (items: CompressSource[], folder: string) => void; extract: (path: string) => void };
 }
 
 /**
@@ -72,13 +79,20 @@ export function useFolderSelection({
   batchSheet,
   deleteSheet,
   destSheet,
+  tagsSheet,
   canModify,
   folderPath,
+  archives,
 }: FolderSelectionInput) {
   const { selecting, selected, start, toggle, selectAll, exit } = useSelection(names);
   const stack = useFolderStack();
 
   useHideDock(selecting);
+
+  // Selecting usually leads to Copy or Move: warm the picker's folder listings now.
+  useEffect(() => {
+    if (selecting && folderPath) prefetchFolderTree(folderPath);
+  }, [selecting, folderPath]);
 
   // Back exits selection instead of leaving the folder; leaving the screen also exits.
   useFocusEffect(
@@ -143,13 +157,25 @@ export function useFolderSelection({
     const pinned = togglePin({ path: singlePath, folder: single.kind === 'directory' });
     Haptics.impactAsync(pinned ? Haptics.ImpactFeedbackStyle.Medium : Haptics.ImpactFeedbackStyle.Light);
   };
+  // Files only: folders can't go through the share sheet.
+  const files = chosen.filter((e) => e.kind === 'file');
+  const share =
+    folderPath && files.length > 0 && files.length === chosen.length
+      ? () => (files.length === 1 ? shareWithOtherApp(joinPath(folderPath, files[0]!.name)) : shareManyWithOtherApps(files.map((e) => joinPath(folderPath, e.name))))
+      : undefined;
   const sheetHandlers: FileActionHandlers = {
     ...clipboardHandlers,
     pin: singlePath ? pinSingle : undefined,
     openWith: single?.kind === 'file' && singlePath ? () => openWithOtherApp(singlePath) : undefined,
-    share: single?.kind === 'file' && singlePath ? () => shareWithOtherApp(singlePath) : undefined,
+    share,
+    tag: folderPath && chosen.length > 0 ? () => openSheet(tagsSheet) : undefined,
     rename: canModify && chosen.length > 0 ? () => openSheet(chosen.length === 1 ? renameSheet : batchSheet) : undefined,
     delete: canModify && chosen.length > 0 ? () => openSheet(deleteSheet) : undefined,
+    compress:
+      archives && canModify && folderPath && chosen.length > 0
+        ? () => archives.compress(chosen.map((entry) => ({ entry, path: joinPath(folderPath, entry.name) })), folderPath)
+        : undefined,
+    extract: archives && canModify && single?.kind === 'file' && singlePath && isBrowsableArchive(single.name) ? () => archives.extract(singlePath) : undefined,
     details: single
       ? () => {
           const path = childPath(single);
@@ -160,7 +186,7 @@ export function useFolderSelection({
   const barHandlers: FileActionHandlers = {
     ...clipboardHandlers,
     more: chosen.length > 0 ? () => actionsSheet.current?.present() : undefined,
-    share: single?.kind === 'file' && singlePath ? () => shareWithOtherApp(singlePath) : undefined,
+    share,
     delete: canModify && chosen.length > 0 ? () => openSheet(deleteSheet) : undefined,
   };
 

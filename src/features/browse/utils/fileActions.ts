@@ -3,6 +3,7 @@
 import type { IconName } from '@/components/ui/Icon';
 
 import {
+  CONTEXTUAL_ACTIONS,
   FILE_ACTIONS,
   MULTI_ITEM_ACTIONS,
   QUICK_ACTIONS,
@@ -75,7 +76,7 @@ export function buildSheetActions(
   active?: ActiveActions,
 ): { quick: FileActionButton[]; rows: DetailsAction[] } {
   const quickKeys = count === 1 ? QUICK_ACTIONS : QUICK_ACTIONS.filter((k) => k !== 'pin');
-  const rowKeys = count === 1 ? SINGLE_ITEM_ACTIONS : MULTI_ITEM_ACTIONS;
+  const rowKeys = (count === 1 ? SINGLE_ITEM_ACTIONS : MULTI_ITEM_ACTIONS).filter((k) => !CONTEXTUAL_ACTIONS.has(k) || handlers[k]);
   const rows = rowKeys.map((key): DetailsAction => {
     const action = resolveAction(key, handlers);
     return {

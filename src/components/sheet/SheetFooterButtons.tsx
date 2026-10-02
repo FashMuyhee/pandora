@@ -6,16 +6,18 @@ import { Button } from '@/components/ui/Button';
 /** Props for `SheetFooterButtons`. */
 export interface SheetFooterButtonsProps {
   onCancel: () => void;
+  /** Secondary button label (default "Cancel"). */
+  cancelLabel?: string;
   /** The primary action (a `Button` or `PhaseButton`). */
   children: ReactNode;
 }
 
 /** Cancel plus a twice-as-wide primary action, at the bottom of form sheets. */
-export function SheetFooterButtons({ onCancel, children }: SheetFooterButtonsProps) {
+export function SheetFooterButtons({ onCancel, cancelLabel = 'Cancel', children }: SheetFooterButtonsProps) {
   return (
     <View style={styles.row}>
       <View style={styles.cancel}>
-        <Button label="Cancel" variant="secondary" onPress={onCancel} />
+        <Button label={cancelLabel} variant="secondary" onPress={onCancel} />
       </View>
       <View style={styles.primary}>{children}</View>
     </View>

@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
   <!-- Keeps queued copies and moves running in the background (TransferService). -->
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
@@ -9,8 +9,13 @@
   <!-- "Install" on an APK opens the system installer. -->
   <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
-  <!-- Lets APK details see whether the app is installed and open it (launcher apps only, so no
-       QUERY_ALL_PACKAGES). -->
+  <!-- App manager: list every installed app (a file manager's core use), read their data/cache
+       sizes and last use (Usage access, granted by the user in Settings), and uninstall them. -->
+  <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission" />
+  <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
+  <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+
+  <!-- Lets APK details open installed apps from their launcher entry. -->
   <queries>
     <intent>
       <action android:name="android.intent.action.MAIN" />
@@ -21,6 +26,11 @@
   <application>
     <service
       android:name="com.margelo.nitro.pandora.nativecore.TransferService"
+      android:exported="false"
+      android:foregroundServiceType="dataSync" />
+    <!-- Keeps compress / extract running in the background (ArchiveService). -->
+    <service
+      android:name="com.margelo.nitro.pandora.nativecore.ArchiveService"
       android:exported="false"
       android:foregroundServiceType="dataSync" />
     <!-- content:// URIs for "Open with", so other apps can read a file without storage access. -->

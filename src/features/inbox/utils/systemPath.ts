@@ -1,0 +1,21 @@
+/** Rewrites links the system hands the router. Pure, no React. */
+
+/** Screens a `pandora://` link may open, with the param that carries the path. */
+const LINKABLE: Record<string, string> = { folder: '/folder', archive: '/archive', viewer: '/viewer' };
+
+/**
+ * Turns an incoming system URL into a route. Files from other apps (content:// and file://) are
+ * handled by the inbox, not the router, so they land on Home. `pandora://folder?path=…`,
+ * `pandora://files/folder?path=…`, `pandora://archive?path=…` and `pandora://viewer?path=…`
+ * open those screens; anything else unknown goes Home instead of a "not found" page.
+ *
+ * @param path - Whatever the system passed (a URL or a path).
+ * @returns The route to open.
+ */
+export function rewriteSystemPath(path: string): string {
+  if (/^(content|file):/i.test(path)) return '/';
+  const match = /^pandora:\/\/(?:files\/)?([a-z]+)\/?(\?.*)?$/i.exec(path);
+  if (!match) return path;
+  const route = LINKABLE[match[1]!.toLowerCase()];
+  return route ? `${route}${match[2] ?? ''}` : '/';
+}

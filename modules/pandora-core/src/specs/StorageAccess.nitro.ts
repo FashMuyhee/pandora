@@ -131,6 +131,8 @@ export interface StorageAccess extends HybridObject<{ android: 'kotlin' }> {
    * extension). False when the file is missing or outside shared storage.
    */
   shareFile(path: string): boolean;
+  /** Share sheet for several files at once (ACTION_SEND_MULTIPLE). False when none can be shared. */
+  shareFiles(paths: string[]): boolean;
   /**
    * Calls `listener` (on any thread) whenever a volume is mounted, unmounted or removed, e.g. a
    * USB drive plugged in over OTG. Replaces the previous listener.

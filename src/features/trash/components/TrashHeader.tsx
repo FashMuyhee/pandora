@@ -1,53 +1,34 @@
-import { Pressable, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StyleSheet, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
+import Animated, { type AnimatedStyle } from 'react-native-reanimated';
 
-import { BackButton } from '@/components/ui/BackButton';
 import { Text } from '@/components/ui/Text';
-import { useTheme } from '@/theme';
+
+type AnimatedViewStyle = StyleProp<AnimatedStyle<StyleProp<ViewStyle>>>;
 
 /** Props for `TrashHeader`. */
 export interface TrashHeaderProps {
-  /** Show the Select all pill (the trash has items). */
-  canSelect: boolean;
-  allSelected: boolean;
-  onToggleAll: () => void;
+  /** Scroll-linked fade/shrink of the large title (from `useCollapsingHeader`). */
+  titleStyle: AnimatedViewStyle;
+  /** Reports where the large title ends, so the top bar knows when to take over. */
+  onTitleLayout: (e: LayoutChangeEvent) => void;
 }
 
-/** Back button with a Select all pill, then the "Tools / Trash" breadcrumb and title. */
-export function TrashHeader({ canSelect, allSelected, onToggleAll }: TrashHeaderProps) {
-  const theme = useTheme();
-  const insets = useSafeAreaInsets();
+/** The "Tools / Trash" breadcrumb and large title; collapses into the top bar on scroll. */
+export function TrashHeader({ titleStyle, onTitleLayout }: TrashHeaderProps) {
   return (
-    <View>
-      <View style={[styles.bar, { paddingTop: insets.top + 16, height: insets.top + 64 }]}>
-        <BackButton />
-        {canSelect && (
-          <Pressable
-            accessibilityRole="button"
-            onPress={onToggleAll}
-            style={({ pressed }) => [styles.pill, { backgroundColor: pressed ? theme.colors.surfaceRaised : theme.colors.control }]}
-          >
-            <Text variant="callout" style={{ fontFamily: theme.type.label.fontFamily }}>
-              {allSelected ? 'Deselect all' : 'Select all'}
-            </Text>
-          </Pressable>
-        )}
-      </View>
-      <View style={styles.titles}>
-        <Text variant="subhead" tone="tertiary">
-          Tools / Trash
-        </Text>
-        <Text variant="largeTitle" accessibilityRole="header" style={styles.title}>
-          Trash
-        </Text>
-      </View>
-    </View>
+    <Animated.View onLayout={onTitleLayout} style={[styles.titles, titleStyle]}>
+      <Text variant="subhead" tone="tertiary">
+        Tools / Trash
+      </Text>
+      <Text variant="largeTitle" accessibilityRole="header" style={styles.title}>
+        Trash
+      </Text>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 0, paddingRight: 8 },
-  pill: { height: 36, paddingHorizontal: 14, borderRadius: 18, justifyContent: 'center' },
-  titles: { paddingHorizontal: 8, paddingTop: 10, paddingBottom: 16 },
+  // Scale from the left edge so the title shrinks toward where the compact title appears.
+  titles: { paddingHorizontal: 8, paddingTop: 10, paddingBottom: 16, transformOrigin: 'left center' },
   title: { marginTop: 4 },
 });

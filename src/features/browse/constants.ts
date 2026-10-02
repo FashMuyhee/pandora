@@ -92,6 +92,7 @@ export type FileActionKey =
   | 'rename'
   | 'openWith'
   | 'compress'
+  | 'extract'
   | 'tag'
   | 'details';
 
@@ -109,15 +110,32 @@ export const FILE_ACTIONS: Record<
   rename: { label: 'Rename', icon: 'rename' },
   openWith: { label: 'Open with', icon: 'openWith' },
   compress: { label: 'Compress', icon: 'archive', hint: 'zip · 7z' },
+  extract: { label: 'Extract', icon: 'extract', hint: 'zip · 7z · tar' },
   tag: { label: 'Add tag', icon: 'tag' },
   details: { label: 'Details & checksums', icon: 'info' },
 };
 
 /**
- * Actions that work today. Everything else shows dimmed with "Soon"; each M2 slice adds its
- * keys here as the operation lands (rename → slice 2, delete → 3, copy/move → 4, pin / openWith → M3).
+ * Actions that work today. Everything else shows dimmed with "Soon"; each slice adds its keys
+ * here as the operation lands (rename → M2 slice 2, … compress / extract → M4 archives).
  */
-export const READY_ACTIONS: ReadonlySet<FileActionKey> = new Set(['more', 'details', 'rename', 'delete', 'copy', 'move', 'pin', 'openWith', 'share']);
+export const READY_ACTIONS: ReadonlySet<FileActionKey> = new Set([
+  'more',
+  'details',
+  'rename',
+  'delete',
+  'copy',
+  'move',
+  'pin',
+  'openWith',
+  'share',
+  'compress',
+  'extract',
+  'tag',
+]);
+
+/** Actions that only make sense for some items (Extract: archives); hidden, not dimmed, without a handler. */
+export const CONTEXTUAL_ACTIONS: ReadonlySet<FileActionKey> = new Set(['extract']);
 
 /** Actions that switch something on and off (drawn filled while on, run without closing the sheet). */
 export const TOGGLE_ACTIONS: ReadonlySet<FileActionKey> = new Set(['pin']);
@@ -129,7 +147,7 @@ export const SELECTION_BAR_ACTIONS: FileActionKey[] = ['copy', 'move', 'share', 
 export const QUICK_ACTIONS: FileActionKey[] = ['share', 'copy', 'move', 'pin'];
 
 /** Rows of the Actions sheet for a single item. */
-export const SINGLE_ITEM_ACTIONS: FileActionKey[] = ['rename', 'openWith', 'compress', 'tag', 'details', 'delete'];
+export const SINGLE_ITEM_ACTIONS: FileActionKey[] = ['rename', 'openWith', 'extract', 'compress', 'tag', 'details', 'delete'];
 
 /** Rows of the Actions sheet when several items are selected. */
 export const MULTI_ITEM_ACTIONS: FileActionKey[] = ['rename', 'compress', 'tag', 'delete'];

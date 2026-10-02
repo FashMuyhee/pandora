@@ -4,6 +4,7 @@ import Animated from 'react-native-reanimated';
 
 import { Text } from '@/components/ui/Text';
 import { Touchable } from '@/components/ui/Touchable';
+import { TagDots } from '@/features/tags/components/TagDots';
 import { entryMeta } from '@/lib/files';
 import { useTheme } from '@/theme';
 
@@ -40,6 +41,7 @@ export const EntryRow = memo(function EntryRow({ entry, path, onOpen, onLongPres
             {meta}
           </Text>
         </View>
+        <TagDots path={path} />
         {selecting && <SelectCheck selected={!!selected} />}
       </Touchable>
     </Animated.View>

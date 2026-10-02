@@ -4,6 +4,7 @@ import { useCallback, useMemo, useRef } from 'react';
 import { useSnackbar } from '@/components/feedback/useSnackbar';
 import { useToast } from '@/components/feedback/useToast';
 import type { SheetHandle } from '@/components/sheet/Sheet';
+import { useArchiveSheets } from '@/features/archives/hooks/useArchiveSheets';
 import { useDeleteFlow } from '@/features/browse/hooks/useDeleteFlow';
 import { useDetailsSheet } from '@/features/browse/hooks/useDetailsSheet';
 import { useRenameFlow } from '@/features/browse/hooks/useRenameFlow';
@@ -29,7 +30,8 @@ const NO_PASTE_TARGET = { folder: '', name: '', entries: [] as FileEntry[] };
  * @param reload - Re-queries the category after an operation.
  * @returns Render state (`selection`, `actions`, `paste`, `transfer`, `details`, `flows`,
  *   `feedback`, `press` handlers) plus the sheet refs as top-level fields (`actionsSheet`,
- *   `deleteSheet`, `destSheet`, `renameSheet`, `batchSheet`, `infoSheet`, `conflictSheet`).
+ *   `deleteSheet`, `destSheet`, `renameSheet`, `batchSheet`, `infoSheet`, `conflictSheet`,
+ *   `compressSheet`, `extractSheet`, `pickSheet`).
  */
 export function useCategoryOperations(items: CategoryItem[], reload: () => void) {
   const actionsSheet = useRef<SheetHandle>(null);
@@ -39,12 +41,25 @@ export function useCategoryOperations(items: CategoryItem[], reload: () => void)
   const batchSheet = useRef<SheetHandle>(null);
   const infoSheet = useRef<SheetHandle>(null);
   const conflictSheet = useRef<SheetHandle>(null);
+  const tagsSheet = useRef<SheetHandle>(null);
 
   const toast = useToast();
   const snackbar = useSnackbar();
   const details = useDetailsSheet(infoSheet);
   const selection = useCategorySelection(items);
-  const actions = useCategoryActions({ chosen: selection.chosen, sheets: { actionsSheet, deleteSheet, destSheet, renameSheet }, showDetails: details.show });
+  const archives = useArchiveSheets({
+    showToast: toast.show,
+    onChanged: () => {
+      reload();
+      selection.exit();
+    },
+  });
+  const actions = useCategoryActions({
+    chosen: selection.chosen,
+    sheets: { actionsSheet, deleteSheet, destSheet, renameSheet, tagsSheet },
+    showDetails: details.show,
+    archives,
+  });
 
   const { exit, selecting, toggle, longPress } = selection;
   const flows = {
@@ -92,6 +107,11 @@ export function useCategoryOperations(items: CategoryItem[], reload: () => void)
     flows,
     feedback: { toast: toast.message, snackbar: snackbar.snackbar, actSnackbar: snackbar.act },
     press: { onOpen, onLongPress },
+    archives: archives.state,
+    compressSheet: archives.compressSheet,
+    extractSheet: archives.extractSheet,
+    pickSheet: archives.pickSheet,
+    tagsSheet,
     actionsSheet,
     deleteSheet,
     destSheet,

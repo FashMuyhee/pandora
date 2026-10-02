@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { BlankStack } from 'react-native-screen-transitions/expo-router';
 
+import { useIncomingIntents } from '@/features/inbox/hooks/useIncomingIntents';
 import { useOnboarded } from '@/features/onboarding/hooks/useOnboarded';
 import { crossFade, rise, slide } from '@/lib/transitions';
 import { ThemeProvider, useTheme } from '@/theme';
@@ -13,10 +14,14 @@ import { ThemeProvider, useTheme } from '@/theme';
 // available on the first frame; the splash only waits for the first layout.
 SplashScreen.preventAutoHideAsync();
 
-/** Root stack: the app when onboarded, onboarding otherwise. Also syncs system bars to the theme. */
+/**
+ * Root stack: the app when onboarded, onboarding otherwise. Also syncs system bars to the theme and
+ * opens files other apps share with Pandora or open in it.
+ */
 function RootStack() {
   const theme = useTheme();
   const onboarded = useOnboarded();
+  useIncomingIntents(onboarded);
 
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(theme.colors.ground);
@@ -32,6 +37,11 @@ function RootStack() {
           <BlankStack.Screen name="folder" />
           <BlankStack.Screen name="category" />
           <BlankStack.Screen name="duplicates" />
+          <BlankStack.Screen name="archive" />
+          <BlankStack.Screen name="receive" options={rise(theme)} />
+          <BlankStack.Screen name="analyzer" />
+          <BlankStack.Screen name="apps/index" />
+          <BlankStack.Screen name="apps/[pkg]" />
           <BlankStack.Screen name="trash" />
           <BlankStack.Screen name="viewer" options={crossFade(theme)} />
           <BlankStack.Screen name="operations/index" />

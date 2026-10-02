@@ -1,6 +1,6 @@
 import { FlashList, type ListRenderItem } from '@shopify/flash-list';
 import { useCallback, type ReactElement } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type ScrollViewProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/ui/Text';
@@ -20,10 +20,12 @@ export interface TrashListProps {
   header: ReactElement;
   /** Shown instead of rows when the trash is empty. */
   empty: ReactElement;
+  /** From `useCollapsingHeader`, so the title collapses with the scroll. */
+  renderScrollComponent?: (props: ScrollViewProps) => ReactElement;
 }
 
 /** Virtualised list of trashed items under a "Recently deleted" heading. */
-export function TrashList({ items, selected, retentionDays, onPress, header, empty }: TrashListProps) {
+export function TrashList({ items, selected, retentionDays, onPress, header, empty, renderScrollComponent }: TrashListProps) {
   const insets = useSafeAreaInsets();
   const renderItem: ListRenderItem<TrashItem> = useCallback(
     ({ item }) => <TrashRow item={item} selected={selected.has(item.id)} retentionDays={retentionDays} onPress={onPress} />,
@@ -35,6 +37,7 @@ export function TrashList({ items, selected, retentionDays, onPress, header, emp
       keyExtractor={keyOf}
       renderItem={renderItem}
       extraData={selected}
+      renderScrollComponent={renderScrollComponent}
       contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: insets.bottom + 120 }}
       ListHeaderComponent={
         <View>

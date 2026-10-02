@@ -217,3 +217,68 @@ TEST(index_largest_lists_big_files_biggest_first_without_trash) {
 
   CHECK_EQ(built.index.largest(dir / "Download", 1, 100).files, uint64_t{2});
 }
+
+TEST(index_usage_sums_direct_children_recursively) {
+  TempDir dir;
+  buildTree(dir);
+  writeFile(dir / "notes.txt", 11);
+  makeDir(dir / "Empty");
+  const auto built = NameIndex::build(dir.path);
+  const auto u = built.index.usage(dir.path);
+  CHECK_EQ(u.bytes, uint64_t{100 + 300 + 50 + 5 + 7 + 9 + 11});
+  CHECK_EQ(u.files, uint64_t{7});
+  // Largest first: DCIM (400), Download (55), notes.txt (11), Android (9), .hidden (7), Empty (0).
+  CHECK_EQ(u.items.size(), size_t{6});
+  CHECK_EQ(u.items[0].name, std::string("DCIM"));
+  CHECK(u.items[0].isDirectory);
+  CHECK_EQ(u.items[0].bytes, uint64_t{400});
+  CHECK_EQ(u.items[0].files, uint64_t{2});
+  CHECK_EQ(u.items[0].categoryBytes[static_cast<size_t>(Category::Videos)], uint64_t{300});
+  CHECK_EQ(u.items[2].name, std::string("notes.txt"));
+  CHECK(!u.items[2].isDirectory);
+  CHECK_EQ(u.items[5].name, std::string("Empty"));
+  CHECK_EQ(u.items[5].bytes, uint64_t{0});
+
+  const auto sub = built.index.usage(dir / "DCIM/");
+  CHECK_EQ(sub.items.size(), size_t{1});
+  CHECK_EQ(sub.items[0].name, std::string("Camera"));
+  CHECK_EQ(built.index.usage("/elsewhere").items.size(), size_t{0});
+}
+
+TEST(index_find_filters_by_age_folder_category_and_skips_trash) {
+  TempDir dir;
+  buildTree(dir);
+  makeDir(dir / "Pictures");
+  makeDir(dir / "Pictures/Screenshots");
+  makeDir(dir / ".Pandora");
+  writeFile(dir / "Pictures/Screenshots/shot.png", 40);
+  writeFile(dir / ".Pandora/trashed.png", 70);
+  // Two days old.
+  const auto old = dir / "Download/report.pdf";
+  struct timeval times[2] = {{0, 0}, {0, 0}};
+  gettimeofday(&times[0], nullptr);
+  times[0].tv_sec -= 2 * 86400;
+  times[1] = times[0];
+  utimes(old.c_str(), times);
+
+  const auto built = NameIndex::build(dir.path);
+  const auto& index = built.index;
+  const int64_t dayAgo = index.builtAtMs() - 86400000;
+  const auto aged = index.find(dir / "Download", {.modifiedBeforeMs = dayAgo});
+  CHECK_EQ(aged.files, uint64_t{1});
+  CHECK_EQ(aged.hits[0].entry.name, std::string("report.pdf"));
+
+  const auto shots = index.find(dir.path, {.folderName = "SCREENSHOTS"});
+  CHECK_EQ(shots.files, uint64_t{1});
+  CHECK_EQ(shots.hits[0].entry.name, std::string("shot.png"));
+
+  const auto photos = index.find(dir.path, {.category = Category::Photos});
+  // IMG_1.jpg, cover.jpg, shot.png — the trashed png is left out.
+  CHECK_EQ(photos.files, uint64_t{3});
+  CHECK_EQ(photos.hits[0].entry.name, std::string("IMG_1.jpg"));
+
+  const auto limited = index.find(dir.path, {.minBytes = 10, .limit = 2});
+  CHECK_EQ(limited.hits.size(), size_t{2});
+  CHECK(limited.truncated);
+  CHECK_EQ(limited.hits[0].entry.name, std::string("clip.mp4"));
+}

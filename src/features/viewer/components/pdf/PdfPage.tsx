@@ -7,6 +7,9 @@ import { useTheme } from '@/theme';
 
 import { usePdfPage } from '../../hooks/usePdfPage';
 
+/** Widest page bitmap drawn, in px. */
+const MAX_RENDER_WIDTH = 3200;
+
 /** Props for `PdfPage`. */
 export interface PdfPageProps {
   path: string;
@@ -17,12 +20,16 @@ export interface PdfPageProps {
   width: number;
   height: number;
   pixelRatio: number;
+  /** Current zoom of the page list; pages are drawn sharper while zoomed. */
+  zoom?: number;
 }
 
 /** One white PDF page with a soft shadow, rendered natively when it scrolls into view. */
-export const PdfPage = memo(function PdfPage({ path, page, count, width, height, pixelRatio }: PdfPageProps) {
+export const PdfPage = memo(function PdfPage({ path, page, count, width, height, pixelRatio, zoom = 1 }: PdfPageProps) {
   const theme = useTheme();
-  const uri = usePdfPage(path, page, width * Math.min(pixelRatio, 2.5));
+  // Zoomed in, pages are drawn sharper: whole steps of zoom, capped so a page stays a few MB.
+  const detail = Math.min(pixelRatio * Math.max(1, Math.ceil(zoom)), 2.5 * Math.max(1, Math.ceil(zoom)));
+  const uri = usePdfPage(path, page, Math.min(width * detail, MAX_RENDER_WIDTH));
   return (
     <View accessibilityLabel={`Page ${page + 1} of ${count}`} style={[styles.page, { width, height, backgroundColor: theme.colors.paper }]}>
       {uri ? (

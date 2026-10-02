@@ -28,12 +28,14 @@ export interface DestinationSheetProps {
   draft: Clipboard | null;
   /** Chosen folder: start the transfer there. */
   onConfirm: (folder: string, name: string) => void;
-  /** Put the items on the clipboard and browse instead. */
-  onBrowse: () => void;
+  /** Put the items on the clipboard and browse instead; the button is hidden when omitted. */
+  onBrowse?: () => void;
+  /** Wording for other uses of the picker (e.g. "Extract to"); copy/move wording otherwise. */
+  labels?: { title: string; confirm: string };
 }
 
 /** Destination picker (DestinationPicker artboard): recents, volumes and a folder tree. */
-export function DestinationSheet({ ref, draft, onConfirm, onBrowse }: DestinationSheetProps) {
+export function DestinationSheet({ ref, draft, onConfirm, onBrowse, labels }: DestinationSheetProps) {
   const theme = useTheme();
   const tree = useFolderTree();
   const [volumes, setVolumes] = useState<StorageVolumeInfo[]>([]);
@@ -85,7 +87,7 @@ export function DestinationSheet({ ref, draft, onConfirm, onBrowse }: Destinatio
       {draft && (
         <View style={styles.body}>
           <SheetHeader
-            title={`${move ? 'Move' : 'Copy'} ${plural(n, 'item')}`}
+            title={labels?.title ?? `${move ? 'Move' : 'Copy'} ${plural(n, 'item')}`}
             subtitle={`${bytes > 0 ? `${formatBytes(bytes)} · ` : ''}from ${prettyPath(draft.fromFolder)}`}
             monoSubtitle
           />
@@ -114,7 +116,7 @@ export function DestinationSheet({ ref, draft, onConfirm, onBrowse }: Destinatio
               {problem ?? (dest ? `Into ${prettyPath(dest)}` : 'Choose a folder')}
             </Text>
             <Button
-              label={move ? 'Move here' : 'Copy here'}
+              label={labels?.confirm ?? (move ? 'Move here' : 'Copy here')}
               height={56}
               disabled={!dest || !!problem}
               onPress={() => {
@@ -123,15 +125,17 @@ export function DestinationSheet({ ref, draft, onConfirm, onBrowse }: Destinatio
                 onConfirm(dest, basename(dest));
               }}
             />
-            <Button
-              label="Browse to a folder instead"
-              variant="plain"
-              height={40}
-              onPress={() => {
-                ref.current?.dismiss();
-                onBrowse();
-              }}
-            />
+            {onBrowse && (
+              <Button
+                label="Browse to a folder instead"
+                variant="plain"
+                height={40}
+                onPress={() => {
+                  ref.current?.dismiss();
+                  onBrowse();
+                }}
+              />
+            )}
           </View>
         </View>
       )}

@@ -33,9 +33,15 @@ target_sources(
   # Autolinking Setup
   ../nitrogen/generated/android/PandoraCoreOnLoad.cpp
   # Shared Nitrogen C++ sources
+  ../nitrogen/generated/shared/c++/HybridAppManagerSpec.cpp
+  ../nitrogen/generated/shared/c++/HybridArchivesSpec.cpp
+  ../nitrogen/generated/shared/c++/HybridInboxSpec.cpp
   ../nitrogen/generated/shared/c++/HybridPandoraCoreSpec.cpp
   ../nitrogen/generated/shared/c++/HybridStorageAccessSpec.cpp
   # Android-specific Nitrogen C++ sources
+  ../nitrogen/generated/android/c++/JHybridAppManagerSpec.cpp
+  ../nitrogen/generated/android/c++/JHybridArchivesSpec.cpp
+  ../nitrogen/generated/android/c++/JHybridInboxSpec.cpp
   ../nitrogen/generated/android/c++/JHybridStorageAccessSpec.cpp
 )
 

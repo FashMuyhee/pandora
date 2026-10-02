@@ -1,6 +1,9 @@
 import { Snackbar } from '@/components/feedback/Snackbar';
 import { OverlaySlot } from '@/components/layout/OverlaySlot';
 import { Toast } from '@/components/feedback/Toast';
+import { joinPath } from '@/lib/files';
+import { ArchiveSheets } from '@/features/archives/components/ArchiveSheets';
+import { TagsSheet } from '@/features/tags/components/TagsSheet';
 import { DestinationSheet } from '@/features/transfer/components/DestinationSheet';
 import { PasteOverlay } from '@/features/transfer/components/PasteOverlay';
 
@@ -17,7 +20,19 @@ type BrowserState = ReturnType<typeof useFolderBrowser>;
 /** Sheet refs from `useFolderBrowser`, passed separately from render state. */
 export type FolderSheetRefs = Pick<
   BrowserState,
-  'viewSheet' | 'newSheet' | 'infoSheet' | 'actionsSheet' | 'renameSheet' | 'batchSheet' | 'deleteSheet' | 'conflictSheet' | 'destSheet'
+  | 'viewSheet'
+  | 'newSheet'
+  | 'infoSheet'
+  | 'actionsSheet'
+  | 'renameSheet'
+  | 'batchSheet'
+  | 'deleteSheet'
+  | 'conflictSheet'
+  | 'destSheet'
+  | 'compressSheet'
+  | 'extractSheet'
+  | 'pickSheet'
+  | 'tagsSheet'
 >;
 
 /** Props for `FolderOverlays`. */
@@ -29,14 +44,14 @@ export interface FolderOverlaysProps {
 
 /**
  * Everything drawn over the folder list: the selection bar, every sheet (view options, new item,
- * actions, details, rename, delete, destination picker, conflicts), the paste bar, toasts and
- * the snackbar.
+ * actions, details, rename, delete, destination picker, conflicts, compress / extract), the
+ * paste bar, toasts and the snackbar.
  */
 export function FolderOverlays({
   browser,
-  sheets: { viewSheet, newSheet, infoSheet, actionsSheet, renameSheet, batchSheet, deleteSheet, conflictSheet, destSheet },
+  sheets: { viewSheet, newSheet, infoSheet, actionsSheet, renameSheet, batchSheet, deleteSheet, conflictSheet, destSheet, compressSheet, extractSheet, pickSheet, tagsSheet },
 }: FolderOverlaysProps) {
-  const { posixPath, view, listing, labels, status, create, details, selection, operations, paste, transfer, feedback } = browser;
+  const { posixPath, view, listing, labels, status, create, details, selection, operations, paste, transfer, feedback, archives } = browser;
   return (
     <>
       <ViewOptionsSheet
@@ -74,6 +89,8 @@ export function FolderOverlays({
             onDeleted={operations.onDeleted}
           />
           <DestinationSheet ref={destSheet} draft={transfer.draft} onConfirm={transfer.confirm} onBrowse={transfer.browse} />
+          <ArchiveSheets compressSheet={compressSheet} extractSheet={extractSheet} pickSheet={pickSheet} state={archives} />
+          <TagsSheet ref={tagsSheet} items={operations.targets.map((entry) => ({ entry, path: joinPath(posixPath, entry.name) }))} />
           <PasteOverlay
             paste={paste}
             conflictSheet={conflictSheet}

@@ -1,11 +1,12 @@
 import type { FileEntry } from 'pandora-core';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useSnackbar } from '@/components/feedback/useSnackbar';
 import { useToast } from '@/components/feedback/useToast';
 import type { SheetHandle } from '@/components/sheet/Sheet';
 import { isRestrictedPath, joinPath } from '@/lib/files';
 import { openFolder } from '@/lib/navigation';
+import { useArchiveSheets } from '@/features/archives/hooks/useArchiveSheets';
 import { openFile } from '@/features/viewer/services/openFile';
 
 import type { EntryFilter, Location } from '../types';
@@ -31,7 +32,7 @@ import { useViewOptions } from './useViewOptions';
  * @param title - Optional title override (e.g. "Internal storage" at the root).
  * @returns Grouped state and handlers (including `selection`), plus the sheet refs
  *   (`viewSheet`, `newSheet`, `infoSheet`, `actionsSheet`, `renameSheet`, `batchSheet`,
- *   `deleteSheet`, `conflictSheet`, `destSheet`) as
+ *   `deleteSheet`, `conflictSheet`, `destSheet`, `compressSheet`, `extractSheet`, `pickSheet`) as
  *   top-level fields; every other
  *   group is plain render state or callbacks.
  */
@@ -56,6 +57,7 @@ export function useFolderBrowser(location: Location, title?: string) {
   const deleteSheet = useRef<SheetHandle>(null);
   const conflictSheet = useRef<SheetHandle>(null);
   const destSheet = useRef<SheetHandle>(null);
+  const tagsSheet = useRef<SheetHandle>(null);
   const toast = useToast();
   const snackbar = useSnackbar();
   const create = useCreateItem(newSheet);
@@ -81,6 +83,15 @@ export function useFolderBrowser(location: Location, title?: string) {
   // ---- Handlers ----
   const childPath = useCallback((entry: FileEntry) => (posixPath ? joinPath(posixPath, entry.name) : undefined), [posixPath]);
   const showDetails = details.show;
+  // A new archive or extracted folder appears in the listing; selection ends like other operations.
+  const exitRef = useRef<() => void>(() => {});
+  const archives = useArchiveSheets({
+    showToast: toast.show,
+    onChanged: () => {
+      reload();
+      exitRef.current();
+    },
+  });
 
   const selection = useFolderSelection({
     entries,
@@ -94,10 +105,15 @@ export function useFolderBrowser(location: Location, title?: string) {
     batchSheet,
     deleteSheet,
     destSheet,
+    tagsSheet,
     canModify: isPosix && readable,
     folderPath: posixPath,
+    archives,
   });
   const { selecting, toggle: toggleSelected, exit: exitSelection, targets } = selection;
+  useEffect(() => {
+    exitRef.current = exitSelection;
+  }, [exitSelection]);
   const { onRenamed, onBatchRenamed } = useRenameFlow({ targets, reload, exitSelection, showToast: toast.show });
   const { paste, transfer } = useFolderTransfer({
     folder: posixPath ?? '',
@@ -165,6 +181,11 @@ export function useFolderBrowser(location: Location, title?: string) {
     deleteSheet,
     conflictSheet,
     destSheet,
+    tagsSheet,
+    compressSheet: archives.compressSheet,
+    extractSheet: archives.extractSheet,
+    pickSheet: archives.pickSheet,
+    archives: archives.state,
     create,
     details: details.details,
     selection,

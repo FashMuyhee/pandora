@@ -25,6 +25,24 @@
         "language": "kotlin",
         "implementationClassName": "HybridStorageAccess"
       }
+    },
+    "Archives": {
+      "android": {
+        "language": "kotlin",
+        "implementationClassName": "HybridArchives"
+      }
+    },
+    "AppManager": {
+      "android": {
+        "language": "kotlin",
+        "implementationClassName": "HybridAppManager"
+      }
+    },
+    "Inbox": {
+      "android": {
+        "language": "kotlin",
+        "implementationClassName": "HybridInbox"
+      }
     }
   },
   "ignorePaths": [

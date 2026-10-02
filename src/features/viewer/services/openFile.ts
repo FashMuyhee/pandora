@@ -2,8 +2,9 @@
 
 import { getStorageAccess } from 'pandora-core';
 
+import { isBrowsableArchive } from '@/features/archives/utils/archiveTree';
 import { basename } from '@/lib/files';
-import { openViewer } from '@/lib/navigation';
+import { openArchive, openViewer } from '@/lib/navigation';
 
 import { viewerKindOf } from '../utils/viewerKind';
 
@@ -36,15 +37,34 @@ export function shareWithOtherApp(path: string): boolean {
 }
 
 /**
+ * Shows the system share sheet for several files at once.
+ *
+ * @param paths - Absolute file paths on shared storage (folders can't be shared).
+ * @returns False when nothing could be shared.
+ */
+export function shareManyWithOtherApps(paths: string[]): boolean {
+  try {
+    return getStorageAccess().shareFiles(paths);
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Opens a file the way a tap should: in Pandora's own viewer when it has one (pictures, video,
- * audio, PDF, text, APK), otherwise through the "Open with" chooser.
+ * audio, PDF, text, APK), archives like a folder, otherwise through the "Open with" chooser.
  *
  * @param path - Absolute file path.
  * @returns False when nothing could open it.
  */
 export function openFile(path: string): boolean {
-  if (viewerKindOf(basename(path))) {
+  const name = basename(path);
+  if (viewerKindOf(name)) {
     openViewer(path);
+    return true;
+  }
+  if (isBrowsableArchive(name)) {
+    openArchive(path);
     return true;
   }
   return openWithOtherApp(path);

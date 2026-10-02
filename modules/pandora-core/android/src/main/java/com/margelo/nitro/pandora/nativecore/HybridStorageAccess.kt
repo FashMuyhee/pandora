@@ -87,6 +87,26 @@ class HybridStorageAccess : HybridStorageAccessSpec() {
     return startChooser(Intent.createChooser(send, "Share").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
   }
 
+  override fun shareFiles(paths: Array<String>): Boolean {
+    val shared = paths.mapNotNull { p -> shareableUri(p)?.let { File(p).name to it } }
+    if (shared.isEmpty()) return false
+    if (shared.size == 1) return shareFile(paths.first { File(it).name == shared[0].first })
+    val types = shared.map { it.second.second }.toSet()
+    // One type for all ("image/jpeg"), else the shared family ("image/*"), else anything.
+    val type = types.singleOrNull() ?: types.map { it.substringBefore('/') }.toSet().singleOrNull()?.let { "$it/*" } ?: "*/*"
+    val uris = ArrayList(shared.map { it.second.first })
+    val send =
+      Intent(Intent.ACTION_SEND_MULTIPLE)
+        .setType(type)
+        .putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    // ClipData carries the read grant to whichever app is picked.
+    val clip = ClipData.newRawUri(shared[0].first, uris[0])
+    uris.drop(1).forEach { clip.addItem(ClipData.Item(it)) }
+    send.clipData = clip
+    return startChooser(Intent.createChooser(send, "Share").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+  }
+
   /** A read-only content:// URI and MIME type for a file on shared storage; null when it isn't one. */
   private fun shareableUri(path: String): Pair<Uri, String>? {
     val file = File(path)

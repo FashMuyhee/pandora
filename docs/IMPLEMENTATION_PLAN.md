@@ -159,8 +159,38 @@ Status as of 2026-10-02. `[x]` done · `[~]` partly done · `[ ]` not started.
       progress and Cancel; groups by type chip, best copy suggested (visible, oldest), tap a copy to
       keep it or "Keep all"; extra copies go to the Trash with Undo. The result survives leaving
       the screen and drops copies removed anywhere in the app. From Tools and the Clean tab.
-- [ ] Clean screen scan (junk, caches), analyzer treemap, app manager,
-      archives (compress / extract / browse / password). Tools hub and Trash are already in place.
+- [x] Archives (`Compress`, `Extract`, `ArchiveBrowser`, `ArchivePassword`): Kotlin `Archives`
+      HybridObject (zip4j for zip incl. AES; Commons Compress + XZ for 7z, tar, tar.gz/bz2/xz, gz).
+      Tapping an archive opens it like a folder (read-only, select entries, Extract all / selected);
+      encrypted archives ask for the password first ("Remember until Pandora is closed" keeps it in
+      memory). Compress (Actions sheet, one or many items, folders and collections): ZIP / 7z /
+      TAR.GZ, four levels, AES-256 password (zip), name check, size estimate. Extract (Actions sheet
+      on archives): here / new folder / chosen folder, Keep both / Skip / Replace, free-space check.
+      Both run as background tasks with progress and Cancel; nothing half-written is left behind.
+- [x] Clean tab (`Clean`): Duplicates (from the duplicate scan, best copy kept), Large files, old
+      downloads (90 days), installed APKs, screenshots over 30 days and thumbnail caches, each
+      from the name index (`findFiles`) with a review list; tap to include, one button moves the
+      lot to the Trash with Undo. Large files start excluded.
+- [x] Storage analyzer (`AnalyzerMap`): squarified treemap or donut of a folder from the name index
+      (`folderUsage`), tinted by what each item mostly holds, drill-down with crumbs and Back,
+      selection card (Open / Show in Files), per-type legend, Rescan. Opened from Tools.
+- [x] App manager (`AppManager`, `AppDetail`): Kotlin `AppManager` HybridObject. User and updated
+      system apps with app / data / cache sizes and last use (needs Usage access; a banner asks),
+      search, sort, expandable rows, Backup APK (`Backups/APKs`, split apps as .apks), Share APK,
+      Uninstall, App info.
+
+### Integration (2026-10-02)
+- [x] Share to Pandora: files (or text) shared from any app open a Save screen; pick a folder and
+      they're copied there (Inbox HybridObject, SEND / SEND_MULTIPLE intent filters).
+- [x] Open with Pandora: images, video, audio, PDF, text, archives and APKs from other apps open in
+      Pandora's viewers / archive browser (VIEW intent filters, `+native-intent` keeps the router
+      out of content:// links). `pandora://folder?path=…` (and archive / viewer) deep links work.
+- [x] Share several files at once; Add tag (Tags sheet: apply / create, coloured dots on rows).
+- [x] Image and PDF pinch zoom toward the fingers (double-tap toward the tap); PDF pages redraw
+      sharper when zoomed. Video Rotate button for landscape fullscreen. Audio keeps playing after
+      the player closes, with a mini player above the dock.
+- [x] Destination picker listings are cached and prefetched when selection starts.
+- [x] Fix: the whole app could stay shifted left after Android recreated the screen.
 
 ### M5 — Network, Vault, Settings, AI
 SMB/SFTP/LAN discovery/host-key trust, Wi-Fi transfer, Vault (setup, recovery, browser),
@@ -184,22 +214,32 @@ Tablet/foldable dual pane, accessibility pass, performance profiling on 10k+ fol
 ## Known follow-ups
 - The category scan counts files in the trash (they still use space); decide whether Home
   should exclude them.
-- Compress and Add tag still show "Soon" (M4). Share works for single files (Actions sheet,
-  selection bar and every viewer); sharing several files at once isn't built.
-- Viewer zoom scales from the centre, not the pinch focal point.
+- Tags: there's no "browse by tag" screen yet (tags show as dots on rows and are edited from the
+  Actions sheet). Trashed files lose their tags, so Undo brings a file back untagged.
+- Archives: 7z is created without a password (Commons Compress can't encrypt 7z); RAR isn't
+  supported. The Extract sheet's "Ask" clash policy isn't built (Keep both / Skip / Replace are).
+  Compress / extract keep running in the background through their own foreground service, not the
+  Operations queue.
+- Share to Pandora copies (other apps' files can't be moved). "Open with Pandora" opens the real
+  file when it's on shared storage, otherwise a copy in the app cache (edits there don't go back).
+- Clean: moving to Pandora's Trash frees space only once the Trash is emptied (as the design's
+  "in Trash" says). Other apps' caches can't be cleared by a third-party app, so App detail's
+  "Clear cache" opens Android's App info. "Open data folder via Shizuku" isn't built.
+- App manager uses QUERY_ALL_PACKAGES (fine for sideloading; Play would need a declaration).
+- Analyzer's sunburst is a single ring (the current level), not nested rings.
 - Collection screens load at most 5,000 files (newest first for categories, biggest first for
   Large files). Sorting a bigger category by size or name only orders those 5,000.
 - Duplicates hash with SHA-256 (the design says BLAKE3); reads through FUSE dominate either way.
-- PDF pages don't zoom yet, and search marks pages, not words. Video has no landscape
-  fullscreen (the app is portrait). Audio stops when its screen closes (no mini player); the
-  waveform is decorative, not real loudness. APK Extract has no progress or cancel (fine for APKs; M4 archives need both). Pins only follow changes made in the app (outside renames leave a dead pin).
-- Destination picker takes ~2 s to open the first time (native sheet setup); prefetch the tree.
+- PDF search marks pages, not words. The audio waveform is decorative, not real loudness. APK
+  Extract has no progress or cancel. Pins and tags only follow changes made in the app.
 - Moving to an SD card (cross-volume copy + delete) is untested on a device with a card.
-- Deep links (`pandora://files/folder?path=…`) aren't handled in the dev build yet.
 - Retrying a stopped folder re-copies the files that already made it (merge with overwrite);
   skipping identical files (same size and mtime) would make retries much faster.
 - Android 15 caps `dataSync` services at ~6 h a day; on timeout the service stops but the job
   keeps going only while the app stays alive.
+- The stack transition library (react-native-screen-transitions) can keep a stale "screen above"
+  after Android recreates the Activity while JS lives on; `slide()` now only shifts the page below
+  while the page above is moving, so it can't get stuck off-screen.
 
 ## Conventions
 - Colours, radii, spacing come **only** from `src/theme` — no literal hex in components.

@@ -326,22 +326,38 @@ CategoryListing NameIndex::inCategory(const std::string& scope, Category categor
 }
 
 CategoryListing NameIndex::largest(const std::string& scope, uint64_t minBytes, size_t limit) const {
+  return find(scope, {.minBytes = minBytes, .limit = limit});
+}
+
+CategoryListing NameIndex::find(const std::string& scope, const FileQuery& query) const {
   CategoryListing out;
   const std::string within = trimmed(scope);
   const std::string trashDir = root_ + "/.Pandora";
+  const std::string folder = lowered(query.folderName);
+  // "/name/" or a trailing "/name" anywhere below the root.
+  const auto inNamedFolder = [&](const std::string& dir) {
+    if (folder.empty()) return true;
+    if (dir.size() <= root_.size()) return false;
+    const std::string rel = lowered(std::string_view(dir).substr(root_.size())) + "/";
+    return rel.find("/" + folder + "/") != std::string::npos;
+  };
   std::vector<uint8_t> eligible(dirs_.size());
-  for (size_t i = 0; i < dirs_.size(); ++i) eligible[i] = isInside(dirs_[i], within) && !isInside(dirs_[i], trashDir) ? 1 : 0;
+  for (size_t i = 0; i < dirs_.size(); ++i) {
+    eligible[i] = isInside(dirs_[i], within) && !isInside(dirs_[i], trashDir) && inNamedFolder(dirs_[i]) ? 1 : 0;
+  }
 
   std::vector<uint32_t> picks;
   for (uint32_t i = 0; i < nodes_.size(); ++i) {
     const Node& n = nodes_[i];
-    if (n.kind != EntryKind::File || n.size < minBytes || !eligible[n.dir]) continue;
+    if (n.kind != EntryKind::File || n.size < query.minBytes || !eligible[n.dir]) continue;
+    if (query.modifiedBeforeMs > 0 && n.modifiedMs >= query.modifiedBeforeMs) continue;
+    if (query.category && categoryOf(n.name) != *query.category) continue;
     out.bytes += n.size;
     picks.push_back(i);
   }
   out.files = picks.size();
-  out.truncated = picks.size() > limit;
-  const size_t take = std::min(limit, picks.size());
+  out.truncated = picks.size() > query.limit;
+  const size_t take = std::min(query.limit, picks.size());
   // Ties fall back to the name so the list doesn't reshuffle between calls.
   std::partial_sort(picks.begin(), picks.begin() + static_cast<std::ptrdiff_t>(take), picks.end(), [&](uint32_t a, uint32_t b) {
     const Node& x = nodes_[a];
@@ -359,6 +375,57 @@ CategoryListing NameIndex::largest(const std::string& scope, uint64_t minBytes, 
     entry.hidden = n.hidden;
     out.hits.push_back({dirs_[n.dir], std::move(entry)});
   }
+  return out;
+}
+
+FolderUsage NameIndex::usage(const std::string& scope) const {
+  FolderUsage out;
+  const std::string within = trimmed(scope);
+  if (!covers(within)) return out;
+
+  // Which direct child each folder belongs to: -1 outside the scope, -2 the scope itself.
+  constexpr int32_t kOutside = -1;
+  constexpr int32_t kSelf = -2;
+  std::unordered_map<std::string, int32_t> slots;
+  const auto slotFor = [&](const std::string& name, bool isDirectory) {
+    const auto it = slots.find(name);
+    if (it != slots.end()) return it->second;
+    const auto slot = static_cast<int32_t>(out.items.size());
+    out.items.push_back({.name = name, .isDirectory = isDirectory});
+    slots.emplace(name, slot);
+    return slot;
+  };
+  std::vector<int32_t> dirSlot(dirs_.size(), kOutside);
+  for (size_t i = 0; i < dirs_.size(); ++i) {
+    const std::string& d = dirs_[i];
+    if (d == within) {
+      dirSlot[i] = kSelf;
+    } else if (isInside(d, within)) {
+      const size_t from = within.size() + 1;
+      const size_t slash = d.find('/', from);
+      dirSlot[i] = slotFor(d.substr(from, slash == std::string::npos ? std::string::npos : slash - from), true);
+    }
+  }
+
+  for (const Node& n : nodes_) {
+    const int32_t at = dirSlot[n.dir];
+    if (at == kOutside) continue;
+    if (at == kSelf && n.kind == EntryKind::Directory) {
+      slotFor(n.name, true);
+      continue;
+    }
+    if (n.kind != EntryKind::File) continue;
+    // Files directly in the scope are items of their own; names are unique within a folder.
+    UsageItem& item = out.items[static_cast<size_t>(at == kSelf ? slotFor(n.name, false) : at)];
+    item.bytes += n.size;
+    ++item.files;
+    item.categoryBytes[static_cast<size_t>(categoryOf(n.name))] += n.size;
+    out.bytes += n.size;
+    ++out.files;
+  }
+  std::sort(out.items.begin(), out.items.end(), [](const UsageItem& a, const UsageItem& b) {
+    return a.bytes != b.bytes ? a.bytes > b.bytes : a.name < b.name;
+  });
   return out;
 }
 

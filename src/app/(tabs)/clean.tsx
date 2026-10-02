@@ -1,13 +1,6 @@
-import { Screen } from '@/components/layout/Screen';
-import { ScreenTitle } from '@/components/ui/ScreenTitle';
-import { CleanList } from '@/features/clean/components/CleanList';
+import { CleanContent } from '@/features/clean/components/CleanContent';
 
-/** Clean tab (Clean.dc.html). Large files is live; the junk scan and duplicates arrive later in M4. */
+/** Clean tab (Clean.dc.html): junk, duplicates and old files, cleaned into the Trash in one go. */
 export default function CleanScreen() {
-  return (
-    <Screen gap={18}>
-      <ScreenTitle title="Clean" subtitle="Free up space safely" />
-      <CleanList />
-    </Screen>
-  );
+  return <CleanContent />;
 }
