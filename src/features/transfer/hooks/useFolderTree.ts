@@ -4,14 +4,9 @@ import { useCallback, useMemo, useState } from 'react';
 import { notifyFileChanges } from '@/features/storage/services/fileChanges';
 import { joinPath } from '@/lib/files';
 
+import { subfolders } from '../services/folderTreeCache';
 import { uniqueName } from '../utils/conflicts';
 import { ancestorsOf, flattenTree } from '../utils/tree';
-
-/** Lists the subfolders of a folder, A→Z, with item counts. */
-async function subfolders(folder: string): Promise<FileEntry[]> {
-  const r = await getPandoraCore().listDirectory(folder, { includeHidden: false, countChildren: true, sortKey: 'name', foldersFirst: true });
-  return r.entries.filter((e) => e.kind === 'directory');
-}
 
 /**
  * State for the destination picker's folder tree (DestinationPicker artboard). Children load
@@ -27,8 +22,8 @@ export function useFolderTree() {
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [selected, setSelected] = useState<string | null>(null);
 
-  const load = useCallback(async (folder: string) => {
-    const list = await subfolders(folder);
+  const load = useCallback(async (folder: string, fresh = false) => {
+    const list = await subfolders(folder, fresh);
     setChildren((prev) => new Map(prev).set(folder, list));
     return list;
   }, []);
@@ -57,7 +52,7 @@ export function useFolderTree() {
   const openTo = async (volume: string, path: string) => {
     setRootState(volume);
     const chain = [volume, ...ancestorsOf(volume, path)];
-    await Promise.all(chain.map(load));
+    await Promise.all(chain.map((f) => load(f)));
     setExpanded(new Set(chain.slice(1)));
     setSelected(path);
   };
@@ -70,7 +65,7 @@ export function useFolderTree() {
     const path = joinPath(parent, name);
     if (getPandoraCore().createFolder(path) !== 0) return;
     notifyFileChanges({ added: [path] });
-    await load(parent);
+    await load(parent, true);
     if (parent !== root) setExpanded((prev) => new Set(prev).add(parent));
     setSelected(path);
   };

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { FlatList, PixelRatio, StyleSheet, useWindowDimensions, View, type ViewToken } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -15,6 +15,7 @@ import { FindBar } from '../FindBar';
 import { RoundToggle } from '../RoundToggle';
 import { ViewerUnavailable } from '../ViewerUnavailable';
 import { PdfPage } from './PdfPage';
+import { PdfZoom } from './PdfZoom';
 import { PdfThumbStrip } from './PdfThumbStrip';
 
 const GAP = 16;
@@ -23,7 +24,10 @@ const GAP = 16;
 export function PdfViewer({ path }: { path: string }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width, height: winH } = useWindowDimensions();
+  const winW = width;
+  // Pinch zoom of the page list (1 = fitted); pages redraw sharper as it grows.
+  const [zoom, setZoom] = useState(1);
   const size = useMemo(() => fileSize(path), [path]);
   const v = usePdfViewer(path, size);
   const f = useViewerFileActions(path);
@@ -91,12 +95,13 @@ export function PdfViewer({ path }: { path: string }) {
         />
       ) : (
         <>
+          <PdfZoom width={winW} height={winH} onZoom={setZoom}>
           <FlatList
             ref={list}
             data={pages}
             keyExtractor={String}
             renderItem={({ item }) => (
-              <PdfPage path={path} page={item} count={pages.length} width={pageW} height={heights[item]!} pixelRatio={PixelRatio.get()} />
+              <PdfPage path={path} page={item} count={pages.length} width={pageW} height={heights[item]!} pixelRatio={PixelRatio.get()} zoom={zoom} />
             )}
             getItemLayout={(_, i) => ({ length: heights[i]! + GAP, offset: offsets[i]!, index: i })}
             ItemSeparatorComponent={() => <View style={{ height: GAP }} />}
@@ -107,6 +112,7 @@ export function PdfViewer({ path }: { path: string }) {
             initialNumToRender={2}
             contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 140 }]}
           />
+          </PdfZoom>
           {pages.length > 0 && (
             <View pointerEvents="none" style={[styles.pillRow, { bottom: insets.bottom + 132 }]}>
               <View style={[styles.pill, { backgroundColor: theme.colors.sheet, borderColor: theme.colors.dock.border }]}>

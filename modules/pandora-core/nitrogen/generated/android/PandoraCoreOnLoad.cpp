@@ -15,8 +15,11 @@
 #include <fbjni/fbjni.h>
 #include <NitroModules/HybridObjectRegistry.hpp>
 
-#include "JHybridStorageAccessSpec.hpp"
+#include "JHybridAppManagerSpec.hpp"
+#include "JHybridArchivesSpec.hpp"
+#include "JHybridInboxSpec.hpp"
 #include "JFunc_void.hpp"
+#include "JHybridStorageAccessSpec.hpp"
 #include "HybridPandoraCore.hpp"
 #include <NitroModules/DefaultConstructableObject.hpp>
 
@@ -36,14 +39,41 @@ struct JHybridStorageAccessSpecImpl: public jni::JavaClass<JHybridStorageAccessS
     return javaPart->getJHybridStorageAccessSpec();
   }
 };
+struct JHybridArchivesSpecImpl: public jni::JavaClass<JHybridArchivesSpecImpl, JHybridArchivesSpec::JavaPart> {
+  static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/pandora/nativecore/HybridArchives;";
+  static std::shared_ptr<JHybridArchivesSpec> create() {
+    static const auto constructorFn = javaClassStatic()->getConstructor<JHybridArchivesSpecImpl::javaobject()>();
+    jni::local_ref<JHybridArchivesSpec::JavaPart> javaPart = javaClassStatic()->newObject(constructorFn);
+    return javaPart->getJHybridArchivesSpec();
+  }
+};
+struct JHybridAppManagerSpecImpl: public jni::JavaClass<JHybridAppManagerSpecImpl, JHybridAppManagerSpec::JavaPart> {
+  static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/pandora/nativecore/HybridAppManager;";
+  static std::shared_ptr<JHybridAppManagerSpec> create() {
+    static const auto constructorFn = javaClassStatic()->getConstructor<JHybridAppManagerSpecImpl::javaobject()>();
+    jni::local_ref<JHybridAppManagerSpec::JavaPart> javaPart = javaClassStatic()->newObject(constructorFn);
+    return javaPart->getJHybridAppManagerSpec();
+  }
+};
+struct JHybridInboxSpecImpl: public jni::JavaClass<JHybridInboxSpecImpl, JHybridInboxSpec::JavaPart> {
+  static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/pandora/nativecore/HybridInbox;";
+  static std::shared_ptr<JHybridInboxSpec> create() {
+    static const auto constructorFn = javaClassStatic()->getConstructor<JHybridInboxSpecImpl::javaobject()>();
+    jni::local_ref<JHybridInboxSpec::JavaPart> javaPart = javaClassStatic()->newObject(constructorFn);
+    return javaPart->getJHybridInboxSpec();
+  }
+};
 
 void registerAllNatives() {
   using namespace margelo::nitro;
   using namespace margelo::nitro::pandora;
 
   // Register native JNI methods
-  margelo::nitro::pandora::JHybridStorageAccessSpec::CxxPart::registerNatives();
+  margelo::nitro::pandora::JHybridAppManagerSpec::CxxPart::registerNatives();
+  margelo::nitro::pandora::JHybridArchivesSpec::CxxPart::registerNatives();
+  margelo::nitro::pandora::JHybridInboxSpec::CxxPart::registerNatives();
   margelo::nitro::pandora::JFunc_void_cxx::registerNatives();
+  margelo::nitro::pandora::JHybridStorageAccessSpec::CxxPart::registerNatives();
 
   // Register Nitro Hybrid Objects
   HybridObjectRegistry::registerHybridObjectConstructor(
@@ -59,6 +89,24 @@ void registerAllNatives() {
     "StorageAccess",
     []() -> std::shared_ptr<HybridObject> {
       return JHybridStorageAccessSpecImpl::create();
+    }
+  );
+  HybridObjectRegistry::registerHybridObjectConstructor(
+    "Archives",
+    []() -> std::shared_ptr<HybridObject> {
+      return JHybridArchivesSpecImpl::create();
+    }
+  );
+  HybridObjectRegistry::registerHybridObjectConstructor(
+    "AppManager",
+    []() -> std::shared_ptr<HybridObject> {
+      return JHybridAppManagerSpecImpl::create();
+    }
+  );
+  HybridObjectRegistry::registerHybridObjectConstructor(
+    "Inbox",
+    []() -> std::shared_ptr<HybridObject> {
+      return JHybridInboxSpecImpl::create();
     }
   );
 }

@@ -5,7 +5,9 @@ import { OverlaySlot } from '@/components/layout/OverlaySlot';
 import { Toast } from '@/components/feedback/Toast';
 import { EmptyTrashSheet } from '@/features/trash/components/EmptyTrashSheet';
 import { TrashEmptyState } from '@/features/trash/components/TrashEmptyState';
+import { useCollapsingHeader } from '@/features/browse/hooks/useCollapsingHeader';
 import { TrashHeader } from '@/features/trash/components/TrashHeader';
+import { TrashTopBar } from '@/features/trash/components/TrashTopBar';
 import { TrashList } from '@/features/trash/components/TrashList';
 import { TrashSelectionBar } from '@/features/trash/components/TrashSelectionBar';
 import { TrashStorageCard } from '@/features/trash/components/TrashStorageCard';
@@ -18,17 +20,28 @@ export default function TrashScreen() {
   const theme = useTheme();
   const { emptySheet, items, feedback, ...trash } = useTrashScreen();
   const list = items ?? [];
+  const collapse = useCollapsingHeader(theme.reduceMotion);
+  const bytes = list.reduce((n, i) => n + i.size, 0);
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.ground }}>
+      <TrashTopBar
+        subtitle={`${plural(list.length, 'item')} · ${formatBytes(bytes)}`}
+        canSelect={list.length > 0}
+        allSelected={trash.allSelected}
+        onToggleAll={trash.toggleAll}
+        titleStyle={collapse.compactTitleStyle}
+        dividerStyle={collapse.dividerStyle}
+      />
       <TrashList
         items={list}
         selected={trash.selected}
         retentionDays={trash.retentionDays}
         onPress={trash.toggle}
+        renderScrollComponent={collapse.renderScrollComponent}
         header={
           <>
-            <TrashHeader canSelect={list.length > 0} allSelected={trash.allSelected} onToggleAll={trash.toggleAll} />
+            <TrashHeader titleStyle={collapse.largeTitleStyle} onTitleLayout={collapse.onTitleLayout} />
             <View style={{ paddingHorizontal: 8 }}>
               <TrashStorageCard
                 items={list}

@@ -1,10 +1,30 @@
 import { NitroModules } from 'react-native-nitro-modules';
 
+import type { AppManager } from './specs/AppManager.nitro';
+import type { Archives } from './specs/Archives.nitro';
+import type { Inbox } from './specs/Inbox.nitro';
 import type { PandoraCore } from './specs/PandoraCore.nitro';
 import type { StorageAccess } from './specs/StorageAccess.nitro';
 
+export type { AppManager, InstalledApp } from './specs/AppManager.nitro';
+export type { Inbox, IncomingIntent, IncomingItem, IncomingKind } from './specs/Inbox.nitro';
 export type {
+  ArchiveEntry,
+  ArchiveFormat,
+  ArchiveInfo,
+  Archives,
+  ArchiveStatus,
+  ArchiveTask,
+  CompressSpec,
+  ConflictPolicy,
+  ExtractSpec,
+} from './specs/Archives.nitro';
+export type {
+  CategoryBytes,
   CategoryFiles,
+  FileQuery,
+  FolderUsage,
+  UsageItem,
   ChecksumJob,
   DuplicateGroup,
   DuplicateScan,
@@ -55,4 +75,28 @@ let storage: StorageAccess | undefined;
 export function getStorageAccess(): StorageAccess {
   storage ??= NitroModules.createHybridObject<StorageAccess>('StorageAccess');
   return storage;
+}
+
+let archives: Archives | undefined;
+
+/** Kotlin HybridObject that lists, extracts and creates archives. */
+export function getArchives(): Archives {
+  archives ??= NitroModules.createHybridObject<Archives>('Archives');
+  return archives;
+}
+
+let apps: AppManager | undefined;
+
+/** Kotlin HybridObject for installed apps (App manager). */
+export function getAppManager(): AppManager {
+  apps ??= NitroModules.createHybridObject<AppManager>('AppManager');
+  return apps;
+}
+
+let inbox: Inbox | undefined;
+
+/** Kotlin HybridObject for files other apps share with Pandora or open in it. */
+export function getInbox(): Inbox {
+  inbox ??= NitroModules.createHybridObject<Inbox>('Inbox');
+  return inbox;
 }

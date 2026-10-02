@@ -85,6 +85,8 @@ export function VideoPlayer({ path }: { path: string }) {
           onLock={v.toggleLock}
           fill={v.fill}
           onToggleFit={v.toggleFit}
+          landscape={v.landscape}
+          onToggleLandscape={v.toggleLandscape}
         />
       </ViewerChrome>
 

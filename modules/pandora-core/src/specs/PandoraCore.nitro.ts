@@ -108,6 +108,47 @@ export interface ChecksumJob {
   error: number;
 }
 
+/** Bytes per file category (classified by extension). */
+export interface CategoryBytes {
+  photos: number;
+  videos: number;
+  audio: number;
+  documents: number;
+  apps: number;
+  archives: number;
+  other: number;
+}
+
+/** One direct child of a folder in the storage analyzer, with everything inside it. */
+export interface UsageItem {
+  name: string;
+  isDirectory: boolean;
+  /** Recursive for folders. */
+  bytes: number;
+  files: number;
+  categories: CategoryBytes;
+}
+
+/** What a folder holds, per direct child (see `folderUsage`). */
+export interface FolderUsage {
+  /** Largest first; empty folders included. */
+  items: UsageItem[];
+  bytes: number;
+  files: number;
+}
+
+/** Which files `findFiles` returns. Omitted fields match everything. */
+export interface FileQuery {
+  /** Only files last modified before this time (ms since the epoch). */
+  modifiedBeforeMs?: number;
+  /** Only files inside a folder with this name anywhere in storage ("Screenshots", ".thumbnails"); case-insensitive. */
+  folderName?: string;
+  category?: FileCategory;
+  minBytes?: number;
+  /** Most hits returned (default 5000); totals still count every match. */
+  limit?: number;
+}
+
 export interface IndexInfo {
   /** Indexed root; empty when no index is loaded. */
   root: string;
@@ -231,6 +272,16 @@ export interface PandoraCore extends HybridObject<{ android: 'c++' }> {
    * files tool). Pandora's trash is left out. Empty when no loaded index covers `root`.
    */
   largeFiles(root: string, minBytes: number, limit: number): Promise<CategoryFiles>;
+  /**
+   * Files under `root` matching `query` from the name index, largest first (the Clean tab's
+   * groups). Pandora's trash is left out. Empty when no loaded index covers `root`.
+   */
+  findFiles(root: string, query: FileQuery): Promise<CategoryFiles>;
+  /**
+   * Sizes under `path` per direct child, folders recursive, from the name index (the storage
+   * analyzer). Empty when no loaded index covers `path`.
+   */
+  folderUsage(path: string): Promise<FolderUsage>;
   /**
    * One walk of `root` that rebuilds the name index (saved to `snapshotFile`) and sums file sizes
    * per category (storage bar, analyzer).

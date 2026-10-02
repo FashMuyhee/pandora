@@ -79,6 +79,7 @@ namespace margelo::nitro::pandora {
       virtual double mediaGeneration() = 0;
       virtual bool openWith(const std::string& path) = 0;
       virtual bool shareFile(const std::string& path) = 0;
+      virtual bool shareFiles(const std::vector<std::string>& paths) = 0;
       virtual void setVolumeListener(const std::function<void()>& listener) = 0;
       virtual void openStorageSettings() = 0;
       virtual std::shared_ptr<Promise<PdfDocumentInfo>> pdfInfo(const std::string& path) = 0;

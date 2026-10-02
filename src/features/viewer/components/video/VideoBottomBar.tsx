@@ -23,9 +23,12 @@ export interface VideoBottomBarProps {
   onLock: () => void;
   fill: boolean;
   onToggleFit: () => void;
+  /** Landscape fullscreen is on. */
+  landscape: boolean;
+  onToggleLandscape: () => void;
 }
 
-/** Bottom of the video player: times, seek bar and the tool row (Speed, Subtitles, PiP, Lock, Fit). */
+/** Bottom of the video player: times, seek bar and the tool row (Speed, Subtitles, PiP, Rotate, Lock, Fit). */
 export function VideoBottomBar(p: VideoBottomBarProps) {
   const c = VIEWER_COLORS;
   const accent = useTheme().colors.accent;
@@ -66,6 +69,16 @@ export function VideoBottomBar(p: VideoBottomBarProps) {
           />
         )}
         <MediaButton icon="pip" accessibilityLabel="Picture in picture" caption="PiP" onPress={p.onPip} color={c.text} diameter={32} size={18} />
+        <MediaButton
+          icon="rotate"
+          accessibilityLabel={p.landscape ? 'Back to portrait' : 'Landscape'}
+          caption={p.landscape ? 'Portrait' : 'Rotate'}
+          selected={p.landscape}
+          onPress={p.onToggleLandscape}
+          color={p.landscape ? accent : c.text}
+          diameter={32}
+          size={18}
+        />
         <MediaButton icon="lock" accessibilityLabel="Lock controls" caption="Lock" onPress={p.onLock} color={c.text} diameter={32} size={18} />
         <MediaButton
           icon={p.fill ? 'fitScreen' : 'fillScreen'}

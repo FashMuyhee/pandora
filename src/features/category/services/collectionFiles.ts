@@ -2,6 +2,7 @@
 
 import { getPandoraCore, type CategoryFiles, type SearchHit } from 'pandora-core';
 
+import { fetchCleanGroup } from '@/features/clean/services/cleanQueries';
 import type { CollectionKind } from '@/lib/navigation';
 
 import { CATEGORY_LIMIT, LARGE_FILE_BYTES, RECENT_LIMIT } from '../constants';
@@ -28,6 +29,7 @@ export function hitsListing(hits: SearchHit[], truncated = false): CategoryFiles
 export async function fetchCollection(kind: Exclude<CollectionKind, 'favourites'>, root: string): Promise<CategoryFiles> {
   const core = getPandoraCore();
   if (kind === 'large') return core.largeFiles(root, LARGE_FILE_BYTES, CATEGORY_LIMIT);
+  if (kind === 'oldDownloads' || kind === 'installedApks' || kind === 'screenshots' || kind === 'thumbnails') return fetchCleanGroup(kind, root);
   if (kind === 'recent') {
     const hits = await core.recentFiles(root, RECENT_LIMIT);
     return hitsListing(hits, hits.length >= RECENT_LIMIT);

@@ -29,8 +29,22 @@ export default function CategoryScreen() {
   const params = useLocalSearchParams<{ kind: CollectionKind }>();
   const kind = params.kind in COLLECTIONS ? params.kind : 'other';
   const copy = COLLECTIONS[kind];
-  const { viewSheet, actionsSheet, deleteSheet, destSheet, renameSheet, batchSheet, infoSheet, conflictSheet, operations, ...screen } =
-    useCategoryScreen(kind);
+  const {
+    viewSheet,
+    actionsSheet,
+    deleteSheet,
+    destSheet,
+    renameSheet,
+    batchSheet,
+    infoSheet,
+    conflictSheet,
+    compressSheet,
+    extractSheet,
+    pickSheet,
+    tagsSheet,
+    operations,
+    ...screen
+  } = useCategoryScreen(kind);
   const { selection, press } = operations;
   const collapse = useCollapsingHeader(theme.reduceMotion);
   const sticky = useStickyChips(collapse.scrollY, collapse.titleBottom);
@@ -95,7 +109,7 @@ export default function CategoryScreen() {
       />
       <CategoryOverlays
         operations={operations}
-        sheets={{ actionsSheet, deleteSheet, destSheet, renameSheet, batchSheet, infoSheet, conflictSheet }}
+        sheets={{ actionsSheet, deleteSheet, destSheet, renameSheet, batchSheet, infoSheet, conflictSheet, compressSheet, extractSheet, pickSheet, tagsSheet }}
       />
     </View>
   );

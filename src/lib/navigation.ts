@@ -74,10 +74,20 @@ export function openViewer(path: string): void {
 }
 
 /**
- * A list of files the collection screen can show: a file category (Home's tiles and chips),
- * files over 100 MB (`large`), or Home's `recent` and `favourites` ("View all").
+ * Opens an archive (zip, 7z, tar…) like a folder.
+ *
+ * @param path - Absolute path of the archive.
  */
-export type CollectionKind = FileCategory | 'large' | 'recent' | 'favourites';
+export function openArchive(path: string): void {
+  router.push({ pathname: '/archive', params: { path } });
+}
+
+/**
+ * A list of files the collection screen can show: a file category (Home's tiles and chips),
+ * files over 100 MB (`large`), Home's `recent` and `favourites` ("View all"), or a Clean group
+ * to review (`oldDownloads`, `installedApks`, `screenshots`, `thumbnails`).
+ */
+export type CollectionKind = FileCategory | 'large' | 'recent' | 'favourites' | 'oldDownloads' | 'installedApks' | 'screenshots' | 'thumbnails';
 
 /**
  * Opens the collection screen: every file of a category, large files, recents or favourites.
@@ -91,6 +101,30 @@ export function openCollection(kind: CollectionKind): void {
 /** Opens the Duplicates tool. */
 export function openDuplicates(): void {
   router.push('/duplicates');
+}
+
+/** Opens the storage analyzer. */
+export function openAnalyzer(): void {
+  router.push('/analyzer');
+}
+
+/** Opens the App manager. */
+export function openApps(): void {
+  router.push('/apps');
+}
+
+/**
+ * Opens one installed app's details.
+ *
+ * @param pkg - Package name.
+ */
+export function openAppDetail(pkg: string): void {
+  router.push({ pathname: '/apps/[pkg]', params: { pkg } });
+}
+
+/** Opens the Save screen for files another app shared with Pandora. */
+export function openReceive(): void {
+  router.push('/receive');
 }
 
 /** Opens the Trash screen. */

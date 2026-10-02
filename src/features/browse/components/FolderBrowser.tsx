@@ -40,7 +40,7 @@ export function FolderBrowser({ location, isRoot, title }: FolderBrowserProps) {
   const stack = useFolderStack();
   // Breadcrumbs jump back within this screen's stack; in Files the volume root has its own route.
   const goToAncestor = (path: string) => goBackToFolder(path, stack, path === primaryRoot());
-  const { viewSheet, newSheet, infoSheet, actionsSheet, renameSheet, batchSheet, deleteSheet, conflictSheet, destSheet, ...browser } =
+  const { viewSheet, newSheet, infoSheet, actionsSheet, renameSheet, batchSheet, deleteSheet, conflictSheet, destSheet, compressSheet, extractSheet, pickSheet, tagsSheet, ...browser } =
     useFolderBrowser(location, title);
   const { key, isPosix, posixPath, view, listing, filter, labels, status, create, actions, selection } = browser;
   const columns = LAYOUT_COLUMNS[view.options.layout];
@@ -117,7 +117,7 @@ export function FolderBrowser({ location, isRoot, title }: FolderBrowserProps) {
 
       <FolderOverlays
         browser={browser}
-        sheets={{ viewSheet, newSheet, infoSheet, actionsSheet, renameSheet, batchSheet, deleteSheet, conflictSheet, destSheet }}
+        sheets={{ viewSheet, newSheet, infoSheet, actionsSheet, renameSheet, batchSheet, deleteSheet, conflictSheet, destSheet, compressSheet, extractSheet, pickSheet, tagsSheet }}
       />
     </View>
   );

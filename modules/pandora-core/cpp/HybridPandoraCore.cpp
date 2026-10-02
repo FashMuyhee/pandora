@@ -191,6 +191,38 @@ std::shared_ptr<Promise<CategoryFiles>> HybridPandoraCore::largeFiles(const std:
   });
 }
 
+std::shared_ptr<Promise<CategoryFiles>> HybridPandoraCore::findFiles(const std::string& root, const FileQuery& query) {
+  return Promise<CategoryFiles>::async([root, query]() {
+    const auto idx = loadedIndex();
+    if (!idx || !idx->covers(root)) return toJs(core::CategoryListing{});
+    core::FileQuery q;
+    q.modifiedBeforeMs = static_cast<int64_t>(std::max(query.modifiedBeforeMs.value_or(0.0), 0.0));
+    q.folderName = query.folderName.value_or("");
+    if (query.category) q.category = fromJs(*query.category);
+    q.minBytes = static_cast<uint64_t>(std::max(query.minBytes.value_or(0.0), 0.0));
+    q.limit = toLimit(query.limit.value_or(5000));
+    return toJs(idx->find(root, q));
+  });
+}
+
+std::shared_ptr<Promise<FolderUsage>> HybridPandoraCore::folderUsage(const std::string& path) {
+  return Promise<FolderUsage>::async([path]() {
+    const auto idx = loadedIndex();
+    if (!idx || !idx->covers(path)) return FolderUsage({}, 0, 0);
+    const auto usage = idx->usage(path);
+    std::vector<UsageItem> items;
+    items.reserve(usage.items.size());
+    for (const auto& i : usage.items) {
+      const auto at = [&](core::Category c) { return static_cast<double>(i.categoryBytes[static_cast<size_t>(c)]); };
+      items.emplace_back(i.name, i.isDirectory, static_cast<double>(i.bytes), static_cast<double>(i.files),
+                         CategoryBytes(at(core::Category::Photos), at(core::Category::Videos), at(core::Category::Audio),
+                                       at(core::Category::Documents), at(core::Category::Apps), at(core::Category::Archives),
+                                       at(core::Category::Other)));
+    }
+    return FolderUsage(std::move(items), static_cast<double>(usage.bytes), static_cast<double>(usage.files));
+  });
+}
+
 std::shared_ptr<Promise<CategoryScan>> HybridPandoraCore::indexStorage(const std::string& root,
                                                                        const std::string& snapshotFile) {
   return Promise<CategoryScan>::async([root, snapshotFile]() {

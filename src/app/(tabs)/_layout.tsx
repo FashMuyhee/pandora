@@ -8,6 +8,7 @@ import { DockVisibilityProvider } from '@/components/dock/DockVisibility';
 import { DockItem, GlassDock, type DockTab } from '@/components/dock/GlassDock';
 import type { IconName } from '@/components/ui/Icon';
 import { useRescanOnResume } from '@/features/storage/hooks/useRescanOnResume';
+import { MiniPlayer } from '@/features/viewer/components/audio/MiniPlayer';
 import { useTheme } from '@/theme';
 
 /** Dock tabs in order. */
@@ -19,8 +20,9 @@ const TABS: (DockTab & { icon: IconName; href: Href })[] = [
 ];
 
 /**
- * Tab navigator with the floating glass dock; the dock blurs the tab content behind it. Also
- * rescans storage when the app comes back after files changed elsewhere.
+ * Tab navigator with the floating glass dock (and the mini player above it while music plays);
+ * the dock blurs the tab content behind it. Also rescans storage when the app comes back after
+ * files changed elsewhere.
  */
 export default function TabsLayout() {
   const theme = useTheme();
@@ -33,6 +35,7 @@ export default function TabsLayout() {
         <BlurTargetView ref={blurTarget} style={StyleSheet.absoluteFill}>
           <TabSlot />
         </BlurTargetView>
+        <MiniPlayer />
         <TabList asChild>
           <GlassDock blurTarget={blurTarget} tabs={TABS}>
             {TABS.map((t) => (

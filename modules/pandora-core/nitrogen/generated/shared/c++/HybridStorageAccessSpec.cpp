@@ -25,6 +25,7 @@ namespace margelo::nitro::pandora {
       prototype.registerHybridMethod("mediaGeneration", &HybridStorageAccessSpec::mediaGeneration);
       prototype.registerHybridMethod("openWith", &HybridStorageAccessSpec::openWith);
       prototype.registerHybridMethod("shareFile", &HybridStorageAccessSpec::shareFile);
+      prototype.registerHybridMethod("shareFiles", &HybridStorageAccessSpec::shareFiles);
       prototype.registerHybridMethod("setVolumeListener", &HybridStorageAccessSpec::setVolumeListener);
       prototype.registerHybridMethod("openStorageSettings", &HybridStorageAccessSpec::openStorageSettings);
       prototype.registerHybridMethod("pdfInfo", &HybridStorageAccessSpec::pdfInfo);

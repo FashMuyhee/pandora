@@ -45,7 +45,8 @@ export function useCategoryScreen(kind: CollectionKind) {
   const rows = useMemo(() => buildCategoryRows(sorted, view.group), [sorted, view.group]);
   const shown = useMemo(() => ({ files: filtered.length, bytes: filtered.reduce((n, i) => n + i.hit.entry.size, 0) }), [filtered]);
 
-  const { actionsSheet, deleteSheet, destSheet, renameSheet, batchSheet, infoSheet, conflictSheet, ...operations } = useCategoryOperations(sorted, reload);
+  const { actionsSheet, deleteSheet, destSheet, renameSheet, batchSheet, infoSheet, conflictSheet, compressSheet, extractSheet, pickSheet, tagsSheet, ...operations } =
+    useCategoryOperations(sorted, reload);
   const flipOrder = useCallback(() => update({ order: order === 'a' ? 'b' : 'a' }), [update, order]);
 
   return { listing, rows, sources, source: active, setSource, shown, view, setView, flipOrder, operations,
@@ -57,5 +58,9 @@ export function useCategoryScreen(kind: CollectionKind) {
     batchSheet,
     infoSheet,
     conflictSheet,
+    compressSheet,
+    extractSheet,
+    pickSheet,
+    tagsSheet,
   };
 }

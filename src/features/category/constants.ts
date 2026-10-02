@@ -30,6 +30,10 @@ export const COLLECTIONS: Record<CollectionKind, CollectionConfig> = {
   large: { title: 'Large files', noun: 'file', suffix: ' over 100 MB', chips: 'type', view: { sort: 'size' } },
   recent: { title: 'Recent', noun: 'file', chips: 'type' },
   favourites: { title: 'Favourites', noun: 'favourite', chips: 'type' },
+  oldDownloads: { title: 'Old downloads', noun: 'file', suffix: ' untouched for 90 days', chips: 'type', view: { sort: 'size' } },
+  installedApks: { title: 'Installed APKs', noun: 'APK', suffix: ' already installed', chips: 'location', view: { sort: 'size' } },
+  screenshots: { title: 'Old screenshots', noun: 'screenshot', suffix: ' older than 30 days', chips: 'location', view: { sort: 'size' } },
+  thumbnails: { title: 'Thumbnail caches', noun: 'thumbnail', chips: 'location', view: { sort: 'size' } },
 };
 
 /** Most rows a category or Large files screen lists; totals still cover every file. */

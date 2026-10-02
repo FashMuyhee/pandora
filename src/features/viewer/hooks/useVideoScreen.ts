@@ -7,6 +7,7 @@ import { formatBytes } from '@/lib/format';
 
 import { openWithOtherApp } from '../services/openFile';
 import { fileSize } from '../services/fileInfo';
+import { setLandscape } from '../services/screenOrientation';
 import { seekVideo, setVideoRate, setVideoSubtitles } from '../services/videoControls';
 
 /** Playback speeds the Speed button cycles through (VideoPlayer artboard). */
@@ -66,6 +67,12 @@ export function useVideoScreen(path: string) {
 
   const [speedIndex, setSpeedIndex] = useState(0);
   const [fill, setFill] = useState(false);
+  const [landscape, setLandscapeState] = useState(false);
+  // Rotates while asked; leaving the player always returns to portrait.
+  useEffect(() => {
+    setLandscape(landscape);
+    return () => setLandscape(false);
+  }, [landscape]);
 
   const togglePlay = () => {
     poke();
@@ -118,6 +125,11 @@ export function useVideoScreen(path: string) {
       poke();
     },
     fill,
+    landscape,
+    toggleLandscape: () => {
+      setLandscapeState((l) => !l);
+      poke();
+    },
     toggleFit: () => {
       setFill((f) => !f);
       poke();

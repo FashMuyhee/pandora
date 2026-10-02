@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -17,6 +18,37 @@ struct CategoryListing {
   uint64_t files = 0;
   uint64_t bytes = 0;
   bool truncated = false;
+};
+
+// One direct child of a folder, with everything inside it (the storage analyzer).
+struct UsageItem {
+  std::string name;
+  bool isDirectory = false;
+  uint64_t bytes = 0;
+  uint64_t files = 0;
+  // Bytes per category (index = Category).
+  std::array<uint64_t, kCategoryCount> categoryBytes{};
+};
+
+// What a folder holds, split by direct child (see NameIndex::usage).
+struct FolderUsage {
+  // Largest first; empty folders included (0 bytes).
+  std::vector<UsageItem> items;
+  uint64_t bytes = 0;
+  uint64_t files = 0;
+};
+
+// Which files NameIndex::find returns (the Clean tab's groups). Empty fields match everything.
+struct FileQuery {
+  // Only files last modified before this time (ms); 0 for any age.
+  int64_t modifiedBeforeMs = 0;
+  // Only files inside a folder with this name, anywhere below the indexed root
+  // (case-insensitive, e.g. "screenshots" or ".thumbnails").
+  std::string folderName;
+  // Only files of this category.
+  std::optional<Category> category;
+  uint64_t minBytes = 0;
+  size_t limit = 5000;
 };
 
 // In-memory name index of a storage root (SearchIndexing artboard). One walk fills it and the
@@ -46,6 +78,14 @@ class NameIndex {
   // files and app data are included; Pandora's own trash (<root>/.Pandora) is not, since its
   // files are already on their way out. `files`/`bytes` count all matches.
   CategoryListing largest(const std::string& scope, uint64_t minBytes, size_t limit) const;
+
+  // Sizes of everything under `scope`, per direct child (folders recursive). Hidden entries and
+  // app data are included: they take space too. Empty when `scope` isn't indexed.
+  FolderUsage usage(const std::string& scope) const;
+
+  // Files under `scope` matching `query`, largest first. Pandora's trash (<root>/.Pandora) is
+  // left out. `files`/`bytes` count all matches; `hits` stops at `query.limit`.
+  CategoryListing find(const std::string& scope, const FileQuery& query) const;
 
   // True when `path` is the indexed root or inside it.
   bool covers(const std::string& path) const;

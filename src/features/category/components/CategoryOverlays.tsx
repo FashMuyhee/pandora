@@ -2,6 +2,8 @@ import { Snackbar } from '@/components/feedback/Snackbar';
 import { Toast } from '@/components/feedback/Toast';
 import { OverlaySlot } from '@/components/layout/OverlaySlot';
 import { displayPath } from '@/features/access/utils/volumes';
+import { ArchiveSheets } from '@/features/archives/components/ArchiveSheets';
+import { TagsSheet } from '@/features/tags/components/TagsSheet';
 import { SelectionBar } from '@/features/browse/components/selection/SelectionBar';
 import { ActionsSheet } from '@/features/browse/components/sheets/ActionsSheet';
 import { DeleteSheet } from '@/features/browse/components/sheets/delete/DeleteSheet';
@@ -16,7 +18,10 @@ import type { useCategoryOperations } from '../hooks/useCategoryOperations';
 type Operations = ReturnType<typeof useCategoryOperations>;
 
 /** Sheet refs from `useCategoryOperations`, passed separately from render state. */
-export type CategorySheetRefs = Pick<Operations, 'actionsSheet' | 'deleteSheet' | 'destSheet' | 'renameSheet' | 'batchSheet' | 'infoSheet' | 'conflictSheet'>;
+export type CategorySheetRefs = Pick<
+  Operations,
+  'actionsSheet' | 'deleteSheet' | 'destSheet' | 'renameSheet' | 'batchSheet' | 'infoSheet' | 'conflictSheet' | 'compressSheet' | 'extractSheet' | 'pickSheet' | 'tagsSheet'
+>;
 
 /** Props for `CategoryOverlays`. */
 export interface CategoryOverlaysProps {
@@ -25,12 +30,12 @@ export interface CategoryOverlaysProps {
   sheets: CategorySheetRefs;
 }
 
-/** Everything drawn over a category list: selection bar, operation sheets, paste progress, toast and snackbar. */
+/** Everything drawn over a category list: selection bar, operation sheets (archives too), paste progress, toast and snackbar. */
 export function CategoryOverlays({
   operations,
-  sheets: { actionsSheet, deleteSheet, destSheet, renameSheet, batchSheet, infoSheet, conflictSheet },
+  sheets: { actionsSheet, deleteSheet, destSheet, renameSheet, batchSheet, infoSheet, conflictSheet, compressSheet, extractSheet, pickSheet, tagsSheet },
 }: CategoryOverlaysProps) {
-  const { selection, actions, paste, transfer, details, flows, feedback } = operations;
+  const { selection, actions, paste, transfer, details, flows, feedback, archives } = operations;
   const target = actions.targets[0];
   const sources = new Set(actions.targets.map((t) => t.source));
   const fromLabel = sources.size === 1 ? [...sources][0]! : `${sources.size} places`;
@@ -53,6 +58,8 @@ export function CategoryOverlays({
         onBatchRenamed={flows.onBatchRenamed}
       />
       <DestinationSheet ref={destSheet} draft={transfer.draft} onConfirm={transfer.confirm} onBrowse={transfer.browse} />
+      <ArchiveSheets compressSheet={compressSheet} extractSheet={extractSheet} pickSheet={pickSheet} state={archives} />
+      <TagsSheet ref={tagsSheet} items={actions.targets.map((i) => ({ entry: i.hit.entry, path: i.path }))} />
       <PasteOverlay paste={paste} conflictSheet={conflictSheet} destName="" hidden={selection.selecting} canPaste={false} />
       <EntryInfoSheet ref={infoSheet} target={details?.target ?? null} actions={details?.actions} />
       <OverlaySlot>

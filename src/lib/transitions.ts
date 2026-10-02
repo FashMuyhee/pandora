@@ -26,15 +26,19 @@ export function slide(theme: Theme): BlankStackNavigationOptions {
     gestureEnabled: true,
     gestureDirection: 'horizontal',
     transitionSpec: { open: push, close: push },
-    screenStyleInterpolator: ({ progress, layouts: { screen } }) => {
+    screenStyleInterpolator: ({ current, next, progress, layouts: { screen } }) => {
       'worklet';
+      // The drift under a page above only applies while that page moves (push, pop, back swipe).
+      // Once it rests it covers this page anyway, and tying the offset to its motion means a page
+      // above that vanished without a close animation (Activity recreated while JS lived on)
+      // can't leave this page stuck 28% off-screen.
+      const under = next && next.animating === 1 ? -screen.width * 0.28 * Math.min(next.progress, 1) : 0;
+      const enter = interpolate(current.progress, [0, 1], [screen.width, 0], Extrapolation.CLAMP);
       return {
         content: {
           style: {
             backgroundColor: ground,
-            transform: [
-              { translateX: interpolate(progress, [0, 1, 2], [screen.width, 0, -screen.width * 0.28], Extrapolation.CLAMP) },
-            ],
+            transform: [{ translateX: enter + under }],
           },
         },
         backdrop: {

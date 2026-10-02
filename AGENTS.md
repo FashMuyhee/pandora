@@ -94,6 +94,24 @@ export function formatBytes(bytes: number): string { ... }
 - Inside function bodies, comment only non-obvious decisions (perf workarounds, platform quirks, ordering constraints). Don't narrate obvious code.
 - Keep comments true: update them when behaviour changes.
 
+### File-location screens (project rule — always follow)
+
+Any screen that stands for a place files live in — a folder, a collection (category, Large
+files, Recent, Clean review lists), an archive's inside, the Trash, a vault — uses the same
+iOS-style header as the folder browser (Search is the exception: its search field takes the
+title's place):
+
+- A large title (with its totals line) at the top of the list that collapses on scroll into a
+  compact title in the fixed top bar (`useCollapsingHeader` + `CollapsedTitle` /
+  `CategoryTopBar`-style bar with a hairline divider).
+- When the screen has filter chips (type, location, format, sort), they sit right under the
+  large title and stay pinned under the top bar once the title has collapsed
+  (`useStickyChips` + `PinnedChips`).
+- The list is the scroller (`renderScrollComponent` from `useCollapsingHeader`), so the header,
+  chips and rows move as one.
+
+New designs for such screens follow this even when the artboard shows a static header.
+
 ### General
 
 - Name things for what they are: `useFolderListing`, `buildBreadcrumbs`, `FolderEmptyState`.
