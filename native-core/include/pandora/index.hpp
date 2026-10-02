@@ -24,6 +24,11 @@ class NameIndex {
   // start with the query come first; `truncated` is set when more than `limit` matched.
   SearchResult search(const std::string& scope, const std::string& query, const SearchOptions& options = {}) const;
 
+  // Newest visible files under `scope`, most recently modified first (Home's "Recent" row).
+  // Skips hidden entries, empty files, unfinished copies (".pandora-part") and app-private data
+  // under <root>/Android.
+  std::vector<SearchHit> recent(const std::string& scope, size_t limit) const;
+
   // True when `path` is the indexed root or inside it.
   bool covers(const std::string& path) const;
 

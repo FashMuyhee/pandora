@@ -17,6 +17,7 @@ export const keys = {
   storageScan: 'storage.scan',
   trashRetention: 'trash.retentionDays',
   recentDestinations: 'transfer.recentDestinations',
+  pins: 'home.pins',
 } as const;
 
 /**

@@ -5,6 +5,7 @@ import { useCallback, useMemo, useState, type RefObject } from 'react';
 import { BackHandler } from 'react-native';
 
 import { useHideDock } from '@/components/dock/DockVisibility';
+import { usePins } from '@/features/pins/hooks/usePins';
 import type { SheetHandle } from '@/components/sheet/Sheet';
 import type { Clipboard } from '@/features/transfer/types';
 import { joinPath } from '@/lib/files';
@@ -12,7 +13,7 @@ import { joinPath } from '@/lib/files';
 import { SELECTION_BAR_ACTIONS } from '../constants';
 import type { DetailsAction, DetailsTarget } from '../types';
 import { entryActions } from '../utils/entryActions';
-import { resolveAction, type FileActionHandlers } from '../utils/fileActions';
+import { resolveAction, type ActiveActions, type FileActionHandlers } from '../utils/fileActions';
 import { selectedEntries, selectionBytes } from '../utils/selection';
 import { useSelection } from '@/lib/useSelection';
 
@@ -54,7 +55,7 @@ export interface FolderSelectionInput {
  * @param input - Folder entries and the details-sheet opener.
  * @returns Selection state, `count`/`bytes`/`allSelected`, `toggleAll()`, `exit()`,
  *   `handleLongPress(entry)`, `barActions` for the selection bar, `sheetEntries` and
- *   `sheetHandlers` for the Actions sheet, `targets` (entries the operation sheets act on) and
+ *   `sheetHandlers` / `sheetActive` (toggles that are on) for the Actions sheet, `targets` (entries the operation sheets act on) and
  *   `transferDraft` (what the destination picker would copy or move).
  */
 export function useFolderSelection({
@@ -131,8 +132,17 @@ export function useFolderSelection({
       : null;
 
   const single = chosen.length === 1 ? chosen[0]! : null;
+  const { isPinned, toggle: togglePin } = usePins();
+  const singlePath = single && folderPath ? joinPath(folderPath, single.name) : null;
+  const sheetActive: ActiveActions = new Set(singlePath && isPinned(singlePath) ? ['pin'] : []);
+  const pinSingle = () => {
+    if (!single || !singlePath) return;
+    const pinned = togglePin({ path: singlePath, folder: single.kind === 'directory' });
+    Haptics.impactAsync(pinned ? Haptics.ImpactFeedbackStyle.Medium : Haptics.ImpactFeedbackStyle.Light);
+  };
   const sheetHandlers: FileActionHandlers = {
     ...clipboardHandlers,
+    pin: singlePath ? pinSingle : undefined,
     rename: canModify && chosen.length > 0 ? () => openSheet(chosen.length === 1 ? renameSheet : batchSheet) : undefined,
     delete: canModify && chosen.length > 0 ? () => openSheet(deleteSheet) : undefined,
     details: single
@@ -161,6 +171,7 @@ export function useFolderSelection({
     barActions: SELECTION_BAR_ACTIONS.map((key) => resolveAction(key, barHandlers)),
     sheetEntries: chosen,
     sheetHandlers,
+    sheetActive,
     targets,
     transferDraft,
   };

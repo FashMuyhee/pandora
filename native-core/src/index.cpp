@@ -252,6 +252,44 @@ SearchResult NameIndex::search(const std::string& scope, const std::string& quer
   return result;
 }
 
+std::vector<SearchHit> NameIndex::recent(const std::string& scope, size_t limit) const {
+  std::vector<SearchHit> out;
+  if (limit == 0) return out;
+  const std::string within = trimmed(scope);
+  const std::string androidDir = root_ + "/Android";
+  constexpr std::string_view kPart = ".pandora-part";
+
+  std::vector<uint8_t> eligible(dirs_.size());
+  for (size_t i = 0; i < dirs_.size(); ++i) {
+    eligible[i] = isInside(dirs_[i], within) && !isInside(dirs_[i], androidDir) ? 1 : 0;
+  }
+  std::vector<uint32_t> picks;
+  for (uint32_t i = 0; i < nodes_.size(); ++i) {
+    const Node& n = nodes_[i];
+    if (n.kind != EntryKind::File || n.hidden || n.size == 0 || !eligible[n.dir]) continue;
+    if (n.name.size() >= kPart.size() && n.name.compare(n.name.size() - kPart.size(), kPart.size(), kPart) == 0) continue;
+    picks.push_back(i);
+  }
+  const size_t take = std::min(limit, picks.size());
+  // Ties (same second) fall back to the name so the row doesn't reshuffle between calls.
+  std::partial_sort(picks.begin(), picks.begin() + static_cast<std::ptrdiff_t>(take), picks.end(), [&](uint32_t a, uint32_t b) {
+    const Node& x = nodes_[a];
+    const Node& y = nodes_[b];
+    return x.modifiedMs != y.modifiedMs ? x.modifiedMs > y.modifiedMs : x.name < y.name;
+  });
+  out.reserve(take);
+  for (size_t k = 0; k < take; ++k) {
+    const Node& n = nodes_[picks[k]];
+    Entry entry;
+    entry.name = n.name;
+    entry.kind = n.kind;
+    entry.size = n.size;
+    entry.modifiedMs = n.modifiedMs;
+    out.push_back({dirs_[n.dir], std::move(entry)});
+  }
+  return out;
+}
+
 bool NameIndex::save(const std::string& file) const {
   std::string out;
   out.reserve(nodes_.size() * 48 + dirs_.size() * 64);

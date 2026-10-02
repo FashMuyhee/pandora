@@ -1,5 +1,6 @@
 #include "HybridPandoraCore.hpp"
 
+#include <algorithm>
 #include <mutex>
 #include <pandora/index.hpp>
 #include <pandora/listing.hpp>
@@ -142,6 +143,18 @@ std::shared_ptr<Promise<SearchResult>> HybridPandoraCore::searchByName(const std
     hits.reserve(result.hits.size());
     for (const auto& hit : result.hits) hits.emplace_back(hit.parentPath, toJs(hit.entry));
     return SearchResult(std::move(hits), result.truncated, static_cast<double>(result.scanned), indexed);
+  });
+}
+
+std::shared_ptr<Promise<std::vector<SearchHit>>> HybridPandoraCore::recentFiles(const std::string& root, double limit) {
+  return Promise<std::vector<SearchHit>>::async([root, limit]() {
+    std::vector<SearchHit> hits;
+    const auto idx = loadedIndex();
+    if (!idx || !idx->covers(root)) return hits;
+    const auto recent = idx->recent(root, static_cast<size_t>(std::max(limit, 0.0)));
+    hits.reserve(recent.size());
+    for (const auto& hit : recent) hits.emplace_back(hit.parentPath, toJs(hit.entry));
+    return hits;
   });
 }
 

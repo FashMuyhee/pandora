@@ -3,13 +3,6 @@ import type { CategoryScan } from 'pandora-core';
 import type { IconName } from '@/components/ui/Icon';
 import type { Theme } from '@/theme';
 
-/** Folders pinned on Home (fixed for now): name under internal storage + hint on the right. */
-export const PINNED_FOLDERS: { name: string; hint: string }[] = [
-  { name: 'Download', hint: 'Internal' },
-  { name: 'DCIM', hint: 'Camera' },
-  { name: 'Documents', hint: 'Internal' },
-];
-
 /** A quick filter chip on Home. */
 export interface QuickFilter {
   label: string;
@@ -29,3 +22,6 @@ export const QUICK_FILTERS: QuickFilter[] = [
   { label: 'APKs', icon: 'apk', color: (t) => t.colors.category.apps, countOf: 'apps', target: { query: '.apk' } },
   { label: 'Archives', icon: 'archive', color: (t) => t.colors.category.archives, countOf: 'archives', target: { query: '.zip' } },
 ];
+
+/** How many files the "Recent" row on Home shows. */
+export const RECENT_COUNT = 3;

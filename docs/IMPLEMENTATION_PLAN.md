@@ -98,7 +98,10 @@ Status as of 2026-10-02. `[x]` done · `[~]` partly done · `[ ]` not started.
 - [~] Properties: details sheet done; checksums not yet.
 - [x] Outside changes: Home totals and the search index rescan on resume / focus when
       MediaStore's change counter moved since the last walk (skipped while transfers run).
-- [ ] Recents, real pinned folders (Pin action), selection grid.
+- [x] Recent row on Home: newest visible files from the name index (`recentFiles`), refreshed on
+      focus, after each walk and after in-app changes.
+- [x] Pin action (Actions sheet toggle, files or folders) and real Pinned list on Home; pins
+      follow in-app renames / moves and drop when trashed. Grid tiles support selection.
 - [ ] Image / video / audio / PDF / text viewers ("Open with"), APK details.
 
 ### M4 — Clean & Tools
@@ -127,7 +130,9 @@ Tablet/foldable dual pane, accessibility pass, performance profiling on 10k+ fol
 ## Known follow-ups
 - The category scan counts files in the trash (they still use space); decide whether Home
   should exclude them.
-- Share, Pin, Compress, Add tag and Open with still show "Soon" (M3 / M4).
+- Share, Compress, Add tag and Open with still show "Soon" (M3 / M4).
+- Recent and pinned files open their folder until the viewers land; Home's "View all" for
+  Recent isn't built. Pins only follow changes made in the app (outside renames leave a dead pin).
 - Destination picker takes ~2 s to open the first time (native sheet setup); prefetch the tree.
 - Moving to an SD card (cross-volume copy + delete) is untested on a device with a card.
 - Deep links (`pandora://files/folder?path=…`) aren't handled in the dev build yet.

@@ -1,4 +1,5 @@
 #include <string>
+#include <sys/time.h>
 
 #include "fs_helpers.hpp"
 #include "harness.hpp"
@@ -119,4 +120,38 @@ TEST(index_updates_for_changes_made_in_the_app) {
   CHECK_EQ(removed.search(dir.path, "clip").hits.size(), size_t{0});
   CHECK_EQ(removed.search(dir.path, "report").hits.size(), size_t{2});  // old_report.txt + new_report.pdf
   CHECK_EQ(removed.search(dir.path, "new_report").hits.size(), size_t{1});
+}
+
+TEST(index_recent_lists_newest_visible_files_first) {
+  TempDir dir;
+  buildTree(dir);
+  writeFile(dir / "Download/empty.txt", 0);
+  writeFile(dir / "Download/movie.mp4.pandora-part", 8);
+  const auto stamp = [&](const std::string& path, time_t seconds) {
+    struct timeval times[2] = {{seconds, 0}, {seconds, 0}};
+    utimes(path.c_str(), times);
+  };
+  stamp(dir / "DCIM/Camera/IMG_1.jpg", 1000);
+  stamp(dir / "DCIM/Camera/clip.mp4", 3000);
+  stamp(dir / "Download/report.pdf", 2000);
+  stamp(dir / "Download/old_report.txt", 500);
+  stamp(dir / ".hidden/secret_report.pdf", 9000);
+  stamp(dir / "Android/media/cover.jpg", 9000);
+  stamp(dir / "Download/empty.txt", 9000);
+  stamp(dir / "Download/movie.mp4.pandora-part", 9000);
+  const auto built = NameIndex::build(dir.path);
+
+  const auto top = built.index.recent(dir.path, 3);
+  CHECK_EQ(top.size(), size_t{3});
+  CHECK_EQ(top[0].entry.name, std::string("clip.mp4"));
+  CHECK_EQ(top[0].parentPath, dir / "DCIM/Camera");
+  CHECK_EQ(top[1].entry.name, std::string("report.pdf"));
+  CHECK_EQ(top[2].entry.name, std::string("IMG_1.jpg"));
+  CHECK_EQ(top[0].entry.modifiedMs, int64_t{3000000});
+
+  // Scoped, and never more than there are.
+  const auto scoped = built.index.recent(dir / "Download", 10);
+  CHECK_EQ(scoped.size(), size_t{2});
+  CHECK_EQ(scoped[0].entry.name, std::string("report.pdf"));
+  CHECK_EQ(built.index.recent(dir.path, 0).size(), size_t{0});
 }
