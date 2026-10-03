@@ -236,16 +236,24 @@ internal class WifiServer(private val context: Context, val port: Int, val pin: 
     }
     val partial = range != null
     val length = if (size == 0L) 0 else end - start + 1
-    val inline = req.query["inline"] == "1"
+    // Files that can run script (HTML, SVG, XML…) are never shown in the browser: an uploaded page
+    // would run on this origin with the PIN session. They always download, as plain bytes.
+    val active = mime(file) in ACTIVE_TYPES
+    val inline = req.query["inline"] == "1" && !active
     val headers = mutableMapOf(
       "Accept-Ranges" to "bytes",
       "Content-Disposition" to "${if (inline) "inline" else "attachment"}; filename*=UTF-8''${URLEncoder.encode(file.name, "UTF-8").replace("+", "%20")}",
     )
     if (partial) headers["Content-Range"] = "bytes $start-$end/$size"
+    // Anything shown in the browser gets no script and its own opaque origin. PDFs are left out:
+    // Chrome's PDF viewer won't open inside a sandboxed document (and runs apart from the page).
+    if (mime(file) != "application/pdf") {
+      headers["Content-Security-Policy"] = "sandbox; default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'"
+    }
     // Only whole-file downloads go in the activity log; a video seeking would flood it.
     val item = if (!partial && !inline) LogItem(newId(), file.name, file.path, false, size).also(::addLog) else null
     try {
-      respond(out, if (partial) 206 else 200, mime(file), length, headers) { o ->
+      respond(out, if (partial) 206 else 200, if (active) "application/octet-stream" else mime(file), length, headers) { o ->
         file.inputStream().use { input ->
           input.skip(start)
           copy(input, o, length, item)
@@ -341,6 +349,7 @@ internal class WifiServer(private val context: Context, val port: Int, val pin: 
       .append("Content-Length: $length\r\n")
       .append("Connection: close\r\n")
       .append("X-Content-Type-Options: nosniff\r\n")
+      .append("X-Frame-Options: DENY\r\n")
     headers.forEach { (k, v) -> head.append("$k: $v\r\n") }
     head.append("\r\n")
     out.write(head.toString().toByteArray())
@@ -352,6 +361,11 @@ internal class WifiServer(private val context: Context, val port: Int, val pin: 
     private const val COOKIE = "pandora"
     private const val MAX_CONNECTIONS = 12
     private const val LOG_SIZE = 40
+    /** MIME types that can run script when a browser renders them. */
+    private val ACTIVE_TYPES = setOf(
+      "text/html", "application/xhtml+xml", "image/svg+xml", "application/xml", "text/xml",
+      "application/javascript", "text/javascript", "application/x-javascript", "text/x-component",
+    )
     /** Folders the browser never sees (relative to a volume root). */
     private val BLOCKED = listOf("Android/data", "Android/obb", ".Pandora")
     private val REASONS = mapOf(
