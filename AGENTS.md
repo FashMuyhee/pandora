@@ -125,6 +125,11 @@ Every feature or fix bumps the app version, in the same commit as the change:
 - After changing these, run `CI=1 npx expo prebuild --platform android --no-install` before a
   native build so the generated project picks them up.
 
+### Commits (project rule — always follow)
+
+- Commits and pull requests carry no AI attribution: no `Co-Authored-By: Claude …` trailer and no
+  "Generated with Claude Code" line. The author is the repository owner alone.
+
 ### General
 
 - Name things for what they are: `useFolderListing`, `buildBreadcrumbs`, `FolderEmptyState`.
