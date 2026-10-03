@@ -14,9 +14,37 @@ function packageLabel(pkg: string): string {
   return last.charAt(0).toUpperCase() + last.slice(1);
 }
 
+/** Legacy (pre-Android 11) top-level WhatsApp folders → app name. */
+const LEGACY_WHATSAPP: Record<string, string> = { WhatsApp: 'WhatsApp', 'WhatsApp Business': 'WhatsApp Business' };
+
 /**
- * Location label for a folder: the app for Android/media, the album for DCIM / Pictures /
- * Movies / Music subfolders (Camera, Screenshots, WhatsApp), else the top-level folder.
+ * Which part of WhatsApp a file comes from: Received, Sent, Private, Status (the status cache),
+ * Cache (WhatsApp's hidden working folders: .Shared, .Thumbs, .trash…) or Other (stickers,
+ * profile photos, GIFs, wallpapers, AI media…).
+ *
+ * @param app - "WhatsApp" or "WhatsApp Business".
+ * @param rest - Folders under the app's media folder, e.g. ["WhatsApp", "Media", "WhatsApp Images", "Sent"].
+ * @returns e.g. "WhatsApp Sent".
+ */
+export function whatsAppSource(app: string, rest: string[]): string {
+  const media = rest.indexOf('Media');
+  // Outside Media: WhatsApp's own hidden folders (.Shared, .Thumbs, .StickerThumbs, .trash).
+  if (media < 0) return rest.some((p) => p.startsWith('.')) ? `${app} Cache` : `${app} Other`;
+  const [folder, sub] = rest.slice(media + 1);
+  if (!folder) return `${app} Other`;
+  if (folder === '.Statuses') return `${app} Status`;
+  // "WhatsApp Images", "WhatsApp Video", "WhatsApp Documents", "WhatsApp Audio" hold what was received.
+  const received = /(Images|Video|Documents|Audio)$/.test(folder);
+  if (!received) return `${app} Other`;
+  if (sub === 'Sent') return `${app} Sent`;
+  if (sub === 'Private') return `${app} Private`;
+  return `${app} Received`;
+}
+
+/**
+ * Location label for a folder: the app for Android/media (WhatsApp split into Received, Sent,
+ * Private, Status and Other), the album for DCIM / Pictures / Movies / Music subfolders (Camera,
+ * Screenshots), else the top-level folder.
  *
  * @param parentPath - Absolute folder holding the file.
  * @param root - Storage root the folder is under.
@@ -27,7 +55,11 @@ export function sourceOf(parentPath: string, root: string): string {
   const parts = rel.split('/').filter(Boolean);
   const [top, second, third] = parts;
   if (!top) return 'Internal storage';
-  if (top === 'Android' && second === 'media' && third) return APP_NAMES[third] ?? packageLabel(third);
+  if (top === 'Android' && second === 'media' && third) {
+    const app = APP_NAMES[third] ?? packageLabel(third);
+    return app.startsWith('WhatsApp') ? whatsAppSource(app, parts.slice(3)) : app;
+  }
+  if (LEGACY_WHATSAPP[top]) return whatsAppSource(LEGACY_WHATSAPP[top]!, ['', ...parts]);
   if (MEDIA_ROOTS.has(top) && second) return second.replace(/^\./, '');
   return FOLDER_NAMES[top] ?? top;
 }
@@ -47,10 +79,11 @@ export function friendlyLocation(parentPath: string, root: string): string {
   if (parts.length === 0) return 'Internal storage';
   if (parts[0] === 'Android' && parts[1] === 'media' && parts[2]) {
     const app = APP_NAMES[parts[2]] ?? packageLabel(parts[2]);
-    // WhatsApp/Media/WhatsApp Documents/Sent → Documents/Sent
+    // WhatsApp/Media/WhatsApp Documents/Sent → Documents/Sent (and newer WhatsApp's
+    // accounts/<id>/ level is dropped too)
     const tail = parts
       .slice(3)
-      .filter((p, i) => !(i === 0 && p === app) && p !== 'Media')
+      .filter((p, i, all) => !(i === 0 && p === app) && p !== 'Media' && p !== 'accounts' && !(all[i - 1] === 'accounts' && /^\d+$/.test(p)))
       .map((p) => (p.startsWith(`${app} `) ? p.slice(app.length + 1) : p));
     return tail.length > 0 ? `${app} · ${tail.join('/')}` : app;
   }

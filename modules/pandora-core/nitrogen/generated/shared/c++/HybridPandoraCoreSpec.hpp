@@ -35,6 +35,8 @@ namespace margelo::nitro::pandora { enum class FileCategory; }
 namespace margelo::nitro::pandora { struct FileQuery; }
 // Forward declaration of `FolderUsage` to properly resolve imports.
 namespace margelo::nitro::pandora { struct FolderUsage; }
+// Forward declaration of `FolderSize` to properly resolve imports.
+namespace margelo::nitro::pandora { struct FolderSize; }
 // Forward declaration of `CategoryScan` to properly resolve imports.
 namespace margelo::nitro::pandora { struct CategoryScan; }
 // Forward declaration of `IndexInfo` to properly resolve imports.
@@ -69,6 +71,7 @@ namespace margelo::nitro::pandora { struct TransferJob; }
 #include "FileCategory.hpp"
 #include "FileQuery.hpp"
 #include "FolderUsage.hpp"
+#include "FolderSize.hpp"
 #include "CategoryScan.hpp"
 #include "IndexInfo.hpp"
 #include "DuplicateScan.hpp"
@@ -118,6 +121,7 @@ namespace margelo::nitro::pandora {
       virtual std::shared_ptr<Promise<CategoryFiles>> largeFiles(const std::string& root, double minBytes, double limit) = 0;
       virtual std::shared_ptr<Promise<CategoryFiles>> findFiles(const std::string& root, const FileQuery& query) = 0;
       virtual std::shared_ptr<Promise<FolderUsage>> folderUsage(const std::string& path) = 0;
+      virtual std::shared_ptr<Promise<std::vector<FolderSize>>> biggestFolders(const std::string& path, double limit) = 0;
       virtual std::shared_ptr<Promise<CategoryScan>> indexStorage(const std::string& root, const std::string& snapshotFile) = 0;
       virtual std::shared_ptr<Promise<void>> updateIndex(const std::vector<std::string>& removed, const std::vector<std::string>& added, const std::string& snapshotFile) = 0;
       virtual std::shared_ptr<Promise<IndexInfo>> loadIndex(const std::string& snapshotFile) = 0;

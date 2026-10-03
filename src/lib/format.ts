@@ -33,7 +33,8 @@ export function splitBytes(bytes: number): { value: string; unit: string } {
 }
 
 /**
- * Short relative date used in file rows: "09:14" today, "Yesterday", else "28 Sep".
+ * Short relative date used in file rows: "09:14" today, "Yesterday", "28 Sep" this year, else
+ * "28 Sep 2024".
  *
  * @param ms - Timestamp in milliseconds.
  * @param now - Reference "now" (injectable for tests).
@@ -46,7 +47,13 @@ export function formatDate(ms: number, now = Date.now()): string {
     return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   }
   if (ms >= startOfToday - DAY_MS) return 'Yesterday';
-  return new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  return dayMonth(new Date(ms), now);
+}
+
+/** "28 Sep", with the year when it isn't the current one ("28 Sep 2024"). */
+function dayMonth(d: Date, now = Date.now()): string {
+  const sameYear = d.getFullYear() === new Date(now).getFullYear();
+  return d.toLocaleDateString('en-GB', sameYear ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 /**
@@ -60,7 +67,8 @@ export function formatDateTime(ms: number): string {
 }
 
 /**
- * Coarse "how long ago" label: "just now", "4 min ago", "3 h ago", "2 d ago".
+ * Coarse "how long ago" label: "just now", "4 min ago", "3 h ago", "2 d ago"; older than a week
+ * it's the date ("28 Sep", or "28 Sep 2024" in another year).
  *
  * @param at - Past timestamp in milliseconds.
  * @param now - Reference "now" (injectable for tests).
@@ -72,7 +80,8 @@ export function timeAgo(at: number, now = Date.now()): string {
   if (mins < 60) return `${mins} min ago`;
   const hours = Math.round(mins / 60);
   if (hours < 24) return `${hours} h ago`;
-  return `${Math.round(hours / 24)} d ago`;
+  const days = Math.round(hours / 24);
+  return days <= 7 ? `${days} d ago` : dayMonth(new Date(at), now);
 }
 
 /**
@@ -117,7 +126,7 @@ export function uriToPath(uri: string): string {
 }
 
 /**
- * Compact date range: "14 Sep", "14–16 Sep", or "28 Aug – 16 Sep".
+ * Compact date range: "14 Sep", "14–16 Sep", or "28 Aug – 16 Sep" (years added when not this year).
  *
  * @param fromMs - Earliest timestamp.
  * @param toMs - Latest timestamp.
@@ -126,7 +135,6 @@ export function uriToPath(uri: string): string {
 export function formatDateRange(fromMs: number, toMs: number): string {
   const a = new Date(fromMs);
   const b = new Date(toMs);
-  const dayMonth = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
   if (a.toDateString() === b.toDateString()) return dayMonth(a);
   if (a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth()) {
     return `${a.getDate()}–${dayMonth(b)}`;

@@ -38,6 +38,13 @@ struct FolderUsage {
   uint64_t files = 0;
 };
 
+// A folder and everything inside it (NameIndex::biggestFolders).
+struct FolderSize {
+  std::string path;
+  uint64_t bytes = 0;
+  uint64_t files = 0;
+};
+
 // Which files NameIndex::find returns (the Clean tab's groups). Empty fields match everything.
 struct FileQuery {
   // Only files last modified before this time (ms); 0 for any age.
@@ -82,6 +89,11 @@ class NameIndex {
   // Sizes of everything under `scope`, per direct child (folders recursive). Hidden entries and
   // app data are included: they take space too. Empty when `scope` isn't indexed.
   FolderUsage usage(const std::string& scope) const;
+
+  // The folders under `scope` where space actually sits, largest first: a folder whose space is
+  // mostly (70%+) in one subfolder gives way to that subfolder, and no folder is listed together
+  // with one inside it. Pandora's trash (<root>/.Pandora) is left out.
+  std::vector<FolderSize> biggestFolders(const std::string& scope, size_t limit) const;
 
   // Files under `scope` matching `query`, largest first. Pandora's trash (<root>/.Pandora) is
   // left out. `files`/`bytes` count all matches; `hits` stops at `query.limit`.

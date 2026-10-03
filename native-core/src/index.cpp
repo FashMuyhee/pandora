@@ -429,6 +429,64 @@ FolderUsage NameIndex::usage(const std::string& scope) const {
   return out;
 }
 
+std::vector<FolderSize> NameIndex::biggestFolders(const std::string& scope, size_t limit) const {
+  std::vector<FolderSize> out;
+  const std::string within = trimmed(scope);
+  if (!covers(within) || limit == 0) return out;
+  const std::string trashDir = root_ + "/.Pandora";
+  const size_t n = dirs_.size();
+
+  std::vector<uint64_t> bytes(n, 0);
+  std::vector<uint64_t> files(n, 0);
+  for (const Node& node : nodes_) {
+    if (node.kind != EntryKind::File) continue;
+    bytes[node.dir] += node.size;
+    ++files[node.dir];
+  }
+  std::unordered_map<std::string, uint32_t> at;
+  at.reserve(n);
+  for (uint32_t i = 0; i < n; ++i) at.emplace(dirs_[i], i);
+  std::vector<int64_t> parent(n, -1);
+  for (uint32_t i = 0; i < n; ++i) {
+    const size_t slash = dirs_[i].rfind('/');
+    if (dirs_[i] == root_ || slash == std::string::npos) continue;
+    const auto it = at.find(dirs_[i].substr(0, slash));
+    if (it != at.end()) parent[i] = it->second;
+  }
+  // Deepest first, so every folder's total is complete before it's added to its parent.
+  std::vector<uint32_t> order(n);
+  for (uint32_t i = 0; i < n; ++i) order[i] = i;
+  std::sort(order.begin(), order.end(), [&](uint32_t a, uint32_t b) { return dirs_[a].size() > dirs_[b].size(); });
+  std::vector<uint64_t> biggestChild(n, 0);
+  for (const uint32_t i : order) {
+    if (parent[i] < 0) continue;
+    const auto p = static_cast<size_t>(parent[i]);
+    bytes[p] += bytes[i];
+    files[p] += files[i];
+    biggestChild[p] = std::max(biggestChild[p], bytes[i]);
+  }
+
+  std::vector<uint32_t> candidates;
+  for (uint32_t i = 0; i < n; ++i) {
+    const std::string& d = dirs_[i];
+    if (d == within || !isInside(d, within) || isInside(d, trashDir) || bytes[i] == 0) continue;
+    // Mostly one subfolder: that subfolder is the better answer.
+    if (biggestChild[i] * 10 >= bytes[i] * 7) continue;
+    candidates.push_back(i);
+  }
+  std::sort(candidates.begin(), candidates.end(), [&](uint32_t a, uint32_t b) {
+    return bytes[a] != bytes[b] ? bytes[a] > bytes[b] : dirs_[a] < dirs_[b];
+  });
+  for (const uint32_t i : candidates) {
+    const std::string& d = dirs_[i];
+    const bool overlaps = std::any_of(out.begin(), out.end(), [&](const FolderSize& f) { return isInside(d, f.path) || isInside(f.path, d); });
+    if (overlaps) continue;
+    out.push_back({.path = d, .bytes = bytes[i], .files = files[i]});
+    if (out.size() >= limit) break;
+  }
+  return out;
+}
+
 bool NameIndex::save(const std::string& file) const {
   std::string out;
   out.reserve(nodes_.size() * 48 + dirs_.size() * 64);

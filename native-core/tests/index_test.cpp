@@ -282,3 +282,30 @@ TEST(index_find_filters_by_age_folder_category_and_skips_trash) {
   CHECK(limited.truncated);
   CHECK_EQ(limited.hits[0].entry.name, std::string("clip.mp4"));
 }
+
+TEST(index_biggest_folders_finds_where_space_sits) {
+  TempDir dir;
+  buildTree(dir);
+  makeDir(dir / "Download/Big");
+  makeDir(dir / "Download/Small");
+  writeFile(dir / "Download/Big/a.bin", 40);
+  writeFile(dir / "Download/Small/b.bin", 30);
+  makeDir(dir / ".Pandora");
+  makeDir(dir / ".Pandora/Trash");
+  writeFile(dir / ".Pandora/Trash/gone.bin", 900);
+  const auto built = NameIndex::build(dir.path);
+  const auto top = built.index.biggestFolders(dir.path, 10);
+  // DCIM is all Camera, so Camera is listed instead; Download is spread out, so it stays and its
+  // subfolders don't repeat it. The trash is left out.
+  CHECK(top.size() >= 2);
+  CHECK_EQ(top[0].path, dir / "DCIM/Camera");
+  CHECK_EQ(top[0].bytes, uint64_t{400});
+  CHECK_EQ(top[1].path, dir / "Download");
+  CHECK_EQ(top[1].bytes, uint64_t{125});
+  for (const auto& f : top) {
+    CHECK(f.path.find(".Pandora") == std::string::npos);
+    CHECK(f.path != dir / "DCIM");
+    CHECK(f.path != dir / "Download/Big");
+  }
+  CHECK_EQ(built.index.biggestFolders(dir.path, 1).size(), size_t{1});
+}

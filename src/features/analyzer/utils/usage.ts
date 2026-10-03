@@ -1,10 +1,10 @@
-/** Turns a folder's usage into analyzer blocks and legend rows. Pure, no React. */
+/** Turns a folder's usage into analyzer map blocks. Pure, no React. */
 
 import type { CategoryBytes, FolderUsage } from 'pandora-core';
 
 import { joinPath } from '@/lib/files';
 
-import { MAX_BLOCKS, USAGE_LABELS, type UsageType } from '../constants';
+import { MAX_BLOCKS, type UsageType } from '../constants';
 import type { UsageBlock } from '../types';
 
 const CATEGORY_TYPES: [keyof CategoryBytes, UsageType][] = [
@@ -75,29 +75,6 @@ export function toBlocks(usage: FolderUsage, path: string, root: string): UsageB
     });
   }
   return blocks;
-}
-
-/**
- * Legend rows: bytes per type across the level's blocks, largest first.
- *
- * @param usage - The folder's usage.
- * @param path - Absolute path of the folder.
- * @param root - Storage root.
- * @returns Type, label and bytes for every type with bytes.
- */
-export function legendRows(usage: FolderUsage, path: string, root: string): { type: UsageType; label: string; bytes: number }[] {
-  const totals = new Map<UsageType, number>();
-  for (const i of usage.items) {
-    if (path === root && i.name === 'Android') {
-      totals.set('data', (totals.get('data') ?? 0) + i.bytes);
-      continue;
-    }
-    for (const [key, type] of CATEGORY_TYPES) totals.set(type, (totals.get(type) ?? 0) + i.categories[key]);
-  }
-  return [...totals]
-    .filter(([, bytes]) => bytes > 0)
-    .sort((a, b) => b[1] - a[1])
-    .map(([type, bytes]) => ({ type, label: USAGE_LABELS[type], bytes }));
 }
 
 /**

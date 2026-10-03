@@ -23,6 +23,7 @@ namespace margelo::nitro::pandora {
       prototype.registerHybridMethod("largeFiles", &HybridPandoraCoreSpec::largeFiles);
       prototype.registerHybridMethod("findFiles", &HybridPandoraCoreSpec::findFiles);
       prototype.registerHybridMethod("folderUsage", &HybridPandoraCoreSpec::folderUsage);
+      prototype.registerHybridMethod("biggestFolders", &HybridPandoraCoreSpec::biggestFolders);
       prototype.registerHybridMethod("indexStorage", &HybridPandoraCoreSpec::indexStorage);
       prototype.registerHybridMethod("updateIndex", &HybridPandoraCoreSpec::updateIndex);
       prototype.registerHybridMethod("loadIndex", &HybridPandoraCoreSpec::loadIndex);

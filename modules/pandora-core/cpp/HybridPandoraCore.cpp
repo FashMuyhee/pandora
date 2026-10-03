@@ -223,6 +223,18 @@ std::shared_ptr<Promise<FolderUsage>> HybridPandoraCore::folderUsage(const std::
   });
 }
 
+std::shared_ptr<Promise<std::vector<FolderSize>>> HybridPandoraCore::biggestFolders(const std::string& path, double limit) {
+  return Promise<std::vector<FolderSize>>::async([path, limit]() {
+    std::vector<FolderSize> out;
+    const auto idx = loadedIndex();
+    if (!idx || !idx->covers(path)) return out;
+    for (const auto& f : idx->biggestFolders(path, toLimit(limit))) {
+      out.emplace_back(f.path, static_cast<double>(f.bytes), static_cast<double>(f.files));
+    }
+    return out;
+  });
+}
+
 std::shared_ptr<Promise<CategoryScan>> HybridPandoraCore::indexStorage(const std::string& root,
                                                                        const std::string& snapshotFile) {
   return Promise<CategoryScan>::async([root, snapshotFile]() {

@@ -26,6 +26,7 @@ export type {
   CategoryBytes,
   CategoryFiles,
   FileQuery,
+  FolderSize,
   FolderUsage,
   UsageItem,
   ChecksumJob,

@@ -268,7 +268,8 @@ Tablet/foldable dual pane, accessibility pass, performance profiling on 10k+ fol
   "in Trash" says). Other apps' caches can't be cleared by a third-party app, so App detail's
   "Clear cache" opens Android's App info. "Open data folder via Shizuku" isn't built.
 - App manager uses QUERY_ALL_PACKAGES (fine for sideloading; Play would need a declaration).
-- Analyzer's sunburst shows two rings (the level and inside its 12 biggest folders), not more.
+- Analyzer: breakdown by type, biggest folders (native `biggestFolders`), biggest files and a
+  one-level map (two-ring sunburst); folders open in Files instead of drilling down.
 - Collection screens load at most 5,000 files (newest first for categories, biggest first for
   Large files). Sorting a bigger category by size or name only orders those 5,000.
 - Duplicates hash with SHA-256 (the design says BLAKE3); reads through FUSE dominate either way.

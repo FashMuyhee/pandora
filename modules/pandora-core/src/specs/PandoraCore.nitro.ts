@@ -137,6 +137,13 @@ export interface FolderUsage {
   files: number;
 }
 
+/** A folder with everything inside it (see `biggestFolders`). */
+export interface FolderSize {
+  path: string;
+  bytes: number;
+  files: number;
+}
+
 /** Which files `findFiles` returns. Omitted fields match everything. */
 export interface FileQuery {
   /** Only files last modified before this time (ms since the epoch). */
@@ -282,6 +289,11 @@ export interface PandoraCore extends HybridObject<{ android: 'c++' }> {
    * analyzer). Empty when no loaded index covers `path`.
    */
   folderUsage(path: string): Promise<FolderUsage>;
+  /**
+   * The folders under `path` where space actually sits, largest first (a folder that's mostly one
+   * subfolder gives way to it; no folder is listed with one inside it). Trash left out.
+   */
+  biggestFolders(path: string, limit: number): Promise<FolderSize[]>;
   /**
    * One walk of `root` that rebuilds the name index (saved to `snapshotFile`) and sums file sizes
    * per category (storage bar, analyzer).
