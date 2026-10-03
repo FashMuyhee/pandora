@@ -27,7 +27,7 @@ export interface Palette {
   text: string;
   textSecondary: string;
   textTertiary: string;
-  /** Primary button: inverted ink. */
+  /** Primary fill (buttons, selected states); the theme replaces it with the accent. */
   primary: string;
   onPrimary: string;
   /** Document paper behind PDF pages (white in every scheme). */

@@ -9,7 +9,7 @@ import { Text } from './Text';
 /** Props for `Chip`. */
 export interface ChipProps {
   label: string;
-  /** Selected chips use inverted ink (primary background). */
+  /** Selected chips fill with the accent colour. */
   selected?: boolean;
   onPress?: () => void;
   /** Leading icon name, drawn in the label colour. */
@@ -32,8 +32,8 @@ export function Chip({ label, selected = false, onPress, leadingIcon, trailing, 
       style={({ pressed }) => [
         styles.chip,
         {
-          borderColor: selected ? theme.colors.primary : theme.colors.border,
-          backgroundColor: selected ? theme.colors.primary : pressed ? theme.colors.pressed : 'transparent',
+          borderColor: selected ? theme.colors.accent : theme.colors.border,
+          backgroundColor: selected ? theme.colors.accent : pressed ? theme.colors.pressed : 'transparent',
           paddingHorizontal: leadingIcon ? 12 : 14,
         },
       ]}

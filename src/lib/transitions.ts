@@ -13,9 +13,11 @@ import type { Theme } from '@/theme';
  * below never shows through.
  */
 
-// Critically damped and clamped: the page lands without overshooting past the edge.
-const push = { damping: 36, stiffness: 400, mass: 1, overshootClamping: true };
-const fade = { duration: 180, easing: Easing.out(Easing.cubic) };
+// Critically damped (damping = 2·√stiffness) and clamped: the page lands in about a quarter of a
+// second without overshooting past the edge. The rest thresholds end the spring as soon as the
+// page is visually still, instead of waiting out sub-pixel motion.
+const push = { damping: 64, stiffness: 1000, mass: 1, overshootClamping: true, restDisplacementThreshold: 0.002, restSpeedThreshold: 0.02 };
+const fade = { duration: 150, easing: Easing.out(Easing.cubic) };
 
 /** Push / pop: the new page slides in from the right, the page below drifts left under a scrim. */
 export function slide(theme: Theme): BlankStackNavigationOptions {
@@ -108,7 +110,7 @@ export function useTransitionSettled() {
   // Safety net if the screen never reports a settled frame (e.g. a cancelled gesture).
   useEffect(() => {
     if (settled) return;
-    const t = setTimeout(() => setSettled(true), 700);
+    const t = setTimeout(() => setSettled(true), 450);
     return () => clearTimeout(t);
   }, [settled]);
   return settled;

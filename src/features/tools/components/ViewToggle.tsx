@@ -30,7 +30,7 @@ export function ViewToggle({ value, onChange }: ViewToggleProps) {
             accessibilityLabel={o.label}
             accessibilityState={{ checked: on }}
             onPress={() => onChange(o.value)}
-            style={[styles.option, { backgroundColor: on ? theme.colors.primary : 'transparent' }]}
+            style={[styles.option, { backgroundColor: on ? theme.colors.accent : 'transparent' }]}
           >
             <Icon name={o.icon} size={17} color={on ? theme.colors.onPrimary : theme.colors.textSecondary} strokeWidth={2} />
           </Pressable>

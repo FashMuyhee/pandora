@@ -5,6 +5,8 @@ import { primaryRoot } from '@/features/access/utils/volumes';
 import type { CollectionKind } from '@/lib/navigation';
 
 import { COLLECTIONS } from '../constants';
+import { useAddedDates } from '@/features/browse/hooks/useAddedDates';
+
 import { buildCategoryRows, filterItems, sortItems } from '../utils/categoryRows';
 import { countSources, toItems } from '../utils/sources';
 
@@ -42,7 +44,9 @@ export function useCategoryScreen(kind: CollectionKind, tag?: string) {
 
   const filtered = useMemo(() => (active ? visible.filter((i) => i.source === active) : visible), [visible, active]);
   const { sort, order } = view;
-  const sorted = useMemo(() => sortItems(filtered, { sort, order }), [filtered, sort, order]);
+  const createdPaths = useMemo(() => (sort === 'created' ? filtered.map((i) => i.path) : null), [sort, filtered]);
+  const created = useAddedDates(createdPaths);
+  const sorted = useMemo(() => sortItems(filtered, { sort, order }, created), [filtered, sort, order, created]);
   const rows = useMemo(() => buildCategoryRows(sorted, view.group), [sorted, view.group]);
   const shown = useMemo(() => ({ files: filtered.length, bytes: filtered.reduce((n, i) => n + i.hit.entry.size, 0) }), [filtered]);
 

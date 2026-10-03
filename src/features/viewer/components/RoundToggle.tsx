@@ -28,7 +28,7 @@ export function RoundToggle({ icon, accessibilityLabel, pressed, onPress, destru
       onPress={onPress}
       style={({ pressed: down }) => [
         styles.button,
-        { backgroundColor: on ? theme.colors.primary : down ? theme.colors.pressed : theme.colors.control, opacity: onPress ? 1 : 0.4 },
+        { backgroundColor: on ? theme.colors.accent : down ? theme.colors.pressed : theme.colors.control, opacity: onPress ? 1 : 0.4 },
       ]}
     >
       <Icon name={icon} size={18} color={on ? theme.colors.onPrimary : destructive ? theme.colors.danger : theme.colors.text} />

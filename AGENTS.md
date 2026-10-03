@@ -112,6 +112,19 @@ title's place):
 
 New designs for such screens follow this even when the artboard shows a static header.
 
+### Versioning (project rule — always follow)
+
+Every feature or fix bumps the app version, in the same commit as the change:
+
+- `expo.version` in `app.json` (and `version` in `package.json`, kept equal) follows semver:
+  a new feature or visible behaviour change bumps the **minor** (1.1.0 → 1.2.0); a change that
+  only fixes bugs bumps the **patch** (1.2.0 → 1.2.1). Breaking data or storage formats bump
+  the **major**.
+- `expo.android.versionCode` goes up by 1 every time, so each build installs over the last.
+- Several changes in one commit or release take one bump (the biggest kind).
+- After changing these, run `CI=1 npx expo prebuild --platform android --no-install` before a
+  native build so the generated project picks them up.
+
 ### General
 
 - Name things for what they are: `useFolderListing`, `buildBreadcrumbs`, `FolderEmptyState`.

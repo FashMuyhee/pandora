@@ -3,12 +3,15 @@ import { getPandoraCore, type FileEntry, type ListResult } from 'pandora-core';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { listSafFolder } from '@/features/access/utils/saf';
+import { joinPath } from '@/lib/files';
 import { useTransitionSettled } from '@/lib/transitions';
 
 import type { Listing, Location, ViewOptions } from '../types';
 import { locationKey } from '../utils/breadcrumbs';
 import { sameListing } from '../utils/listing';
-import { isDescending, sortSignature } from '../utils/viewOptions';
+import { sortByCreated } from '../utils/createdSort';
+import { isDescending, nativeSort, sortSignature } from '../utils/viewOptions';
+import { useAddedDates } from './useAddedDates';
 
 const NO_ENTRIES: FileEntry[] = [];
 
@@ -51,7 +54,7 @@ export function useFolderListing(location: Location, options: ViewOptions) {
     if (isPosix) {
       const sort = sortRef.current;
       getPandoraCore()
-        .listDirectory(key, { includeHidden: showHidden, countChildren: true, sortKey: sort.key, descending: sort.descending, foldersFirst: sort.foldersFirst })
+        .listDirectory(key, { includeHidden: showHidden, countChildren: true, sortKey: nativeSort(sort.key), descending: sort.descending, foldersFirst: sort.foldersFirst })
         .then((result) => commit({ result, sortSig: sort.sig }));
     } else {
       listSafFolder(key).then((result) => commit({ result: showHidden ? result : withoutHidden(result), sortSig: null }));
@@ -63,11 +66,23 @@ export function useFolderListing(location: Location, options: ViewOptions) {
 
   useFocusEffect(load);
 
-  const entries = useMemo(() => {
+  const sorted = useMemo(() => {
     if (!settled || !listing) return NO_ENTRIES;
     if (listing.sortSig === sortSig) return listing.result.entries;
-    return getPandoraCore().sortEntries(listing.result.entries, options.sort, descending, options.foldersFirst);
+    return getPandoraCore().sortEntries(listing.result.entries, nativeSort(options.sort), descending, options.foldersFirst);
   }, [settled, listing, sortSig, options.sort, descending, options.foldersFirst]);
+
+  // "Date created" comes from the media library: list by modified time, then re-sort once known.
+  const byCreated = options.sort === 'created' && isPosix;
+  const filePaths = useMemo(
+    () => (byCreated && sorted !== NO_ENTRIES ? sorted.filter((e) => e.kind === 'file').map((e) => joinPath(key, e.name)) : null),
+    [byCreated, sorted, key],
+  );
+  const created = useAddedDates(filePaths);
+  const entries = useMemo(
+    () => (created ? sortByCreated(sorted, (e) => joinPath(key, e.name), created, descending, options.foldersFirst) : sorted),
+    [created, sorted, key, descending, options.foldersFirst],
+  );
 
   const reload = useCallback(() => {
     load();

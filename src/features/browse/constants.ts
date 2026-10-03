@@ -1,9 +1,8 @@
-import type { SortKey } from 'pandora-core';
 
 import type { IconName } from '@/components/ui/Icon';
 import type { FileKind } from '@/lib/files';
 
-import type { EntryFilter, GroupBy, Layout, ViewOptions } from './types';
+import type { EntryFilter, FolderSort, GroupBy, Layout, ViewOptions } from './types';
 
 /** Quick filter chips above the folder list. */
 export const ENTRY_FILTERS: { value: EntryFilter; label: string }[] = [
@@ -33,7 +32,7 @@ export const LAYOUTS: { value: Layout; label: string; icon: IconName }[] = [
 export const LAYOUT_COLUMNS: Record<Layout, number> = { list: 1, grid: 3, gallery: 2 };
 
 /** Sort keys in sheet order. */
-export const SORT_KEYS: SortKey[] = ['name', 'modified', 'size', 'kind'];
+export const SORT_KEYS: FolderSort[] = ['name', 'modified', 'created', 'size', 'kind'];
 
 /** Group-by choices in the View options sheet. */
 export const GROUPS: { value: GroupBy; label: string }[] = [
@@ -44,25 +43,28 @@ export const GROUPS: { value: GroupBy; label: string }[] = [
 ];
 
 /** Sort names in the View options sheet. */
-export const SORT_LABELS: Record<SortKey, string> = {
+export const SORT_LABELS: Record<FolderSort, string> = {
   name: 'Name',
   modified: 'Date modified',
+  created: 'Date created',
   size: 'Size',
   kind: 'Type',
 };
 
 /** Short sort names for the chip in the folder header. */
-export const SORT_CHIP: Record<SortKey, string> = {
+export const SORT_CHIP: Record<FolderSort, string> = {
   name: 'Name',
   modified: 'Recent',
+  created: 'Created',
   size: 'Size',
   kind: 'Type',
 };
 
 /** Order segment labels per sort (View options artboard). */
-export const ORDER_LABELS: Record<SortKey, [string, string]> = {
+export const ORDER_LABELS: Record<FolderSort, [string, string]> = {
   name: ['A to Z', 'Z to A'],
   modified: ['Newest first', 'Oldest first'],
+  created: ['Newest first', 'Oldest first'],
   size: ['Largest first', 'Smallest first'],
   kind: ['A to Z', 'Z to A'],
 };

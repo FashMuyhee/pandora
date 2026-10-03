@@ -70,6 +70,7 @@ namespace margelo::nitro::pandora {
     std::shared_ptr<Promise<double>> clearThumbnailCache() override;
     std::shared_ptr<Promise<double>> exportLogs(const std::string& path) override;
     std::shared_ptr<Promise<bool>> writeTextFile(const std::string& path, const std::string& text) override;
+    std::shared_ptr<Promise<std::vector<double>>> addedDates(const std::vector<std::string>& paths) override;
     void setVolumeListener(const std::function<void()>& listener) override;
     void openStorageSettings() override;
     std::shared_ptr<Promise<PdfDocumentInfo>> pdfInfo(const std::string& path) override;

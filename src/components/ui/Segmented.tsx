@@ -37,7 +37,7 @@ export function Segmented<T extends string>({ options, value, onChange, accessib
             accessibilityRole="radio"
             accessibilityState={{ checked: on }}
             onPress={() => onChange(o.value)}
-            style={[styles.segment, { backgroundColor: on ? theme.colors.primary : 'transparent' }]}
+            style={[styles.segment, { backgroundColor: on ? theme.colors.accent : 'transparent' }]}
           >
             <Text
               variant="body"

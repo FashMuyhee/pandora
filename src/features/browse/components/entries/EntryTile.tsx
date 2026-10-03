@@ -9,7 +9,6 @@ import { useTheme } from '@/theme';
 
 import { useEntryPreview } from '../../hooks/useEntryPreview';
 import { SelectCheck } from '../selection/SelectCheck';
-import { arriveAnimation } from './arrive';
 import { EntryThumb } from './EntryThumb';
 import { MediaPreview } from './MediaPreview';
 import type { EntryItemProps } from './types';
@@ -27,7 +26,7 @@ export interface EntryTileProps extends EntryItemProps {
  * Grid / Gallery tile: square preview well over the name and meta line. When selected the
  * preview springs inward inside an accent frame and a check badge appears (Selection artboard).
  */
-export const EntryTile = memo(function EntryTile({ entry, path, onOpen, onLongPress, arriveIndex, gallery, selecting, selected }: EntryTileProps) {
+export const EntryTile = memo(function EntryTile({ entry, path, onOpen, onLongPress, gallery, selecting, selected }: EntryTileProps) {
   const theme = useTheme();
   const { show, video, uri, fail } = useEntryPreview(entry, path);
   const meta = entryMeta(entry);
@@ -37,7 +36,7 @@ export const EntryTile = memo(function EntryTile({ entry, path, onOpen, onLongPr
   }, [selected, theme.reduceMotion]);
 
   return (
-    <Animated.View style={styles.flex} entering={arriveAnimation(arriveIndex, theme)}>
+    <View style={styles.flex}>
       <Touchable
         accessibilityRole="button"
         accessibilityLabel={`${entry.name}, ${meta}`}
@@ -65,7 +64,7 @@ export const EntryTile = memo(function EntryTile({ entry, path, onOpen, onLongPr
           </Text>
         </View>
       </Touchable>
-    </Animated.View>
+    </View>
   );
 });
 

@@ -66,14 +66,23 @@ export function buildTheme(scheme: SchemeName, settings: ThemeSettings): Theme {
   const palette = palettes[scheme];
   const accent = accents[settings.accent];
   const isDark = scheme !== 'light';
+  const accentColor = isDark ? accent.dark : accent.light;
+  const accentSoft = isDark ? accent.darkSoft : accent.lightSoft;
   return {
     scheme,
     isDark,
     colors: {
       ...palette,
-      accent: isDark ? accent.dark : accent.light,
-      accentSoft: isDark ? accent.darkSoft : accent.lightSoft,
+      accent: accentColor,
+      accentSoft,
       accentInk: isDark ? accent.darkInk : accent.light,
+      // The accent carries the whole app: filled buttons, selected chips and toggles, the dock's
+      // active tab, and folders. Dark accents are light and light accents are deep, so the
+      // palette's onPrimary ink stays readable on all of them.
+      primary: accentColor,
+      dock: { ...palette.dock, activeBackground: accentColor, activeForeground: palette.onPrimary },
+      kinds: { ...palette.kinds, folder: { fg: accentColor, bg: accentSoft } },
+      category: { ...palette.category, folder: accentColor },
     },
     space,
     radius,

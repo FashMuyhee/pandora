@@ -1,6 +1,11 @@
 package com.margelo.nitro.pandora.nativecore
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.media.ThumbnailUtils
+import android.os.Build
+import android.util.Size
 import android.media.MediaScannerConnection
 import android.os.Environment
 import android.os.storage.StorageManager
@@ -130,6 +135,7 @@ internal class WifiServer(private val context: Context, val port: Int, val pin: 
       req.path == "/api/roots" && req.method == "GET" -> roots(out)
       req.path == "/api/list" && req.method == "GET" -> list(req, out)
       req.path == "/api/file" && req.method == "GET" -> download(req, out)
+      req.path == "/api/thumb" && req.method == "GET" -> thumb(req, out)
       req.path == "/api/upload" && (req.method == "PUT" || req.method == "POST") -> upload(req, out)
       req.path == "/api/mkdir" && req.method == "POST" -> mkdir(req, out)
       else -> json(out, 404, JSONObject().put("error", "notFound"))
@@ -210,7 +216,9 @@ internal class WifiServer(private val context: Context, val port: Int, val pin: 
       .sortedWith(compareBy<File>({ !it.isDirectory }, { it.name.lowercase() }))
     val arr = JSONArray()
     for (f in entries) {
-      arr.put(JSONObject().put("name", f.name).put("dir", f.isDirectory).put("size", if (f.isFile) f.length() else 0).put("modified", f.lastModified()))
+      val item = JSONObject().put("name", f.name).put("dir", f.isDirectory).put("size", if (f.isFile) f.length() else 0).put("modified", f.lastModified())
+      if (f.isDirectory) item.put("items", f.list()?.count { !it.startsWith(".") } ?: 0)
+      arr.put(item)
     }
     json(out, 200, JSONObject().put("path", dir.path).put("root", root.path).put("entries", arr))
   }
@@ -262,6 +270,43 @@ internal class WifiServer(private val context: Context, val port: Int, val pin: 
       item?.state = "done"
     } catch (e: Exception) {
       item?.state = "failed"
+    }
+  }
+
+  /** A small JPEG of a picture or a video frame, made once and kept in the cache. */
+  private fun thumb(req: Request, out: OutputStream) {
+    val file = allowed(req.query["path"])?.takeIf { it.isFile } ?: return json(out, 404, JSONObject().put("error", "notFound"))
+    val key = "${file.path}|${file.length()}|${file.lastModified()}".hashCode().toUInt().toString(16)
+    val dir = File(context.cacheDir, "wifi-thumbs").apply { mkdirs() }
+    val cached = File(dir, "$key.jpg")
+    if (!cached.isFile || cached.length() == 0L) {
+      val bitmap = makeThumb(file) ?: return json(out, 415, JSONObject().put("error", "noPreview"))
+      val tmp = File(dir, "$key.tmp")
+      tmp.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 78, it) }
+      bitmap.recycle()
+      if (!tmp.renameTo(cached)) return json(out, 500, JSONObject().put("error", "write"))
+    }
+    val bytes = cached.readBytes()
+    respond(out, 200, "image/jpeg", bytes.size.toLong(), mapOf("Cache-Control" to "private, max-age=86400")) { it.write(bytes) }
+  }
+
+  private fun makeThumb(file: File): Bitmap? {
+    val ext = file.extension.lowercase()
+    return try {
+      when {
+        ext in VIDEO_EXT && Build.VERSION.SDK_INT >= 29 -> ThumbnailUtils.createVideoThumbnail(file, Size(THUMB, THUMB), null)
+        ext in IMAGE_EXT && Build.VERSION.SDK_INT >= 29 -> ThumbnailUtils.createImageThumbnail(file, Size(THUMB, THUMB), null)
+        ext in IMAGE_EXT -> {
+          val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+          BitmapFactory.decodeFile(file.path, bounds)
+          var sample = 1
+          while (bounds.outWidth / (sample * 2) >= THUMB && bounds.outHeight / (sample * 2) >= THUMB) sample *= 2
+          BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample })
+        }
+        else -> null
+      }
+    } catch (e: Exception) {
+      null
     }
   }
 
@@ -359,13 +404,16 @@ internal class WifiServer(private val context: Context, val port: Int, val pin: 
 
   companion object {
     private const val COOKIE = "pandora"
-    private const val MAX_CONNECTIONS = 12
+    private const val MAX_CONNECTIONS = 16
     private const val LOG_SIZE = 40
     /** MIME types that can run script when a browser renders them. */
     private val ACTIVE_TYPES = setOf(
       "text/html", "application/xhtml+xml", "image/svg+xml", "application/xml", "text/xml",
       "application/javascript", "text/javascript", "application/x-javascript", "text/x-component",
     )
+    private const val THUMB = 320
+    private val IMAGE_EXT = setOf("jpg", "jpeg", "png", "webp", "gif", "heic", "heif", "bmp")
+    private val VIDEO_EXT = setOf("mp4", "mkv", "mov", "webm", "3gp", "m4v", "avi")
     /** Folders the browser never sees (relative to a volume root). */
     private val BLOCKED = listOf("Android/data", "Android/obb", ".Pandora")
     private val REASONS = mapOf(

@@ -1,6 +1,6 @@
-import type { SearchHit, SortKey } from 'pandora-core';
+import type { SearchHit } from 'pandora-core';
 
-import type { Layout, Order } from '@/features/browse/types';
+import type { FolderSort, Layout, Order } from '@/features/browse/types';
 
 /** Section grouping of a category list; `source` groups by where files came from (Camera, WhatsApp…). */
 export type CategoryGroupBy = 'none' | 'source' | 'date' | 'size';
@@ -8,7 +8,7 @@ export type CategoryGroupBy = 'none' | 'source' | 'date' | 'size';
 /** Saved view of a category screen (one per category). */
 export interface CategoryView {
   layout: Layout;
-  sort: SortKey;
+  sort: FolderSort;
   order: Order;
   group: CategoryGroupBy;
   /** Include files in hidden folders (WhatsApp .Statuses, .thumbnails). */

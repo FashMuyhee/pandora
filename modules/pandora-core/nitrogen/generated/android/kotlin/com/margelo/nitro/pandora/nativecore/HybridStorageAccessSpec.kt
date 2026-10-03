@@ -94,6 +94,10 @@ abstract class HybridStorageAccessSpec: HybridObject() {
   @Keep
   abstract fun writeTextFile(path: String, text: String): Promise<Boolean>
   
+  @DoNotStrip
+  @Keep
+  abstract fun addedDates(paths: Array<String>): Promise<DoubleArray>
+  
   abstract fun setVolumeListener(listener: () -> Unit): Unit
   
   @DoNotStrip

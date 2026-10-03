@@ -51,7 +51,6 @@ export function FolderEntryList({ rows, columns, folderPath, header, body, inset
   const gutter = columns > 1 ? theme.space.gutter - 6 : theme.space.gutter;
   const inset = theme.space.gutter - gutter;
   const dockClearance = insets.bottom + theme.size.dockBottom + theme.size.dockHeight + 32;
-  const staggerCap = theme.motion.staggerCap;
 
   // Changing columns remounts the list at the top without a scroll event.
   useEffect(() => {
@@ -59,16 +58,15 @@ export function FolderEntryList({ rows, columns, folderPath, header, body, inset
   }, [columns, onRemount]);
 
   const renderItem: ListRenderItem<Row> = useCallback(
-    ({ item, index }) => {
+    ({ item }) => {
       if (item.type === 'header') return <SectionHeader title={item.title} inset={inset} />;
       const path = folderPath ? joinPath(folderPath, item.entry.name) : undefined;
-      const arriveIndex = index < staggerCap ? index : undefined;
       const isSelected = selected.has(item.entry.name);
-      const common = { entry: item.entry, path, onOpen, onLongPress, arriveIndex, selecting, selected: isSelected };
+      const common = { entry: item.entry, path, onOpen, onLongPress, selecting, selected: isSelected };
       if (columns === 1) return <EntryRow {...common} />;
       return <EntryTile {...common} gallery={columns === 2} />;
     },
-    [columns, folderPath, inset, onLongPress, onOpen, staggerCap, selecting, selected],
+    [columns, folderPath, inset, onLongPress, onOpen, selecting, selected],
   );
 
   return (

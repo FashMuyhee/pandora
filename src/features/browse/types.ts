@@ -2,6 +2,9 @@ import type { FileEntry, ListResult, SortKey } from 'pandora-core';
 
 import type { IconName } from '@/components/ui/Icon';
 
+/** How files can be sorted: the core's keys plus "created" (when the file first appeared on the phone). */
+export type FolderSort = SortKey | 'created';
+
 /** A folder the browser can show: a real path, or a folder granted through the system picker. */
 export type Location = { kind: 'posix'; path: string } | { kind: 'saf'; uri: string; name: string };
 
@@ -27,7 +30,7 @@ export type Order = 'a' | 'b';
 /** Per-folder (or default) view settings from the View options sheet. */
 export interface ViewOptions {
   layout: Layout;
-  sort: SortKey;
+  sort: FolderSort;
   order: Order;
   group: GroupBy;
   foldersFirst: boolean;

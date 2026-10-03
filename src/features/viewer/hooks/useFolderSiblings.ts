@@ -1,7 +1,7 @@
 import { getPandoraCore, type FileEntry } from 'pandora-core';
 import { useEffect, useState } from 'react';
 
-import { isDescending, loadViewOptions } from '@/features/browse/utils/viewOptions';
+import { isDescending, loadViewOptions, nativeSort } from '@/features/browse/utils/viewOptions';
 import { basename, dirname, kindOf, type FileKind } from '@/lib/files';
 
 /** Files of one kind next to the opened one. */
@@ -35,7 +35,7 @@ export function useFolderSiblings(path: string, kind: FileKind): FolderSiblings 
     let live = true;
     const { options } = loadViewOptions(folder);
     getPandoraCore()
-      .listDirectory(folder, { includeHidden: options.showHidden, sortKey: options.sort, descending: isDescending(options.sort, options.order) })
+      .listDirectory(folder, { includeHidden: options.showHidden, sortKey: nativeSort(options.sort), descending: isDescending(options.sort, options.order) })
       .then(({ entries }) => {
         const items = entries.filter((e) => kindOf(e) === kind);
         const name = basename(path);

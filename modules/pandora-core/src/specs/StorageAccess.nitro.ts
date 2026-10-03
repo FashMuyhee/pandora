@@ -154,6 +154,12 @@ export interface StorageAccess extends HybridObject<{ android: 'kotlin' }> {
    */
   writeTextFile(path: string, text: string): Promise<boolean>;
   /**
+   * When each file first appeared on this phone (MediaStore DATE_ADDED, ms), in the order of
+   * `paths`; 0 when the media library doesn't know the file (folders, files it skips). Android
+   * keeps no creation time for shared storage, so this stands in for "date created".
+   */
+  addedDates(paths: string[]): Promise<number[]>;
+  /**
    * Calls `listener` (on any thread) whenever a volume is mounted, unmounted or removed, e.g. a
    * USB drive plugged in over OTG. Replaces the previous listener.
    */

@@ -107,7 +107,7 @@ class HybridStorageAccess : HybridStorageAccessSpec() {
     return startChooser(Intent.createChooser(send, "Share").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
   }
 
-  private val previewCaches = listOf("video-thumbs", "apk-icons", "app-icons", "audio-art", "pdf-pages")
+  private val previewCaches = listOf("video-thumbs", "apk-icons", "app-icons", "audio-art", "pdf-pages", "wifi-thumbs")
 
   override fun thumbnailCache(): Promise<CacheUsage> =
     Promise.async {
@@ -128,6 +128,24 @@ class HybridStorageAccess : HybridStorageAccessSpec() {
         if (it.delete()) freed += size
       }
       freed.toDouble()
+    }
+
+  override fun addedDates(paths: Array<String>): Promise<DoubleArray> =
+    Promise.async {
+      val found = HashMap<String, Long>(paths.size)
+      val uri = MediaStore.Files.getContentUri("external")
+      // Batches keep each query under SQLite's bound-argument limit.
+      for (chunk in paths.toList().chunked(500)) {
+        val selection = "${MediaStore.MediaColumns.DATA} IN (${chunk.joinToString(",") { "?" }})"
+        try {
+          context.contentResolver.query(uri, arrayOf(MediaStore.MediaColumns.DATA, MediaStore.MediaColumns.DATE_ADDED), selection, chunk.toTypedArray(), null)?.use { c ->
+            while (c.moveToNext()) found[c.getString(0)] = c.getLong(1) * 1000
+          }
+        } catch (e: Exception) {
+          // Unreadable media library: everything falls back to its modified time.
+        }
+      }
+      DoubleArray(paths.size) { (found[paths[it]] ?: 0L).toDouble() }
     }
 
   override fun writeTextFile(path: String, text: String): Promise<Boolean> =

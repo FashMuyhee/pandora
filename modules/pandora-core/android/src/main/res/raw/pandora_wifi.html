@@ -2,101 +2,336 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
 <title>Pandora · Wi-Fi transfer</title>
 <style>
-  :root { --ground:#0A0A0C; --surface:#121215; --raised:#19191D; --border:#232329; --text:#F5F5F7; --text2:#A1A1AA; --text3:#71717A; --accent:#8E8CFF; --ok:#4ADE80; --bad:#FF6B6B; }
-  @media (prefers-color-scheme: light) { :root { --ground:#F6F6F8; --surface:#FFFFFF; --raised:#EEEEF2; --border:#E2E2E8; --text:#0A0A0C; --text2:#52525B; --text3:#8A8A94; --accent:#5B57F5; } }
+  :root {
+    --ground:#0A0A0C; --surface:#121215; --raised:#1A1A1F; --hover:#202026; --border:#232329; --sep:#1B1B20;
+    --text:#F5F5F7; --text2:#A1A1AA; --text3:#71717A; --accent:#8E8CFF; --accent-soft:#1C1B33; --on-accent:#0A0A0C;
+    --ok:#4ADE80; --bad:#FF6B6B; --radius:18px; --shadow:0 18px 50px rgba(0,0,0,.45);
+    --k-folder:#F5C04A; --k-folder-bg:#1F1A10; --k-image:#6FD39B; --k-image-bg:#12201A; --k-video:#FF8A9C; --k-video-bg:#231314;
+    --k-audio:#D5A6F0; --k-audio-bg:#1D1623; --k-pdf:#FF8F87; --k-pdf-bg:#231314; --k-doc:#8AB8FF; --k-doc-bg:#14203A;
+    --k-sheet:#7EDC9A; --k-sheet-bg:#12201A; --k-archive:#E0C98F; --k-archive-bg:#1F1C12; --k-apk:#A8E07A; --k-apk-bg:#172012;
+    --k-other:#A1A1AA; --k-other-bg:#1F1F24;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --ground:#F5F5F7; --surface:#FFFFFF; --raised:#EFEFF3; --hover:#E8E8EE; --border:#E2E2E8; --sep:#ECECF1;
+      --text:#0A0A0C; --text2:#52525B; --text3:#8A8A94; --accent:#5B57F5; --accent-soft:#ECEBFF; --on-accent:#FFFFFF;
+      --shadow:0 18px 50px rgba(20,20,40,.14);
+      --k-folder:#9E6A00; --k-folder-bg:#FBF3E0; --k-image:#1F8A53; --k-image-bg:#E4F5EC; --k-video:#C2384F; --k-video-bg:#FCE8EC;
+      --k-audio:#8A4CB0; --k-audio-bg:#F3E9F9; --k-pdf:#C93A2E; --k-pdf-bg:#FCE9E7; --k-doc:#2F64C9; --k-doc-bg:#E5EEFC;
+      --k-sheet:#1F8A53; --k-sheet-bg:#E4F5EC; --k-archive:#8C6A1A; --k-archive-bg:#F8F0DC; --k-apk:#4E8A1F; --k-apk-bg:#EAF5E0;
+      --k-other:#6B6B75; --k-other-bg:#EFEFF3;
+    }
+  }
   * { box-sizing: border-box; }
-  body { margin:0; background:var(--ground); color:var(--text); font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
-  main { max-width: 920px; margin: 0 auto; padding: 24px 16px 120px; }
-  h1 { font-size: 30px; letter-spacing: -1px; margin: 8px 0 4px; }
-  .muted { color: var(--text2); } .small { font-size: 13px; }
-  button, .btn { font: inherit; color: var(--text); background: var(--raised); border: 1px solid var(--border); border-radius: 999px; padding: 9px 16px; cursor: pointer; text-decoration:none; display:inline-flex; align-items:center; gap:8px; }
-  button.primary { background: var(--text); color: var(--ground); border-color: var(--text); font-weight: 600; }
-  button:disabled { opacity: .45; cursor: default; }
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; }
-  #login { max-width: 360px; margin: 12vh auto 0; padding: 28px; text-align: center; }
-  #pin { width: 100%; font: 600 28px/1 ui-monospace,Menlo,monospace; letter-spacing: 10px; text-align: center; padding: 14px; margin: 18px 0 12px; border-radius: 16px; border: 1.5px solid var(--border); background: var(--raised); color: var(--text); }
-  #pin:focus { outline: none; border-color: var(--accent); }
-  .err { color: var(--bad); min-height: 20px; }
-  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0; }
-  .crumbs { display:flex; flex-wrap:wrap; gap:4px; align-items:center; color:var(--text3); font-size:14px; }
-  .crumbs a { color: var(--text2); cursor: pointer; text-decoration: none; } .crumbs a:hover { color: var(--text); }
-  select { font: inherit; color: var(--text); background: var(--raised); border:1px solid var(--border); border-radius: 999px; padding: 8px 12px; }
-  ul.list { list-style: none; margin: 0; padding: 0; }
-  ul.list li { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--border); min-height: 58px; }
-  ul.list li:last-child { border-bottom: 0; }
-  .icon { width: 36px; height: 36px; border-radius: 10px; display:flex; align-items:center; justify-content:center; background: var(--raised); flex: none; font-size: 15px; }
-  .icon.dir { color: #F5C04A; }
-  .name { flex: 1; min-width: 0; } .name b { font-weight: 500; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .name a.folder { color: var(--text); text-decoration: none; cursor: pointer; }
-  .meta { color: var(--text3); font-size: 12px; font-family: ui-monospace,Menlo,monospace; }
-  .dl { color: var(--accent); text-decoration: none; font-size: 14px; padding: 6px 10px; border-radius: 999px; }
-  .dl:hover { background: var(--raised); }
-  .empty { padding: 32px; text-align: center; color: var(--text3); }
-  #drop { position: fixed; inset: 0; background: rgba(10,10,12,.7); display: none; align-items: center; justify-content: center; font-size: 22px; color: #fff; z-index: 5; border: 3px dashed var(--accent); }
-  #queue { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); width: min(520px, calc(100% - 32px)); display: none; padding: 12px 16px; z-index: 4; }
-  .q { display:flex; gap:10px; align-items:center; font-size:13px; padding: 4px 0; }
-  .q .n { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .track { height: 4px; border-radius: 2px; background: var(--raised); overflow: hidden; width: 120px; }
-  .track i { display:block; height: 4px; background: var(--accent); width: 0; }
+  html, body { height: 100%; }
+  body { margin:0; background:var(--ground); color:var(--text); font:14px/1.45 "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
   .hidden { display: none !important; }
+  .mono { font-family: ui-monospace, "Geist Mono", Menlo, monospace; font-variant-numeric: tabular-nums; }
+  .muted { color: var(--text2); } .faint { color: var(--text3); }
+
+  /* Buttons */
+  .btn { height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--raised); display: inline-flex; align-items: center; gap: 8px; font-weight: 500; white-space: nowrap; }
+  .btn:hover { background: var(--hover); }
+  .btn.primary { background: var(--text); color: var(--ground); border-color: var(--text); }
+  .btn.primary:hover { opacity: .9; }
+  .icon-btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); background: var(--raised); display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+  .icon-btn:hover:not(:disabled) { background: var(--hover); }
+  .icon-btn:disabled { opacity: .35; cursor: default; }
+  .seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--raised); border: 1px solid var(--border); }
+  .seg button { width: 36px; height: 32px; border: 0; border-radius: 999px; background: transparent; color: var(--text2); display: inline-flex; align-items: center; justify-content: center; }
+  .seg button[aria-pressed="true"] { background: var(--text); color: var(--ground); }
+  select, .search input { font: inherit; color: var(--text); background: var(--raised); border: 1px solid var(--border); border-radius: 999px; height: 40px; padding: 0 14px; outline: none; }
+  select:focus, .search input:focus { border-color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* Login */
+  #login { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .login-card { width: min(380px, 100%); background: var(--surface); border: 1px solid var(--border); border-radius: 28px; padding: 32px 28px; text-align: center; box-shadow: var(--shadow); }
+  .brand-mark { width: 56px; height: 56px; border-radius: 18px; background: var(--accent-soft); color: var(--accent); display: inline-flex; align-items: center; justify-content: center; }
+  .brand-mark svg { width: 30px; height: 30px; }
+  .login-card h1 { font-size: 26px; letter-spacing: -.6px; margin: 16px 0 4px; }
+  #pin { width: 100%; height: 64px; margin: 22px 0 10px; text-align: center; font: 600 30px/1 ui-monospace, Menlo, monospace; letter-spacing: 12px; text-indent: 12px; color: var(--text); background: var(--raised); border: 1.5px solid var(--border); border-radius: 18px; outline: none; }
+  #pin:focus { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); }
+  .err { color: var(--bad); min-height: 20px; font-size: 13px; }
+  .login-card .btn { width: 100%; justify-content: center; height: 48px; margin-top: 8px; }
+
+  /* App shell */
+  header.top { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--ground) 88%, transparent); backdrop-filter: blur(16px); border-bottom: 1px solid var(--sep); }
+  .top-inner { max-width: 1240px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; margin-right: 6px; }
+  .brand .brand-mark { width: 36px; height: 36px; border-radius: 12px; }
+  .brand .brand-mark svg { width: 20px; height: 20px; }
+  .brand b { font-size: 15px; letter-spacing: -.2px; }
+  .brand span { display: block; font-size: 12px; color: var(--text3); }
+  .search { position: relative; flex: 1; min-width: 180px; max-width: 360px; margin-left: auto; }
+  .search input { width: 100%; padding-left: 40px; }
+  .search svg { position: absolute; left: 13px; top: 10px; color: var(--text3); }
+  main { max-width: 1240px; margin: 0 auto; padding: 18px 20px 140px; }
+  .pathbar { max-width: 1240px; margin: 0 auto; padding: 0 20px 10px; display: flex; align-items: center; gap: 12px; }
+  .crumbs { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; min-width: 0; font-size: 13px; color: var(--text3); }
+  .crumbs button { border: 0; background: none; padding: 4px 6px; border-radius: 8px; color: var(--text2); }
+  .crumbs button:hover { background: var(--raised); color: var(--text); }
+  .crumbs svg { width: 14px; height: 14px; }
+  h1#title { font-size: 30px; letter-spacing: -1px; margin: 4px 0 2px; word-break: break-word; }
+  .head-row { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  .head-row .grow { flex: 1; min-width: 200px; }
+  #summary { font-size: 13px; }
+
+  /* Grid */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 14px; }
+  .card { position: relative; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); overflow: hidden; cursor: pointer; transition: border-color .15s, transform .15s; }
+  .card:hover { border-color: color-mix(in srgb, var(--text3) 60%, var(--border)); transform: translateY(-1px); }
+  .card.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+  .card .thumb { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; background: var(--raised); position: relative; overflow: hidden; }
+  .card .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity .25s; }
+  .card .thumb img.loaded { opacity: 1; }
+  .card .thumb .kind { width: 54px; height: 54px; border-radius: 16px; display: flex; align-items: center; justify-content: center; }
+  .card .thumb .kind svg { width: 28px; height: 28px; }
+  .card .thumb .badge { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px; border-radius: 50%; background: rgba(0,0,0,.5); color: #fff; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+  .card .thumb .badge svg { width: 18px; height: 18px; fill: currentColor; stroke: none; }
+  .card .info { padding: 10px 12px 12px; }
+  .card .name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .card .meta { font-size: 12px; color: var(--text3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .check { position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgba(255,255,255,.85); background: rgba(0,0,0,.28); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .15s; padding: 0; color: var(--on-accent); }
+  .check svg { width: 14px; height: 14px; stroke-width: 3; opacity: 0; }
+  .card:hover .check, .selecting .check, .card.selected .check { opacity: 1; }
+  .card.selected .check { background: var(--accent); border-color: var(--accent); }
+  .card.selected .check svg { opacity: 1; }
+  @media (hover: none) { .check { opacity: .9; } }
+
+  /* List */
+  .list { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .row { display: grid; grid-template-columns: 34px 44px minmax(0, 1fr) 110px 150px 44px; align-items: center; gap: 12px; padding: 8px 14px; border-bottom: 1px solid var(--sep); cursor: pointer; }
+  .row:last-child { border-bottom: 0; }
+  .row:hover { background: var(--hover); }
+  .row.selected { background: var(--accent-soft); }
+  .row .check { position: static; opacity: 1; width: 22px; height: 22px; border-color: var(--text3); background: transparent; }
+  .row.selected .check { background: var(--accent); border-color: var(--accent); }
+  .row.selected .check svg { opacity: 1; }
+  .row .mini { width: 44px; height: 44px; border-radius: 12px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: var(--raised); }
+  .row .mini img { width: 100%; height: 100%; object-fit: cover; }
+  .row .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+  .row .sub { font-size: 12px; color: var(--text3); }
+  .row .size, .row .date { font-size: 13px; color: var(--text2); text-align: right; }
+  .row .act { display: flex; justify-content: flex-end; }
+  .row .act a { width: 34px; height: 34px; border-radius: 50%; color: var(--text2); display: flex; align-items: center; justify-content: center; }
+  .row .act a:hover { background: var(--raised); color: var(--text); }
+  .list-head { display: grid; grid-template-columns: 34px 44px minmax(0, 1fr) 110px 150px 44px; gap: 12px; padding: 10px 14px; font-size: 12px; color: var(--text3); border-bottom: 1px solid var(--sep); }
+  .list-head span:nth-child(4), .list-head span:nth-child(5) { text-align: right; }
+  @media (max-width: 720px) {
+    .row, .list-head { grid-template-columns: 30px 40px minmax(0, 1fr) 36px; }
+    .row .size, .row .date, .list-head span:nth-child(4), .list-head span:nth-child(5) { display: none; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+    .brand span, #mkBtn .label { display: none; }
+  }
+
+  .empty, .loading { padding: 70px 20px; text-align: center; color: var(--text3); }
+  .empty svg { width: 40px; height: 40px; color: var(--text3); margin-bottom: 10px; }
+  .skeleton { border-radius: var(--radius); background: linear-gradient(90deg, var(--surface), var(--raised), var(--surface)); background-size: 200% 100%; animation: sh 1.2s infinite; aspect-ratio: .82; }
+  @keyframes sh { to { background-position: -200% 0; } }
+
+  /* Selection bar */
+  #selbar { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 20; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 20px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); }
+  #selbar b { margin-right: 8px; }
+
+  /* Uploads */
+  #uploads { position: fixed; right: 20px; bottom: 24px; z-index: 21; width: min(380px, calc(100% - 40px)); background: var(--surface); border: 1px solid var(--border); border-radius: 22px; box-shadow: var(--shadow); overflow: hidden; }
+  #uploads header { display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 16px; border-bottom: 1px solid var(--sep); }
+  #uploads header b { flex: 1; }
+  #uploads .items { max-height: 240px; overflow: auto; }
+  .up { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 10px 16px; border-bottom: 1px solid var(--sep); font-size: 13px; }
+  .up:last-child { border-bottom: 0; }
+  .up .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .up .track { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: var(--raised); overflow: hidden; }
+  .up .track i { display: block; height: 4px; width: 0; background: var(--accent); transition: width .2s; }
+  .up.done .track i { background: var(--ok); }
+  .up.failed .track i { background: var(--bad); }
+
+  #drop { position: fixed; inset: 0; z-index: 30; display: none; align-items: center; justify-content: center; background: color-mix(in srgb, var(--ground) 80%, transparent); backdrop-filter: blur(6px); }
+  #drop div { border: 2px dashed var(--accent); border-radius: 28px; padding: 50px 60px; text-align: center; font-size: 18px; }
+  #drop svg { width: 40px; height: 40px; color: var(--accent); }
+
+  /* Viewer */
+  #viewer { position: fixed; inset: 0; z-index: 40; background: rgba(5,5,7,.96); display: flex; flex-direction: column; color: #F5F5F7; }
+  #viewer .vbar { display: flex; align-items: center; gap: 12px; padding: 14px 18px; }
+  #viewer .vbar .t { flex: 1; min-width: 0; }
+  #viewer .vbar .t b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #viewer .vbar .t span { font-size: 12px; color: #A1A1AA; }
+  #viewer .vbtn { width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06); color: #F5F5F7; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+  #viewer .vbtn:hover { background: rgba(255,255,255,.14); }
+  #viewer .stage { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 0 70px 24px; }
+  #viewer .stage img, #viewer .stage video { max-width: 100%; max-height: 100%; border-radius: 10px; }
+  #viewer .nav { position: absolute; top: 50%; transform: translateY(-50%); width: 50px; height: 50px; }
+  #viewer .nav.prev { left: 14px; } #viewer .nav.next { right: 14px; }
+  #viewer .nav:disabled { opacity: .25; }
+  @media (max-width: 720px) { #viewer .stage { padding: 0 8px 16px; } #viewer .nav { top: auto; bottom: 20px; transform: none; } }
+
+  #toast { position: fixed; left: 50%; top: 20px; transform: translateX(-50%); z-index: 50; padding: 10px 18px; border-radius: 999px; background: var(--text); color: var(--ground); font-weight: 500; box-shadow: var(--shadow); opacity: 0; pointer-events: none; transition: opacity .2s; }
+  #toast.show { opacity: 1; }
 </style>
 </head>
 <body>
-<main>
-  <section id="login" class="card hidden">
-    <div style="font-size:34px">⬡</div>
-    <h1>Pandora</h1>
-    <div class="muted small">Enter the 6-digit PIN shown on your phone.</div>
-    <form id="loginForm">
-      <input id="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" aria-label="PIN">
-      <div class="err small" id="loginErr" aria-live="polite"></div>
-      <button class="primary" style="width:100%; justify-content:center" type="submit">Connect</button>
-    </form>
-  </section>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-logo" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4-8 4z M4 12l8 4 8-4 M4 16l8 4 8-4"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14z M20 20l-4-4"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12 M8 12h12 M8 18h12 M4 6h.01 M4 12h.01 M4 18h.01"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4 M7 9l5-5 5 5 M5 20h14"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11 M7 10l5 5 5-5 M5 20h14"/></symbol>
+  <symbol id="i-newfolder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M12 10v6 M9 13h6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12 M18 6L6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></symbol>
+  <symbol id="i-open" viewBox="0 0 24 24"><path d="M14 4h6v6 M20 4l-9 9 M18 14v6H4V6h6"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><path d="M4 4h16v16H4z M4 16l5-5 4 4 3-3 4 4 M15 9h.01"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><path d="M4 6h12v12H4z M16 10l4-2v8l-4-2"/></symbol>
+  <symbol id="i-audio" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12 M9 18a3 3 0 1 1-6 0a3 3 0 0 1 6 0 M19 16a3 3 0 1 1-6 0a3 3 0 0 1 6 0"/></symbol>
+  <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z M14 3v4h4 M9 14h6"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z M14 3v4h4 M9 12h6 M9 16h6"/></symbol>
+  <symbol id="i-sheet" viewBox="0 0 24 24"><path d="M5 4h14v16H5z M5 10h14 M5 15h14 M11 4v16"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24"><path d="M4 4h16v4H4z M5 8h14v12H5z M10 12h4"/></symbol>
+  <symbol id="i-apk" viewBox="0 0 24 24"><path d="M5 10h14v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z M7 10a5 5 0 0 1 10 0"/></symbol>
+  <symbol id="i-other" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z M14 3v4h4"/></symbol>
+</svg>
 
-  <section id="app" class="hidden">
-    <div class="muted small">Pandora · Wi-Fi transfer</div>
-    <h1 id="title">Files</h1>
-    <div class="crumbs" id="crumbs"></div>
-    <div class="bar">
+<section id="login" class="hidden">
+  <form class="login-card" id="loginForm">
+    <div class="brand-mark"><svg class="i"><use href="#i-logo"/></svg></div>
+    <h1>Pandora</h1>
+    <div class="muted">Enter the 6-digit PIN shown on your phone.</div>
+    <input id="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="PIN" placeholder="••••••">
+    <div class="err" id="loginErr" aria-live="polite"></div>
+    <button class="btn primary" type="submit">Connect</button>
+  </form>
+</section>
+
+<div id="app" class="hidden">
+  <header class="top">
+    <div class="top-inner">
+      <div class="brand">
+        <div class="brand-mark"><svg class="i"><use href="#i-logo"/></svg></div>
+        <div><b>Pandora</b><span>Wi-Fi transfer</span></div>
+      </div>
       <select id="roots" aria-label="Storage"></select>
-      <button id="upBtn" type="button">⬆︎ Upload files</button>
-      <button id="mkBtn" type="button">＋ New folder</button>
-      <span class="muted small" style="margin-left:auto">Drop files anywhere to upload here</span>
+      <label class="search"><svg class="i"><use href="#i-search"/></svg><input id="filter" type="search" placeholder="Filter this folder" aria-label="Filter this folder"></label>
+      <div class="seg" role="group" aria-label="View">
+        <button id="vGrid" aria-label="Grid" aria-pressed="true"><svg class="i"><use href="#i-grid"/></svg></button>
+        <button id="vList" aria-label="List" aria-pressed="false"><svg class="i"><use href="#i-list"/></svg></button>
+      </div>
+      <button class="btn" id="mkBtn" type="button"><svg class="i"><use href="#i-newfolder"/></svg><span class="label">New folder</span></button>
+      <button class="btn primary" id="upBtn" type="button"><svg class="i"><use href="#i-upload"/></svg>Upload</button>
       <input id="file" type="file" multiple class="hidden">
     </div>
-    <div class="card"><ul class="list" id="list"></ul></div>
-  </section>
-</main>
-<div id="drop">Drop to upload into this folder</div>
-<div id="queue" class="card" aria-live="polite"></div>
+    <div class="pathbar">
+      <button class="icon-btn" id="upDir" aria-label="Up one folder" title="Up one folder (Backspace)"><svg class="i"><use href="#i-back"/></svg></button>
+      <nav class="crumbs" id="crumbs" aria-label="Folder path"></nav>
+    </div>
+  </header>
+  <main>
+    <div class="head-row">
+      <div class="grow">
+        <h1 id="title">Files</h1>
+        <div id="summary" class="faint"></div>
+      </div>
+      <select id="sort" aria-label="Sort">
+        <option value="name">Name</option>
+        <option value="date">Newest first</option>
+        <option value="size">Largest first</option>
+        <option value="type">Type</option>
+      </select>
+    </div>
+    <div id="content"></div>
+  </main>
+</div>
+
+<div id="selbar" class="hidden" role="toolbar" aria-label="Selection">
+  <b id="selCount">0 selected</b>
+  <button class="btn primary" id="selDl"><svg class="i"><use href="#i-download"/></svg>Download</button>
+  <button class="btn" id="selClear">Clear</button>
+</div>
+
+<section id="uploads" class="hidden" aria-live="polite">
+  <header><b id="upTitle">Uploading</b><button class="icon-btn" id="upClose" aria-label="Hide uploads"><svg class="i"><use href="#i-close"/></svg></button></header>
+  <div class="items" id="upItems"></div>
+</section>
+
+<div id="drop"><div><svg class="i"><use href="#i-upload"/></svg><div style="margin-top:12px">Drop to upload into <b id="dropName"></b></div></div></div>
+
+<section id="viewer" class="hidden" role="dialog" aria-modal="true" aria-label="Preview">
+  <div class="vbar">
+    <button class="vbtn" id="vClose" aria-label="Close (Esc)"><svg class="i"><use href="#i-close"/></svg></button>
+    <div class="t"><b id="vName"></b><span id="vMeta"></span></div>
+    <a class="vbtn" id="vDl" aria-label="Download"><svg class="i"><use href="#i-download"/></svg></a>
+  </div>
+  <div class="stage" id="vStage">
+    <button class="vbtn nav prev" id="vPrev" aria-label="Previous (←)"><svg class="i"><use href="#i-back"/></svg></button>
+    <button class="vbtn nav next" id="vNext" aria-label="Next (→)"><svg class="i"><use href="#i-chev"/></svg></button>
+  </div>
+</section>
+
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
-  let cwd = '', root = '';
+  const KINDS = {
+    image: 'jpg jpeg png gif webp heic heif bmp avif', video: 'mp4 mkv mov webm avi 3gp m4v', audio: 'mp3 m4a aac flac wav ogg opus amr',
+    pdf: 'pdf', sheet: 'xls xlsx ods csv', doc: 'doc docx odt txt md rtf epub ppt pptx odp json xml html', apk: 'apk apks xapk', archive: 'zip rar 7z tar gz tgz bz2 xz',
+  };
+  const EXT = {};
+  Object.entries(KINDS).forEach(([k, list]) => list.split(' ').forEach((e) => (EXT[e] = k)));
+  const kindOf = (f) => (f.dir ? 'folder' : EXT[f.name.split('.').pop().toLowerCase()] || 'other');
+  const THUMBS = new Set(['image', 'video']);
+  // Browsers can show these themselves in the viewer.
+  const VIEWABLE_IMG = new Set(['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'avif']);
+  const VIEWABLE_VIDEO = new Set(['mp4', 'webm', 'm4v', 'mov']);
 
+  const state = { root: '', rootName: '', cwd: '', entries: [], view: localStorage.getItem('pandora.view') || 'grid', sort: localStorage.getItem('pandora.sort') || 'name', filter: '', selected: new Set(), viewer: -1 };
+
+  // ---- helpers ------------------------------------------------------------------------
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (k === 'class') el.className = v;
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else if (v !== false && v != null) el.setAttribute(k, v === true ? '' : v);
+    }
+    for (const kid of kids.flat()) if (kid != null) el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+    return el;
+  }
+  function icon(name, cls) {
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('class', 'i' + (cls ? ' ' + cls : ''));
+    const u = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    u.setAttribute('href', '#i-' + name);
+    s.append(u);
+    return s;
+  }
   const fmt = (n) => {
     if (!n) return '0 B';
     const u = ['B', 'KB', 'MB', 'GB', 'TB']; let i = 0;
     while (n >= 1000 && i < u.length - 1) { n /= 1000; i++; }
     return (i === 0 ? n : n.toFixed(n < 10 ? 1 : 0)) + ' ' + u[i];
   };
-  const date = (ms) => new Date(ms).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
-  const icon = (name, dir) => {
-    if (dir) return '📁';
-    const e = name.split('.').pop().toLowerCase();
-    if (['jpg','jpeg','png','gif','webp','heic','bmp'].includes(e)) return '🖼';
-    if (['mp4','mkv','mov','webm','avi','3gp'].includes(e)) return '🎬';
-    if (['mp3','m4a','flac','wav','ogg','opus','aac'].includes(e)) return '🎵';
-    if (['zip','7z','rar','tar','gz','xz'].includes(e)) return '🗜';
-    if (e === 'apk') return '🤖';
-    if (e === 'pdf') return '📕';
-    return '📄';
+  const date = (ms) => {
+    const d = new Date(ms), now = new Date();
+    const opts = d.getFullYear() === now.getFullYear() ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' };
+    return d.toLocaleDateString(undefined, opts) + ', ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
   };
+  const full = (f) => state.cwd + '/' + f.name;
+  const fileUrl = (path, inline) => '/api/file?' + (inline ? 'inline=1&' : '') + 'path=' + encodeURIComponent(path);
+  const thumbUrl = (path) => '/api/thumb?path=' + encodeURIComponent(path);
+  let toastTimer;
+  function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600); }
 
   async function api(path, opts) {
     const r = await fetch(path, Object.assign({ credentials: 'same-origin' }, opts));
@@ -104,9 +339,9 @@
     return r;
   }
 
+  // ---- login --------------------------------------------------------------------------
   function showLogin() { $('app').classList.add('hidden'); $('login').classList.remove('hidden'); $('pin').focus(); }
-  function showApp() { $('login').classList.add('hidden'); $('app').classList.remove('hidden'); }
-
+  $('pin').addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); if (e.target.value.length === 6) $('loginForm').requestSubmit(); });
   $('loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     $('loginErr').textContent = '';
@@ -114,113 +349,297 @@
     if (r.ok) { $('pin').value = ''; start(); return; }
     const j = await r.json().catch(() => ({}));
     $('loginErr').textContent = j.error === 'wait' ? 'Too many tries. Wait ' + Math.ceil(j.retryMs / 1000) + ' s.' : 'Wrong PIN. Check your phone.';
+    $('pin').select();
   });
 
+  // ---- navigation ---------------------------------------------------------------------
   async function start() {
     try {
-      const r = await api('/api/roots');
-      const { roots } = await r.json();
+      const { roots } = await (await api('/api/roots')).json();
       const sel = $('roots'); sel.textContent = '';
-      roots.forEach((v) => { const o = document.createElement('option'); o.value = v.path; o.textContent = v.name; sel.appendChild(o); });
-      showApp();
-      open(roots[0].path);
+      roots.forEach((v) => sel.append(h('option', { value: v.path }, v.name)));
+      $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+      const fromUrl = new URLSearchParams(location.hash.slice(1)).get('path');
+      open(fromUrl || roots[0].path, 'replace');
     } catch (e) {}
   }
+
+  async function open(path, history = 'push') {
+    $('content').replaceChildren(skeleton());
+    let data;
+    try {
+      const r = await api('/api/list?path=' + encodeURIComponent(path));
+      if (!r.ok) { toast("That folder can't be opened"); if (path !== state.root && state.root) open(state.root, 'replace'); return; }
+      data = await r.json();
+    } catch (e) { return; }
+    state.cwd = data.path; state.root = data.root; state.entries = data.entries;
+    state.selected.clear(); state.filter = ''; $('filter').value = '';
+    $('roots').value = state.root;
+    state.rootName = $('roots').selectedOptions[0]?.textContent || 'Storage';
+    const url = '#path=' + encodeURIComponent(state.cwd);
+    if (history === 'push' && location.hash !== url) window.history.pushState({ path: state.cwd }, '', url);
+    else if (history === 'replace') window.history.replaceState({ path: state.cwd }, '', url);
+    renderHeader();
+    render();
+    window.scrollTo({ top: 0 });
+  }
+  window.addEventListener('popstate', (e) => { const p = e.state?.path || new URLSearchParams(location.hash.slice(1)).get('path'); if (p) open(p, 'none'); });
+  const parent = () => (state.cwd === state.root ? null : state.cwd.slice(0, state.cwd.lastIndexOf('/')));
+  $('upDir').addEventListener('click', () => { const p = parent(); if (p) open(p); });
   $('roots').addEventListener('change', (e) => open(e.target.value));
 
-  async function open(path) {
-    const r = await api('/api/list?path=' + encodeURIComponent(path));
-    if (!r.ok) return;
-    const data = await r.json();
-    cwd = data.path; root = data.root;
-    $('roots').value = root;
-    $('title').textContent = cwd === root ? $('roots').selectedOptions[0]?.textContent || 'Storage' : cwd.split('/').pop();
-    crumbs();
-    const list = $('list'); list.textContent = '';
-    if (!data.entries.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = 'This folder is empty'; list.appendChild(li); return; }
-    data.entries.forEach((f) => {
-      const li = document.createElement('li');
-      const ic = document.createElement('div'); ic.className = 'icon' + (f.dir ? ' dir' : ''); ic.textContent = icon(f.name, f.dir);
-      const nm = document.createElement('div'); nm.className = 'name';
-      const b = document.createElement(f.dir ? 'a' : 'b');
-      b.textContent = f.name;
-      const full = cwd + '/' + f.name;
-      if (f.dir) { b.className = 'folder'; b.style.display = 'block'; b.onclick = () => open(full); li.style.cursor = 'pointer'; li.onclick = (ev) => { if (ev.target === li) open(full); }; }
-      const meta = document.createElement('div'); meta.className = 'meta'; meta.textContent = f.dir ? date(f.modified) : fmt(f.size) + ' · ' + date(f.modified);
-      nm.append(b, meta);
-      li.append(ic, nm);
-      if (!f.dir) {
-        const view = document.createElement('a'); view.className = 'dl'; view.textContent = 'Open'; view.target = '_blank'; view.href = '/api/file?inline=1&path=' + encodeURIComponent(full);
-        const dl = document.createElement('a'); dl.className = 'dl'; dl.textContent = 'Download'; dl.href = '/api/file?path=' + encodeURIComponent(full);
-        li.append(view, dl);
-      }
-      list.appendChild(li);
-    });
-  }
-
-  function crumbs() {
+  function renderHeader() {
+    const atRoot = state.cwd === state.root;
+    $('upDir').disabled = atRoot;
+    $('title').textContent = atRoot ? state.rootName : state.cwd.split('/').pop();
+    document.title = $('title').textContent + ' · Pandora';
     const c = $('crumbs'); c.textContent = '';
-    const rel = cwd.slice(root.length).split('/').filter(Boolean);
-    const parts = [{ name: $('roots').selectedOptions[0]?.textContent || 'Storage', path: root }];
-    rel.forEach((p, i) => parts.push({ name: p, path: root + '/' + rel.slice(0, i + 1).join('/') }));
+    const rel = state.cwd.slice(state.root.length).split('/').filter(Boolean);
+    const parts = [{ name: state.rootName, path: state.root }].concat(rel.map((p, i) => ({ name: p, path: state.root + '/' + rel.slice(0, i + 1).join('/') })));
     parts.forEach((p, i) => {
-      if (i) { const s = document.createElement('span'); s.textContent = '/'; c.appendChild(s); }
-      const a = document.createElement('a'); a.textContent = p.name; a.onclick = () => open(p.path); c.appendChild(a);
+      if (i) c.append(icon('chev'));
+      c.append(i === parts.length - 1 ? h('span', { 'aria-current': 'page', style: 'padding:4px 6px;color:var(--text)' }, p.name) : h('button', { type: 'button', onclick: () => open(p.path) }, p.name));
     });
+    $('dropName').textContent = $('title').textContent;
   }
 
-  $('mkBtn').onclick = async () => {
+  // ---- listing ------------------------------------------------------------------------
+  function visible() {
+    const q = state.filter.trim().toLowerCase();
+    const list = state.entries.filter((f) => !q || f.name.toLowerCase().includes(q));
+    const by = {
+      name: (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }),
+      date: (a, b) => b.modified - a.modified,
+      size: (a, b) => b.size - a.size,
+      type: (a, b) => kindOf(a).localeCompare(kindOf(b)) || a.name.localeCompare(b.name),
+    }[state.sort];
+    return list.sort((a, b) => (b.dir - a.dir) || by(a, b));
+  }
+
+  function summary(list) {
+    const folders = list.filter((f) => f.dir).length, files = list.length - folders;
+    const bytes = list.reduce((n, f) => n + (f.dir ? 0 : f.size), 0);
+    const parts = [];
+    if (folders) parts.push(folders + (folders === 1 ? ' folder' : ' folders'));
+    if (files) parts.push(files + (files === 1 ? ' file' : ' files') + ' · ' + fmt(bytes));
+    return parts.join(' · ') || 'Empty';
+  }
+
+  function kindBox(kind, size) {
+    const box = h('div', { class: 'kind', style: `background:var(--k-${kind}-bg);color:var(--k-${kind})` + (size ? `;width:${size}px;height:${size}px;border-radius:${size / 3.2}px` : '') });
+    box.append(icon(kind === 'other' ? 'other' : kind));
+    return box;
+  }
+
+  function thumbImg(f, kind) {
+    const img = h('img', { alt: '', loading: 'lazy', decoding: 'async', src: thumbUrl(full(f)) });
+    img.addEventListener('load', () => img.classList.add('loaded'));
+    // No preview (unsupported format): fall back to the kind icon.
+    img.addEventListener('error', () => { img.parentElement?.querySelector('.badge')?.remove(); img.replaceWith(kindBox(kind)); });
+    return img;
+  }
+
+  function render() {
+    const list = visible();
+    $('summary').textContent = summary(state.entries) + (state.filter ? ' · ' + list.length + ' shown' : '');
+    const content = $('content');
+    if (!list.length) {
+      content.replaceChildren(h('div', { class: 'empty' }, icon(state.filter ? 'search' : 'folder'), h('div', {}, state.filter ? 'Nothing matches “' + state.filter + '”' : 'This folder is empty. Drop files here to upload them.')));
+      renderSelection();
+      return;
+    }
+    const selecting = state.selected.size > 0;
+    if (state.view === 'grid') {
+      const grid = h('div', { class: 'grid' + (selecting ? ' selecting' : '') });
+      list.forEach((f) => grid.append(card(f)));
+      content.replaceChildren(grid);
+    } else {
+      const box = h('div', { class: 'list' + (selecting ? ' selecting' : '') }, h('div', { class: 'list-head' }, h('span'), h('span'), h('span', {}, 'Name'), h('span', {}, 'Size'), h('span', {}, 'Modified'), h('span')));
+      list.forEach((f) => box.append(row(f)));
+      content.replaceChildren(box);
+    }
+    renderSelection();
+  }
+
+  function checkBtn(f) {
+    return h('button', { class: 'check', type: 'button', 'aria-label': 'Select ' + f.name, 'aria-pressed': state.selected.has(f.name) ? 'true' : 'false', onclick: (e) => { e.stopPropagation(); toggle(f); } }, icon('check'));
+  }
+
+  function card(f) {
+    const kind = kindOf(f);
+    const thumb = h('div', { class: 'thumb' });
+    if (THUMBS.has(kind)) {
+      thumb.append(thumbImg(f, kind));
+      if (kind === 'video') thumb.append(h('div', { class: 'badge' }, icon('play')));
+    } else thumb.append(kindBox(kind));
+    const meta = f.dir ? (f.items === 1 ? '1 item' : (f.items || 0) + ' items') : fmt(f.size) + ' · ' + date(f.modified).split(',')[0];
+    const el = h('div', { class: 'card' + (state.selected.has(f.name) ? ' selected' : ''), role: 'button', tabindex: '0', title: f.name, onclick: () => activate(f), onkeydown: (e) => { if (e.key === 'Enter') activate(f); } },
+      thumb, f.dir ? null : checkBtn(f), h('div', { class: 'info' }, h('div', { class: 'name' }, f.name), h('div', { class: 'meta' }, meta)));
+    return el;
+  }
+
+  function row(f) {
+    const kind = kindOf(f);
+    const mini = h('div', { class: 'mini' });
+    if (THUMBS.has(kind)) mini.append(thumbImg(f, kind)); else mini.append(kindBox(kind, 44));
+    return h('div', { class: 'row' + (state.selected.has(f.name) ? ' selected' : ''), role: 'button', tabindex: '0', onclick: () => activate(f), onkeydown: (e) => { if (e.key === 'Enter') activate(f); } },
+      f.dir ? h('span') : checkBtn(f), mini,
+      h('div', { style: 'min-width:0' }, h('div', { class: 'name' }, f.name), h('div', { class: 'sub' }, f.dir ? (f.items || 0) + ' items' : fmt(f.size))),
+      h('span', { class: 'size mono' }, f.dir ? '—' : fmt(f.size)), h('span', { class: 'date' }, date(f.modified)),
+      h('div', { class: 'act' }, f.dir ? null : h('a', { href: fileUrl(full(f)), download: f.name, 'aria-label': 'Download ' + f.name, onclick: (e) => e.stopPropagation() }, icon('download'))));
+  }
+
+  // Folders open; pictures and videos open in the viewer; anything else downloads.
+  function activate(f) {
+    if (state.selected.size && !f.dir) return toggle(f);
+    if (f.dir) return open(full(f));
+    const ext = f.name.split('.').pop().toLowerCase();
+    if (VIEWABLE_IMG.has(ext) || VIEWABLE_VIDEO.has(ext) || EXT[ext] === 'image') return openViewer(f);
+    if (ext === 'pdf' || ext === 'txt') return window.open(fileUrl(full(f), true), '_blank', 'noopener');
+    download(f);
+  }
+  function download(f) { const a = h('a', { href: fileUrl(full(f)), download: f.name }); document.body.append(a); a.click(); a.remove(); }
+
+  // ---- selection ----------------------------------------------------------------------
+  function toggle(f) {
+    if (state.selected.has(f.name)) state.selected.delete(f.name); else state.selected.add(f.name);
+    render();
+  }
+  function renderSelection() {
+    const n = state.selected.size;
+    $('selbar').classList.toggle('hidden', n === 0);
+    $('selCount').textContent = n + ' selected';
+  }
+  $('selClear').addEventListener('click', () => { state.selected.clear(); render(); });
+  $('selDl').addEventListener('click', async () => {
+    const files = state.entries.filter((f) => state.selected.has(f.name));
+    toast('Downloading ' + files.length + (files.length === 1 ? ' file' : ' files'));
+    // One at a time, a moment apart: browsers block bursts of downloads.
+    for (const f of files) { download(f); await new Promise((r) => setTimeout(r, 450)); }
+    state.selected.clear(); render();
+  });
+
+  // ---- view, sort, filter -------------------------------------------------------------
+  function setView(v) {
+    state.view = v; localStorage.setItem('pandora.view', v);
+    $('vGrid').setAttribute('aria-pressed', v === 'grid'); $('vList').setAttribute('aria-pressed', v === 'list');
+    render();
+  }
+  $('vGrid').addEventListener('click', () => setView('grid'));
+  $('vList').addEventListener('click', () => setView('list'));
+  $('sort').value = state.sort;
+  $('sort').addEventListener('change', (e) => { state.sort = e.target.value; localStorage.setItem('pandora.sort', state.sort); render(); });
+  $('filter').addEventListener('input', (e) => { state.filter = e.target.value; render(); });
+
+  // ---- viewer -------------------------------------------------------------------------
+  const media = () => visible().filter((f) => !f.dir && ['image', 'video'].includes(kindOf(f)));
+  function openViewer(f) {
+    const list = media();
+    state.viewer = list.findIndex((x) => x.name === f.name);
+    $('viewer').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    showMedia();
+  }
+  function showMedia() {
+    const list = media(); const f = list[state.viewer]; if (!f) return closeViewer();
+    const stage = $('vStage');
+    stage.querySelectorAll('img, video, .note').forEach((n) => n.remove());
+    const ext = f.name.split('.').pop().toLowerCase();
+    let el;
+    if (kindOf(f) === 'video') el = h('video', { src: fileUrl(full(f), true), controls: true, autoplay: true, playsinline: true });
+    else if (VIEWABLE_IMG.has(ext)) el = h('img', { src: fileUrl(full(f), true), alt: f.name });
+    // HEIC and other formats browsers can't show: the phone's preview stands in.
+    else el = h('img', { src: thumbUrl(full(f)), alt: f.name });
+    stage.insertBefore(el, $('vNext'));
+    $('vName').textContent = f.name;
+    $('vMeta').textContent = (state.viewer + 1) + ' of ' + list.length + ' · ' + fmt(f.size) + ' · ' + date(f.modified);
+    $('vDl').href = fileUrl(full(f)); $('vDl').setAttribute('download', f.name);
+    $('vPrev').disabled = state.viewer === 0; $('vNext').disabled = state.viewer === list.length - 1;
+  }
+  function step(d) { const n = state.viewer + d; if (n >= 0 && n < media().length) { state.viewer = n; showMedia(); } }
+  function closeViewer() { $('viewer').classList.add('hidden'); $('vStage').querySelectorAll('img, video').forEach((n) => n.remove()); document.body.style.overflow = ''; state.viewer = -1; }
+  $('vClose').addEventListener('click', closeViewer);
+  $('vPrev').addEventListener('click', () => step(-1));
+  $('vNext').addEventListener('click', () => step(1));
+  $('vStage').addEventListener('click', (e) => { if (e.target === $('vStage')) closeViewer(); });
+  document.addEventListener('keydown', (e) => {
+    const typing = /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || '');
+    if (state.viewer >= 0) {
+      if (e.key === 'Escape') closeViewer();
+      else if (e.key === 'ArrowLeft') step(-1);
+      else if (e.key === 'ArrowRight') step(1);
+      return;
+    }
+    if (typing) return;
+    if (e.key === 'Backspace' || (e.altKey && e.key === 'ArrowUp')) { const p = parent(); if (p) { e.preventDefault(); open(p); } }
+    else if (e.key === 'Escape' && state.selected.size) { state.selected.clear(); render(); }
+    else if (e.key === '/') { e.preventDefault(); $('filter').focus(); }
+  });
+
+  // ---- new folder ---------------------------------------------------------------------
+  $('mkBtn').addEventListener('click', async () => {
     const name = prompt('New folder name');
     if (!name) return;
-    const r = await api('/api/mkdir?dir=' + encodeURIComponent(cwd) + '&name=' + encodeURIComponent(name), { method: 'POST' });
-    if (!r.ok) alert(r.status === 409 ? 'A folder with that name already exists.' : "Couldn't create the folder.");
-    open(cwd);
-  };
+    const r = await api('/api/mkdir?dir=' + encodeURIComponent(state.cwd) + '&name=' + encodeURIComponent(name), { method: 'POST' });
+    toast(r.ok ? 'Folder created' : r.status === 409 ? 'A folder with that name already exists' : "Couldn't create the folder");
+    if (r.ok) open(state.cwd, 'none');
+  });
 
-  // Uploads: one at a time, raw body (no multipart), so the phone streams straight to disk.
-  const queue = [];
-  let busy = false;
-  $('upBtn').onclick = () => $('file').click();
-  $('file').onchange = (e) => { add([...e.target.files]); e.target.value = ''; };
+  // ---- uploads ------------------------------------------------------------------------
+  // One at a time with the file as the raw body (no multipart), so the phone writes straight to disk.
+  const queue = []; let busy = false, doneCount = 0;
+  $('upBtn').addEventListener('click', () => $('file').click());
+  $('file').addEventListener('change', (e) => { add([...e.target.files]); e.target.value = ''; });
+  $('upClose').addEventListener('click', () => $('uploads').classList.add('hidden'));
   function add(files) {
+    if (!files.length) return;
+    $('uploads').classList.remove('hidden');
     files.forEach((f) => {
-      const row = document.createElement('div'); row.className = 'q';
-      const n = document.createElement('span'); n.className = 'n'; n.textContent = f.name;
-      const t = document.createElement('div'); t.className = 'track'; const bar = document.createElement('i'); t.appendChild(bar);
-      const s = document.createElement('span'); s.className = 'meta'; s.textContent = 'waiting';
-      row.append(n, t, s); $('queue').appendChild(row); $('queue').style.display = 'block';
-      queue.push({ f, dir: cwd, bar, s, row });
+      const bar = h('i'); const status = h('span', { class: 'faint mono' }, 'Waiting');
+      const item = h('div', { class: 'up' }, h('span', { class: 'n' }, f.name), status, h('div', { class: 'track' }, bar));
+      $('upItems').append(item);
+      queue.push({ f, dir: state.cwd, bar, status, item });
     });
+    updateTitle();
     next();
   }
+  function updateTitle() { $('upTitle').textContent = busy || queue.length ? 'Uploading · ' + (queue.length + (busy ? 1 : 0)) + ' left' : 'Uploaded ' + doneCount + (doneCount === 1 ? ' file' : ' files'); }
   function next() {
     if (busy) return;
     const job = queue.shift();
-    if (!job) { setTimeout(() => { if (!busy && !queue.length) { $('queue').style.display = 'none'; $('queue').textContent = ''; } }, 2500); return; }
+    updateTitle();
+    if (!job) return;
     busy = true;
     const xhr = new XMLHttpRequest();
     xhr.open('PUT', '/api/upload?dir=' + encodeURIComponent(job.dir) + '&name=' + encodeURIComponent(job.f.name));
-    xhr.upload.onprogress = (e) => { if (e.lengthComputable) { job.bar.style.width = (e.loaded / e.total * 100) + '%'; job.s.textContent = Math.round(e.loaded / e.total * 100) + '%'; } };
-    xhr.onload = () => {
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable) { const p = Math.round((e.loaded / e.total) * 100); job.bar.style.width = p + '%'; job.status.textContent = p + '%'; } };
+    const finish = (ok, msg) => {
       busy = false;
-      job.s.textContent = xhr.status === 200 ? 'done' : xhr.status === 507 ? 'no space' : xhr.status === 401 ? 'log in again' : 'failed';
-      job.s.style.color = xhr.status === 200 ? 'var(--ok)' : 'var(--bad)';
-      if (job.dir === cwd) open(cwd);
+      job.item.classList.add(ok ? 'done' : 'failed');
+      job.bar.style.width = '100%';
+      job.status.textContent = msg;
+      if (ok) { doneCount++; if (job.dir === state.cwd) open(state.cwd, 'none'); }
+      updateTitle();
       next();
     };
-    xhr.onerror = () => { busy = false; job.s.textContent = 'failed'; job.s.style.color = 'var(--bad)'; next(); };
+    xhr.onload = () => finish(xhr.status === 200, xhr.status === 200 ? 'Done' : xhr.status === 507 ? 'No space' : xhr.status === 401 ? 'Log in again' : 'Failed');
+    xhr.onerror = () => finish(false, 'Failed');
     xhr.send(job.f);
   }
-
   let depth = 0;
-  window.addEventListener('dragenter', (e) => { if ($('app').classList.contains('hidden')) return; e.preventDefault(); depth++; $('drop').style.display = 'flex'; });
+  const dragging = (e) => !$('app').classList.contains('hidden') && [...(e.dataTransfer?.types || [])].includes('Files');
+  window.addEventListener('dragenter', (e) => { if (!dragging(e)) return; e.preventDefault(); depth++; $('drop').style.display = 'flex'; });
   window.addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; $('drop').style.display = 'none'; } });
-  window.addEventListener('dragover', (e) => e.preventDefault());
-  window.addEventListener('drop', (e) => {
-    e.preventDefault(); depth = 0; $('drop').style.display = 'none';
-    if (!$('app').classList.contains('hidden')) add([...e.dataTransfer.files].filter((f) => f.size > 0 || f.type));
-  });
+  window.addEventListener('dragover', (e) => { if (dragging(e)) e.preventDefault(); });
+  window.addEventListener('drop', (e) => { if (!dragging(e)) return; e.preventDefault(); depth = 0; $('drop').style.display = 'none'; add([...e.dataTransfer.files]); });
 
+  function skeleton() {
+    const g = h('div', { class: 'grid' });
+    for (let i = 0; i < 12; i++) g.append(h('div', { class: 'skeleton' }));
+    return g;
+  }
+
+  setView(state.view);
   start();
 })();
 </script>

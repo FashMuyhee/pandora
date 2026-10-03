@@ -5,7 +5,7 @@ import type { SortKey } from 'pandora-core';
 import { keys, readPersisted, writePersisted } from '@/lib/store';
 
 import { DEFAULT_VIEW_OPTIONS } from '../constants';
-import type { Order, ViewOptions } from '../types';
+import type { FolderSort, Order, ViewOptions } from '../types';
 
 type PerFolder = Record<string, ViewOptions>;
 
@@ -17,9 +17,20 @@ type PerFolder = Record<string, ViewOptions>;
  * @param order - Selected segment.
  * @returns True when the core should sort descending.
  */
-export function isDescending(sort: SortKey, order: Order): boolean {
-  const descFirst = sort === 'modified' || sort === 'size';
+export function isDescending(sort: FolderSort, order: Order): boolean {
+  const descFirst = sort === 'modified' || sort === 'created' || sort === 'size';
   return descFirst ? order === 'a' : order === 'b';
+}
+
+/**
+ * The core's sort key for a view sort: "created" lists by modified time first, then re-sorts
+ * once the media library's dates are in.
+ *
+ * @param sort - View sort.
+ * @returns A key the core can sort by.
+ */
+export function nativeSort(sort: FolderSort): SortKey {
+  return sort === 'created' ? 'modified' : sort;
 }
 
 /**

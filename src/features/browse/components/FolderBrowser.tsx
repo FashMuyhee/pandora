@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { OverlaySlot } from '@/components/layout/OverlaySlot';
 import { primaryRoot } from '@/features/access/utils/volumes';
 import { goBackToFolder, openSearch } from '@/lib/navigation';
+import { useTransitionSettled } from '@/lib/transitions';
 import { useTheme } from '@/theme';
 
 import { LAYOUT_COLUMNS } from '../constants';
@@ -46,6 +47,9 @@ export function FolderBrowser({ location, isRoot, title }: FolderBrowserProps) {
   const columns = LAYOUT_COLUMNS[view.options.layout];
   const canCreate = isPosix && status.readable;
   const collapse = useCollapsingHeader(theme.reduceMotion);
+  // The sheets and bars on top aren't needed until something is tapped: mounting them after the
+  // slide lands keeps the push itself light.
+  const settled = useTransitionSettled();
 
   const body = folderBody({
     path: key,
@@ -115,10 +119,12 @@ export function FolderBrowser({ location, isRoot, title }: FolderBrowserProps) {
         )}
       </OverlaySlot>
 
-      <FolderOverlays
-        browser={browser}
-        sheets={{ viewSheet, newSheet, infoSheet, actionsSheet, renameSheet, batchSheet, deleteSheet, conflictSheet, destSheet, compressSheet, extractSheet, pickSheet, tagsSheet }}
-      />
+      {settled && (
+        <FolderOverlays
+          browser={browser}
+          sheets={{ viewSheet, newSheet, infoSheet, actionsSheet, renameSheet, batchSheet, deleteSheet, conflictSheet, destSheet, compressSheet, extractSheet, pickSheet, tagsSheet }}
+        />
+      )}
     </View>
   );
 }

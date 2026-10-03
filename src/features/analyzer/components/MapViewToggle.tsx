@@ -24,7 +24,7 @@ export function MapViewToggle({ view, onView }: { view: AnalyzerView; onView: (v
             accessibilityLabel={v.label}
             accessibilityState={{ checked: on }}
             onPress={() => onView(v.value)}
-            style={[styles.option, { backgroundColor: on ? theme.colors.primary : 'transparent' }]}
+            style={[styles.option, { backgroundColor: on ? theme.colors.accent : 'transparent' }]}
           >
             <Icon name={v.icon} size={16} color={on ? theme.colors.onPrimary : theme.colors.textSecondary} strokeWidth={2} />
           </Pressable>

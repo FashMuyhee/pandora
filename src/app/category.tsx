@@ -19,6 +19,7 @@ import { useStickyChips } from '@/features/category/hooks/useStickyChips';
 import { categorySummary } from '@/features/category/utils/summary';
 import { tagName } from '@/features/tags/services/tagStore';
 import type { CollectionKind } from '@/lib/navigation';
+import { useTransitionSettled } from '@/lib/transitions';
 import { useTheme } from '@/theme';
 
 /**
@@ -48,6 +49,8 @@ export default function CategoryScreen() {
   } = useCategoryScreen(kind, params.tag);
   const { selection, press } = operations;
   const collapse = useCollapsingHeader(theme.reduceMotion);
+  // Sheets mount after the slide lands, keeping the push light.
+  const settled = useTransitionSettled();
   const sticky = useStickyChips(collapse.scrollY, collapse.titleBottom);
   const summary = categorySummary(copy.noun, screen.listing, screen.shown, copy.suffix);
   const chips = (
@@ -108,10 +111,12 @@ export default function CategoryScreen() {
         view={screen.view}
         onApply={screen.setView}
       />
-      <CategoryOverlays
-        operations={operations}
-        sheets={{ actionsSheet, deleteSheet, destSheet, renameSheet, batchSheet, infoSheet, conflictSheet, compressSheet, extractSheet, pickSheet, tagsSheet }}
-      />
+      {settled && (
+        <CategoryOverlays
+          operations={operations}
+          sheets={{ actionsSheet, deleteSheet, destSheet, renameSheet, batchSheet, infoSheet, conflictSheet, compressSheet, extractSheet, pickSheet, tagsSheet }}
+        />
+      )}
     </View>
   );
 }
