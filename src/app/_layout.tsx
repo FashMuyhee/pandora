@@ -7,6 +7,7 @@ import { BlankStack } from 'react-native-screen-transitions/expo-router';
 
 import { useIncomingIntents } from '@/features/inbox/hooks/useIncomingIntents';
 import { useOnboarded } from '@/features/onboarding/hooks/useOnboarded';
+import { AppLockGate } from '@/features/security/components/AppLockGate';
 import { crossFade, rise, slide } from '@/lib/transitions';
 import { ThemeProvider, useTheme } from '@/theme';
 
@@ -43,16 +44,26 @@ function RootStack() {
           <BlankStack.Screen name="apps/index" />
           <BlankStack.Screen name="apps/[pkg]" />
           <BlankStack.Screen name="trash" />
+          <BlankStack.Screen name="wifi" />
+          <BlankStack.Screen name="vault/index" />
+          <BlankStack.Screen name="vault/recovery" />
+          <BlankStack.Screen name="vault/reset" />
           <BlankStack.Screen name="viewer" options={crossFade(theme)} />
           <BlankStack.Screen name="operations/index" />
           <BlankStack.Screen name="operations/[id]" />
           <BlankStack.Screen name="settings/index" />
           <BlankStack.Screen name="settings/appearance" />
+          <BlankStack.Screen name="settings/security" />
+          <BlankStack.Screen name="settings/files" />
+          <BlankStack.Screen name="settings/passcode" />
+          <BlankStack.Screen name="settings/about" />
+          <BlankStack.Screen name="settings/backup" />
         </BlankStack.Protected>
         <BlankStack.Protected guard={!onboarded}>
           <BlankStack.Screen name="onboarding" />
         </BlankStack.Protected>
       </BlankStack>
+      {onboarded && <AppLockGate />}
     </>
   );
 }

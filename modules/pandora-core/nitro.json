@@ -43,6 +43,18 @@
         "language": "kotlin",
         "implementationClassName": "HybridInbox"
       }
+    },
+    "Vault": {
+      "android": {
+        "language": "kotlin",
+        "implementationClassName": "HybridVault"
+      }
+    },
+    "WifiTransfer": {
+      "android": {
+        "language": "kotlin",
+        "implementationClassName": "HybridWifiTransfer"
+      }
     }
   },
   "ignorePaths": [

@@ -15,6 +15,8 @@ namespace margelo::nitro::pandora { struct ListResult; }
 namespace margelo::nitro::pandora { struct FileEntry; }
 // Forward declaration of `EntryKind` to properly resolve imports.
 namespace margelo::nitro::pandora { enum class EntryKind; }
+// Forward declaration of `CacheUsage` to properly resolve imports.
+namespace margelo::nitro::pandora { struct CacheUsage; }
 // Forward declaration of `PdfDocumentInfo` to properly resolve imports.
 namespace margelo::nitro::pandora { struct PdfDocumentInfo; }
 // Forward declaration of `PdfSearchHit` to properly resolve imports.
@@ -38,6 +40,8 @@ namespace margelo::nitro::pandora { struct ApkPermission; }
 #include "JFileEntry.hpp"
 #include "EntryKind.hpp"
 #include "JEntryKind.hpp"
+#include "CacheUsage.hpp"
+#include "JCacheUsage.hpp"
 #include "PdfDocumentInfo.hpp"
 #include "JPdfDocumentInfo.hpp"
 #include "PdfSearchHit.hpp"
@@ -201,6 +205,70 @@ namespace margelo::nitro::pandora {
       return __array;
     }(paths));
     return static_cast<bool>(__result);
+  }
+  std::shared_ptr<Promise<CacheUsage>> JHybridStorageAccessSpec::thumbnailCache() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>()>("thumbnailCache");
+    auto __result = method(_javaPart);
+    return [&]() {
+      auto __promise = Promise<CacheUsage>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<JCacheUsage>(__boxedResult);
+        __promise->resolve(__result->toCpp());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<double>> JHybridStorageAccessSpec::clearThumbnailCache() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>()>("clearThumbnailCache");
+    auto __result = method(_javaPart);
+    return [&]() {
+      auto __promise = Promise<double>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<jni::JDouble>(__boxedResult);
+        __promise->resolve(__result->value());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<double>> JHybridStorageAccessSpec::exportLogs(const std::string& path) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* path */)>("exportLogs");
+    auto __result = method(_javaPart, jni::make_jstring(path));
+    return [&]() {
+      auto __promise = Promise<double>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<jni::JDouble>(__boxedResult);
+        __promise->resolve(__result->value());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<bool>> JHybridStorageAccessSpec::writeTextFile(const std::string& path, const std::string& text) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* path */, jni::alias_ref<jni::JString> /* text */)>("writeTextFile");
+    auto __result = method(_javaPart, jni::make_jstring(path), jni::make_jstring(text));
+    return [&]() {
+      auto __promise = Promise<bool>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<jni::JBoolean>(__boxedResult);
+        __promise->resolve(static_cast<bool>(__result->value()));
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
   }
   void JHybridStorageAccessSpec::setVolumeListener(const std::function<void()>& listener) {
     static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<JFunc_void::javaobject> /* listener */)>("setVolumeListener_cxx");

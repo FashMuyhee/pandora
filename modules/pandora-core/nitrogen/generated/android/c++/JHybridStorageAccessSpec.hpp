@@ -66,6 +66,10 @@ namespace margelo::nitro::pandora {
     bool openWith(const std::string& path) override;
     bool shareFile(const std::string& path) override;
     bool shareFiles(const std::vector<std::string>& paths) override;
+    std::shared_ptr<Promise<CacheUsage>> thumbnailCache() override;
+    std::shared_ptr<Promise<double>> clearThumbnailCache() override;
+    std::shared_ptr<Promise<double>> exportLogs(const std::string& path) override;
+    std::shared_ptr<Promise<bool>> writeTextFile(const std::string& path, const std::string& text) override;
     void setVolumeListener(const std::function<void()>& listener) override;
     void openStorageSettings() override;
     std::shared_ptr<Promise<PdfDocumentInfo>> pdfInfo(const std::string& path) override;

@@ -17,6 +17,7 @@ import { useCategoryView } from './useCategoryView';
  * and totals that follow from them.
  *
  * @param kind - Collection to list.
+ * @param tag - Tag id, for `tagged`.
  * @returns
  * - `listing`: raw result from the core (null while loading).
  * - `rows`: sorted, filtered and grouped rows.
@@ -26,8 +27,8 @@ import { useCategoryView } from './useCategoryView';
  * - `operations`: long-press selection and file actions (see `useCategoryOperations`).
  * - Sheet refs as top-level fields: `viewSheet` and the operation sheets (`actionsSheet`, …).
  */
-export function useCategoryScreen(kind: CollectionKind) {
-  const { listing, reload } = useCollectionFiles(kind);
+export function useCategoryScreen(kind: CollectionKind, tag?: string) {
+  const { listing, reload } = useCollectionFiles(kind, tag);
   const { view, setView, update } = useCategoryView(kind);
   const [source, setSource] = useState<string | null>(null);
   const viewSheet = useRef<SheetHandle>(null);

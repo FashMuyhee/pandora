@@ -45,7 +45,7 @@ export function AnalyzerContent() {
         ) : a.view === 'treemap' ? (
           <TreemapView blocks={blocks} total={a.level.bytes} selected={a.selected} onSelect={a.select} />
         ) : (
-          <SunburstView blocks={blocks} total={a.level.bytes} levelName={a.level.name} selected={a.selected} onSelect={a.select} />
+          <SunburstView blocks={blocks} total={a.level.bytes} levelName={a.level.name} selected={a.selected} onSelect={a.select} rings={a.rings} />
         )}
         {a.selected && <SelectionCard block={a.selected} total={a.level.bytes} levelName={a.level.name} onOpen={a.open} />}
         {a.legend && <UsageLegend rows={a.legend} />}

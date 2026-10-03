@@ -17,6 +17,8 @@
 namespace margelo::nitro::pandora { struct StorageVolumeInfo; }
 // Forward declaration of `ListResult` to properly resolve imports.
 namespace margelo::nitro::pandora { struct ListResult; }
+// Forward declaration of `CacheUsage` to properly resolve imports.
+namespace margelo::nitro::pandora { struct CacheUsage; }
 // Forward declaration of `PdfDocumentInfo` to properly resolve imports.
 namespace margelo::nitro::pandora { struct PdfDocumentInfo; }
 // Forward declaration of `PdfSearchHit` to properly resolve imports.
@@ -31,6 +33,7 @@ namespace margelo::nitro::pandora { struct ApkInfo; }
 #include "ListResult.hpp"
 #include <NitroModules/Promise.hpp>
 #include <string>
+#include "CacheUsage.hpp"
 #include <functional>
 #include "PdfDocumentInfo.hpp"
 #include "PdfSearchHit.hpp"
@@ -80,6 +83,10 @@ namespace margelo::nitro::pandora {
       virtual bool openWith(const std::string& path) = 0;
       virtual bool shareFile(const std::string& path) = 0;
       virtual bool shareFiles(const std::vector<std::string>& paths) = 0;
+      virtual std::shared_ptr<Promise<CacheUsage>> thumbnailCache() = 0;
+      virtual std::shared_ptr<Promise<double>> clearThumbnailCache() = 0;
+      virtual std::shared_ptr<Promise<double>> exportLogs(const std::string& path) = 0;
+      virtual std::shared_ptr<Promise<bool>> writeTextFile(const std::string& path, const std::string& text) = 0;
       virtual void setVolumeListener(const std::function<void()>& listener) = 0;
       virtual void openStorageSettings() = 0;
       virtual std::shared_ptr<Promise<PdfDocumentInfo>> pdfInfo(const std::string& path) = 0;

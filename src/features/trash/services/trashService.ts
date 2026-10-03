@@ -6,10 +6,14 @@
 import { getPandoraCore } from 'pandora-core';
 
 import { notifyFileChanges } from '@/features/storage/services/fileChanges';
+import { clearParkedTags, dropParkedTags, parkTags, unparkTags } from '@/features/tags/services/tagStore';
 
 import { DAY_MS } from '../constants';
 import type { TrashedRef, TrashItem } from '../types';
 import { allTrashRoots, groupByRoot, trashRootFor } from '../utils/trashPaths';
+
+/** Key of a trash entry for remembered tags: `<trash root>/<id>`. */
+const trashKey = (ref: Pick<TrashedRef, 'root' | 'id'>) => `${ref.root}/${ref.id}`;
 
 /**
  * Moves files and folders to their volume's trash.
@@ -29,6 +33,8 @@ export async function moveToTrash(paths: string[]): Promise<{ moved: TrashedRef[
       else failed.push(originalPath);
     });
   }
+  // Tags wait with the item in the Trash, so Undo and Restore bring them back.
+  parkTags(moved.map((m) => ({ key: trashKey(m), path: m.originalPath })));
   notifyFileChanges({ removed: moved.map((m) => m.originalPath) });
   return { moved, failed };
 }
@@ -42,14 +48,17 @@ export async function moveToTrash(paths: string[]): Promise<{ moved: TrashedRef[
 export async function restore(refs: Pick<TrashedRef, 'root' | 'id'>[]): Promise<{ restored: string[]; failed: number }> {
   const core = getPandoraCore();
   const restored: string[] = [];
+  const back: { key: string; path: string }[] = [];
   let failed = 0;
   for (const [root, group] of groupByRoot(refs, (r) => r.root)) {
     const results = await core.restoreFromTrash(root, group.map((r) => r.id));
-    for (const r of results) {
-      if (r.error === 0) restored.push(r.restoredPath);
-      else failed++;
-    }
+    results.forEach((r, i) => {
+      if (r.error !== 0) return void failed++;
+      restored.push(r.restoredPath);
+      back.push({ key: trashKey(group[i]!), path: r.restoredPath });
+    });
   }
+  unparkTags(back);
   notifyFileChanges({ added: restored });
   return { restored, failed };
 }
@@ -66,6 +75,7 @@ export async function deleteForever(refs: Pick<TrashedRef, 'root' | 'id'>[]): Pr
   for (const [root, group] of groupByRoot(refs, (r) => r.root)) {
     const errs = await core.deleteFromTrash(root, group.map((r) => r.id));
     failed += errs.filter((e) => e !== 0).length;
+    dropParkedTags(group.filter((_, i) => errs[i] === 0).map(trashKey));
   }
   return failed;
 }
@@ -114,5 +124,6 @@ export async function purgeExpired(retentionDays: number): Promise<number> {
  */
 export async function emptyAll(): Promise<number> {
   const counts = await Promise.all(allTrashRoots().map((root) => getPandoraCore().purgeTrash(root, Number.MAX_VALUE)));
+  clearParkedTags();
   return counts.reduce((a, b) => a + b, 0);
 }

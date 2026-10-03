@@ -22,11 +22,11 @@ export function hitsListing(hits: SearchHit[], truncated = false): CategoryFiles
  * Lists a collection from the index (off the JS thread). Favourites aren't in the index; they
  * come from `useFavouriteFiles` instead.
  *
- * @param kind - Collection to list (not `favourites`).
+ * @param kind - Collection to list (not `favourites` or `tagged`, which are saved lists).
  * @param root - Storage root.
  * @returns The listing, empty when no index covers `root`.
  */
-export async function fetchCollection(kind: Exclude<CollectionKind, 'favourites'>, root: string): Promise<CategoryFiles> {
+export async function fetchCollection(kind: Exclude<CollectionKind, 'favourites' | 'tagged'>, root: string): Promise<CategoryFiles> {
   const core = getPandoraCore();
   if (kind === 'large') return core.largeFiles(root, LARGE_FILE_BYTES, CATEGORY_LIMIT);
   if (kind === 'oldDownloads' || kind === 'installedApks' || kind === 'screenshots' || kind === 'thumbnails') return fetchCleanGroup(kind, root);

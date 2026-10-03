@@ -192,9 +192,52 @@ Status as of 2026-10-02. `[x]` done · `[~]` partly done · `[ ]` not started.
 - [x] Destination picker listings are cached and prefetched when selection starts.
 - [x] Fix: the whole app could stay shifted left after Android recreated the screen.
 
-### M5 — Network, Vault, Settings, AI
-SMB/SFTP/LAN discovery/host-key trust, Wi-Fi transfer, Vault (setup, recovery, browser),
-Settings (appearance ✅, files, security), AI search/tags (on-device first, cloud consent).
+### M5 — Vault, Settings, Wi-Fi transfer, AI
+Vault (setup, recovery, browser), Wi-Fi transfer,
+Settings (appearance ✅, files, security), AI search/tags (on-device only).
+Order: Vault → Settings (Files, Security) → Wi-Fi transfer → device testing → AI.
+
+- [x] Vault: Tink AES-256-GCM (streaming for contents), master key wrapped by passcode
+      (PBKDF2 + Keystore device key), fingerprint (Keystore, biometric-bound) and a 24-word BIP39
+      recovery phrase (restores after a reinstall). Setup → recovery phrase → browser (collapsing
+      header, pinned All/Photos/Videos/Docs chips, 3-column grid, Move out / Share / Shred),
+      lock screen with rate limit, idle auto-lock (paused under the viewer), lock on leaving,
+      FLAG_SECURE while open, "Move to Vault" in the Actions sheet.
+- [x] Security & vault settings: app lock (vault passcode / fingerprint, overlay in the root
+      layout), lock after leaving, block screenshots, change passcode, recovery phrase.
+- [x] Files & trash settings: use trash, auto-empty 7/30/60/never, show hidden, folders first,
+      confirm before delete, default sort, thumbnail cache size + clear, video thumbnails.
+- [x] Wi-Fi transfer: Kotlin HTTP server in a foreground service (PIN once per browser,
+      cookie session, Range downloads, streaming uploads, new folder; Android/data, obb and
+      .Pandora hidden), QR code (zxing), connected browser and activity log.
+- [x] Forgot passcode: the lock screen opens the recovery-phrase reset (new passcode, same files).
+- [x] Screenshots blocked on vault screens only (browser, recovery, restore, a decrypted file in the
+      viewer) unless "Block screenshots" is on. Vault copies in the viewer only offer Share / Open
+      with. Share and Open with no longer trip the app lock or vault lock while you're away.
+- [x] About (version, what's new, privacy, export logs, open-source licences) and Backup of
+      settings (export / restore a JSON file in Download).
+- [x] Browse by tag (Home's Tags row → the tag's files), tags kept through Trash → Undo / Restore,
+      Extract "Ask" (choose per clashing name), retries skip files already copied, two-ring sunburst.
+- [~] Device testing: vault, Forgot passcode, app lock, Security / Files / About / Backup tested on
+      a Galaxy S21. Wi-Fi transfer only tested without Wi-Fi (the phone was on LTE).
+
+**AI stack (decided 2026-10-03): on-device only, ~300–500 MB of models, no Gemini Nano dependency**
+(Nano only exists on some phones). Models download on demand over Wi-Fi from AI settings and can
+be deleted there.
+- Question → filters (the "Understood as" chips): a rule parser first, then **Gemma 3 270M IT**
+  (INT4 QAT, ~125 MB) through LiteRT-LM / MediaPipe LLM Inference for phrasing the rules miss,
+  asked to return JSON filters. Runs on CPU/GPU of any arm64 phone.
+- Photos by content and suggested tags: **MobileCLIP-S0** image + text encoders (~54 M params,
+  ~110 MB fp16, ~55 MB int8) via LiteRT or ONNX Runtime. Image vectors live in a native-core
+  vector index (int8, cosine), built while charging, updated from file changes. Tags are
+  zero-shot matches against a label list (no extra model).
+- Text in screenshots / receipts: **ML Kit Text Recognition v2, bundled** (~5–10 MB, offline).
+  PDF text from the platform renderer. Text meaning: **EmbeddingGemma 300M** quantized
+  (~180–200 MB RAM) via LiteRT; keyword ranking (BM25 in native-core) as the fallback.
+- Total ≈ 125 + 110 + 190 + 10 ≈ 435 MB. No cloud; the cloud consent artboard isn't used.
+
+Network (SMB / SFTP / LAN discovery / host-key trust) is dropped from the roadmap (2026-10-03);
+its artboards (Network, AddConnection, LanDiscovery, HostKeyTrust) stay in the canvas unused.
 
 ### M6 — Large screens & polish
 Tablet/foldable dual pane, accessibility pass, performance profiling on 10k+ folders.
@@ -214,10 +257,9 @@ Tablet/foldable dual pane, accessibility pass, performance profiling on 10k+ fol
 ## Known follow-ups
 - The category scan counts files in the trash (they still use space); decide whether Home
   should exclude them.
-- Tags: there's no "browse by tag" screen yet (tags show as dots on rows and are edited from the
-  Actions sheet). Trashed files lose their tags, so Undo brings a file back untagged.
+- Tagged folders aren't listed on a tag's screen (it lists files); their rows still show the dot.
 - Archives: 7z is created without a password (Commons Compress can't encrypt 7z); RAR isn't
-  supported. The Extract sheet's "Ask" clash policy isn't built (Keep both / Skip / Replace are).
+  supported.
   Compress / extract keep running in the background through their own foreground service, not the
   Operations queue.
 - Share to Pandora copies (other apps' files can't be moved). "Open with Pandora" opens the real
@@ -226,15 +268,15 @@ Tablet/foldable dual pane, accessibility pass, performance profiling on 10k+ fol
   "in Trash" says). Other apps' caches can't be cleared by a third-party app, so App detail's
   "Clear cache" opens Android's App info. "Open data folder via Shizuku" isn't built.
 - App manager uses QUERY_ALL_PACKAGES (fine for sideloading; Play would need a declaration).
-- Analyzer's sunburst is a single ring (the current level), not nested rings.
+- Analyzer's sunburst shows two rings (the level and inside its 12 biggest folders), not more.
 - Collection screens load at most 5,000 files (newest first for categories, biggest first for
   Large files). Sorting a bigger category by size or name only orders those 5,000.
 - Duplicates hash with SHA-256 (the design says BLAKE3); reads through FUSE dominate either way.
 - PDF search marks pages, not words. The audio waveform is decorative, not real loudness. APK
   Extract has no progress or cancel. Pins and tags only follow changes made in the app.
 - Moving to an SD card (cross-volume copy + delete) is untested on a device with a card.
-- Retrying a stopped folder re-copies the files that already made it (merge with overwrite);
-  skipping identical files (same size and mtime) would make retries much faster.
+- Retries skip files already copied by matching size and exact (nanosecond) modified time; a
+  volume that rounds times (some FUSE / FAT cards) copies them again.
 - Android 15 caps `dataSync` services at ~6 h a day; on timeout the service stops but the job
   keeps going only while the app stays alive.
 - The stack transition library (react-native-screen-transitions) can keep a stale "screen above"

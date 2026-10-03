@@ -94,6 +94,7 @@ export type FileActionKey =
   | 'compress'
   | 'extract'
   | 'tag'
+  | 'vault'
   | 'details';
 
 /** Label, icon and tone of each file action (Selection and Actions artboards). */
@@ -112,6 +113,7 @@ export const FILE_ACTIONS: Record<
   compress: { label: 'Compress', icon: 'archive', hint: 'zip · 7z' },
   extract: { label: 'Extract', icon: 'extract', hint: 'zip · 7z · tar' },
   tag: { label: 'Add tag', icon: 'tag' },
+  vault: { label: 'Move to Vault', icon: 'vault', hint: 'Encrypted' },
   details: { label: 'Details & checksums', icon: 'info' },
 };
 
@@ -132,10 +134,11 @@ export const READY_ACTIONS: ReadonlySet<FileActionKey> = new Set([
   'compress',
   'extract',
   'tag',
+  'vault',
 ]);
 
-/** Actions that only make sense for some items (Extract: archives); hidden, not dimmed, without a handler. */
-export const CONTEXTUAL_ACTIONS: ReadonlySet<FileActionKey> = new Set(['extract']);
+/** Actions that only make sense for some items (Extract: archives; Move to Vault: files); hidden, not dimmed, without a handler. */
+export const CONTEXTUAL_ACTIONS: ReadonlySet<FileActionKey> = new Set(['extract', 'vault']);
 
 /** Actions that switch something on and off (drawn filled while on, run without closing the sheet). */
 export const TOGGLE_ACTIONS: ReadonlySet<FileActionKey> = new Set(['pin']);
@@ -147,7 +150,7 @@ export const SELECTION_BAR_ACTIONS: FileActionKey[] = ['copy', 'move', 'share', 
 export const QUICK_ACTIONS: FileActionKey[] = ['share', 'copy', 'move', 'pin'];
 
 /** Rows of the Actions sheet for a single item. */
-export const SINGLE_ITEM_ACTIONS: FileActionKey[] = ['rename', 'openWith', 'extract', 'compress', 'tag', 'details', 'delete'];
+export const SINGLE_ITEM_ACTIONS: FileActionKey[] = ['rename', 'openWith', 'extract', 'compress', 'tag', 'vault', 'details', 'delete'];
 
 /** Rows of the Actions sheet when several items are selected. */
-export const MULTI_ITEM_ACTIONS: FileActionKey[] = ['rename', 'compress', 'tag', 'delete'];
+export const MULTI_ITEM_ACTIONS: FileActionKey[] = ['rename', 'compress', 'tag', 'vault', 'delete'];

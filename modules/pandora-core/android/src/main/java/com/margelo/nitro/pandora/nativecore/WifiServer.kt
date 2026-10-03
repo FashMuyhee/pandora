@@ -1,0 +1,363 @@
+package com.margelo.nitro.pandora.nativecore
+
+import android.content.Context
+import android.media.MediaScannerConnection
+import android.os.Environment
+import android.os.storage.StorageManager
+import android.webkit.MimeTypeMap
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.BufferedInputStream
+import java.io.File
+import java.io.InputStream
+import java.io.OutputStream
+import java.net.InetSocketAddress
+import java.net.ServerSocket
+import java.net.Socket
+import java.net.URLDecoder
+import java.net.URLEncoder
+import java.security.SecureRandom
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicLong
+
+/**
+ * A small HTTP/1.1 server for Wi-Fi transfer. A browser on the same network opens the page, enters
+ * the 6-digit PIN once (it gets a session cookie), then lists folders, downloads files (with Range,
+ * so videos seek) and uploads files. Uploads stream straight to disk; nothing is buffered whole.
+ *
+ * Only shared-storage volumes are reachable, minus Android/data, Android/obb and Pandora's own
+ * vault and trash. Every response closes its connection, which keeps the parser simple.
+ */
+internal class WifiServer(private val context: Context, val port: Int, val pin: String) {
+  /** A browser that has talked to the server. */
+  class Client(val ip: String, var agent: String, val since: Long, var lastSeen: Long)
+
+  /** One upload or download, for the activity log. */
+  class LogItem(val id: String, val name: String, val path: String, val upload: Boolean, val total: Long) {
+    val bytes = AtomicLong(0)
+    @Volatile var state = "active"
+    val at = System.currentTimeMillis()
+  }
+
+  private val random = SecureRandom()
+  private val sessions = ConcurrentHashMap.newKeySet<String>()
+  private val failures = ConcurrentHashMap<String, Pair<Int, Long>>()
+  val clients = ConcurrentHashMap<String, Client>()
+  val log = java.util.concurrent.ConcurrentLinkedDeque<LogItem>()
+  private val pool = Executors.newFixedThreadPool(MAX_CONNECTIONS)
+  private val socket = ServerSocket().apply {
+    reuseAddress = true
+    bind(InetSocketAddress(port))
+  }
+  @Volatile private var running = true
+
+  init {
+    Thread({ acceptLoop() }, "pandora-wifi").apply { isDaemon = true }.start()
+  }
+
+  fun stop() {
+    running = false
+    runCatching { socket.close() }
+    pool.shutdownNow()
+    sessions.clear()
+  }
+
+  private fun acceptLoop() {
+    while (running) {
+      val client = try {
+        socket.accept()
+      } catch (e: Exception) {
+        break
+      }
+      pool.execute { client.use { handle(it) } }
+    }
+  }
+
+  // ---- Request handling ------------------------------------------------------------------
+
+  private class Request(val method: String, val path: String, val query: Map<String, String>, val headers: Map<String, String>, val body: InputStream)
+
+  private fun handle(s: Socket) {
+    s.soTimeout = 60_000
+    val input = BufferedInputStream(s.getInputStream(), 64 * 1024)
+    val out = s.getOutputStream()
+    val req = try {
+      parse(input)
+    } catch (e: Exception) {
+      return
+    } ?: return
+    val ip = s.inetAddress.hostAddress ?: "?"
+    val now = System.currentTimeMillis()
+    clients.getOrPut(ip) { Client(ip, "", now, now) }.apply {
+      lastSeen = now
+      req.headers["user-agent"]?.let { agent = it }
+    }
+    try {
+      route(req, ip, out)
+    } catch (e: Exception) {
+      runCatching { json(out, 500, JSONObject().put("error", "server")) }
+    }
+  }
+
+  private fun parse(input: InputStream): Request? {
+    val head = StringBuilder()
+    // Headers end at a blank line; cap them so a client can't make us buffer forever.
+    while (head.length < 16 * 1024) {
+      val b = input.read()
+      if (b < 0) return null
+      head.append(b.toChar())
+      if (head.endsWith("\r\n\r\n")) break
+    }
+    val lines = head.split("\r\n")
+    val parts = lines.first().split(' ')
+    if (parts.size < 2) return null
+    val headers = lines.drop(1).filter { ':' in it }.associate { it.substringBefore(':').trim().lowercase() to it.substringAfter(':').trim() }
+    val target = parts[1]
+    val query = target.substringAfter('?', "").split('&').filter { '=' in it }.associate {
+      decode(it.substringBefore('=')) to decode(it.substringAfter('='))
+    }
+    return Request(parts[0].uppercase(), target.substringBefore('?'), query, headers, input)
+  }
+
+  private fun decode(s: String) = URLDecoder.decode(s, "UTF-8")
+
+  private fun route(req: Request, ip: String, out: OutputStream) {
+    if (req.method == "GET" && (req.path == "/" || req.path == "/index.html")) return page(out)
+    if (req.path == "/api/login" && req.method == "POST") return login(req, ip, out)
+    if (!authorised(req)) return json(out, 401, JSONObject().put("error", "login"))
+    when {
+      req.path == "/api/roots" && req.method == "GET" -> roots(out)
+      req.path == "/api/list" && req.method == "GET" -> list(req, out)
+      req.path == "/api/file" && req.method == "GET" -> download(req, out)
+      req.path == "/api/upload" && (req.method == "PUT" || req.method == "POST") -> upload(req, out)
+      req.path == "/api/mkdir" && req.method == "POST" -> mkdir(req, out)
+      else -> json(out, 404, JSONObject().put("error", "notFound"))
+    }
+  }
+
+  private fun page(out: OutputStream) {
+    val html = context.resources.openRawResource(R.raw.pandora_wifi).use { it.readBytes() }
+    respond(out, 200, "text/html; charset=utf-8", html.size.toLong(), mapOf("Cache-Control" to "no-store")) { it.write(html) }
+  }
+
+  // ---- Session ---------------------------------------------------------------------------
+
+  private fun authorised(req: Request): Boolean {
+    val cookie = req.headers["cookie"] ?: return false
+    return cookie.split(';').map { it.trim() }.any { it.startsWith("$COOKIE=") && it.substringAfter('=') in sessions }
+  }
+
+  private fun login(req: Request, ip: String, out: OutputStream) {
+    val (fails, until) = failures[ip] ?: (0 to 0L)
+    if (until > System.currentTimeMillis()) return json(out, 429, JSONObject().put("error", "wait").put("retryMs", until - System.currentTimeMillis()))
+    val length = req.headers["content-length"]?.toIntOrNull() ?: 0
+    if (length > 1024) return json(out, 413, JSONObject().put("error", "tooLarge"))
+    val body = String(readExactly(req.body, length))
+    val typed = body.substringAfter("pin=", body).filter { it.isDigit() }
+    if (typed != pin) {
+      val n = fails + 1
+      // Five free tries, then a pause that doubles: 30 s, 1 min, 2 min…
+      val wait = if (n >= 5) 30_000L shl minOf(n - 5, 6) else 0L
+      failures[ip] = n to (System.currentTimeMillis() + wait)
+      return json(out, 403, JSONObject().put("error", "wrong"))
+    }
+    failures.remove(ip)
+    val token = ByteArray(24).also { random.nextBytes(it) }.joinToString("") { "%02x".format(it) }
+    sessions.add(token)
+    json(out, 200, JSONObject().put("ok", true), mapOf("Set-Cookie" to "$COOKIE=$token; Path=/; HttpOnly; SameSite=Strict"))
+  }
+
+  // ---- Files -----------------------------------------------------------------------------
+
+  private fun volumes(): List<File> {
+    val sm = context.getSystemService(StorageManager::class.java)
+    val dirs = sm.storageVolumes.mapNotNull { it.directory }.filter { it.canRead() }
+    return dirs.ifEmpty { listOf(Environment.getExternalStorageDirectory()) }
+  }
+
+  /** The file for a requested path, or null when it's outside what the browser may see. */
+  private fun allowed(path: String?): File? {
+    if (path.isNullOrBlank()) return null
+    val file = File(path).canonicalFile
+    val root = rootOf(file) ?: return null
+    return if (blocked(relative(root, file))) null else file
+  }
+
+  private fun rootOf(file: File) = volumes().firstOrNull { file.path == it.path || file.path.startsWith(it.path + "/") }
+
+  private fun relative(root: File, file: File) = file.path.removePrefix(root.path).trimStart('/')
+
+  private fun blocked(rel: String) = BLOCKED.any { rel == it || rel.startsWith("$it/") }
+
+  private fun roots(out: OutputStream) {
+    val sm = context.getSystemService(StorageManager::class.java)
+    val arr = JSONArray()
+    for (v in sm.storageVolumes) {
+      val dir = v.directory ?: continue
+      if (!dir.canRead()) continue
+      arr.put(JSONObject().put("name", v.getDescription(context)).put("path", dir.path))
+    }
+    json(out, 200, JSONObject().put("roots", arr))
+  }
+
+  private fun list(req: Request, out: OutputStream) {
+    val dir = allowed(req.query["path"])?.takeIf { it.isDirectory } ?: return json(out, 404, JSONObject().put("error", "notFound"))
+    val root = rootOf(dir)!!
+    val rel = relative(root, dir).let { if (it.isEmpty()) "" else "$it/" }
+    val entries = (dir.listFiles() ?: emptyArray())
+      .filter { !it.name.startsWith(".") && !blocked(rel + it.name) }
+      .sortedWith(compareBy<File>({ !it.isDirectory }, { it.name.lowercase() }))
+    val arr = JSONArray()
+    for (f in entries) {
+      arr.put(JSONObject().put("name", f.name).put("dir", f.isDirectory).put("size", if (f.isFile) f.length() else 0).put("modified", f.lastModified()))
+    }
+    json(out, 200, JSONObject().put("path", dir.path).put("root", root.path).put("entries", arr))
+  }
+
+  private fun download(req: Request, out: OutputStream) {
+    val file = allowed(req.query["path"])?.takeIf { it.isFile } ?: return json(out, 404, JSONObject().put("error", "notFound"))
+    val size = file.length()
+    var start = 0L
+    var end = size - 1
+    val range = req.headers["range"]
+    if (range != null && range.startsWith("bytes=")) {
+      val (a, b) = range.removePrefix("bytes=").substringBefore(',').split('-').let { it[0] to it.getOrElse(1) { "" } }
+      if (a.isNotEmpty()) {
+        start = a.toLongOrNull() ?: 0
+        end = b.toLongOrNull()?.coerceAtMost(size - 1) ?: (size - 1)
+      } else {
+        // "bytes=-500": the last 500 bytes.
+        start = (size - (b.toLongOrNull() ?: 0)).coerceAtLeast(0)
+      }
+      if (start > end || start >= size) {
+        return respond(out, 416, "text/plain", 0, mapOf("Content-Range" to "bytes */$size")) {}
+      }
+    }
+    val partial = range != null
+    val length = if (size == 0L) 0 else end - start + 1
+    val inline = req.query["inline"] == "1"
+    val headers = mutableMapOf(
+      "Accept-Ranges" to "bytes",
+      "Content-Disposition" to "${if (inline) "inline" else "attachment"}; filename*=UTF-8''${URLEncoder.encode(file.name, "UTF-8").replace("+", "%20")}",
+    )
+    if (partial) headers["Content-Range"] = "bytes $start-$end/$size"
+    // Only whole-file downloads go in the activity log; a video seeking would flood it.
+    val item = if (!partial && !inline) LogItem(newId(), file.name, file.path, false, size).also(::addLog) else null
+    try {
+      respond(out, if (partial) 206 else 200, mime(file), length, headers) { o ->
+        file.inputStream().use { input ->
+          input.skip(start)
+          copy(input, o, length, item)
+        }
+      }
+      item?.state = "done"
+    } catch (e: Exception) {
+      item?.state = "failed"
+    }
+  }
+
+  private fun upload(req: Request, out: OutputStream) {
+    val dir = allowed(req.query["dir"])?.takeIf { it.isDirectory && it.canWrite() } ?: return json(out, 403, JSONObject().put("error", "folder"))
+    val name = req.query["name"]?.let(::safeName) ?: return json(out, 400, JSONObject().put("error", "name"))
+    val length = req.headers["content-length"]?.toLongOrNull() ?: return json(out, 411, JSONObject().put("error", "length"))
+    if (dir.usableSpace in 0 until length) return json(out, 507, JSONObject().put("error", "space"))
+    val target = freeFile(dir, name, false)
+    val part = File(target.path + ".pandora-part")
+    val item = LogItem(newId(), target.name, target.path, true, length).also(::addLog)
+    try {
+      part.outputStream().buffered(256 * 1024).use { copy(req.body, it, length, item) }
+      if (part.length() != length) throw IllegalStateException("short")
+      if (!part.renameTo(target)) throw IllegalStateException("rename")
+      item.state = "done"
+      MediaScannerConnection.scanFile(context, arrayOf(target.path), null, null)
+      json(out, 200, JSONObject().put("name", target.name))
+    } catch (e: Exception) {
+      part.delete()
+      item.state = "failed"
+      runCatching { json(out, 500, JSONObject().put("error", "write")) }
+    }
+  }
+
+  private fun mkdir(req: Request, out: OutputStream) {
+    val parent = allowed(req.query["dir"])?.takeIf { it.isDirectory && it.canWrite() } ?: return json(out, 403, JSONObject().put("error", "folder"))
+    val name = req.query["name"]?.let(::safeName) ?: return json(out, 400, JSONObject().put("error", "name"))
+    val dir = File(parent, name)
+    if (dir.exists()) return json(out, 409, JSONObject().put("error", "exists"))
+    if (!dir.mkdir()) return json(out, 500, JSONObject().put("error", "write"))
+    json(out, 200, JSONObject().put("path", dir.path))
+  }
+
+  /** A plain file name (no folders, no dot-dot), or null. */
+  private fun safeName(raw: String): String? {
+    val name = raw.substringAfterLast('/').substringAfterLast('\\').trim()
+    return name.takeIf { it.isNotEmpty() && it != "." && it != ".." && it.length <= 255 && !name.startsWith(".") }
+  }
+
+  private fun mime(file: File) = MimeTypeMap.getSingleton().getMimeTypeFromExtension(file.extension.lowercase()) ?: "application/octet-stream"
+
+  private fun addLog(item: LogItem) {
+    log.addFirst(item)
+    while (log.size > LOG_SIZE) log.pollLast()
+  }
+
+  private fun newId() = ByteArray(6).also { random.nextBytes(it) }.joinToString("") { "%02x".format(it) }
+
+  // ---- Wire helpers ----------------------------------------------------------------------
+
+  private fun readExactly(input: InputStream, n: Int): ByteArray {
+    val buf = ByteArray(n)
+    var read = 0
+    while (read < n) {
+      val r = input.read(buf, read, n - read)
+      if (r < 0) break
+      read += r
+    }
+    return buf.copyOf(read)
+  }
+
+  private fun copy(input: InputStream, output: OutputStream, length: Long, item: LogItem?) {
+    val buf = ByteArray(128 * 1024)
+    var left = length
+    while (left > 0) {
+      val r = input.read(buf, 0, minOf(buf.size.toLong(), left).toInt())
+      if (r < 0) break
+      output.write(buf, 0, r)
+      left -= r
+      item?.bytes?.addAndGet(r.toLong())
+    }
+    output.flush()
+  }
+
+  private fun json(out: OutputStream, status: Int, body: JSONObject, extra: Map<String, String> = emptyMap()) {
+    val bytes = body.toString().toByteArray()
+    respond(out, status, "application/json", bytes.size.toLong(), extra + ("Cache-Control" to "no-store")) { it.write(bytes) }
+  }
+
+  private fun respond(out: OutputStream, status: Int, type: String, length: Long, headers: Map<String, String>, body: (OutputStream) -> Unit) {
+    val head = StringBuilder()
+      .append("HTTP/1.1 $status ${REASONS[status] ?: "OK"}\r\n")
+      .append("Content-Type: $type\r\n")
+      .append("Content-Length: $length\r\n")
+      .append("Connection: close\r\n")
+      .append("X-Content-Type-Options: nosniff\r\n")
+    headers.forEach { (k, v) -> head.append("$k: $v\r\n") }
+    head.append("\r\n")
+    out.write(head.toString().toByteArray())
+    body(out)
+    out.flush()
+  }
+
+  companion object {
+    private const val COOKIE = "pandora"
+    private const val MAX_CONNECTIONS = 12
+    private const val LOG_SIZE = 40
+    /** Folders the browser never sees (relative to a volume root). */
+    private val BLOCKED = listOf("Android/data", "Android/obb", ".Pandora")
+    private val REASONS = mapOf(
+      200 to "OK", 206 to "Partial Content", 400 to "Bad Request", 401 to "Unauthorized", 403 to "Forbidden",
+      404 to "Not Found", 409 to "Conflict", 411 to "Length Required", 413 to "Payload Too Large",
+      416 to "Range Not Satisfiable", 429 to "Too Many Requests", 500 to "Internal Server Error", 507 to "Insufficient Storage",
+    )
+  }
+}

@@ -23,6 +23,12 @@ export const keys = {
   pins: 'home.pins',
   favourites: 'files.favourites',
   tags: 'files.tags',
+  /** Security settings (app lock, lock delay, screenshots). */
+  security: 'settings.security',
+  /** Files & trash settings. */
+  files: 'settings.files',
+  /** When settings were last exported (ms). */
+  backupAt: 'settings.backupAt',
 } as const;
 
 /**

@@ -5,6 +5,7 @@ import { Toast } from '@/components/feedback/Toast';
 import { BackButton } from '@/components/ui/BackButton';
 import { Text } from '@/components/ui/Text';
 import { FavouriteButton } from '@/features/favourites/components/FavouriteButton';
+import { isVaultCopy } from '@/features/vault/utils/vaultPaths';
 import { goBack } from '@/lib/navigation';
 import { useTheme } from '@/theme';
 
@@ -44,7 +45,7 @@ export function AudioPlayer({ path }: { path: string }) {
         </View>
         <RoundToggle icon="share" accessibilityLabel="Share" onPress={f.share} />
         <RoundToggle icon="openWith" accessibilityLabel="Open with" onPress={a.openWith} />
-        <RoundToggle icon="trash" accessibilityLabel="Move to Trash" onPress={f.trash} destructive />
+        {f.trash && <RoundToggle icon="trash" accessibilityLabel="Move to Trash" onPress={f.trash} destructive />}
       </View>
 
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}>
@@ -63,7 +64,7 @@ export function AudioPlayer({ path }: { path: string }) {
               {formatLine(a.info, name)}
             </Text>
           </View>
-          <FavouriteButton favourite={a.favourite} onToggle={a.toggleFavourite} />
+          {!isVaultCopy(path) && <FavouriteButton favourite={a.favourite} onToggle={a.toggleFavourite} />}
         </View>
 
         <View>

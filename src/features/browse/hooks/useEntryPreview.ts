@@ -1,6 +1,7 @@
 import type { FileEntry } from 'pandora-core';
 import { useState } from 'react';
 
+import { readFilesSettings } from '@/features/settings/services/filesSettings';
 import { kindOf, type FileKind } from '@/lib/files';
 import { hasApkIcon, useApkIcon } from '@/lib/apkIcons';
 import { useVideoThumb } from '@/lib/videoThumbs';
@@ -31,12 +32,14 @@ export interface EntryPreview {
 export function useEntryPreview(entry: FileEntry, path: string | undefined): EntryPreview {
   const kind = kindOf(entry);
   const video = kind === 'video';
+  // Read per render (cached in memory); the setting applies as rows redraw.
+  const videoThumbs = readFilesSettings().videoThumbs;
   const [failed, setFailed] = useState<string | null>(null);
-  const thumb = useVideoThumb(video ? path : undefined);
+  const thumb = useVideoThumb(video && videoThumbs ? path : undefined);
   const apk = kind === 'apk' && hasApkIcon(entry.name);
   const appIcon = useApkIcon(apk ? path : undefined);
 
-  const show = !!path && (kind === 'image' || video) && failed !== path && !thumb.failed;
+  const show = !!path && (kind === 'image' || (video && videoThumbs)) && failed !== path && !thumb.failed;
   const uri = !show ? null : video ? thumb.uri : `file://${path}`;
   return {
     kind,

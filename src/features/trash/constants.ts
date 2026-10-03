@@ -2,7 +2,7 @@
 export const TRASH_DIR = '.Pandora/Trash';
 
 /** Auto-delete periods in days; 0 means never. The Trash screen cycles through them in order. */
-export const RETENTION_CYCLE = [30, 60, 0, 14] as const;
+export const RETENTION_CYCLE = [30, 60, 0, 7] as const;
 
 /** Default auto-delete period, promised in onboarding ("Deletes go to Trash first, for 30 days"). */
 export const DEFAULT_RETENTION_DAYS = 30;

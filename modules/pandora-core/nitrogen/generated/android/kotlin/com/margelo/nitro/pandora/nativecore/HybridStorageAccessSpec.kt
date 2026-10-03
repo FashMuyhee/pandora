@@ -78,6 +78,22 @@ abstract class HybridStorageAccessSpec: HybridObject() {
   @Keep
   abstract fun shareFiles(paths: Array<String>): Boolean
   
+  @DoNotStrip
+  @Keep
+  abstract fun thumbnailCache(): Promise<CacheUsage>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun clearThumbnailCache(): Promise<Double>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun exportLogs(path: String): Promise<Double>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun writeTextFile(path: String, text: String): Promise<Boolean>
+  
   abstract fun setVolumeListener(listener: () -> Unit): Unit
   
   @DoNotStrip

@@ -182,3 +182,24 @@ TEST(merge_move_removes_the_emptied_source) {
   CHECK_EQ(ctl.filesTotal.load(), 2);
   CHECK_EQ(ctl.filesDone.load(), 2);
 }
+
+TEST(retry_skips_files_already_copied) {
+  TempDir dir;
+  test::makeDir(dir / "src");
+  test::writeFile(dir / "src/a.bin", 4000);
+  test::writeFile(dir / "src/b.bin", 2000);
+  pandora::TransferControl first;
+  pandora::transfer({{dir / "src", dir / "dst", false}}, pandora::TransferMode::Copy, first);
+  // An identical earlier copy is skipped; a file that changed since is copied again.
+  writeText(dir / "dst/b.bin", "stale");
+  struct stat before {};
+  stat((dir / "dst/a.bin").c_str(), &before);
+  pandora::TransferControl retry;
+  const auto errs = pandora::transfer({{dir / "src", dir / "dst", true}}, pandora::TransferMode::Copy, retry);
+  CHECK_EQ(errs[0], 0);
+  CHECK_EQ(sizeOf(dir / "dst/b.bin"), 2000);
+  struct stat after {};
+  stat((dir / "dst/a.bin").c_str(), &after);
+  CHECK_EQ(before.st_ino, after.st_ino);  // Not rewritten (a copy lands as a new file).
+  CHECK_EQ(retry.bytesDone.load(), 6000u);
+}

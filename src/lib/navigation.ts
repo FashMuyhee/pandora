@@ -84,18 +84,20 @@ export function openArchive(path: string): void {
 
 /**
  * A list of files the collection screen can show: a file category (Home's tiles and chips),
- * files over 100 MB (`large`), Home's `recent` and `favourites` ("View all"), or a Clean group
+ * files over 100 MB (`large`), Home's `recent` and `favourites` ("View all"), one tag's files
+ * (`tagged`), or a Clean group
  * to review (`oldDownloads`, `installedApks`, `screenshots`, `thumbnails`).
  */
-export type CollectionKind = FileCategory | 'large' | 'recent' | 'favourites' | 'oldDownloads' | 'installedApks' | 'screenshots' | 'thumbnails';
+export type CollectionKind = FileCategory | 'large' | 'recent' | 'favourites' | 'tagged' | 'oldDownloads' | 'installedApks' | 'screenshots' | 'thumbnails';
 
 /**
- * Opens the collection screen: every file of a category, large files, recents or favourites.
+ * Opens the collection screen: every file of a category, large files, recents, favourites or a tag.
  *
- * @param kind - Which collection to list.
+ * @param kind - Collection to list.
+ * @param tag - Tag id, for `tagged`.
  */
-export function openCollection(kind: CollectionKind): void {
-  router.push({ pathname: '/category', params: { kind } });
+export function openCollection(kind: CollectionKind, tag?: string): void {
+  router.push({ pathname: '/category', params: tag ? { kind, tag } : { kind } });
 }
 
 /** Opens the Duplicates tool. */
@@ -125,6 +127,39 @@ export function openAppDetail(pkg: string): void {
 /** Opens the Save screen for files another app shared with Pandora. */
 export function openReceive(): void {
   router.push('/receive');
+}
+
+/** Opens Wi-Fi transfer (starts the server). */
+export function openWifiTransfer(): void {
+  router.push('/wifi');
+}
+
+/** Resets a forgotten vault passcode with the recovery phrase. */
+export function openVaultReset(): void {
+  router.push('/vault/reset');
+}
+
+/** Opens the vault (setup, lock or its files). */
+export function openVault(): void {
+  router.push('/vault');
+}
+
+/**
+ * Shows the vault's recovery phrase: step 2 of setup, or again from Settings (asks to unlock first).
+ *
+ * @param setup - Right after creating the vault.
+ */
+export function openRecoveryPhrase(setup = false): void {
+  router.push(setup ? { pathname: '/vault/recovery', params: { setup: '1' } } : '/vault/recovery');
+}
+
+/**
+ * Opens a Settings page.
+ *
+ * @param page - Which page.
+ */
+export function openSettingsPage(page: 'appearance' | 'security' | 'files' | 'passcode' | 'about' | 'backup'): void {
+  router.push(`/settings/${page}`);
 }
 
 /** Opens the Trash screen. */

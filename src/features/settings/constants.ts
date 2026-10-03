@@ -13,3 +13,18 @@ export const ACCENT_OPTIONS: AccentName[] = ['iris', 'sky', 'mint', 'lime', 'amb
 
 /** Accent used when nothing is chosen. */
 export const DEFAULT_ACCENT: AccentName = 'iris';
+
+/** "Empty automatically after" choices in days; 0 = never (FilesSettings artboard). */
+export const TRASH_DAYS: { value: string; label: string }[] = [
+  { value: '7', label: '7 days' },
+  { value: '30', label: '30 days' },
+  { value: '60', label: '60 days' },
+  { value: '0', label: 'Never' },
+];
+
+/** "Default sort" choices (FilesSettings artboard). */
+export const DEFAULT_SORTS: { value: 'name' | 'modified' | 'size'; label: string }[] = [
+  { value: 'name', label: 'Name' },
+  { value: 'modified', label: 'Date' },
+  { value: 'size', label: 'Size' },
+];

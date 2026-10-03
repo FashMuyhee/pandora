@@ -19,9 +19,8 @@ export const TOOLS: Tool[] = [
   { title: 'Duplicates', sub: 'Identical files', icon: 'duplicates', href: '/duplicates' },
   { title: 'Large files', sub: 'Over 100 MB', icon: 'largeFiles', href: { pathname: '/category', params: { kind: 'large' } } },
   { title: 'Apps', sub: 'Installed apps', icon: 'apps', href: '/apps' },
-  { title: 'Network', sub: 'SMB, SFTP, LAN', icon: 'network' },
-  { title: 'Wi-Fi transfer', sub: 'Share with a browser', icon: 'wifi' },
-  { title: 'Vault', sub: 'Private files', icon: 'vault' },
+  { title: 'Wi-Fi transfer', sub: 'Share with a browser', icon: 'wifi', href: '/wifi' },
+  { title: 'Vault', sub: 'Private files', icon: 'vault', href: '/vault' },
   { title: 'Trash', sub: 'Recently deleted', icon: 'trash', href: '/trash' },
   { title: 'Operations', sub: 'Copies and moves', icon: 'operations', href: '/operations' },
 ];

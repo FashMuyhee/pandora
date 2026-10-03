@@ -12,7 +12,7 @@ import type { TrashItem } from '../types';
  * auto-delete period are purged and the list is reloaded.
  *
  * @returns `items` (null while loading), `refresh()`, `retentionDays` (0 = never) and
- *   `cycleRetention()` (30 → 60 → never → 14 days).
+ *   `cycleRetention()` (30 → 60 → never → 7 days).
  */
 export function useTrash() {
   const [items, setItems] = useState<TrashItem[] | null>(null);

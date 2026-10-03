@@ -3,6 +3,7 @@ import type { FileEntry } from 'pandora-core';
 import { useEffect, useRef, useState } from 'react';
 
 import type { Phase } from '@/components/ui/PhaseButton';
+import { readFilesSettings } from '@/features/settings/services/filesSettings';
 import { deletePermanently, moveToTrash } from '@/features/trash/services/trashService';
 import type { TrashedRef } from '@/features/trash/types';
 
@@ -13,6 +14,9 @@ const DONE_HOLD_MS = 600;
 
 /** Trash (default, undoable) or delete for good. */
 export type DeleteMode = 'trash' | 'permanent';
+
+/** "Move to Trash" unless the trash is turned off in Files & trash settings. */
+const defaultMode = (): DeleteMode => (readFilesSettings().useTrash ? 'trash' : 'permanent');
 
 /** Outcome of a delete, for the follow-up snackbar or toast. */
 export type DeleteOutcome =
@@ -35,7 +39,7 @@ export interface DeleteFormInput {
  * @returns `mode` / `setMode`, `phase`, `reset()` and `submit()`.
  */
 export function useDeleteForm({ entries, pathOf, onDone }: DeleteFormInput) {
-  const [mode, setMode] = useState<DeleteMode>('trash');
+  const [mode, setMode] = useState<DeleteMode>(defaultMode);
   const [phase, setPhase] = useState<Phase>('idle');
   const doneTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -43,19 +47,25 @@ export function useDeleteForm({ entries, pathOf, onDone }: DeleteFormInput) {
     if (doneTimer.current) clearTimeout(doneTimer.current);
   }, []);
 
-  /** Back to "Move to Trash"; call when the sheet opens. */
+  /**
+   * Back to the default mode; call when the sheet opens. With "Confirm before delete" off and
+   * the trash on, it moves the items straight away (the sheet only shows the progress).
+   */
   const reset = () => {
     if (doneTimer.current) clearTimeout(doneTimer.current);
-    setMode('trash');
+    setMode(defaultMode());
     setPhase('idle');
+    const { useTrash, confirmDelete } = readFilesSettings();
+    if (useTrash && !confirmDelete) void submit('trash');
   };
 
-  const submit = async () => {
-    if (phase !== 'idle' || entries.length === 0) return;
+  const submit = async (forced?: DeleteMode) => {
+    if ((phase !== 'idle' && !forced) || entries.length === 0) return;
+    const chosen = forced ?? mode;
     setPhase('working');
     const paths = entries.map(pathOf);
     let outcome: DeleteOutcome;
-    if (mode === 'trash') {
+    if (chosen === 'trash') {
       const { moved, failed } = await moveToTrash(paths);
       outcome = { mode: 'trash', moved, failed: failed.length };
     } else {
@@ -69,5 +79,5 @@ export function useDeleteForm({ entries, pathOf, onDone }: DeleteFormInput) {
     doneTimer.current = setTimeout(() => onDone(outcome), DONE_HOLD_MS);
   };
 
-  return { mode, setMode, phase, reset, submit };
+  return { mode, setMode, phase, reset, submit: () => submit() };
 }

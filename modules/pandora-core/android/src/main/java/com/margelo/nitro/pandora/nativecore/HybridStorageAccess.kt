@@ -107,6 +107,65 @@ class HybridStorageAccess : HybridStorageAccessSpec() {
     return startChooser(Intent.createChooser(send, "Share").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
   }
 
+  private val previewCaches = listOf("video-thumbs", "apk-icons", "app-icons", "audio-art", "pdf-pages")
+
+  override fun thumbnailCache(): Promise<CacheUsage> =
+    Promise.async {
+      var bytes = 0L
+      var files = 0L
+      for (name in previewCaches) File(context.cacheDir, name).walkTopDown().filter { it.isFile }.forEach {
+        bytes += it.length()
+        files++
+      }
+      CacheUsage(bytes.toDouble(), files.toDouble())
+    }
+
+  override fun clearThumbnailCache(): Promise<Double> =
+    Promise.async {
+      var freed = 0L
+      for (name in previewCaches) File(context.cacheDir, name).walkBottomUp().forEach {
+        val size = if (it.isFile) it.length() else 0L
+        if (it.delete()) freed += size
+      }
+      freed.toDouble()
+    }
+
+  override fun writeTextFile(path: String, text: String): Promise<Boolean> =
+    Promise.async {
+      try {
+        val out = File(path)
+        out.parentFile?.mkdirs()
+        val part = File(out.path + ".pandora-part")
+        part.writeText(text)
+        if (out.exists()) out.delete()
+        if (!part.renameTo(out)) throw IllegalStateException("rename")
+        MediaScannerConnection.scanFile(context, arrayOf(out.path), null, null)
+        true
+      } catch (e: Exception) {
+        false
+      }
+    }
+
+  override fun exportLogs(path: String): Promise<Double> =
+    Promise.async {
+      try {
+        val pid = android.os.Process.myPid().toString()
+        val proc = ProcessBuilder("logcat", "-d", "-v", "time", "--pid", pid).redirectErrorStream(true).start()
+        val out = File(path)
+        out.parentFile?.mkdirs()
+        val header = "Pandora logs · ${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\n\n"
+        out.outputStream().use { o ->
+          o.write(header.toByteArray())
+          proc.inputStream.use { it.copyTo(o) }
+        }
+        proc.waitFor()
+        MediaScannerConnection.scanFile(context, arrayOf(out.path), null, null)
+        out.length().toDouble()
+      } catch (e: Exception) {
+        -1.0
+      }
+    }
+
   /** A read-only content:// URI and MIME type for a file on shared storage; null when it isn't one. */
   private fun shareableUri(path: String): Pair<Uri, String>? {
     val file = File(path)

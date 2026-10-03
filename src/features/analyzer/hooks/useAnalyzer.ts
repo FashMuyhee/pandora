@@ -15,13 +15,14 @@ import { keys, usePersisted } from '@/lib/store';
 import type { AnalyzerView } from '../constants';
 import type { UsageBlock } from '../types';
 import { legendRows, sameBlock, toBlocks } from '../utils/usage';
+import { useSunburstRings } from './useSunburstRings';
 
 /**
  * The storage analyzer (AnalyzerMap artboard): sizes of everything under a folder from the name
  * index, drilled into folder by folder, with one block selected.
  *
  * @returns `status` line, `crumbs` (root first) with `goTo(path)`, `level` (name and bytes),
- *   `blocks` and `legend` (null while loading), `selected` block with `select(block)` and
+ *   `blocks` and `legend` (null while loading), `rings` (sunburst outer ring), `selected` block with `select(block)` and
  *   `open(block)`, `view` / `setView`, `rescan()` and `scanning`.
  */
 export function useAnalyzer() {
@@ -61,7 +62,13 @@ export function useAnalyzer() {
 
   const blocks = useMemo(() => (usage ? toBlocks(usage, path, root) : null), [usage, path, root]);
   const legend = useMemo(() => (usage ? legendRows(usage, path, root) : null), [usage, path, root]);
-  const selected = blocks?.find((b) => (b.path || b.name) === selectedKey) ?? blocks?.[0] ?? null;
+  const rings = useSunburstRings(blocks, view === 'sunburst');
+  // The selection can be on either ring.
+  const selected =
+    blocks?.find((b) => (b.path || b.name) === selectedKey) ??
+    [...rings.values()].flat().find((b) => (b.path || b.name) === selectedKey) ??
+    blocks?.[0] ??
+    null;
 
   const goTo = useCallback((next: string) => {
     setUsage(null);
@@ -99,6 +106,7 @@ export function useAnalyzer() {
     selected,
     select,
     open,
+    rings,
     view,
     setView,
     rescan,

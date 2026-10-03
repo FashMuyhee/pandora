@@ -9,6 +9,7 @@ import type { CompressSource } from '@/features/archives/hooks/useCompressForm';
 import { isBrowsableArchive } from '@/features/archives/utils/archiveTree';
 import { usePins } from '@/features/pins/hooks/usePins';
 import { prefetchFolderTree } from '@/features/transfer/services/folderTreeCache';
+import { moveToVault } from '@/features/vault/services/moveToVault';
 import { openWithOtherApp, shareManyWithOtherApps, shareWithOtherApp } from '@/features/viewer/services/openFile';
 import type { SheetHandle } from '@/components/sheet/Sheet';
 import type { Clipboard } from '@/features/transfer/types';
@@ -169,6 +170,7 @@ export function useFolderSelection({
     openWith: single?.kind === 'file' && singlePath ? () => openWithOtherApp(singlePath) : undefined,
     share,
     tag: folderPath && chosen.length > 0 ? () => openSheet(tagsSheet) : undefined,
+    vault: canModify && folderPath && files.length > 0 && files.length === chosen.length ? () => moveToVault(files.map((e) => joinPath(folderPath, e.name))) : undefined,
     rename: canModify && chosen.length > 0 ? () => openSheet(chosen.length === 1 ? renameSheet : batchSheet) : undefined,
     delete: canModify && chosen.length > 0 ? () => openSheet(deleteSheet) : undefined,
     compress:
