@@ -2,6 +2,12 @@ import type { HybridObject } from 'react-native-nitro-modules';
 
 import type { ListResult } from './PandoraCore.nitro';
 
+/** Size of a cache. */
+export interface CacheUsage {
+  bytes: number;
+  files: number;
+}
+
 export interface StorageVolumeInfo {
   /** Mount path, e.g. /storage/emulated/0 or /storage/1A2B-3C4D. */
   path: string;
@@ -133,6 +139,20 @@ export interface StorageAccess extends HybridObject<{ android: 'kotlin' }> {
   shareFile(path: string): boolean;
   /** Share sheet for several files at once (ACTION_SEND_MULTIPLE). False when none can be shared. */
   shareFiles(paths: string[]): boolean;
+  /** Bytes and file count of Pandora's preview caches (video frames, app icons, PDF pages, album art). */
+  thumbnailCache(): Promise<CacheUsage>;
+  /** Deletes the preview caches (they rebuild while browsing); resolves with the bytes freed. */
+  clearThumbnailCache(): Promise<number>;
+  /**
+   * Writes Pandora's own recent log lines (this process only) to a text file at `path`.
+   * Resolves with the bytes written, or -1 on failure.
+   */
+  exportLogs(path: string): Promise<number>;
+  /**
+   * Creates or replaces a UTF-8 text file (parent folders are made). For new files on shared
+   * storage, which expo-file-system refuses to create. Resolves false on failure.
+   */
+  writeTextFile(path: string, text: string): Promise<boolean>;
   /**
    * Calls `listener` (on any thread) whenever a volume is mounted, unmounted or removed, e.g. a
    * USB drive plugged in over OTG. Replaces the previous listener.

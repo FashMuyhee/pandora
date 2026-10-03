@@ -38,4 +38,10 @@ export interface Inbox extends HybridObject<{ android: 'kotlin' }> {
    * a copy in the app cache. '' when it can't be read.
    */
   openablePath(uri: string, name: string): Promise<string>;
+  /**
+   * Shows the system file picker (several files). Resolves with real paths when the picked files
+   * are on storage Pandora reads directly, otherwise with copies in the app cache; empty when
+   * cancelled.
+   */
+  pickFiles(): Promise<string[]>;
 }

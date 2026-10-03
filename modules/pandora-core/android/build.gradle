@@ -90,4 +90,9 @@ dependencies {
   implementation "net.lingala.zip4j:zip4j:2.11.5"
   implementation "org.apache.commons:commons-compress:1.27.1"
   implementation "org.tukaani:xz:1.10"
+  // Vault: streaming AES-256-GCM (Tink) and fingerprint unlock.
+  implementation "com.google.crypto.tink:tink-android:1.15.0"
+  implementation "androidx.biometric:biometric:1.1.0"
+  // Wi-Fi transfer: QR code for the address.
+  implementation "com.google.zxing:core:3.5.3"
 }

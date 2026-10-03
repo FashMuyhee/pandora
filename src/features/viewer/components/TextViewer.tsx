@@ -34,7 +34,7 @@ export function TextViewer({ path }: { path: string }) {
         <RoundToggle icon="search" accessibilityLabel="Find in file" pressed={t.finding} onPress={load?.ok && !t.editing ? t.toggleFind : undefined} />
         <RoundToggle icon="share" accessibilityLabel="Share" onPress={f.share} />
         <RoundToggle icon="openWith" accessibilityLabel="Open with" onPress={t.openWith} />
-        <RoundToggle icon="trash" accessibilityLabel="Move to Trash" onPress={f.trash} destructive />
+        {f.trash && <RoundToggle icon="trash" accessibilityLabel="Move to Trash" onPress={f.trash} destructive />}
       </DocumentTopBar>
       {t.finding && <FindBar label="Find in file" query={t.query} onChange={t.setQuery} position={position} onPrev={t.prevMatch} onNext={t.nextMatch} />}
 

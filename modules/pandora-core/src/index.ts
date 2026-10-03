@@ -3,11 +3,14 @@ import { NitroModules } from 'react-native-nitro-modules';
 import type { AppManager } from './specs/AppManager.nitro';
 import type { Archives } from './specs/Archives.nitro';
 import type { Inbox } from './specs/Inbox.nitro';
+import type { Vault } from './specs/Vault.nitro';
+import type { WifiTransfer } from './specs/WifiTransfer.nitro';
 import type { PandoraCore } from './specs/PandoraCore.nitro';
 import type { StorageAccess } from './specs/StorageAccess.nitro';
 
 export type { AppManager, InstalledApp } from './specs/AppManager.nitro';
 export type { Inbox, IncomingIntent, IncomingItem, IncomingKind } from './specs/Inbox.nitro';
+export type { UnlockResult, Vault, VaultItem, VaultStatus } from './specs/Vault.nitro';
 export type {
   ArchiveEntry,
   ArchiveFormat,
@@ -57,6 +60,7 @@ export type {
   AudioFileInfo,
   PdfDocumentInfo,
   PdfSearchHit,
+  CacheUsage,
   StorageAccess,
   StorageVolumeInfo,
 } from './specs/StorageAccess.nitro';
@@ -99,4 +103,22 @@ let inbox: Inbox | undefined;
 export function getInbox(): Inbox {
   inbox ??= NitroModules.createHybridObject<Inbox>('Inbox');
   return inbox;
+}
+
+let vault: Vault | undefined;
+
+/** Kotlin HybridObject for the encrypted vault. */
+export function getVault(): Vault {
+  vault ??= NitroModules.createHybridObject<Vault>('Vault');
+  return vault;
+}
+
+export type { WifiClient, WifiLogItem, WifiTransfer, WifiTransferStatus } from './specs/WifiTransfer.nitro';
+
+let wifi: WifiTransfer | undefined;
+
+/** Wi-Fi transfer: a small web server for browsers on the same network (Android). */
+export function getWifiTransfer(): WifiTransfer {
+  wifi ??= NitroModules.createHybridObject<WifiTransfer>('WifiTransfer');
+  return wifi;
 }

@@ -20,6 +20,8 @@
 #include "JHybridInboxSpec.hpp"
 #include "JFunc_void.hpp"
 #include "JHybridStorageAccessSpec.hpp"
+#include "JHybridVaultSpec.hpp"
+#include "JHybridWifiTransferSpec.hpp"
 #include "HybridPandoraCore.hpp"
 #include <NitroModules/DefaultConstructableObject.hpp>
 
@@ -63,6 +65,22 @@ struct JHybridInboxSpecImpl: public jni::JavaClass<JHybridInboxSpecImpl, JHybrid
     return javaPart->getJHybridInboxSpec();
   }
 };
+struct JHybridVaultSpecImpl: public jni::JavaClass<JHybridVaultSpecImpl, JHybridVaultSpec::JavaPart> {
+  static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/pandora/nativecore/HybridVault;";
+  static std::shared_ptr<JHybridVaultSpec> create() {
+    static const auto constructorFn = javaClassStatic()->getConstructor<JHybridVaultSpecImpl::javaobject()>();
+    jni::local_ref<JHybridVaultSpec::JavaPart> javaPart = javaClassStatic()->newObject(constructorFn);
+    return javaPart->getJHybridVaultSpec();
+  }
+};
+struct JHybridWifiTransferSpecImpl: public jni::JavaClass<JHybridWifiTransferSpecImpl, JHybridWifiTransferSpec::JavaPart> {
+  static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/pandora/nativecore/HybridWifiTransfer;";
+  static std::shared_ptr<JHybridWifiTransferSpec> create() {
+    static const auto constructorFn = javaClassStatic()->getConstructor<JHybridWifiTransferSpecImpl::javaobject()>();
+    jni::local_ref<JHybridWifiTransferSpec::JavaPart> javaPart = javaClassStatic()->newObject(constructorFn);
+    return javaPart->getJHybridWifiTransferSpec();
+  }
+};
 
 void registerAllNatives() {
   using namespace margelo::nitro;
@@ -74,6 +92,8 @@ void registerAllNatives() {
   margelo::nitro::pandora::JHybridInboxSpec::CxxPart::registerNatives();
   margelo::nitro::pandora::JFunc_void_cxx::registerNatives();
   margelo::nitro::pandora::JHybridStorageAccessSpec::CxxPart::registerNatives();
+  margelo::nitro::pandora::JHybridVaultSpec::CxxPart::registerNatives();
+  margelo::nitro::pandora::JHybridWifiTransferSpec::CxxPart::registerNatives();
 
   // Register Nitro Hybrid Objects
   HybridObjectRegistry::registerHybridObjectConstructor(
@@ -107,6 +127,18 @@ void registerAllNatives() {
     "Inbox",
     []() -> std::shared_ptr<HybridObject> {
       return JHybridInboxSpecImpl::create();
+    }
+  );
+  HybridObjectRegistry::registerHybridObjectConstructor(
+    "Vault",
+    []() -> std::shared_ptr<HybridObject> {
+      return JHybridVaultSpecImpl::create();
+    }
+  );
+  HybridObjectRegistry::registerHybridObjectConstructor(
+    "WifiTransfer",
+    []() -> std::shared_ptr<HybridObject> {
+      return JHybridWifiTransferSpecImpl::create();
     }
   );
 }

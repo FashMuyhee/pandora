@@ -3,6 +3,7 @@
 import { getStorageAccess } from 'pandora-core';
 
 import { isBrowsableArchive } from '@/features/archives/utils/archiveTree';
+import { holdLocks } from '@/features/security/services/lockHold';
 import { basename } from '@/lib/files';
 import { openArchive, openViewer } from '@/lib/navigation';
 
@@ -16,6 +17,8 @@ import { viewerKindOf } from '../utils/viewerKind';
  */
 export function openWithOtherApp(path: string): boolean {
   try {
+    // Going to the other app shouldn't lock Pandora or the vault behind the user's back.
+    holdLocks();
     return getStorageAccess().openWith(path);
   } catch {
     return false;
@@ -30,6 +33,7 @@ export function openWithOtherApp(path: string): boolean {
  */
 export function shareWithOtherApp(path: string): boolean {
   try {
+    holdLocks();
     return getStorageAccess().shareFile(path);
   } catch {
     return false;
@@ -44,6 +48,7 @@ export function shareWithOtherApp(path: string): boolean {
  */
 export function shareManyWithOtherApps(paths: string[]): boolean {
   try {
+    holdLocks();
     return getStorageAccess().shareFiles(paths);
   } catch {
     return false;

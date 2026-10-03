@@ -32,7 +32,7 @@ export function ApkDetails({ path }: { path: string }) {
       <DocumentTopBar title="APK details" subtitle={d.name}>
         <RoundToggle icon="share" accessibilityLabel="Share" onPress={f.share} />
         <RoundToggle icon="openWith" accessibilityLabel="Open with" onPress={d.openWith} />
-        <RoundToggle icon="trash" accessibilityLabel="Move to Trash" onPress={f.trash} destructive />
+        {f.trash && <RoundToggle icon="trash" accessibilityLabel="Move to Trash" onPress={f.trash} destructive />}
       </DocumentTopBar>
 
       {info?.error ? (

@@ -77,10 +77,30 @@ void keepTimes(const std::string& path, const struct stat& src) {
   utimensat(AT_FDCWD, path.c_str(), times, 0);
 }
 
-// Copies one regular file via a ".pandora-part" temp file. Returns 0 or errno.
+const struct timespec& mtimeOf(const struct stat& st) {
+#ifdef __APPLE__
+  return st.st_mtimespec;
+#else
+  return st.st_mtim;
+#endif
+}
+
+// A copy made earlier by Pandora: same size and the exact same modified time (copies keep the
+// source's time to the nanosecond, so a different file almost never matches by chance).
+bool sameFile(const struct stat& a, const struct stat& b) {
+  return S_ISREG(b.st_mode) && a.st_size == b.st_size && mtimeOf(a).tv_sec == mtimeOf(b).tv_sec && mtimeOf(a).tv_nsec == mtimeOf(b).tv_nsec;
+}
+
+// Copies one regular file via a ".pandora-part" temp file. Returns 0 or errno. When replacing a
+// file that is already an identical copy (a retried folder), it's counted as done without copying.
 int copyFile(const std::string& from, const std::string& to, const struct stat& st, bool overwrite, TransferControl& ctl) {
   struct stat existing {};
-  if (!overwrite && lstat(to.c_str(), &existing) == 0) return EEXIST;
+  const bool there = lstat(to.c_str(), &existing) == 0;
+  if (there && !overwrite) return EEXIST;
+  if (there && sameFile(st, existing)) {
+    ctl.bytesDone += static_cast<uint64_t>(st.st_size);
+    return 0;
+  }
   const std::string part = to + ".pandora-part";
   const int in = open(from.c_str(), O_RDONLY | O_CLOEXEC);
   if (in < 0) return errno;

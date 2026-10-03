@@ -6,10 +6,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Toast } from '@/components/feedback/Toast';
 import type { SheetHandle } from '@/components/sheet/Sheet';
 import { EntryInfoSheet } from '@/features/browse/components/sheets/EntryInfoSheet';
+import { isVaultCopy } from '@/features/vault/utils/vaultPaths';
 import { formatDateTime } from '@/lib/format';
 
 import { VIEWER_COLORS } from '../constants';
 import { useImageViewer } from '../hooks/useImageViewer';
+import { viewerActionsFor } from '../utils/viewerActions';
 import { ImagePager } from './ImagePager';
 import { ViewerActionBar } from './ViewerActionBar';
 import { ViewerChips } from './ViewerChips';
@@ -48,7 +50,7 @@ export function ImageViewer({ path }: { path: string }) {
           <ViewerChips chips={v.chips} />
           <ViewerStrip folder={v.folder} images={v.images} index={v.index} onPick={v.setIndex} />
           <ViewerActionBar
-            actions={[
+            actions={viewerActionsFor([
               { label: 'Share', icon: 'share', onPress: v.share },
               {
                 label: v.favourite ? 'Remove from favourites' : 'Add to favourites',
@@ -59,7 +61,7 @@ export function ImageViewer({ path }: { path: string }) {
               { label: 'Open with', icon: 'openWith', onPress: v.openWith },
               { label: 'Details', icon: 'info', onPress: v.showDetails },
               { label: 'Move to Trash', icon: 'trash', onPress: v.trash, destructive: true },
-            ]}
+            ], isVaultCopy(path))}
           />
         </View>
       </ViewerChrome>

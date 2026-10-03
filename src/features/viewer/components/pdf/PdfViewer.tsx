@@ -68,7 +68,7 @@ export function PdfViewer({ path }: { path: string }) {
         {doc?.searchable && (
           <RoundToggle icon="search" accessibilityLabel={v.searching ? 'Close search' : 'Search in document'} pressed={v.searching} onPress={v.toggleSearch} />
         )}
-        <RoundToggle icon="trash" accessibilityLabel="Move to Trash" onPress={f.trash} destructive />
+        {f.trash && <RoundToggle icon="trash" accessibilityLabel="Move to Trash" onPress={f.trash} destructive />}
       </DocumentTopBar>
       {v.searching && (
         <FindBar

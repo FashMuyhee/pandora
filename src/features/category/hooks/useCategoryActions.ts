@@ -10,6 +10,7 @@ import type { DetailsAction, DetailsTarget, PathOf } from '@/features/browse/typ
 import { resolveAction, type ActiveActions, type FileActionHandlers } from '@/features/browse/utils/fileActions';
 import { usePins } from '@/features/pins/hooks/usePins';
 import type { Clipboard } from '@/features/transfer/types';
+import { moveToVault } from '@/features/vault/services/moveToVault';
 import { openWithOtherApp, shareManyWithOtherApps, shareWithOtherApp } from '@/features/viewer/services/openFile';
 import { dirname } from '@/lib/files';
 import { openFolder } from '@/lib/navigation';
@@ -97,6 +98,7 @@ export function useCategoryActions({ chosen, sheets, showDetails, archives }: Ca
     rename: single ? () => void openRename(single) : undefined,
     openWith: single ? () => openWithOtherApp(single.path) : undefined,
     tag: any ? () => openSheet(sheets.tagsSheet) : undefined,
+    vault: any ? () => moveToVault(chosen.map((i) => i.path)) : undefined,
     // Files from several folders are packed into the first one's folder.
     compress: any ? () => archives.compress(chosen.map((i) => ({ entry: i.hit.entry, path: i.path })), commonFolder(chosen) || chosen[0]!.hit.parentPath) : undefined,
     extract: single && isBrowsableArchive(single.hit.entry.name) ? () => archives.extract(single.path) : undefined,

@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pandora · Wi-Fi transfer</title>
+<style>
+  :root { --ground:#0A0A0C; --surface:#121215; --raised:#19191D; --border:#232329; --text:#F5F5F7; --text2:#A1A1AA; --text3:#71717A; --accent:#8E8CFF; --ok:#4ADE80; --bad:#FF6B6B; }
+  @media (prefers-color-scheme: light) { :root { --ground:#F6F6F8; --surface:#FFFFFF; --raised:#EEEEF2; --border:#E2E2E8; --text:#0A0A0C; --text2:#52525B; --text3:#8A8A94; --accent:#5B57F5; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--ground); color:var(--text); font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width: 920px; margin: 0 auto; padding: 24px 16px 120px; }
+  h1 { font-size: 30px; letter-spacing: -1px; margin: 8px 0 4px; }
+  .muted { color: var(--text2); } .small { font-size: 13px; }
+  button, .btn { font: inherit; color: var(--text); background: var(--raised); border: 1px solid var(--border); border-radius: 999px; padding: 9px 16px; cursor: pointer; text-decoration:none; display:inline-flex; align-items:center; gap:8px; }
+  button.primary { background: var(--text); color: var(--ground); border-color: var(--text); font-weight: 600; }
+  button:disabled { opacity: .45; cursor: default; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; }
+  #login { max-width: 360px; margin: 12vh auto 0; padding: 28px; text-align: center; }
+  #pin { width: 100%; font: 600 28px/1 ui-monospace,Menlo,monospace; letter-spacing: 10px; text-align: center; padding: 14px; margin: 18px 0 12px; border-radius: 16px; border: 1.5px solid var(--border); background: var(--raised); color: var(--text); }
+  #pin:focus { outline: none; border-color: var(--accent); }
+  .err { color: var(--bad); min-height: 20px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0; }
+  .crumbs { display:flex; flex-wrap:wrap; gap:4px; align-items:center; color:var(--text3); font-size:14px; }
+  .crumbs a { color: var(--text2); cursor: pointer; text-decoration: none; } .crumbs a:hover { color: var(--text); }
+  select { font: inherit; color: var(--text); background: var(--raised); border:1px solid var(--border); border-radius: 999px; padding: 8px 12px; }
+  ul.list { list-style: none; margin: 0; padding: 0; }
+  ul.list li { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--border); min-height: 58px; }
+  ul.list li:last-child { border-bottom: 0; }
+  .icon { width: 36px; height: 36px; border-radius: 10px; display:flex; align-items:center; justify-content:center; background: var(--raised); flex: none; font-size: 15px; }
+  .icon.dir { color: #F5C04A; }
+  .name { flex: 1; min-width: 0; } .name b { font-weight: 500; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .name a.folder { color: var(--text); text-decoration: none; cursor: pointer; }
+  .meta { color: var(--text3); font-size: 12px; font-family: ui-monospace,Menlo,monospace; }
+  .dl { color: var(--accent); text-decoration: none; font-size: 14px; padding: 6px 10px; border-radius: 999px; }
+  .dl:hover { background: var(--raised); }
+  .empty { padding: 32px; text-align: center; color: var(--text3); }
+  #drop { position: fixed; inset: 0; background: rgba(10,10,12,.7); display: none; align-items: center; justify-content: center; font-size: 22px; color: #fff; z-index: 5; border: 3px dashed var(--accent); }
+  #queue { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); width: min(520px, calc(100% - 32px)); display: none; padding: 12px 16px; z-index: 4; }
+  .q { display:flex; gap:10px; align-items:center; font-size:13px; padding: 4px 0; }
+  .q .n { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .track { height: 4px; border-radius: 2px; background: var(--raised); overflow: hidden; width: 120px; }
+  .track i { display:block; height: 4px; background: var(--accent); width: 0; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <section id="login" class="card hidden">
+    <div style="font-size:34px">⬡</div>
+    <h1>Pandora</h1>
+    <div class="muted small">Enter the 6-digit PIN shown on your phone.</div>
+    <form id="loginForm">
+      <input id="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" aria-label="PIN">
+      <div class="err small" id="loginErr" aria-live="polite"></div>
+      <button class="primary" style="width:100%; justify-content:center" type="submit">Connect</button>
+    </form>
+  </section>
+
+  <section id="app" class="hidden">
+    <div class="muted small">Pandora · Wi-Fi transfer</div>
+    <h1 id="title">Files</h1>
+    <div class="crumbs" id="crumbs"></div>
+    <div class="bar">
+      <select id="roots" aria-label="Storage"></select>
+      <button id="upBtn" type="button">⬆︎ Upload files</button>
+      <button id="mkBtn" type="button">＋ New folder</button>
+      <span class="muted small" style="margin-left:auto">Drop files anywhere to upload here</span>
+      <input id="file" type="file" multiple class="hidden">
+    </div>
+    <div class="card"><ul class="list" id="list"></ul></div>
+  </section>
+</main>
+<div id="drop">Drop to upload into this folder</div>
+<div id="queue" class="card" aria-live="polite"></div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  let cwd = '', root = '';
+
+  const fmt = (n) => {
+    if (!n) return '0 B';
+    const u = ['B', 'KB', 'MB', 'GB', 'TB']; let i = 0;
+    while (n >= 1000 && i < u.length - 1) { n /= 1000; i++; }
+    return (i === 0 ? n : n.toFixed(n < 10 ? 1 : 0)) + ' ' + u[i];
+  };
+  const date = (ms) => new Date(ms).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+  const icon = (name, dir) => {
+    if (dir) return '📁';
+    const e = name.split('.').pop().toLowerCase();
+    if (['jpg','jpeg','png','gif','webp','heic','bmp'].includes(e)) return '🖼';
+    if (['mp4','mkv','mov','webm','avi','3gp'].includes(e)) return '🎬';
+    if (['mp3','m4a','flac','wav','ogg','opus','aac'].includes(e)) return '🎵';
+    if (['zip','7z','rar','tar','gz','xz'].includes(e)) return '🗜';
+    if (e === 'apk') return '🤖';
+    if (e === 'pdf') return '📕';
+    return '📄';
+  };
+
+  async function api(path, opts) {
+    const r = await fetch(path, Object.assign({ credentials: 'same-origin' }, opts));
+    if (r.status === 401) { showLogin(); throw new Error('login'); }
+    return r;
+  }
+
+  function showLogin() { $('app').classList.add('hidden'); $('login').classList.remove('hidden'); $('pin').focus(); }
+  function showApp() { $('login').classList.add('hidden'); $('app').classList.remove('hidden'); }
+
+  $('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('loginErr').textContent = '';
+    const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'pin=' + encodeURIComponent($('pin').value) });
+    if (r.ok) { $('pin').value = ''; start(); return; }
+    const j = await r.json().catch(() => ({}));
+    $('loginErr').textContent = j.error === 'wait' ? 'Too many tries. Wait ' + Math.ceil(j.retryMs / 1000) + ' s.' : 'Wrong PIN. Check your phone.';
+  });
+
+  async function start() {
+    try {
+      const r = await api('/api/roots');
+      const { roots } = await r.json();
+      const sel = $('roots'); sel.textContent = '';
+      roots.forEach((v) => { const o = document.createElement('option'); o.value = v.path; o.textContent = v.name; sel.appendChild(o); });
+      showApp();
+      open(roots[0].path);
+    } catch (e) {}
+  }
+  $('roots').addEventListener('change', (e) => open(e.target.value));
+
+  async function open(path) {
+    const r = await api('/api/list?path=' + encodeURIComponent(path));
+    if (!r.ok) return;
+    const data = await r.json();
+    cwd = data.path; root = data.root;
+    $('roots').value = root;
+    $('title').textContent = cwd === root ? $('roots').selectedOptions[0]?.textContent || 'Storage' : cwd.split('/').pop();
+    crumbs();
+    const list = $('list'); list.textContent = '';
+    if (!data.entries.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = 'This folder is empty'; list.appendChild(li); return; }
+    data.entries.forEach((f) => {
+      const li = document.createElement('li');
+      const ic = document.createElement('div'); ic.className = 'icon' + (f.dir ? ' dir' : ''); ic.textContent = icon(f.name, f.dir);
+      const nm = document.createElement('div'); nm.className = 'name';
+      const b = document.createElement(f.dir ? 'a' : 'b');
+      b.textContent = f.name;
+      const full = cwd + '/' + f.name;
+      if (f.dir) { b.className = 'folder'; b.style.display = 'block'; b.onclick = () => open(full); li.style.cursor = 'pointer'; li.onclick = (ev) => { if (ev.target === li) open(full); }; }
+      const meta = document.createElement('div'); meta.className = 'meta'; meta.textContent = f.dir ? date(f.modified) : fmt(f.size) + ' · ' + date(f.modified);
+      nm.append(b, meta);
+      li.append(ic, nm);
+      if (!f.dir) {
+        const view = document.createElement('a'); view.className = 'dl'; view.textContent = 'Open'; view.target = '_blank'; view.href = '/api/file?inline=1&path=' + encodeURIComponent(full);
+        const dl = document.createElement('a'); dl.className = 'dl'; dl.textContent = 'Download'; dl.href = '/api/file?path=' + encodeURIComponent(full);
+        li.append(view, dl);
+      }
+      list.appendChild(li);
+    });
+  }
+
+  function crumbs() {
+    const c = $('crumbs'); c.textContent = '';
+    const rel = cwd.slice(root.length).split('/').filter(Boolean);
+    const parts = [{ name: $('roots').selectedOptions[0]?.textContent || 'Storage', path: root }];
+    rel.forEach((p, i) => parts.push({ name: p, path: root + '/' + rel.slice(0, i + 1).join('/') }));
+    parts.forEach((p, i) => {
+      if (i) { const s = document.createElement('span'); s.textContent = '/'; c.appendChild(s); }
+      const a = document.createElement('a'); a.textContent = p.name; a.onclick = () => open(p.path); c.appendChild(a);
+    });
+  }
+
+  $('mkBtn').onclick = async () => {
+    const name = prompt('New folder name');
+    if (!name) return;
+    const r = await api('/api/mkdir?dir=' + encodeURIComponent(cwd) + '&name=' + encodeURIComponent(name), { method: 'POST' });
+    if (!r.ok) alert(r.status === 409 ? 'A folder with that name already exists.' : "Couldn't create the folder.");
+    open(cwd);
+  };
+
+  // Uploads: one at a time, raw body (no multipart), so the phone streams straight to disk.
+  const queue = [];
+  let busy = false;
+  $('upBtn').onclick = () => $('file').click();
+  $('file').onchange = (e) => { add([...e.target.files]); e.target.value = ''; };
+  function add(files) {
+    files.forEach((f) => {
+      const row = document.createElement('div'); row.className = 'q';
+      const n = document.createElement('span'); n.className = 'n'; n.textContent = f.name;
+      const t = document.createElement('div'); t.className = 'track'; const bar = document.createElement('i'); t.appendChild(bar);
+      const s = document.createElement('span'); s.className = 'meta'; s.textContent = 'waiting';
+      row.append(n, t, s); $('queue').appendChild(row); $('queue').style.display = 'block';
+      queue.push({ f, dir: cwd, bar, s, row });
+    });
+    next();
+  }
+  function next() {
+    if (busy) return;
+    const job = queue.shift();
+    if (!job) { setTimeout(() => { if (!busy && !queue.length) { $('queue').style.display = 'none'; $('queue').textContent = ''; } }, 2500); return; }
+    busy = true;
+    const xhr = new XMLHttpRequest();
+    xhr.open('PUT', '/api/upload?dir=' + encodeURIComponent(job.dir) + '&name=' + encodeURIComponent(job.f.name));
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable) { job.bar.style.width = (e.loaded / e.total * 100) + '%'; job.s.textContent = Math.round(e.loaded / e.total * 100) + '%'; } };
+    xhr.onload = () => {
+      busy = false;
+      job.s.textContent = xhr.status === 200 ? 'done' : xhr.status === 507 ? 'no space' : xhr.status === 401 ? 'log in again' : 'failed';
+      job.s.style.color = xhr.status === 200 ? 'var(--ok)' : 'var(--bad)';
+      if (job.dir === cwd) open(cwd);
+      next();
+    };
+    xhr.onerror = () => { busy = false; job.s.textContent = 'failed'; job.s.style.color = 'var(--bad)'; next(); };
+    xhr.send(job.f);
+  }
+
+  let depth = 0;
+  window.addEventListener('dragenter', (e) => { if ($('app').classList.contains('hidden')) return; e.preventDefault(); depth++; $('drop').style.display = 'flex'; });
+  window.addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; $('drop').style.display = 'none'; } });
+  window.addEventListener('dragover', (e) => e.preventDefault());
+  window.addEventListener('drop', (e) => {
+    e.preventDefault(); depth = 0; $('drop').style.display = 'none';
+    if (!$('app').classList.contains('hidden')) add([...e.dataTransfer.files].filter((f) => f.size > 0 || f.type));
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>

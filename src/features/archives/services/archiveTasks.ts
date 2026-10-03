@@ -56,13 +56,13 @@ export interface RunningTask {
 }
 
 /**
- * Polls a task until it finishes.
+ * Polls a task until it finishes (archive tasks and vault import / export share the queue).
  *
- * @param id - Task id from `startExtract` / `startCompress`.
+ * @param id - Task id from `startExtract` / `startCompress` / the vault.
  * @param onProgress - Called with every snapshot while it runs.
  * @returns The task handle.
  */
-function follow(id: string, onProgress: (task: ArchiveTask) => void): RunningTask {
+export function followTask(id: string, onProgress: (task: ArchiveTask) => void): RunningTask {
   const archives = getArchives();
   const done = new Promise<ArchiveTask>((resolve) => {
     const timer = setInterval(() => {
@@ -90,12 +90,50 @@ function follow(id: string, onProgress: (task: ArchiveTask) => void): RunningTas
  * @returns The task handle.
  */
 export function startExtract(spec: ExtractSpec, onProgress: (task: ArchiveTask) => void): RunningTask {
-  const task = follow(getArchives().startExtract(spec), onProgress);
+  const task = followTask(getArchives().startExtract(spec), onProgress);
   void task.done.then((t) => {
     // Into its own folder: just that folder; straight into a folder: re-read the whole folder.
     if (t.state === 'done' && t.outputPath) notifyFileChanges({ added: [t.outputPath] });
   });
   return task;
+}
+
+/**
+ * Runs several extractions of one archive back to back (Ask: one run per chosen clash policy),
+ * as one task: progress adds up, Cancel stops the current run and the rest.
+ *
+ * @param specs - Runs in order.
+ * @param onProgress - Combined progress.
+ * @returns One handle for all of them.
+ */
+export function startExtractRuns(specs: ExtractSpec[], onProgress: (task: ArchiveTask) => void): RunningTask {
+  let current: RunningTask | null = null;
+  let cancelled = false;
+  const totals = { entriesDone: 0, bytesDone: 0, skipped: 0 };
+  const done = (async (): Promise<ArchiveTask> => {
+    let last: ArchiveTask | null = null;
+    for (const spec of specs) {
+      if (cancelled) break;
+      current = startExtract(spec, (t) =>
+        onProgress({ ...t, entriesDone: totals.entriesDone + t.entriesDone, bytesDone: totals.bytesDone + t.bytesDone, skipped: totals.skipped + t.skipped }),
+      );
+      last = await current.done;
+      totals.entriesDone += last.entriesDone;
+      totals.bytesDone += last.bytesDone;
+      totals.skipped += last.skipped;
+      if (last.state !== 'done') break;
+    }
+    const base: ArchiveTask = last ?? { state: 'done', entriesDone: 0, entriesTotal: 0, bytesDone: 0, bytesTotal: 0, currentName: '', outputPath: '', skipped: 0, error: '' };
+    return { ...base, ...totals, state: cancelled ? 'cancelled' : base.state };
+  })();
+  return {
+    id: 'runs',
+    done,
+    cancel: () => {
+      cancelled = true;
+      current?.cancel();
+    },
+  };
 }
 
 /**
@@ -106,7 +144,7 @@ export function startExtract(spec: ExtractSpec, onProgress: (task: ArchiveTask) 
  * @returns The task handle.
  */
 export function startCompress(spec: CompressSpec, onProgress: (task: ArchiveTask) => void): RunningTask {
-  const task = follow(getArchives().startCompress(spec), onProgress);
+  const task = followTask(getArchives().startCompress(spec), onProgress);
   void task.done.then((t) => {
     if (t.state === 'done' && t.outputPath) notifyFileChanges({ added: [t.outputPath] });
   });

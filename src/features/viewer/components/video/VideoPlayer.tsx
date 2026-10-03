@@ -62,7 +62,7 @@ export function VideoPlayer({ path }: { path: string }) {
           </View>
           <RoundToggle icon="share" accessibilityLabel="Share" onPress={f.share} />
           <RoundToggle icon="openWith" accessibilityLabel="Open with" onPress={v.openWith} />
-          <RoundToggle icon="trash" accessibilityLabel="Move to Trash" onPress={f.trash} destructive />
+          {f.trash && <RoundToggle icon="trash" accessibilityLabel="Move to Trash" onPress={f.trash} destructive />}
         </View>
       </ViewerChrome>
 

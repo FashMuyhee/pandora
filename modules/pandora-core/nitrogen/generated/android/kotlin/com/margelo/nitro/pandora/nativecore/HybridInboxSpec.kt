@@ -50,6 +50,10 @@ abstract class HybridInboxSpec: HybridObject() {
   @DoNotStrip
   @Keep
   abstract fun openablePath(uri: String, name: String): Promise<String>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun pickFiles(): Promise<Array<String>>
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {

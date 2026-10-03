@@ -20,6 +20,7 @@ import { useExtractForm } from '../hooks/useExtractForm';
 import { extractingLabel, formatChip, taskFraction } from '../utils/archiveLabels';
 import { policyNote } from '../utils/extract';
 import { ArchiveIcon } from './ArchiveIcon';
+import { ClashChoices } from './ClashChoices';
 import { ExtractTargets } from './ExtractTargets';
 import { PasswordField } from './PasswordField';
 import { StatTiles } from './StatTiles';
@@ -117,6 +118,7 @@ export function ExtractSheet({ ref, archive, picked = NONE, onChooseFolder, onFi
                 <Text variant="caption" tone="tertiary" accessibilityLiveRegion="polite" style={styles.note}>
                   {policyNote(form.policy, form.clashes)}
                 </Text>
+                {form.policy === 'ask' && form.clashes > 0 && <ClashChoices names={form.clashNames} choices={form.choices} onChoose={form.setChoice} />}
               </View>
               <View style={styles.space}>
                 <Icon name="info" size={14} color={tooBig ? theme.colors.danger : theme.colors.textTertiary} strokeWidth={2} />

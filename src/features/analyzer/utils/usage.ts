@@ -128,3 +128,31 @@ export function donutArcs(blocks: UsageBlock[], total: number): { block: UsageBl
   }
   return out;
 }
+
+/** An outer-ring segment: a child of a block on the inner ring. */
+export interface ChildArc {
+  block: UsageBlock;
+  a0: number;
+  a1: number;
+}
+
+/**
+ * Places a folder's children around the angle its own segment spans, so the outer ring lines up
+ * with the inner one.
+ *
+ * @param children - The folder's blocks.
+ * @param parentBytes - The folder's size.
+ * @param a0 - Start of the parent's segment (radians).
+ * @param a1 - End of the parent's segment.
+ * @returns One arc per child, inside [a0, a1].
+ */
+export function childArcs(children: UsageBlock[], parentBytes: number, a0: number, a1: number): ChildArc[] {
+  const out: ChildArc[] = [];
+  let at = a0;
+  for (const block of children) {
+    const sweep = parentBytes > 0 ? (block.bytes / parentBytes) * (a1 - a0) : 0;
+    out.push({ block, a0: at, a1: at + sweep });
+    at += sweep;
+  }
+  return out;
+}

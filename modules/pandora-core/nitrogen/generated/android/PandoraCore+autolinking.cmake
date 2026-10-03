@@ -38,11 +38,15 @@ target_sources(
   ../nitrogen/generated/shared/c++/HybridInboxSpec.cpp
   ../nitrogen/generated/shared/c++/HybridPandoraCoreSpec.cpp
   ../nitrogen/generated/shared/c++/HybridStorageAccessSpec.cpp
+  ../nitrogen/generated/shared/c++/HybridVaultSpec.cpp
+  ../nitrogen/generated/shared/c++/HybridWifiTransferSpec.cpp
   # Android-specific Nitrogen C++ sources
   ../nitrogen/generated/android/c++/JHybridAppManagerSpec.cpp
   ../nitrogen/generated/android/c++/JHybridArchivesSpec.cpp
   ../nitrogen/generated/android/c++/JHybridInboxSpec.cpp
   ../nitrogen/generated/android/c++/JHybridStorageAccessSpec.cpp
+  ../nitrogen/generated/android/c++/JHybridVaultSpec.cpp
+  ../nitrogen/generated/android/c++/JHybridWifiTransferSpec.cpp
 )
 
 # From node_modules/react-native/ReactAndroid/cmake-utils/folly-flags.cmake

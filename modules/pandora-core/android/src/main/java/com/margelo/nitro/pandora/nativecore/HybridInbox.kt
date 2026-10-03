@@ -88,7 +88,50 @@ class HybridInbox : HybridInboxSpec() {
     }
   }
 
+  override fun pickFiles(): Promise<Array<String>> {
+    val ctx = context
+    val promise = Promise<Array<String>>()
+    val activity = ctx.currentActivity ?: return promise.also { it.resolve(emptyArray()) }
+    val listener =
+      object : BaseActivityEventListener() {
+        override fun onActivityResult(activity: android.app.Activity, requestCode: Int, resultCode: Int, data: Intent?) {
+          if (requestCode != PICK_REQUEST) return
+          ctx.removeActivityEventListener(this)
+          if (resultCode != android.app.Activity.RESULT_OK || data == null) return promise.resolve(emptyArray())
+          val uris = data.clipData?.let { clip -> (0 until clip.itemCount).map { clip.getItemAt(it).uri } } ?: listOfNotNull(data.data)
+          Thread {
+            val paths =
+              uris.mapNotNull { uri ->
+                realPath(ctx, uri)
+                  ?: runCatching {
+                    val item = describe(ctx, uri, null)
+                    val dir = File(ctx.cacheDir, "inbox/${System.currentTimeMillis()}").apply { mkdirs() }
+                    File(dir, item.name).also { copyTo(ctx, uri, it) }.path
+                  }.getOrNull()
+              }
+            promise.resolve(paths.toTypedArray())
+          }.start()
+        }
+      }
+    ctx.addActivityEventListener(listener)
+    val pick =
+      Intent(Intent.ACTION_OPEN_DOCUMENT)
+        .addCategory(Intent.CATEGORY_OPENABLE)
+        .setType("*/*")
+        .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+    activity.runOnUiThread {
+      try {
+        activity.startActivityForResult(pick, PICK_REQUEST)
+      } catch (e: Exception) {
+        ctx.removeActivityEventListener(listener)
+        promise.resolve(emptyArray())
+      }
+    }
+    return promise
+  }
+
   private companion object {
+    const val PICK_REQUEST = 4211
     const val HANDLED = "dev.pandora.inbox.HANDLED"
     val HANDLED_ACTIONS = setOf(Intent.ACTION_VIEW, Intent.ACTION_SEND, Intent.ACTION_SEND_MULTIPLE)
 

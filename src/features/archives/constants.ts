@@ -1,5 +1,7 @@
 import type { ArchiveFormat, ConflictPolicy } from 'pandora-core';
 
+import type { ExtractPolicy } from './utils/extract';
+
 /** How often a running extraction or compression is polled, in ms. */
 export const TASK_POLL_MS = 200;
 
@@ -20,11 +22,19 @@ export const DEFAULT_LEVEL = 2;
 export const PASSWORD_MIN = 6;
 export const PASSWORD_STRONG = 10;
 
-/** Name-clash choices in the Extract sheet. */
-export const CONFLICT_POLICIES: { value: ConflictPolicy; label: string }[] = [
-  { value: 'keepBoth', label: 'Keep both' },
+/** Name-clash choices in the Extract sheet (Extract artboard order). */
+export const CONFLICT_POLICIES: { value: ExtractPolicy; label: string }[] = [
+  { value: 'ask', label: 'Ask' },
   { value: 'skip', label: 'Skip' },
   { value: 'replace', label: 'Replace' },
+  { value: 'keepBoth', label: 'Keep both' },
+];
+
+/** Choices for one clashing name when the policy is Ask. */
+export const CLASH_CHOICES: { value: ConflictPolicy; label: string }[] = [
+  { value: 'skip', label: 'Skip' },
+  { value: 'replace', label: 'Replace' },
+  { value: 'keepBoth', label: 'Both' },
 ];
 
 /** What each failed-task error code means to the user. */

@@ -17,18 +17,19 @@ import { COLLECTIONS } from '@/features/category/constants';
 import { useCategoryScreen } from '@/features/category/hooks/useCategoryScreen';
 import { useStickyChips } from '@/features/category/hooks/useStickyChips';
 import { categorySummary } from '@/features/category/utils/summary';
+import { tagName } from '@/features/tags/services/tagStore';
 import type { CollectionKind } from '@/lib/navigation';
 import { useTheme } from '@/theme';
 
 /**
- * A collection of files: a category (Home's tiles and chips), Large files, or Home's Recent and
- * Favourites. Chips filter by location or type; view options and long-press actions as in folders.
+ * A collection of files: a category (Home's tiles and chips), Large files, Home's Recent and
+ * Favourites, or one tag's files. Chips filter by location or type; view options and long-press actions as in folders.
  */
 export default function CategoryScreen() {
   const theme = useTheme();
-  const params = useLocalSearchParams<{ kind: CollectionKind }>();
+  const params = useLocalSearchParams<{ kind: CollectionKind; tag?: string }>();
   const kind = params.kind in COLLECTIONS ? params.kind : 'other';
-  const copy = COLLECTIONS[kind];
+  const copy = kind === 'tagged' ? { ...COLLECTIONS.tagged, title: tagName(params.tag) } : COLLECTIONS[kind];
   const {
     viewSheet,
     actionsSheet,
@@ -44,7 +45,7 @@ export default function CategoryScreen() {
     tagsSheet,
     operations,
     ...screen
-  } = useCategoryScreen(kind);
+  } = useCategoryScreen(kind, params.tag);
   const { selection, press } = operations;
   const collapse = useCollapsingHeader(theme.reduceMotion);
   const sticky = useStickyChips(collapse.scrollY, collapse.titleBottom);
