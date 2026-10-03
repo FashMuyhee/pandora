@@ -9,10 +9,10 @@ export const THEME_OPTIONS: { value: ThemePreference; name: string; note: string
 ];
 
 /** Accent swatches in display order. */
-export const ACCENT_OPTIONS: AccentName[] = ['iris', 'sky', 'mint', 'lime', 'amber', 'coral'];
+export const ACCENT_OPTIONS: AccentName[] = ['mint', 'iris', 'sky', 'lime', 'amber', 'coral'];
 
-/** Accent used when nothing is chosen. */
-export const DEFAULT_ACCENT: AccentName = 'iris';
+/** Accent used when nothing is chosen; mint matches the app icon and splash (theme/brand.ts). */
+export const DEFAULT_ACCENT: AccentName = 'mint';
 
 /** "Empty automatically after" choices in days; 0 = never (FilesSettings artboard). */
 export const TRASH_DAYS: { value: string; label: string }[] = [

@@ -50,7 +50,7 @@ interface ThemeContextValue {
 // Dark is the reference theme on the design canvas.
 export const defaultThemeSettings: ThemeSettings = {
   theme: 'system',
-  accent: 'iris',
+  accent: 'mint',
   motion: 'full',
   density: 'comfortable',
 };
