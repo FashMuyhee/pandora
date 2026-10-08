@@ -1,6 +1,6 @@
 import type { FileEntry } from 'pandora-core';
 import type { RefObject } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Sheet, type SheetHandle } from '@/components/sheet/Sheet';
 import { SheetFooterButtons } from '@/components/sheet/SheetFooterButtons';
@@ -48,7 +48,7 @@ export function BatchRenameSheet({ ref, entries, folderPath, locationLabel, fold
   return (
     <Sheet ref={ref} onWillPresent={form.reset}>
       {n > 0 && (
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body}>
+        <View style={styles.body}>
           <SheetHeader
             title={`Rename ${n} ${noun}s`}
             subtitle={range ? `${locationLabel} · ${range}` : locationLabel}
@@ -66,7 +66,7 @@ export function BatchRenameSheet({ ref, entries, folderPath, locationLabel, fold
           <SheetFooterButtons onCancel={() => ref.current?.dismiss()}>
             <PhaseButton phase={form.phase} labels={[`Rename ${n}`, 'Renaming…', `Renamed ${n}`]} disabled={form.check.tone !== 'ok'} onPress={form.submit} />
           </SheetFooterButtons>
-        </ScrollView>
+        </View>
       )}
     </Sheet>
   );

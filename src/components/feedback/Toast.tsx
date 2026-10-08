@@ -2,6 +2,7 @@ import { StyleSheet } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { FEEDBACK_MAX_FONT_SCALE } from '@/components/feedback/fontScale';
 import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
 import { useTheme } from '@/theme';
@@ -36,7 +37,7 @@ export function Toast({ message }: ToastProps) {
       ]}
     >
       <Icon name="check" size={18} color={theme.colors.success} strokeWidth={2.2} />
-      <Text variant="body" numberOfLines={2} style={styles.text}>
+      <Text variant="callout" numberOfLines={2} maxFontSizeMultiplier={FEEDBACK_MAX_FONT_SCALE} style={styles.text}>
         {message}
       </Text>
     </Animated.View>
@@ -57,5 +58,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
   },
-  text: { flex: 1, fontSize: 14 },
+  text: { flex: 1 },
 });

@@ -2,6 +2,7 @@ import { Pressable, StyleSheet } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { FEEDBACK_MAX_FONT_SCALE } from '@/components/feedback/fontScale';
 import { Icon } from '@/components/ui/Icon';
 import { IconWell } from '@/components/ui/IconWell';
 import { Text } from '@/components/ui/Text';
@@ -47,7 +48,7 @@ export function Snackbar({ snackbar, onAction }: SnackbarProps) {
       ) : (
         <IconWell icon="check" size={36} radius={18} iconSize={16} strokeWidth={2.4} background={theme.colors.successSoft} color={theme.colors.success} />
       )}
-      <Text variant="body" numberOfLines={2} style={styles.message}>
+      <Text variant="callout" numberOfLines={2} maxFontSizeMultiplier={FEEDBACK_MAX_FONT_SCALE} style={styles.message}>
         {snackbar.message}
       </Text>
       <Pressable
@@ -56,7 +57,7 @@ export function Snackbar({ snackbar, onAction }: SnackbarProps) {
         style={({ pressed }) => [styles.action, { backgroundColor: theme.colors.accentSoft, opacity: pressed ? 0.8 : 1 }]}
       >
         {snackbar.actionIcon && <Icon name={snackbar.actionIcon} size={16} color={theme.colors.accent} strokeWidth={2} />}
-        <Text variant="body" color={theme.colors.accent} style={{ fontFamily: theme.type.label.fontFamily }}>
+        <Text variant="label" color={theme.colors.accent} numberOfLines={1} maxFontSizeMultiplier={FEEDBACK_MAX_FONT_SCALE}>
           {snackbar.actionLabel}
         </Text>
       </Pressable>
@@ -79,6 +80,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
   },
-  message: { flex: 1, fontSize: 14 },
+  message: { flex: 1 },
   action: { height: 44, paddingHorizontal: 16, borderRadius: 22, flexDirection: 'row', alignItems: 'center', gap: 6 },
 });
