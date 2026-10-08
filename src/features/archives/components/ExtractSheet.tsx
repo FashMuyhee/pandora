@@ -1,6 +1,6 @@
 import type { ArchiveTask } from 'pandora-core';
 import type { RefObject } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Sheet, type SheetHandle } from '@/components/sheet/Sheet';
 import { SheetFooterButtons } from '@/components/sheet/SheetFooterButtons';
@@ -61,7 +61,7 @@ export function ExtractSheet({ ref, archive, picked = NONE, onChooseFolder, onFi
   return (
     <Sheet ref={ref} onWillPresent={form.prepare} onDidDismiss={form.cancelTask}>
       {archive && (
-        <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+        <View style={styles.body}>
           <SheetHeader
             title="Extract archive"
             subtitle={info && info.format ? `${basename(archive)} · ${formatChip(info)}` : basename(archive)}
@@ -137,7 +137,7 @@ export function ExtractSheet({ ref, archive, picked = NONE, onChooseFolder, onFi
               onPress={() => void form.submit()}
             />
           </SheetFooterButtons>
-        </ScrollView>
+        </View>
       )}
     </Sheet>
   );

@@ -1,6 +1,6 @@
 import type { ArchiveTask } from 'pandora-core';
 import type { RefObject } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Sheet, type SheetHandle } from '@/components/sheet/Sheet';
 import { SheetFooterButtons } from '@/components/sheet/SheetFooterButtons';
@@ -50,7 +50,7 @@ export function CompressSheet({ ref, sources, folder, onFinished }: CompressShee
   return (
     <Sheet ref={ref} onWillPresent={form.prepare} onDidDismiss={form.cancelTask}>
       {sources.length > 0 && (
-        <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+        <View style={styles.body}>
           <SheetHeader title={`Compress ${plural(sources.length, 'item')}`} subtitle={selectionMeta(entries)} monoSubtitle leading={<ArchiveIcon />} />
           <View style={styles.field}>
             <Text variant="callout" tone="secondary">
@@ -93,7 +93,7 @@ export function CompressSheet({ ref, sources, folder, onFinished }: CompressShee
               onPress={() => void form.submit()}
             />
           </SheetFooterButtons>
-        </ScrollView>
+        </View>
       )}
     </Sheet>
   );

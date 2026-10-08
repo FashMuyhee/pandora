@@ -55,7 +55,7 @@ export function ProgressRing({ value, size = 40, showPercent, children }: Progre
         <View style={styles.center}>{children}</View>
       ) : showPercent && (
         <View style={styles.center}>
-          <Text variant="mono" style={styles.percent}>
+          <Text variant="mono" maxFontSizeMultiplier={1} style={styles.percent}>
             {Math.round(value * 100)}
           </Text>
         </View>

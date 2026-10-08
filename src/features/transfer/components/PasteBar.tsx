@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { FEEDBACK_MAX_FONT_SCALE } from '@/components/feedback/fontScale';
 import { ProgressRing } from '@/components/feedback/ProgressRing';
 import { BottomBar } from '@/components/layout/BottomBar';
 import { Icon } from '@/components/ui/Icon';
@@ -51,10 +52,10 @@ export function PasteBar({ clipboard, progress, destName, canPaste, onPaste, onC
     <BottomBar bottom={insets.bottom + theme.size.dockBottom + theme.size.dockHeight + 12} accessibilityLabel="Clipboard" style={styles.bar}>
       <ClipboardStack items={clipboard.items} />
       <View style={styles.text}>
-        <Text variant="label" numberOfLines={1}>
+        <Text variant="label" numberOfLines={1} maxFontSizeMultiplier={FEEDBACK_MAX_FONT_SCALE}>
           {title}
         </Text>
-        <Text variant="mono" tone="secondary" numberOfLines={1}>
+        <Text variant="mono" tone="secondary" numberOfLines={1} maxFontSizeMultiplier={FEEDBACK_MAX_FONT_SCALE}>
           {sub}
         </Text>
       </View>
@@ -95,7 +96,7 @@ export function PasteBar({ clipboard, progress, destName, canPaste, onPaste, onC
             onPress={onPaste}
             style={({ pressed }) => [styles.paste, { backgroundColor: theme.colors.primary, opacity: !canPaste ? 0.4 : pressed ? 0.85 : 1 }]}
           >
-            <Text variant="label" color={theme.colors.onPrimary}>
+            <Text variant="label" color={theme.colors.onPrimary} numberOfLines={1} maxFontSizeMultiplier={FEEDBACK_MAX_FONT_SCALE}>
               Paste here
             </Text>
           </Pressable>

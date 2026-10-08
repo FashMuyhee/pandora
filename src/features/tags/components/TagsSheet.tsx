@@ -1,6 +1,6 @@
 import type { FileEntry } from 'pandora-core';
 import type { RefObject } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Sheet, type SheetHandle } from '@/components/sheet/Sheet';
 import { SheetHeader } from '@/components/sheet/SheetHeader';
@@ -28,7 +28,7 @@ export function TagsSheet({ ref, items }: TagsSheetProps) {
   return (
     <Sheet ref={ref} onWillPresent={form.reset}>
       {n > 0 && (
-        <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+        <View style={styles.body}>
           <SheetHeader title="Tags" subtitle={`${selectionMeta(items.map((i) => i.entry))} · ${form.appliedToAll} on all`} monoSubtitle />
           <View style={styles.section}>
             <View style={styles.labelRow}>
@@ -47,7 +47,7 @@ export function TagsSheet({ ref, items }: TagsSheetProps) {
           </View>
           <TagCreator name={form.name} onName={form.setName} color={form.color} onColor={form.setColor} problem={form.problem} onCreate={form.create} />
           <Button label={`Done · ${plural(n, 'item')}`} onPress={() => ref.current?.dismiss()} />
-        </ScrollView>
+        </View>
       )}
     </Sheet>
   );
