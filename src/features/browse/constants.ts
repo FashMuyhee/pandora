@@ -2,14 +2,34 @@
 import type { IconName } from '@/components/ui/Icon';
 import type { FileKind } from '@/lib/files';
 
-import type { EntryFilter, FolderSort, GroupBy, Layout, ViewOptions } from './types';
+import type { EntryFilter, FilterGroup, FolderSort, GroupBy, Layout, ViewOptions } from './types';
 
-/** Quick filter chips above the folder list. */
+/** Quick filter chips above the folder list, in display order. Only types the folder holds are shown. */
 export const ENTRY_FILTERS: { value: EntryFilter; label: string }[] = [
   { value: 'all', label: 'All' },
+  { value: 'folders', label: 'Folders' },
   { value: 'images', label: 'Images' },
+  { value: 'videos', label: 'Videos' },
+  { value: 'audio', label: 'Audio' },
   { value: 'docs', label: 'Docs' },
+  { value: 'apps', label: 'Apps' },
+  { value: 'archives', label: 'Archives' },
+  { value: 'other', label: 'Other' },
 ];
+
+/** Which filter chip each file kind falls under (PDFs, sheets and documents share "Docs"). */
+export const FILTER_GROUP_OF_KIND: Record<FileKind, FilterGroup> = {
+  folder: 'folders',
+  image: 'images',
+  video: 'videos',
+  audio: 'audio',
+  pdf: 'docs',
+  sheet: 'docs',
+  doc: 'docs',
+  apk: 'apps',
+  archive: 'archives',
+  other: 'other',
+};
 
 /** View used by folders without saved settings. */
 export const DEFAULT_VIEW_OPTIONS: ViewOptions = {

@@ -17,8 +17,11 @@ export interface Listing {
 /** Absolute path of an entry (entries from one folder, or from many, e.g. a category list). */
 export type PathOf = (entry: FileEntry) => string;
 
-/** Quick filter chips above the list. */
-export type EntryFilter = 'all' | 'images' | 'docs';
+/** File types the quick filter chips split a folder into. */
+export type FilterGroup = 'folders' | 'images' | 'videos' | 'audio' | 'docs' | 'apps' | 'archives' | 'other';
+
+/** Quick filter chips above the list: everything, or one file type. */
+export type EntryFilter = 'all' | FilterGroup;
 
 /** How entries are drawn. */
 export type Layout = 'list' | 'grid' | 'gallery';
