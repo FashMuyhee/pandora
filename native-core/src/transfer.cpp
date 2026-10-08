@@ -8,6 +8,7 @@
 #include <cerrno>
 #include <chrono>
 #include <cstdio>
+#include <cstring>
 #include <thread>
 #include <vector>
 
@@ -91,13 +92,55 @@ bool sameFile(const struct stat& a, const struct stat& b) {
   return S_ISREG(b.st_mode) && a.st_size == b.st_size && mtimeOf(a).tv_sec == mtimeOf(b).tv_sec && mtimeOf(a).tv_nsec == mtimeOf(b).tv_nsec;
 }
 
+// Reads up to `n` bytes, retrying short reads (FUSE returns them). Returns bytes read, or -1.
+ssize_t readFull(int fd, char* buf, size_t n) {
+  size_t got = 0;
+  while (got < n) {
+    const ssize_t r = read(fd, buf + got, n - got);
+    if (r < 0 && errno == EINTR) continue;
+    if (r < 0) return -1;
+    if (r == 0) break;
+    got += static_cast<size_t>(r);
+  }
+  return static_cast<ssize_t>(got);
+}
+
+// True when both files hold the same bytes. Only asked once size and timestamp already match, so
+// it never runs for an ordinary copy. Size + mtime alone isn't enough: coarse timestamps (FAT/exFAT
+// cards, the kernel's coarse clock) give different files the same mtime, and Replace would then
+// silently keep the old content.
+bool sameContent(const std::string& a, const std::string& b) {
+  const int fa = open(a.c_str(), O_RDONLY | O_CLOEXEC);
+  if (fa < 0) return false;
+  const int fb = open(b.c_str(), O_RDONLY | O_CLOEXEC);
+  if (fb < 0) {
+    close(fa);
+    return false;
+  }
+  std::vector<char> ba(kChunk), bb(kChunk);
+  bool same = true;
+  while (true) {
+    const ssize_t na = readFull(fa, ba.data(), ba.size());
+    const ssize_t nb = readFull(fb, bb.data(), bb.size());
+    if (na < 0 || na != nb || std::memcmp(ba.data(), bb.data(), static_cast<size_t>(na)) != 0) {
+      same = false;
+      break;
+    }
+    if (na == 0) break;
+  }
+  close(fa);
+  close(fb);
+  return same;
+}
+
 // Copies one regular file via a ".pandora-part" temp file. Returns 0 or errno. When replacing a
-// file that is already an identical copy (a retried folder), it's counted as done without copying.
+// file that is already an identical copy (same size, timestamp and bytes, e.g. a retried folder),
+// it's counted as done without copying.
 int copyFile(const std::string& from, const std::string& to, const struct stat& st, bool overwrite, TransferControl& ctl) {
   struct stat existing {};
   const bool there = lstat(to.c_str(), &existing) == 0;
   if (there && !overwrite) return EEXIST;
-  if (there && sameFile(st, existing)) {
+  if (there && sameFile(st, existing) && sameContent(from, to)) {
     ctl.bytesDone += static_cast<uint64_t>(st.st_size);
     return 0;
   }

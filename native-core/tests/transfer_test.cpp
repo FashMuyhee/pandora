@@ -1,4 +1,5 @@
 #include <dirent.h>
+#include <fcntl.h>
 #include <sys/stat.h>
 
 #include <cerrno>
@@ -88,6 +89,20 @@ TEST(copy_respects_overwrite_flag) {
   errs = pandora::transfer({{dir / "new.txt", dir / "old.txt", true}}, pandora::TransferMode::Copy, ctl2);
   CHECK_EQ(errs[0], 0);
   CHECK_EQ(read(dir / "old.txt"), "new");
+}
+
+TEST(copy_overwrite_replaces_same_size_same_mtime) {
+  // Different files can share size and timestamp (coarse FAT/exFAT clocks); Replace must still copy.
+  TempDir dir;
+  writeText(dir / "new.txt", "abc");
+  writeText(dir / "old.txt", "xyz");
+  const struct timespec when[2] = {{1700000000, 0}, {1700000000, 0}};
+  utimensat(AT_FDCWD, (dir / "new.txt").c_str(), when, 0);
+  utimensat(AT_FDCWD, (dir / "old.txt").c_str(), when, 0);
+  pandora::TransferControl ctl;
+  auto errs = pandora::transfer({{dir / "new.txt", dir / "old.txt", true}}, pandora::TransferMode::Copy, ctl);
+  CHECK_EQ(errs[0], 0);
+  CHECK_EQ(read(dir / "old.txt"), "abc");
 }
 
 TEST(move_renames_and_merges_folders) {
