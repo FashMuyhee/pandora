@@ -17,7 +17,7 @@ export interface DeleteFlowInput {
 
 /**
  * What happens after a delete (UndoSnackbar artboard):
- * - Moved to Trash → "3 items moved to Trash" with a 6 s Undo countdown. Undo restores them
+ * - Moved to Trash → "3 items moved to Trash" (plus "· 1.2 GB freed" when the size is known) with a 6 s Undo countdown. Undo restores them
  *   and offers Redo; when the countdown runs out, a short "Open Trash" snackbar follows.
  * - Deleted for good → a toast with the space freed.
  *
@@ -27,14 +27,14 @@ export interface DeleteFlowInput {
 export function useDeleteFlow({ reload, exitSelection, showToast, showSnackbar }: DeleteFlowInput) {
   const failedNote = (failed: number) => (failed ? ` · ${failed} couldn’t be moved` : '');
 
-  const announceTrashed = (moved: TrashedRef[], failed: number) => {
+  const announceTrashed = (moved: TrashedRef[], failed: number, bytes = 0) => {
     if (moved.length === 0) {
       showToast(`Nothing was moved to Trash${failedNote(failed)}`);
       return;
     }
     const what = plural(moved.length, 'item');
     showSnackbar({
-      message: `${what} moved to Trash${failedNote(failed)}`,
+      message: `${what} moved to Trash${bytes > 0 ? ` · ${formatBytes(bytes)} freed` : ''}${failedNote(failed)}`,
       actionLabel: 'Undo',
       actionIcon: 'undo',
       countdown: true,
@@ -64,7 +64,7 @@ export function useDeleteFlow({ reload, exitSelection, showToast, showSnackbar }
     reload();
     exitSelection();
     if (outcome.mode === 'trash') {
-      announceTrashed(outcome.moved, outcome.failed);
+      announceTrashed(outcome.moved, outcome.failed, outcome.bytes);
     } else {
       const freed = outcome.bytes > 0 ? ` · ${formatBytes(outcome.bytes)} freed` : '';
       showToast(`${plural(outcome.deleted, 'item')} deleted${freed}${outcome.failed ? ` · ${outcome.failed} failed` : ''}`);
