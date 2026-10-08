@@ -11,8 +11,8 @@ const POLL_MS = 1000;
 const STOPPED: WifiTransferStatus = { running: false, url: '', pin: '', network: '', clients: [], log: [], error: '' };
 
 /**
- * Wi-Fi transfer screen state (WifiTransfer artboard): starts the server when opened, polls its
- * status, reports uploaded files to the rest of the app, and copies the address.
+ * Wi-Fi transfer screen state (WifiTransfer artboard). The server starts only when the user taps
+ * Start (opening the screen just shows whether it already runs); while shown it polls the status, reports uploaded files to the rest of the app, and copies the address.
  *
  * @returns Status, QR rows for the address, start / stop, copy and its feedback.
  */
@@ -44,15 +44,12 @@ export function useWifiTransfer() {
 
   useFocusEffect(
     useCallback(() => {
-      // Opening the screen means "share now": start unless it already runs.
-      const now = getWifiTransfer().status();
-      if (now.running) {
-        setQr(getWifiTransfer().qrRows(now.url));
-        setStatus(now);
-      } else start();
+      // Never auto-start: opening the screen only reflects a server the user already started.
+      const now = read();
+      if (now.running) setQr(getWifiTransfer().qrRows(now.url));
       const t = setInterval(read, POLL_MS);
       return () => clearInterval(t);
-    }, [read, start]),
+    }, [read]),
   );
 
   const stop = () => {

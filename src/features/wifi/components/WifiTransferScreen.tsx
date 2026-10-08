@@ -24,7 +24,7 @@ export function WifiTransferScreen() {
   const w = useWifiTransfer();
   const { running } = w.status;
   const client = w.status.clients[0];
-  const status = running ? 'Running · open it on the same Wi-Fi' : w.error ? ERRORS[w.error] ?? 'Stopped' : 'Stopped · the address is closed';
+  const status = running ? 'Running · open it on the same Wi-Fi' : w.error ? ERRORS[w.error] ?? 'Stopped' : 'Not running · tap Start server to share over Wi-Fi';
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.ground }]}>
