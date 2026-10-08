@@ -7,7 +7,9 @@ import android.content.pm.PackageManager
 import android.content.pm.PermissionInfo
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import androidx.core.content.FileProvider
 import java.io.ByteArrayInputStream
 import java.io.File
@@ -82,18 +84,52 @@ internal object ApkInspector {
     }
   }
 
-  fun install(context: Context, path: String): Boolean =
-    try {
+  /**
+   * Hands an APK to the system package installer.
+   *
+   * Pandora registers itself for APK "Open with", so a bare ACTION_VIEW could resolve back to
+   * Pandora (default handler, or picked in the chooser) and reopen APK details in a loop. The
+   * intent is therefore pinned to another app's installer activity. Without "Install unknown
+   * apps" the installer refuses anyway, so that Settings page opens first.
+   */
+  fun install(context: Context, path: String): ApkInstallResult {
+    val pm = context.packageManager
+    if (Build.VERSION.SDK_INT >= 26 && !pm.canRequestPackageInstalls()) {
+      return try {
+        val settings =
+          Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}"))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(settings)
+        ApkInstallResult.NEEDSPERMISSION
+      } catch (e: Exception) {
+        ApkInstallResult.FAILED
+      }
+    }
+    return try {
       val uri = FileProvider.getUriForFile(context, "${context.packageName}.pandora.files", File(path))
       val intent =
         Intent(Intent.ACTION_VIEW)
           .setDataAndType(uri, "application/vnd.android.package-archive")
           .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-      context.startActivity(intent)
-      true
+      val installer = installerFor(pm, intent, context.packageName) ?: return ApkInstallResult.FAILED
+      context.startActivity(intent.setClassName(installer.first, installer.second))
+      ApkInstallResult.STARTED
     } catch (e: Exception) {
-      false
+      ApkInstallResult.FAILED
     }
+  }
+
+  /** (package, activity) of the installer that should take `intent`: the system one when present, never Pandora. */
+  private fun installerFor(pm: PackageManager, intent: Intent, self: String): Pair<String, String>? {
+    @Suppress("DEPRECATION")
+    val candidates =
+      pm.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY).map { it.activityInfo }.filter { it.packageName != self }
+    val pick =
+      candidates.firstOrNull { (it.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0 }
+        ?: candidates.firstOrNull()
+        ?: return null
+    return pick.packageName to pick.name
+  }
 
   fun launch(context: Context, packageName: String): Boolean {
     val intent = context.packageManager.getLaunchIntentForPackage(packageName) ?: return false
