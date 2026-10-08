@@ -2,9 +2,10 @@
 
 import type { FileEntry } from 'pandora-core';
 
-import { ERRNO, isDocumentKind, isPermissionError, kindOf } from '@/lib/files';
+import { ERRNO, isPermissionError, kindOf } from '@/lib/files';
 import { formatBytes, formatCount } from '@/lib/format';
 
+import { ENTRY_FILTERS, FILTER_GROUP_OF_KIND } from '../constants';
 import type { EntryFilter, FolderStats, Listing } from '../types';
 
 /**
@@ -31,35 +32,39 @@ export function sameListing(a: Listing, b: Listing): boolean {
 }
 
 /**
+ * How many entries each quick filter would show.
+ *
+ * @param entries - The folder's entries.
+ * @returns Counts per filter (`all` is every entry; a type with no entries counts 0).
+ */
+export function filterCounts(entries: FileEntry[]): Record<EntryFilter, number> {
+  const counts: Record<EntryFilter, number> = { all: entries.length, folders: 0, images: 0, videos: 0, audio: 0, docs: 0, apps: 0, archives: 0, other: 0 };
+  for (const e of entries) counts[FILTER_GROUP_OF_KIND[kindOf(e)]]++;
+  return counts;
+}
+
+/**
+ * The chips worth showing for a folder: one per file type it holds, after "All". A folder with a
+ * single type gets none, since that chip would list exactly what "All" does.
+ *
+ * @param counts - From `filterCounts`.
+ * @returns Filters in display order, or an empty list.
+ */
+export function visibleFilters(counts: Record<EntryFilter, number>): EntryFilter[] {
+  const types = ENTRY_FILTERS.map((f) => f.value).filter((v) => v !== 'all' && counts[v] > 0);
+  return types.length > 1 ? ['all', ...types] : [];
+}
+
+/**
  * Applies a quick filter chip.
  *
  * @param entries - Entries to filter (order is kept).
  * @param filter - Selected chip.
- * @returns The same array for "all", else the matching subset.
+ * @returns The same array for "all", else the entries of that type.
  */
-/**
- * How many entries each quick filter would show.
- *
- * @param entries - The folder's entries.
- * @returns Counts per filter (`all` is every entry).
- */
-export function filterCounts(entries: FileEntry[]): Record<EntryFilter, number> {
-  let images = 0;
-  let docs = 0;
-  for (const e of entries) {
-    const kind = kindOf(e);
-    if (kind === 'image') images++;
-    else if (isDocumentKind(kind)) docs++;
-  }
-  return { all: entries.length, images, docs };
-}
-
 export function filterEntries(entries: FileEntry[], filter: EntryFilter): FileEntry[] {
   if (filter === 'all') return entries;
-  return entries.filter((e) => {
-    const kind = kindOf(e);
-    return filter === 'images' ? kind === 'image' : isDocumentKind(kind);
-  });
+  return entries.filter((e) => FILTER_GROUP_OF_KIND[kindOf(e)] === filter);
 }
 
 /**
