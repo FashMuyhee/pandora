@@ -27,6 +27,8 @@ namespace margelo::nitro::pandora { struct AudioFileInfo; }
 namespace margelo::nitro::pandora { struct ApkInfo; }
 // Forward declaration of `ApkPermission` to properly resolve imports.
 namespace margelo::nitro::pandora { struct ApkPermission; }
+// Forward declaration of `ApkInstallResult` to properly resolve imports.
+namespace margelo::nitro::pandora { enum class ApkInstallResult; }
 
 #include "StorageVolumeInfo.hpp"
 #include <vector>
@@ -52,6 +54,8 @@ namespace margelo::nitro::pandora { struct ApkPermission; }
 #include "JApkInfo.hpp"
 #include "ApkPermission.hpp"
 #include "JApkPermission.hpp"
+#include "ApkInstallResult.hpp"
+#include "JApkInstallResult.hpp"
 #include <functional>
 #include "JFunc_void.hpp"
 #include <NitroModules/JNICallable.hpp>
@@ -413,10 +417,10 @@ namespace margelo::nitro::pandora {
       return __promise;
     }();
   }
-  bool JHybridStorageAccessSpec::installApk(const std::string& path) {
-    static const auto method = _javaPart->javaClassStatic()->getMethod<jboolean(jni::alias_ref<jni::JString> /* path */)>("installApk");
+  ApkInstallResult JHybridStorageAccessSpec::installApk(const std::string& path) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JApkInstallResult>(jni::alias_ref<jni::JString> /* path */)>("installApk");
     auto __result = method(_javaPart, jni::make_jstring(path));
-    return static_cast<bool>(__result);
+    return __result->toCpp();
   }
   bool JHybridStorageAccessSpec::launchApp(const std::string& packageName) {
     static const auto method = _javaPart->javaClassStatic()->getMethod<jboolean(jni::alias_ref<jni::JString> /* packageName */)>("launchApp");

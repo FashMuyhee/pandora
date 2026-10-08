@@ -1,10 +1,11 @@
 import * as Clipboard from 'expo-clipboard';
 import { useFocusEffect } from 'expo-router';
-import { getStorageAccess, type ApkInfo } from 'pandora-core';
+import { getStorageAccess, type ApkInfo, type ApkInstallResult } from 'pandora-core';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useToast } from '@/components/feedback/useToast';
 import { displayPath } from '@/features/access/utils/volumes';
+import { holdLocks } from '@/features/security/services/lockHold';
 import { basename } from '@/lib/files';
 
 import { extractApk } from '../services/apkExtract';
@@ -22,7 +23,7 @@ export const PERMISSIONS_PREVIEW = 5;
  * @param path - Absolute path of the APK.
  * @returns `info` (null while reading), `name`, `chips`, permission state (`expanded`, `toggle(i)`,
  *   `showAll`, `toggleAll`, `sensitiveCount`), `copied` / `copySignature`, `install()`,
- *   `installFailed`, `open()`, `openWith()`, `extract()` / `extracting`, and `toast` (message or null).
+ *   `installState` (last install attempt unless it started fine: 'needsPermission' or 'failed'), `open()`, `openWith()`, `extract()` / `extracting`, and `toast` (message or null).
  */
 export function useApkDetails(path: string) {
   const [info, setInfo] = useState<ApkInfo | null>(null);
@@ -63,7 +64,13 @@ export function useApkDetails(path: string) {
     timer.current = setTimeout(() => setCopied(false), 1800);
   };
 
-  const [installFailed, setInstallFailed] = useState(false);
+  const [installState, setInstallState] = useState<ApkInstallResult | null>(null);
+  const install = () => {
+    // The installer (or the "Install unknown apps" page) backgrounds Pandora; don't lock on the way.
+    holdLocks();
+    const result = getStorageAccess().installApk(path);
+    setInstallState(result === 'started' ? null : result);
+  };
 
   const toast = useToast();
   const [extracting, setExtracting] = useState(false);
@@ -86,8 +93,8 @@ export function useApkDetails(path: string) {
     sensitiveCount: info?.permissions.filter((p) => p.sensitive).length ?? 0,
     copied,
     copySignature,
-    install: () => setInstallFailed(!getStorageAccess().installApk(path)),
-    installFailed,
+    install,
+    installState,
     open: () => info && getStorageAccess().launchApp(info.packageName),
     openWith: () => openWithOtherApp(path),
     extract,

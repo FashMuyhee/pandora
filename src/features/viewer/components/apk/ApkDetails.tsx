@@ -68,9 +68,14 @@ export function ApkDetails({ path }: { path: string }) {
               <Text variant="headline">Signature</Text>
               <ApkSignature info={info} copied={d.copied} onCopy={d.copySignature} />
             </View>
-            {d.installFailed && (
+            {d.installState === 'needsPermission' && (
+              <Text variant="caption" tone="secondary">
+                Allow &quot;Install unknown apps&quot; for Pandora in the Settings page that opened, then tap Install again.
+              </Text>
+            )}
+            {d.installState === 'failed' && (
               <Text variant="caption" color={theme.colors.danger}>
-                Couldn&apos;t start the installer. Allow Pandora to install apps in Settings, then try again.
+                Couldn&apos;t start the system installer for this APK.
               </Text>
             )}
           </ScrollView>

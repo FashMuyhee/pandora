@@ -89,6 +89,12 @@ export interface ApkInfo {
   error: string;
 }
 
+/**
+ * Outcome of handing an APK to the installer: started; Pandora first needs "Install unknown apps"
+ * (Settings was opened for it); or no installer could be started.
+ */
+export type ApkInstallResult = 'started' | 'needsPermission' | 'failed';
+
 /** Android storage permission + volumes (Kotlin). */
 export interface StorageAccess extends HybridObject<{ android: 'kotlin' }> {
   /** MANAGE_EXTERNAL_STORAGE granted (Android 11+), or legacy storage on older releases. */
@@ -187,8 +193,11 @@ export interface StorageAccess extends HybridObject<{ android: 'kotlin' }> {
    * thumbnails. Resolves with '' when the APK can't be read.
    */
   apkIcon(path: string): Promise<string>;
-  /** Starts the system installer for an APK. False when it couldn't be started. */
-  installApk(path: string): boolean;
+  /**
+   * Starts the system package installer for an APK (never Pandora itself, which also handles APKs).
+   * Without the "Install unknown apps" permission it opens that Settings page instead.
+   */
+  installApk(path: string): ApkInstallResult;
   /** Opens an installed app. False when it has no launcher screen. */
   launchApp(packageName: string): boolean;
   /**

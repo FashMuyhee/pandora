@@ -33,10 +33,16 @@ class HybridInbox : HybridInboxSpec() {
   override fun takePending(): IncomingIntent? {
     val ctx = context
     // A new intent (app already running) wins over the one that launched the activity.
-    val intent = pending ?: ctx.currentActivity?.intent ?: return null
+    val fresh = pending
+    val intent = fresh ?: ctx.currentActivity?.intent ?: return null
     pending = null
     if (intent.getBooleanExtra(HANDLED, false)) return null
     intent.putExtra(HANDLED, true)
+    if (intent.action !in HANDLED_ACTIONS || isOwnFile(ctx, intent)) return null
+    // The launch intent survives process death without the HANDLED extra (e.g. Android restarts
+    // Pandora after "Install unknown apps" is granted), so it would reopen the same file again.
+    if (fresh == null && isReplay(ctx, intent)) return null
+    remember(ctx, intent)
     return parse(ctx, intent)
   }
 
@@ -47,7 +53,7 @@ class HybridInbox : HybridInboxSpec() {
     context.addActivityEventListener(
       object : BaseActivityEventListener() {
         override fun onNewIntent(intent: Intent) {
-          if (intent.action !in HANDLED_ACTIONS) return
+          if (intent.action !in HANDLED_ACTIONS || isOwnFile(context, intent)) return
           pending = intent
           Companion.listener?.invoke()
         }
@@ -133,11 +139,41 @@ class HybridInbox : HybridInboxSpec() {
   private companion object {
     const val PICK_REQUEST = 4211
     const val HANDLED = "dev.pandora.inbox.HANDLED"
+    const val PREFS = "pandora.inbox"
+    const val LAST_KEY = "lastIntent"
+    const val LAST_AT = "lastIntentAt"
+
+    /** How long a handled launch intent counts as a replay when the activity comes back with it. */
+    const val REPLAY_WINDOW_MS = 10 * 60 * 1000L
     val HANDLED_ACTIONS = setOf(Intent.ACTION_VIEW, Intent.ACTION_SEND, Intent.ACTION_SEND_MULTIPLE)
 
     @Volatile var pending: Intent? = null
     @Volatile var listener: (() -> Unit)? = null
     @Volatile var registered = false
+
+    /** Pandora's own FileProvider URI (an installer or "Open with" hand-off coming back to Pandora). */
+    fun isOwnFile(ctx: Context, intent: Intent): Boolean =
+      intent.action == Intent.ACTION_VIEW && intent.data?.authority == "${ctx.packageName}.pandora.files"
+
+    /** What makes two intents the same hand-off: action and the files it carries. */
+    fun signature(intent: Intent): String =
+      listOf(intent.action, intent.dataString, stream(intent)?.toString(), streams(intent).joinToString(",")).joinToString("|")
+
+    /** True for a launch intent Pandora already handled: relaunched from Recents, or redelivered after a restart. */
+    fun isReplay(ctx: Context, intent: Intent): Boolean {
+      if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return true
+      val prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+      val at = prefs.getLong(LAST_AT, 0L)
+      return prefs.getString(LAST_KEY, null) == signature(intent) && System.currentTimeMillis() - at < REPLAY_WINDOW_MS
+    }
+
+    fun remember(ctx: Context, intent: Intent) {
+      ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        .edit()
+        .putString(LAST_KEY, signature(intent))
+        .putLong(LAST_AT, System.currentTimeMillis())
+        .apply()
+    }
 
     fun parse(ctx: Context, intent: Intent): IncomingIntent? {
       val uris: List<Uri> =

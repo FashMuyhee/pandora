@@ -57,6 +57,7 @@ export type {
 } from './specs/PandoraCore.nitro';
 export type {
   ApkInfo,
+  ApkInstallResult,
   ApkPermission,
   AudioFileInfo,
   PdfDocumentInfo,

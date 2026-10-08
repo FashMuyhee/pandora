@@ -27,6 +27,8 @@ namespace margelo::nitro::pandora { struct PdfSearchHit; }
 namespace margelo::nitro::pandora { struct AudioFileInfo; }
 // Forward declaration of `ApkInfo` to properly resolve imports.
 namespace margelo::nitro::pandora { struct ApkInfo; }
+// Forward declaration of `ApkInstallResult` to properly resolve imports.
+namespace margelo::nitro::pandora { enum class ApkInstallResult; }
 
 #include "StorageVolumeInfo.hpp"
 #include <vector>
@@ -39,6 +41,7 @@ namespace margelo::nitro::pandora { struct ApkInfo; }
 #include "PdfSearchHit.hpp"
 #include "AudioFileInfo.hpp"
 #include "ApkInfo.hpp"
+#include "ApkInstallResult.hpp"
 
 namespace margelo::nitro::pandora {
 
@@ -96,7 +99,7 @@ namespace margelo::nitro::pandora {
       virtual std::shared_ptr<Promise<AudioFileInfo>> audioInfo(const std::string& path) = 0;
       virtual std::shared_ptr<Promise<ApkInfo>> apkInfo(const std::string& path) = 0;
       virtual std::shared_ptr<Promise<std::string>> apkIcon(const std::string& path) = 0;
-      virtual bool installApk(const std::string& path) = 0;
+      virtual ApkInstallResult installApk(const std::string& path) = 0;
       virtual bool launchApp(const std::string& packageName) = 0;
       virtual std::shared_ptr<Promise<std::string>> extractZip(const std::string& path, const std::string& parent, const std::string& folderName) = 0;
 

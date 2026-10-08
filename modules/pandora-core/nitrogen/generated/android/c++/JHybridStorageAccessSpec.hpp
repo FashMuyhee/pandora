@@ -79,7 +79,7 @@ namespace margelo::nitro::pandora {
     std::shared_ptr<Promise<AudioFileInfo>> audioInfo(const std::string& path) override;
     std::shared_ptr<Promise<ApkInfo>> apkInfo(const std::string& path) override;
     std::shared_ptr<Promise<std::string>> apkIcon(const std::string& path) override;
-    bool installApk(const std::string& path) override;
+    ApkInstallResult installApk(const std::string& path) override;
     bool launchApp(const std::string& packageName) override;
     std::shared_ptr<Promise<std::string>> extractZip(const std::string& path, const std::string& parent, const std::string& folderName) override;
 

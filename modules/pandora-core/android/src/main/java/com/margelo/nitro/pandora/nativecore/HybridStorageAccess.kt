@@ -263,7 +263,7 @@ class HybridStorageAccess : HybridStorageAccessSpec() {
     return Promise.async { ApkInspector.icon(ctx, path) }
   }
 
-  override fun installApk(path: String): Boolean = ApkInspector.install(context, path)
+  override fun installApk(path: String): ApkInstallResult = ApkInspector.install(context, path)
 
   override fun launchApp(packageName: String): Boolean = ApkInspector.launch(context, packageName)
 

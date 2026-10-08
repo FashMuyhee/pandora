@@ -137,7 +137,7 @@ abstract class HybridStorageAccessSpec: HybridObject() {
   
   @DoNotStrip
   @Keep
-  abstract fun installApk(path: String): Boolean
+  abstract fun installApk(path: String): ApkInstallResult
   
   @DoNotStrip
   @Keep
