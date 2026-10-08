@@ -246,7 +246,9 @@ class HybridStorageAccess : HybridStorageAccessSpec() {
     return Promise.async { PdfPages.render(ctx, path, page.toInt(), width.toInt()) }
   }
 
-  override fun searchPdf(path: String, query: String): Promise<Array<PdfSearchHit>> = Promise.async { PdfPages.search(path, query) }
+  override fun searchPdf(path: String, query: String): Promise<PdfSearchResult> = Promise.async { PdfPages.search(path, query) }
+
+  override fun cancelPdfSearch() = PdfPages.cancelSearch()
 
   override fun audioInfo(path: String): Promise<AudioFileInfo> {
     val ctx = context

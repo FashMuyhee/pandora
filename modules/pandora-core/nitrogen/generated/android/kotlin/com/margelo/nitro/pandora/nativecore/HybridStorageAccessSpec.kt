@@ -121,7 +121,11 @@ abstract class HybridStorageAccessSpec: HybridObject() {
   
   @DoNotStrip
   @Keep
-  abstract fun searchPdf(path: String, query: String): Promise<Array<PdfSearchHit>>
+  abstract fun searchPdf(path: String, query: String): Promise<PdfSearchResult>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun cancelPdfSearch(): Unit
   
   @DoNotStrip
   @Keep

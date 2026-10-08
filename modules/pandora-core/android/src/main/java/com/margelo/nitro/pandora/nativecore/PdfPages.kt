@@ -67,20 +67,49 @@ internal object PdfPages {
     }
   }
 
-  @Synchronized
-  fun search(path: String, query: String): Array<PdfSearchHit> {
-    if (Build.VERSION.SDK_INT < 35 || query.isBlank()) return emptyArray()
+  /** Bumped by every search and by `cancelSearch`; a scan stops once it no longer owns the latest value. */
+  @Volatile private var searchGeneration = 0L
+
+  /** Stops the running search at its next page. */
+  fun cancelSearch() {
+    synchronized(this) { searchGeneration++ }
+  }
+
+  /**
+   * Searches every page for `query`. The lock is taken per page, not for the whole scan, so page
+   * renders interleave with a long search instead of leaving the viewer blank until it ends; a newer
+   * search (or `cancelSearch`) stops this one. Pages without a match are checked for a text layer
+   * until one is found, to tell "no match" from "nothing to search" (scanned PDFs).
+   */
+  fun search(path: String, query: String): PdfSearchResult {
+    val generation = synchronized(this) { ++searchGeneration }
+    if (Build.VERSION.SDK_INT < 35 || query.isBlank()) return PdfSearchResult(emptyArray(), true)
+    val hits = mutableListOf<PdfSearchHit>()
+    var hasText = false
     return try {
-      val r = rendererFor(path)
-      val hits = mutableListOf<PdfSearchHit>()
-      for (i in 0 until r.pageCount) {
-        r.openPage(i).use { page -> hitOn(i, page, query)?.let(hits::add) }
+      val pageCount = synchronized(this) { rendererFor(path).pageCount }
+      for (i in 0 until pageCount) {
+        if (searchGeneration != generation) return PdfSearchResult(emptyArray(), true)
+        synchronized(this) {
+          rendererFor(path).openPage(i).use { page ->
+            val hit = hitOn(i, page, query)
+            if (hit != null) {
+              hits.add(hit)
+              hasText = true
+            } else if (!hasText) {
+              hasText = hasTextLayer(page)
+            }
+          }
+        }
       }
-      hits.toTypedArray()
+      PdfSearchResult(hits.toTypedArray(), hasText)
     } catch (e: Exception) {
-      emptyArray()
+      PdfSearchResult(emptyArray(), true)
     }
   }
+
+  @RequiresApi(35)
+  private fun hasTextLayer(page: PdfRenderer.Page): Boolean = page.textContents.any { it.text.isNotBlank() }
 
   /** Matches on one page with their boxes as fractions of the page size (the viewer scales them to the drawn page). */
   @RequiresApi(35)
@@ -103,6 +132,7 @@ internal object PdfPages {
     return PdfSearchHit(index.toDouble(), matches.size.toDouble(), rects.toDoubleArray(), counts)
   }
 
+  @Synchronized
   private fun rendererFor(path: String): PdfRenderer {
     val stamp = File(path).lastModified()
     renderer?.let { if (openPath == path && openStamp == stamp) return it }
