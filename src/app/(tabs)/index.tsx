@@ -23,8 +23,7 @@ export default function HomeScreen() {
   const tags = useTagSummaries();
 
   return (
-    <Screen>
-      <HomeHeader />
+    <Screen topBar={<HomeHeader />}>
       <StorageSummary primary={primary} used={used} removable={removable} scan={scan} scanning={scanning} />
       <CategoryTiles scan={scan} onOpenCategory={openCollection} />
       <QuickFilters scan={scan} onOpenFolder={openNamedFolder} onOpenCategory={openCollection} />

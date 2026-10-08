@@ -7,7 +7,7 @@ import { Text } from '@/components/ui/Text';
 import { openSearch } from '@/lib/navigation';
 import { useTheme } from '@/theme';
 
-/** Home top row: Pandora wordmark on the left, search and settings buttons on the right. */
+/** Home top row, pinned above the scroller: Pandora wordmark on the left, search and settings buttons on the right. */
 export function HomeHeader() {
   const theme = useTheme();
   return (
