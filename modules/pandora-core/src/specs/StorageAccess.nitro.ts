@@ -29,11 +29,19 @@ export interface PdfDocumentInfo {
   error: string;
 }
 
-/** Pages of a PDF where a search matched. */
+/** One page of a PDF where a search matched, with where each match sits on it. */
 export interface PdfSearchHit {
   /** 0-based page index. */
   page: number;
+  /** Matches on the page. */
   count: number;
+  /**
+   * Match boxes as flat [x, y, width, height] groups, each a fraction (0..1) of the page's width
+   * or height from its top-left corner, in match order. A match that wraps lines has several.
+   */
+  rects: number[];
+  /** Boxes per match, in order (length `count`), to split `rects` into matches. */
+  rectCounts: number[];
 }
 
 /** Tags and stream details of an audio file. */

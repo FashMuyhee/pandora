@@ -5,15 +5,20 @@ import { basename } from '@/lib/files';
 import { formatBytes, plural } from '@/lib/format';
 
 import { openWithOtherApp } from '../services/openFile';
+import { rectsByPage, toMatches, type PdfMatch } from '../utils/pdfMatches';
 
 /**
  * State for the PDF viewer (PdfViewer artboard): the document, the page on screen and search.
  *
  * @param path - Absolute path of the PDF.
  * @param size - File size in bytes, for the subtitle (0 when unknown).
+ * Search steps through individual matches (not pages): "3 of 12" counts matches, and every
+ * match is highlighted on its page with the current one outlined.
+ *
  * @returns `name`, `doc` (null while opening), `subtitle`, `page` / `setPage`, search state
- *   (`searching`, `toggleSearch`, `query`, `setQuery`, `hits`, `hitIndex`, `hitPages`,
- *   `position`, `step(by)` — returns the page to show) and `openWith()`.
+ *   (`searching`, `toggleSearch`, `query`, `setQuery`, `matches`, `hitPages`, `highlights`
+ *   (page → match boxes), `activeMatch`, `position`, `step(by)` — returns the match to show)
+ *   and `openWith()`.
  */
 export function usePdfViewer(path: string, size: number) {
   const [doc, setDoc] = useState<PdfDocumentInfo | null>(null);
@@ -54,15 +59,19 @@ export function usePdfViewer(path: string, size: number) {
   // Results only count for the query on screen (an old search may still be landing).
   const hits = useMemo(() => (searching && q && found.query === q ? found.hits : []), [searching, q, found]);
 
+  const matches = useMemo(() => toMatches(hits), [hits]);
+  const highlights = useMemo(() => rectsByPage(matches), [matches]);
   const hitPages = useMemo(() => new Set(hits.map((h) => h.page)), [hits]);
-  const total = hits.reduce((n, h) => n + h.count, 0);
-  const position = query.trim() ? (hits.length ? `${Math.min(hitIndex, hits.length - 1) + 1} of ${hits.length}` : 'No matches') : '';
+  const total = matches.length;
+  const current = total ? Math.min(hitIndex, total - 1) : -1;
+  const activeMatch: PdfMatch | null = matches[current] ?? null;
+  const position = q ? (total ? `${current + 1} of ${total}` : 'No matches') : '';
 
-  const step = (by: number): number | null => {
-    if (hits.length === 0) return null;
-    const next = (hitIndex + by + hits.length) % hits.length;
+  const step = (by: number): PdfMatch | null => {
+    if (total === 0) return null;
+    const next = (current + by + total) % total;
     setHitIndex(next);
-    return hits[next]!.page;
+    return matches[next]!;
   };
 
   const pages = doc?.pageCount ?? 0;
@@ -84,9 +93,10 @@ export function usePdfViewer(path: string, size: number) {
       setQueryState(q);
       setHitIndex(0);
     },
-    hits,
-    hitIndex,
+    matches,
     hitPages,
+    highlights,
+    activeMatch,
     position,
     step,
     openWith: () => openWithOtherApp(path),

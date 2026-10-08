@@ -10,7 +10,7 @@
 #include <fbjni/fbjni.h>
 #include "PdfSearchHit.hpp"
 
-
+#include <vector>
 
 namespace margelo::nitro::pandora {
 
@@ -35,9 +35,25 @@ namespace margelo::nitro::pandora {
       double page = this->getFieldValue(fieldPage);
       static const auto fieldCount = clazz->getField<double>("count");
       double count = this->getFieldValue(fieldCount);
+      static const auto fieldRects = clazz->getField<jni::JArrayDouble>("rects");
+      jni::local_ref<jni::JArrayDouble> rects = this->getFieldValue(fieldRects);
+      static const auto fieldRectCounts = clazz->getField<jni::JArrayDouble>("rectCounts");
+      jni::local_ref<jni::JArrayDouble> rectCounts = this->getFieldValue(fieldRectCounts);
       return PdfSearchHit(
         page,
-        count
+        count,
+        [&]() {
+          size_t __size = rects->size();
+          std::vector<double> __vector(__size);
+          rects->getRegion(0, __size, __vector.data());
+          return __vector;
+        }(),
+        [&]() {
+          size_t __size = rectCounts->size();
+          std::vector<double> __vector(__size);
+          rectCounts->getRegion(0, __size, __vector.data());
+          return __vector;
+        }()
       );
     }
 
@@ -47,13 +63,25 @@ namespace margelo::nitro::pandora {
      */
     [[maybe_unused]]
     static jni::local_ref<JPdfSearchHit::javaobject> fromCpp(const PdfSearchHit& value) {
-      using JSignature = JPdfSearchHit(double, double);
+      using JSignature = JPdfSearchHit(double, double, jni::alias_ref<jni::JArrayDouble>, jni::alias_ref<jni::JArrayDouble>);
       static const auto clazz = javaClassStatic();
       static const auto create = clazz->getStaticMethod<JSignature>("fromCpp");
       return create(
         clazz,
         value.page,
-        value.count
+        value.count,
+        [&]() {
+          size_t __size = value.rects.size();
+          jni::local_ref<jni::JArrayDouble> __array = jni::JArrayDouble::newArray(__size);
+          __array->setRegion(0, __size, value.rects.data());
+          return __array;
+        }(),
+        [&]() {
+          size_t __size = value.rectCounts.size();
+          jni::local_ref<jni::JArrayDouble> __array = jni::JArrayDouble::newArray(__size);
+          __array->setRegion(0, __size, value.rectCounts.data());
+          return __array;
+        }()
       );
     }
   };

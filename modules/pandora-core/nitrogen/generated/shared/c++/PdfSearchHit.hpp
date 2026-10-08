@@ -30,7 +30,7 @@
 
 
 
-
+#include <vector>
 
 namespace margelo::nitro::pandora {
 
@@ -41,10 +41,12 @@ namespace margelo::nitro::pandora {
   public:
     double page     SWIFT_PRIVATE;
     double count     SWIFT_PRIVATE;
+    std::vector<double> rects     SWIFT_PRIVATE;
+    std::vector<double> rectCounts     SWIFT_PRIVATE;
 
   public:
     PdfSearchHit() = default;
-    explicit PdfSearchHit(double page, double count): page(page), count(count) {}
+    explicit PdfSearchHit(double page, double count, std::vector<double> rects, std::vector<double> rectCounts): page(page), count(count), rects(rects), rectCounts(rectCounts) {}
 
   public:
     friend bool operator==(const PdfSearchHit& lhs, const PdfSearchHit& rhs) = default;
@@ -61,13 +63,17 @@ namespace margelo::nitro {
       jsi::Object obj = arg.asObject(runtime);
       return margelo::nitro::pandora::PdfSearchHit(
         JSIConverter<double>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "page"))),
-        JSIConverter<double>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "count")))
+        JSIConverter<double>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "count"))),
+        JSIConverter<std::vector<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "rects"))),
+        JSIConverter<std::vector<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "rectCounts")))
       );
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, const margelo::nitro::pandora::PdfSearchHit& arg) {
       jsi::Object obj(runtime);
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "page"), JSIConverter<double>::toJSI(runtime, arg.page));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "count"), JSIConverter<double>::toJSI(runtime, arg.count));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "rects"), JSIConverter<std::vector<double>>::toJSI(runtime, arg.rects));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "rectCounts"), JSIConverter<std::vector<double>>::toJSI(runtime, arg.rectCounts));
       return obj;
     }
     static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
@@ -80,6 +86,8 @@ namespace margelo::nitro {
       }
       if (!JSIConverter<double>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "page")))) return false;
       if (!JSIConverter<double>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "count")))) return false;
+      if (!JSIConverter<std::vector<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "rects")))) return false;
+      if (!JSIConverter<std::vector<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "rectCounts")))) return false;
       return true;
     }
   };

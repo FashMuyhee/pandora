@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
 import android.os.Build
 import android.os.ParcelFileDescriptor
+import androidx.annotation.RequiresApi
 import java.io.File
 import java.io.FileOutputStream
 import java.security.MessageDigest
@@ -73,13 +74,33 @@ internal object PdfPages {
       val r = rendererFor(path)
       val hits = mutableListOf<PdfSearchHit>()
       for (i in 0 until r.pageCount) {
-        val count = r.openPage(i).use { it.searchText(query).size }
-        if (count > 0) hits.add(PdfSearchHit(i.toDouble(), count.toDouble()))
+        r.openPage(i).use { page -> hitOn(i, page, query)?.let(hits::add) }
       }
       hits.toTypedArray()
     } catch (e: Exception) {
       emptyArray()
     }
+  }
+
+  /** Matches on one page with their boxes as fractions of the page size (the viewer scales them to the drawn page). */
+  @RequiresApi(35)
+  private fun hitOn(index: Int, page: PdfRenderer.Page, query: String): PdfSearchHit? {
+    val matches = page.searchText(query)
+    if (matches.isEmpty()) return null
+    val w = page.width.toDouble().coerceAtLeast(1.0)
+    val h = page.height.toDouble().coerceAtLeast(1.0)
+    val rects = ArrayList<Double>()
+    val counts = DoubleArray(matches.size)
+    matches.forEachIndexed { m, match ->
+      counts[m] = match.bounds.size.toDouble()
+      for (b in match.bounds) {
+        rects.add(b.left / w)
+        rects.add(b.top / h)
+        rects.add(b.width() / w)
+        rects.add(b.height() / h)
+      }
+    }
+    return PdfSearchHit(index.toDouble(), matches.size.toDouble(), rects.toDoubleArray(), counts)
   }
 
   private fun rendererFor(path: String): PdfRenderer {
