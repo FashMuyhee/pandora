@@ -23,7 +23,13 @@ data class PdfSearchHit(
   val page: Double,
   @DoNotStrip
   @Keep
-  val count: Double
+  val count: Double,
+  @DoNotStrip
+  @Keep
+  val rects: DoubleArray,
+  @DoNotStrip
+  @Keep
+  val rectCounts: DoubleArray
 ) {
   /* primary constructor */
 
@@ -32,12 +38,16 @@ data class PdfSearchHit(
     if (other !is PdfSearchHit) return false
     return Objects.deepEquals(this.page, other.page)
       && Objects.deepEquals(this.count, other.count)
+      && Objects.deepEquals(this.rects, other.rects)
+      && Objects.deepEquals(this.rectCounts, other.rectCounts)
   }
 
   override fun hashCode(): Int {
     return arrayOf<Any?>(
       page,
-      count
+      count,
+      rects,
+      rectCounts
     ).contentDeepHashCode()
   }
 
@@ -49,8 +59,8 @@ data class PdfSearchHit(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(page: Double, count: Double): PdfSearchHit {
-      return PdfSearchHit(page, count)
+    private fun fromCpp(page: Double, count: Double, rects: DoubleArray, rectCounts: DoubleArray): PdfSearchHit {
+      return PdfSearchHit(page, count, rects, rectCounts)
     }
   }
 }

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { FlatList, PixelRatio, StyleSheet, useWindowDimensions, View, type ViewToken } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -10,6 +10,7 @@ import { useTheme } from '@/theme';
 import { usePdfViewer } from '../../hooks/usePdfViewer';
 import { useViewerFileActions } from '../../hooks/useViewerFileActions';
 import { fileSize } from '../../services/fileInfo';
+import type { PdfMatch } from '../../utils/pdfMatches';
 import { DocumentTopBar } from '../DocumentTopBar';
 import { FindBar } from '../FindBar';
 import { RoundToggle } from '../RoundToggle';
@@ -47,6 +48,19 @@ export function PdfViewer({ path }: { path: string }) {
     v.setPage(page);
     list.current?.scrollToIndex({ index: page, animated: true });
   };
+  // Lands with the match about a third of the way down the screen, not at the page's top edge.
+  const goToMatch = (m: PdfMatch) => {
+    strip.show();
+    v.setPage(m.page);
+    const y = offsets[m.page]! + (m.rects[0]?.y ?? 0) * heights[m.page]! - winH / 3;
+    list.current?.scrollToOffset({ offset: Math.max(0, y), animated: true });
+  };
+  // New results: show the first match (only when results change, not when layout does).
+  const { matches } = v;
+  const showFirst = useEffectEvent((m: PdfMatch) => goToMatch(m));
+  useEffect(() => {
+    if (matches[0]) showFirst(matches[0]);
+  }, [matches]);
   const { setPage } = v;
   // FlatList needs a stable callback here; `setPage` is a state setter, so this never changes.
   const onViewable = useCallback(
@@ -77,12 +91,12 @@ export function PdfViewer({ path }: { path: string }) {
           onChange={v.setQuery}
           position={v.position}
           onPrev={() => {
-            const p = v.step(-1);
-            if (p !== null) goTo(p);
+            const m = v.step(-1);
+            if (m) goToMatch(m);
           }}
           onNext={() => {
-            const p = v.step(1);
-            if (p !== null) goTo(p);
+            const m = v.step(1);
+            if (m) goToMatch(m);
           }}
         />
       )}
@@ -101,8 +115,19 @@ export function PdfViewer({ path }: { path: string }) {
             data={pages}
             keyExtractor={String}
             renderItem={({ item }) => (
-              <PdfPage path={path} page={item} count={pages.length} width={pageW} height={heights[item]!} pixelRatio={PixelRatio.get()} zoom={zoom} />
+              <PdfPage
+                path={path}
+                page={item}
+                count={pages.length}
+                width={pageW}
+                height={heights[item]!}
+                pixelRatio={PixelRatio.get()}
+                zoom={zoom}
+                matchRects={v.highlights.get(item)}
+                activeRects={v.activeMatch?.page === item ? v.activeMatch.rects : undefined}
+              />
             )}
+            extraData={v.activeMatch ?? v.highlights}
             getItemLayout={(_, i) => ({ length: heights[i]! + GAP, offset: offsets[i]!, index: i })}
             ItemSeparatorComponent={() => <View style={{ height: GAP }} />}
             onViewableItemsChanged={onViewable}
