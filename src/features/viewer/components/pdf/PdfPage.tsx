@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { memo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/ui/Text';
 import { useTheme } from '@/theme';
@@ -41,9 +41,13 @@ export const PdfPage = memo(function PdfPage({ path, page, count, width, height,
       {uri ? (
         <Image source={{ uri }} recyclingKey={uri} contentFit="fill" transition={80} style={StyleSheet.absoluteFill} />
       ) : (
-        <Text variant="mono" color={theme.colors.textTertiary} style={styles.number}>
-          {page + 1}
-        </Text>
+        // Still rendering: a spinner on the blank page, so a slow page reads as loading, not empty.
+        <View style={styles.pending}>
+          {uri === undefined && <ActivityIndicator color={theme.colors.textTertiary} />}
+          <Text variant="mono" color={theme.colors.textTertiary} style={styles.number}>
+            {page + 1}
+          </Text>
+        </View>
       )}
       <PdfHighlights width={width} height={height} rects={matchRects} active={activeRects} />
     </View>
@@ -52,5 +56,6 @@ export const PdfPage = memo(function PdfPage({ path, page, count, width, height,
 
 const styles = StyleSheet.create({
   page: { borderRadius: 4, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', boxShadow: '0 12px 32px rgba(0,0,0,0.5)' },
+  pending: { alignItems: 'center', gap: 8 },
   number: { fontSize: 12 },
 });

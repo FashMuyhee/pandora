@@ -44,6 +44,14 @@ export interface PdfSearchHit {
   rectCounts: number[];
 }
 
+/** Outcome of a PDF text search. */
+export interface PdfSearchResult {
+  /** Pages with matches, in page order (empty when cancelled). */
+  hits: PdfSearchHit[];
+  /** Some page has a text layer; false for scanned (image-only) PDFs, where nothing can match. */
+  hasText: boolean;
+}
+
 /** Tags and stream details of an audio file. */
 export interface AudioFileInfo {
   /** Empty when the file has no title tag. */
@@ -190,8 +198,13 @@ export interface StorageAccess extends HybridObject<{ android: 'kotlin' }> {
    * Resolves with the JPEG's path, or '' when the page can't be drawn.
    */
   renderPdfPage(path: string, page: number, width: number): Promise<string>;
-  /** Pages containing `query` (case-insensitive). Empty before Android 15. */
-  searchPdf(path: string, query: string): Promise<PdfSearchHit[]>;
+  /**
+   * Pages containing `query` (case-insensitive). Empty before Android 15. Starting a search
+   * cancels the one still running (it resolves with no hits).
+   */
+  searchPdf(path: string, query: string): Promise<PdfSearchResult>;
+  /** Stops the PDF search in progress, so page renders don't wait behind it. */
+  cancelPdfSearch(): void;
   /** Tags, stream details and cover art of an audio file. */
   audioInfo(path: string): Promise<AudioFileInfo>;
   /** Reads an APK's manifest, icon, permissions and signature without installing it. */

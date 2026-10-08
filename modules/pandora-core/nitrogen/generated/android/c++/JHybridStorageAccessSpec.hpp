@@ -75,7 +75,8 @@ namespace margelo::nitro::pandora {
     void openStorageSettings() override;
     std::shared_ptr<Promise<PdfDocumentInfo>> pdfInfo(const std::string& path) override;
     std::shared_ptr<Promise<std::string>> renderPdfPage(const std::string& path, double page, double width) override;
-    std::shared_ptr<Promise<std::vector<PdfSearchHit>>> searchPdf(const std::string& path, const std::string& query) override;
+    std::shared_ptr<Promise<PdfSearchResult>> searchPdf(const std::string& path, const std::string& query) override;
+    void cancelPdfSearch() override;
     std::shared_ptr<Promise<AudioFileInfo>> audioInfo(const std::string& path) override;
     std::shared_ptr<Promise<ApkInfo>> apkInfo(const std::string& path) override;
     std::shared_ptr<Promise<std::string>> apkIcon(const std::string& path) override;

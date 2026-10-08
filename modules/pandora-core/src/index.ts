@@ -62,6 +62,7 @@ export type {
   AudioFileInfo,
   PdfDocumentInfo,
   PdfSearchHit,
+  PdfSearchResult,
   CacheUsage,
   StorageAccess,
   StorageVolumeInfo,

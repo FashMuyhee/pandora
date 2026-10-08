@@ -36,6 +36,7 @@ namespace margelo::nitro::pandora {
       prototype.registerHybridMethod("pdfInfo", &HybridStorageAccessSpec::pdfInfo);
       prototype.registerHybridMethod("renderPdfPage", &HybridStorageAccessSpec::renderPdfPage);
       prototype.registerHybridMethod("searchPdf", &HybridStorageAccessSpec::searchPdf);
+      prototype.registerHybridMethod("cancelPdfSearch", &HybridStorageAccessSpec::cancelPdfSearch);
       prototype.registerHybridMethod("audioInfo", &HybridStorageAccessSpec::audioInfo);
       prototype.registerHybridMethod("apkInfo", &HybridStorageAccessSpec::apkInfo);
       prototype.registerHybridMethod("apkIcon", &HybridStorageAccessSpec::apkIcon);

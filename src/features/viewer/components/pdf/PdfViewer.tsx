@@ -14,6 +14,7 @@ import type { PdfMatch } from '../../utils/pdfMatches';
 import { DocumentTopBar } from '../DocumentTopBar';
 import { FindBar } from '../FindBar';
 import { RoundToggle } from '../RoundToggle';
+import { ViewerLoading } from '../ViewerLoading';
 import { ViewerUnavailable } from '../ViewerUnavailable';
 import { PdfPage } from './PdfPage';
 import { PdfZoom } from './PdfZoom';
@@ -101,7 +102,9 @@ export function PdfViewer({ path }: { path: string }) {
         />
       )}
 
-      {unavailable ? (
+      {v.loading ? (
+        <ViewerLoading label="Opening PDF…" />
+      ) : unavailable ? (
         <ViewerUnavailable
           title={doc.error === 'password' ? 'This PDF is password-protected' : "Can't open this PDF"}
           message={doc.error === 'password' ? 'Open it in an app that can unlock it.' : 'The file may be damaged or not a PDF.'}

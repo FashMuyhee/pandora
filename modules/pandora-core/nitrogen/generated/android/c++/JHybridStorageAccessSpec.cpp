@@ -19,6 +19,8 @@ namespace margelo::nitro::pandora { enum class EntryKind; }
 namespace margelo::nitro::pandora { struct CacheUsage; }
 // Forward declaration of `PdfDocumentInfo` to properly resolve imports.
 namespace margelo::nitro::pandora { struct PdfDocumentInfo; }
+// Forward declaration of `PdfSearchResult` to properly resolve imports.
+namespace margelo::nitro::pandora { struct PdfSearchResult; }
 // Forward declaration of `PdfSearchHit` to properly resolve imports.
 namespace margelo::nitro::pandora { struct PdfSearchHit; }
 // Forward declaration of `AudioFileInfo` to properly resolve imports.
@@ -46,6 +48,8 @@ namespace margelo::nitro::pandora { enum class ApkInstallResult; }
 #include "JCacheUsage.hpp"
 #include "PdfDocumentInfo.hpp"
 #include "JPdfDocumentInfo.hpp"
+#include "PdfSearchResult.hpp"
+#include "JPdfSearchResult.hpp"
 #include "PdfSearchHit.hpp"
 #include "JPdfSearchHit.hpp"
 #include "AudioFileInfo.hpp"
@@ -344,23 +348,14 @@ namespace margelo::nitro::pandora {
       return __promise;
     }();
   }
-  std::shared_ptr<Promise<std::vector<PdfSearchHit>>> JHybridStorageAccessSpec::searchPdf(const std::string& path, const std::string& query) {
+  std::shared_ptr<Promise<PdfSearchResult>> JHybridStorageAccessSpec::searchPdf(const std::string& path, const std::string& query) {
     static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* path */, jni::alias_ref<jni::JString> /* query */)>("searchPdf");
     auto __result = method(_javaPart, jni::make_jstring(path), jni::make_jstring(query));
     return [&]() {
-      auto __promise = Promise<std::vector<PdfSearchHit>>::create();
+      auto __promise = Promise<PdfSearchResult>::create();
       __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
-        auto __result = jni::static_ref_cast<jni::JArrayClass<JPdfSearchHit>>(__boxedResult);
-        __promise->resolve([&](auto&& __input) {
-          size_t __size = __input->size();
-          std::vector<PdfSearchHit> __vector;
-          __vector.reserve(__size);
-          for (size_t __i = 0; __i < __size; __i++) {
-            auto __element = __input->getElement(__i);
-            __vector.push_back(__element->toCpp());
-          }
-          return __vector;
-        }(__result));
+        auto __result = jni::static_ref_cast<JPdfSearchResult>(__boxedResult);
+        __promise->resolve(__result->toCpp());
       });
       __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
         jni::JniException __jniError(__throwable);
@@ -368,6 +363,10 @@ namespace margelo::nitro::pandora {
       });
       return __promise;
     }();
+  }
+  void JHybridStorageAccessSpec::cancelPdfSearch() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void()>("cancelPdfSearch");
+    method(_javaPart);
   }
   std::shared_ptr<Promise<AudioFileInfo>> JHybridStorageAccessSpec::audioInfo(const std::string& path) {
     static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* path */)>("audioInfo");
