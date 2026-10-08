@@ -20,7 +20,7 @@ const defaultMode = (): DeleteMode => (readFilesSettings().useTrash ? 'trash' : 
 
 /** Outcome of a delete, for the follow-up snackbar or toast. */
 export type DeleteOutcome =
-  | { mode: 'trash'; moved: TrashedRef[]; failed: number }
+  | { mode: 'trash'; moved: TrashedRef[]; failed: number; /** Space the moved items take, when the caller knows it. */ bytes?: number }
   | { mode: 'permanent'; deleted: number; bytes: number; failed: number };
 
 /** Inputs for `useDeleteForm`. */

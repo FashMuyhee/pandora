@@ -41,6 +41,7 @@ export default function DuplicatesScreen() {
               ready={d.ready}
               stale={d.snapshot.stale}
               groups={d.total.groups}
+              freed={d.freed}
               onScan={d.scan}
               onCancel={d.cancel}
             />

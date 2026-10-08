@@ -87,8 +87,9 @@ export function useCleanScreen() {
     setBusy(true);
     const { moved, failed } = await moveToTrash(plan.paths);
     setBusy(false);
-    setFreed(moved.reduce((n, m) => n + (sizeOf.get(m.originalPath) ?? 0), 0));
-    onDeleted({ mode: 'trash', moved, failed: failed.length });
+    const bytes = moved.reduce((n, m) => n + (sizeOf.get(m.originalPath) ?? 0), 0);
+    setFreed(bytes);
+    onDeleted({ mode: 'trash', moved, failed: failed.length, bytes });
   }, [freed, busy, plan.paths, sizeOf, onDeleted]);
 
   return {

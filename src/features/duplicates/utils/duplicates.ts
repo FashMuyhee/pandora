@@ -109,6 +109,19 @@ export function plannedDrops(groups: ReviewGroup[], keep: Readonly<Record<string
 }
 
 /**
+ * Bytes freed by the copies that actually reached the Trash (a copy that failed to move frees nothing).
+ *
+ * @param groups - Groups the copies were picked from.
+ * @param movedPaths - Original paths of the copies that were moved.
+ * @returns Total bytes of the moved copies.
+ */
+export function freedBytes(groups: ReviewGroup[], movedPaths: readonly string[]): number {
+  const sizeOf = new Map<string, number>();
+  for (const g of groups) for (const c of g.copies) sizeOf.set(c.path, g.size);
+  return movedPaths.reduce((n, p) => n + (sizeOf.get(p) ?? 0), 0);
+}
+
+/**
  * "sha256:9f2c…e41a" for a group header.
  *
  * @param sha256 - Lowercase hex digest.

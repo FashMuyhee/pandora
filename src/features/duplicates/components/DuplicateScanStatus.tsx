@@ -15,15 +15,17 @@ export interface DuplicateScanStatusProps {
   stale: boolean;
   /** Groups left to review. */
   groups: number;
+  /** Bytes the last clean-up freed, or null when nothing was cleaned since the user's own scan. */
+  freed: number | null;
   onScan: () => void;
   onCancel: () => void;
 }
 
 /**
  * Everything around the results: the first Scan button, live progress with Cancel, "no
- * duplicates", and a nudge to rescan. Renders nothing while there are results and nothing to say.
+ * duplicates" (or "all cleared" after a clean-up), and a nudge to rescan. Renders nothing while there are results and nothing to say.
  */
-export function DuplicateScanStatus({ scan, ready, stale, groups, onScan, onCancel }: DuplicateScanStatusProps) {
+export function DuplicateScanStatus({ scan, ready, stale, groups, freed, onScan, onCancel }: DuplicateScanStatusProps) {
   const theme = useTheme();
   if (scan?.state === 'running') {
     const pct = scan.bytesTotal > 0 ? Math.min(100, Math.round((scan.bytesDone / scan.bytesTotal) * 100)) : 0;
@@ -63,7 +65,9 @@ export function DuplicateScanStatus({ scan, ready, stale, groups, onScan, onCanc
     return (
       <View style={styles.box}>
         <Text variant="callout" tone="secondary">
-          No duplicates found. Every file over 100 KB is one of a kind.
+          {freed
+            ? `All duplicates cleared · ${formatBytes(freed)} freed. The extra copies are in the Trash until you empty it.`
+            : 'No duplicates found. Every file over 100 KB is one of a kind.'}
         </Text>
         <Button label="Scan again" variant="secondary" onPress={onScan} />
       </View>
