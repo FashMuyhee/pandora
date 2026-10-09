@@ -10,6 +10,7 @@ import androidx.annotation.RequiresApi
 import java.io.File
 import java.io.FileOutputStream
 import java.security.MessageDigest
+import kotlin.math.sqrt
 
 /**
  * PDF pages for the viewer, via the platform PdfRenderer. One document stays open between calls
@@ -21,6 +22,12 @@ internal object PdfPages {
   private var openStamp = 0L
   private var fd: ParcelFileDescriptor? = null
   private var renderer: PdfRenderer? = null
+
+  /** Most pixels in one page bitmap (~64 MB at 4 bytes each). */
+  private const val MAX_PIXELS = 16_000_000.0
+
+  /** Longest bitmap side Android can draw. */
+  private const val MAX_SIDE = 16_384
 
   @Synchronized
   fun info(path: String): PdfDocumentInfo =
@@ -52,14 +59,25 @@ internal object PdfPages {
       val r = rendererFor(path)
       if (page !in 0 until r.pageCount) return ""
       r.openPage(page).use { p ->
-        val w = width.coerceIn(16, 2400)
-        val h = (w.toLong() * p.height / p.width).toInt().coerceAtLeast(1)
+        val ratio = p.height.toDouble() / p.width.coerceAtLeast(1)
+        var w = width.coerceIn(16, 2400)
+        // Very tall pages (receipts, long web exports) would need a bitmap of hundreds of MB at full
+        // width; cap the pixel count and draw them narrower instead (the view scales the image).
+        if (w * w * ratio > MAX_PIXELS) w = sqrt(MAX_PIXELS / ratio).toInt().coerceIn(16, 2400)
+        val h = (w * ratio).toInt().coerceIn(1, MAX_SIDE)
         val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         // Pages are transparent where nothing is drawn; paper is white.
         bitmap.eraseColor(Color.WHITE)
         p.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-        FileOutputStream(out).use { bitmap.compress(Bitmap.CompressFormat.JPEG, 88, it) }
-        bitmap.recycle()
+        // Written aside and renamed, so a failed write never leaves a broken page in the cache.
+        val part = File(out.path + ".part")
+        try {
+          FileOutputStream(part).use { bitmap.compress(Bitmap.CompressFormat.JPEG, 88, it) }
+          if (!part.renameTo(out)) throw java.io.IOException("rename failed")
+        } finally {
+          part.delete()
+          bitmap.recycle()
+        }
       }
       out.path
     } catch (e: Exception) {

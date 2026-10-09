@@ -10,6 +10,7 @@ import type { ReviewGroup } from '@/features/duplicates/types';
 import { kindOf } from '@/lib/files';
 import { formatBytes, plural } from '@/lib/format';
 import { useTheme } from '@/theme';
+import { fileUri } from '@/lib/fileUri';
 
 /** Props for `DuplicatesCard`. */
 export interface DuplicatesCardProps {
@@ -33,7 +34,7 @@ function Preview({ group }: { group: ReviewGroup }) {
     <View style={styles.thumbs}>
       {copies.map((c, i) => (
         <View key={c.path} style={styles.thumb}>
-          <Image source={{ uri: `file://${c.path}` }} recyclingKey={c.path} contentFit="cover" style={[styles.image, i > 0 && { opacity: 0.55 }]} />
+          <Image source={{ uri: fileUri(c.path) }} recyclingKey={c.path} contentFit="cover" style={[styles.image, i > 0 && { opacity: 0.55 }]} />
           {i === 0 ? (
             <View style={[styles.keep, { backgroundColor: theme.colors.surface }]}>
               <Text variant="micro">Keep</Text>

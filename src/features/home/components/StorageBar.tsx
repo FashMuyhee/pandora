@@ -19,13 +19,15 @@ export interface StorageBarProps {
 /** Thin segmented bar of used space per category plus free space; opens Tools when tapped. */
 export function StorageBar({ segments, free, total }: StorageBarProps) {
   const theme = useTheme();
+  // Before the volume is known `total` is 0; a NaN flex would break the row.
+  const share = (bytes: number) => Math.max(total > 0 ? bytes / total : 0, MIN_FLEX);
   const label = `Storage breakdown: ${segments.map((s) => `${s.label} ${formatBytes(s.bytes)}`).join(', ')}, ${formatBytes(free)} free`;
   return (
     <Touchable accessibilityRole="button" accessibilityLabel={label} onPress={() => router.push('/tools')} style={styles.bar}>
       {segments.map((s) => (
-        <View key={s.key} style={[styles.slice, { flex: Math.max(s.bytes / total, MIN_FLEX), backgroundColor: s.color }]} />
+        <View key={s.key} style={[styles.slice, { flex: share(s.bytes), backgroundColor: s.color }]} />
       ))}
-      <View style={[styles.slice, { flex: Math.max(free / total, MIN_FLEX), backgroundColor: theme.colors.category.free }]} />
+      <View style={[styles.slice, { flex: share(free), backgroundColor: theme.colors.category.free }]} />
     </Touchable>
   );
 }

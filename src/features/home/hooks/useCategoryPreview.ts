@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { useVideoThumb } from '@/lib/videoThumbs';
+import { fileUri } from '@/lib/fileUri';
 
 /**
  * Background image for a Home category tile. Pictures load directly; videos use a JPEG frame
@@ -14,7 +15,7 @@ import { useVideoThumb } from '@/lib/videoThumbs';
 export function useCategoryPreview(preview: string | undefined, video: boolean) {
   const [failed, setFailed] = useState<string | null>(null);
   const thumb = useVideoThumb(video ? preview : undefined);
-  const source = video ? (thumb.uri ?? undefined) : preview ? `file://${preview}` : undefined;
+  const source = video ? (thumb.uri ?? undefined) : preview ? fileUri(preview) : undefined;
   const uri = preview && failed !== preview ? source : undefined;
   return { uri, fail: () => setFailed(preview ?? null) };
 }

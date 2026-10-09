@@ -31,6 +31,9 @@ export function useChecksums(path: string) {
     return () => {
       if (jobId.current) getPandoraCore().cancelChecksum(jobId.current);
       jobId.current = null;
+      // The cancelled job is no longer polled; drop its last "running" snapshot so coming back to
+      // that file shows Compute again instead of a progress bar frozen forever.
+      setState((s) => (s.job?.state === 'running' ? { ...s, job: null } : s));
     };
   }, [path]);
 

@@ -25,6 +25,44 @@ export const BACKUP_KEYS: string[] = [
   keys.files,
 ];
 
+/** JSON kind of each backed-up value (per-category views are objects too). */
+const KINDS: Record<string, string[]> = {
+  [keys.theme]: ['object'],
+  [keys.viewDefault]: ['object'],
+  [keys.viewPerFolder]: ['object'],
+  [keys.toolsView]: ['string'],
+  [keys.analyzerView]: ['string'],
+  [keys.trashRetention]: ['number'],
+  [keys.recentDestinations]: ['array'],
+  [keys.pins]: ['array', 'null'],
+  [keys.favourites]: ['array'],
+  [keys.tags]: ['object'],
+  [keys.security]: ['object'],
+  [keys.files]: ['object'],
+};
+
+function kindOf(value: unknown): string {
+  if (value === null) return 'null';
+  return Array.isArray(value) ? 'array' : typeof value;
+}
+
+/**
+ * Whether a stored string is valid JSON of the kind the app reads for its key. Settings hooks
+ * parse stored values while rendering, so a malformed or wrongly shaped value from a backup
+ * would crash the app on every launch.
+ *
+ * @param key - MMKV key.
+ * @param raw - Stored string from the backup.
+ * @returns True when it's safe to restore.
+ */
+function isValidValue(key: string, raw: string): boolean {
+  try {
+    return (KINDS[key] ?? ['object']).includes(kindOf(JSON.parse(raw)));
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Whether a storage key belongs in a backup (fixed keys, plus the per-category views).
  *
@@ -64,7 +102,7 @@ export function decodeBackup(text: string): SettingsBackup | null {
     const data = JSON.parse(text) as { format?: string; version?: number; createdMs?: number; values?: Record<string, unknown> };
     if (data.format !== FORMAT || typeof data.values !== 'object' || !data.values) return null;
     const values: Record<string, string> = {};
-    for (const [k, v] of Object.entries(data.values)) if (isBackupKey(k) && typeof v === 'string') values[k] = v;
+    for (const [k, v] of Object.entries(data.values)) if (isBackupKey(k) && typeof v === 'string' && isValidValue(k, v)) values[k] = v;
     return { createdMs: typeof data.createdMs === 'number' ? data.createdMs : 0, values };
   } catch {
     return null;

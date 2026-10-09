@@ -17,6 +17,8 @@ export interface SearchResult {
   ms: number;
   /** The query these hits are for (results lag the input while typing). */
   query: string;
+  /** The folder searched (switching "This folder" / "Everywhere" re-runs the search). */
+  root: string;
 }
 
 /** Flattened result list: a header per group, then its (previewed or expanded) hits. */

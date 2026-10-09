@@ -15,7 +15,9 @@ import { useTheme } from '@/theme';
  */
 export function VolumeCard({ volume }: { volume: StorageVolumeInfo }) {
   const theme = useTheme();
-  const used = volume.totalBytes - volume.freeBytes;
+  const used = Math.max(volume.totalBytes - volume.freeBytes, 0);
+  // A drive that is still mounting can report 0 bytes in total.
+  const fill = volume.totalBytes > 0 ? Math.min((used / volume.totalBytes) * 100, 100) : 0;
   return (
     <Touchable
       accessibilityRole="button"
@@ -28,7 +30,7 @@ export function VolumeCard({ volume }: { volume: StorageVolumeInfo }) {
         {volume.label}
       </Text>
       <View style={[styles.meter, { backgroundColor: theme.colors.category.free }]}>
-        <View style={[styles.fill, { width: `${(used / volume.totalBytes) * 100}%`, backgroundColor: theme.colors.accent }]} />
+        <View style={[styles.fill, { width: `${fill}%`, backgroundColor: theme.colors.accent }]} />
       </View>
       <Text variant="mono" tone="secondary">
         {Math.round(used / 1e9)}/{Math.round(volume.totalBytes / 1e9)} GB

@@ -27,7 +27,7 @@ export function appTotal(app: InstalledApp): number {
  */
 export function visibleApps(apps: InstalledApp[], tab: AppTab, query: string, sort: AppSort): InstalledApp[] {
   const q = query.trim().toLowerCase();
-  const shown = apps.filter((a) => a.system === (tab === 'system') && (!q || a.label.toLowerCase().includes(q) || a.packageName.includes(q)));
+  const shown = apps.filter((a) => a.system === (tab === 'system') && (!q || a.label.toLowerCase().includes(q) || a.packageName.toLowerCase().includes(q)));
   const byName = (a: InstalledApp, b: InstalledApp) => a.label.localeCompare(b.label);
   if (sort === 'name') return shown.sort(byName);
   if (sort === 'recent') return shown.sort((a, b) => b.lastUsedMs - a.lastUsedMs || byName(a, b));

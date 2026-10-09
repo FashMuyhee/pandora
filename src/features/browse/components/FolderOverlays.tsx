@@ -90,7 +90,7 @@ export function FolderOverlays({
           />
           <DestinationSheet ref={destSheet} draft={transfer.draft} onConfirm={transfer.confirm} onBrowse={transfer.browse} />
           <ArchiveSheets compressSheet={compressSheet} extractSheet={extractSheet} pickSheet={pickSheet} state={archives} />
-          <TagsSheet ref={tagsSheet} items={operations.targets.map((entry) => ({ entry, path: joinPath(posixPath, entry.name) }))} />
+          <TagsSheet ref={tagsSheet} items={operations.targets.map((entry) => ({ entry, path: joinPath(posixPath, entry.name) }))} onDone={selection.exit} />
           <PasteOverlay
             paste={paste}
             conflictSheet={conflictSheet}

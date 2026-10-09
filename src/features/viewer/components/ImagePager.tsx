@@ -4,6 +4,7 @@ import { FlatList, useWindowDimensions, type NativeScrollEvent, type NativeSynth
 
 import { joinPath } from '@/lib/files';
 
+import { fileUri } from '@/lib/fileUri';
 import type { ImageSize } from '../utils/imageChips';
 import { ZoomableImage } from './ZoomableImage';
 
@@ -44,7 +45,7 @@ export function ImagePager({ folder, images, index, onIndexChange, onTap, onImag
   const renderItem = useCallback(
     ({ item, index: i }: { item: FileEntry; index: number }) => (
       <ZoomableImage
-        uri={`file://${joinPath(folder, item.name)}`}
+        uri={fileUri(joinPath(folder, item.name))}
         width={width}
         height={height}
         active={i === index}

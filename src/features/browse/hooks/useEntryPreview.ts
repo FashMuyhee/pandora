@@ -5,6 +5,7 @@ import { readFilesSettings } from '@/features/settings/services/filesSettings';
 import { kindOf, type FileKind } from '@/lib/files';
 import { hasApkIcon, useApkIcon } from '@/lib/apkIcons';
 import { useVideoThumb } from '@/lib/videoThumbs';
+import { fileUri } from '@/lib/fileUri';
 
 /** What to draw for an entry's thumbnail. */
 export interface EntryPreview {
@@ -40,7 +41,7 @@ export function useEntryPreview(entry: FileEntry, path: string | undefined): Ent
   const appIcon = useApkIcon(apk ? path : undefined);
 
   const show = !!path && (kind === 'image' || (video && videoThumbs)) && failed !== path && !thumb.failed;
-  const uri = !show ? null : video ? thumb.uri : `file://${path}`;
+  const uri = !show ? null : video ? thumb.uri : fileUri(path);
   return {
     kind,
     show,

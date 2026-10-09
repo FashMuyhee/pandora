@@ -24,6 +24,12 @@ class HybridVault : HybridVaultSpec() {
   private val context: ReactApplicationContext
     get() = NitroModules.applicationContext ?: throw IllegalStateException("React context is not ready")
 
+  init {
+    // The key only lives in memory: if it's gone, any decrypted copies and thumbnails on disk were
+    // left by a process that died while the vault was open (killed, crashed), so wipe them now.
+    if (VaultStore.keys == null) runCatching { VaultStore.wipeCaches(context) }
+  }
+
   override fun status(): VaultStatus {
     val ctx = context
     val local = VaultStore.readLocal(ctx)
@@ -101,8 +107,22 @@ class HybridVault : HybridVaultSpec() {
   }
 
   override fun authenticate(title: String): Promise<Boolean> {
+    val ctx = context
     val promise = Promise<Boolean>()
-    prompt(title, null) { promise.resolve(it != null) }
+    // Checked with the vault's fingerprint key, not a bare prompt: a fingerprint enrolled after
+    // fingerprint unlock was turned on (by anyone who knows the phone's PIN) invalidates that key,
+    // so it can't open the app lock either.
+    val local = VaultStore.readLocal(ctx)
+    val iv = local.optString("bioIv")
+    if (!local.optBoolean("biometric", false) || iv.isEmpty()) return promise.also { it.resolve(false) }
+    val cipher = VaultCrypto.biometricDecryptCipher(VaultStore.unb64(iv))
+    if (cipher == null) {
+      VaultStore.writeLocal(ctx, local.put("biometric", false))
+      return promise.also { it.resolve(false) }
+    }
+    prompt(title, cipher) { done ->
+      promise.resolve(done != null && runCatching { done.doFinal(VaultStore.unb64(local.getString("bioWrap"))) }.isSuccess)
+    }
     return promise
   }
 
@@ -157,12 +177,17 @@ class HybridVault : HybridVaultSpec() {
     return ArchiveTasks.start(context, "v-", "Moving ${files.size} ${if (files.size == 1) "file" else "files"} into the vault") { task ->
       val k = VaultStore.keys ?: throw TaskFailure("locked")
       task.totals(files.size.toLong(), files.sumOf { it.length() })
-      val index = VaultStore.readIndex(k)
       for (f in files) {
         task.startEntry(f.name)
-        index.put(VaultStore.encrypt(k, f, task))
-        // Saved after every file, so a cancel or crash never loses one that was already moved.
-        VaultStore.writeIndex(k, index)
+        val entry = VaultStore.encrypt(k, f, task)
+        // Saved after every file, so a cancel or crash never loses one that was already moved. Read
+        // fresh under the lock: another import or a removal may have changed the index meanwhile,
+        // and writing back a stale copy would drop their entries (files that are already deleted).
+        synchronized(VaultStore) {
+          val index = VaultStore.readIndex(k)
+          index.put(entry)
+          VaultStore.writeIndex(k, index)
+        }
         f.delete()
         task.entryDone()
       }

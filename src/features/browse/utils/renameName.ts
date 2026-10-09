@@ -87,14 +87,13 @@ export function validateRename(candidate: string, original: string, existing: Re
  * @param originalExt - Extension before editing ('' hides the note).
  * @param locked - "Keep extension" is on.
  * @param newExt - Extension of the candidate name.
- * @returns The note, or null when the file has no extension.
+ * @returns The note, or null when the file has no extension or the extension is locked.
  */
 export function extensionWarning(originalExt: string, locked: boolean, newExt: string): ExtensionWarning | null {
   if (!originalExt) return null;
   const dotted = `.${originalExt}`;
-  if (locked) {
-    return { title: `Changing ${dotted} can break this file`, body: 'It may open in the wrong app, or not at all. The name is selected without it.', strong: false };
-  }
+  // Locked, the extension can't change, so there is nothing to warn about.
+  if (locked) return null;
   if (newExt.toLowerCase() !== originalExt.toLowerCase()) {
     return { title: `Extension will change to ${newExt ? `.${newExt}` : 'nothing'}`, body: 'This file may open in the wrong app, or not at all.', strong: true };
   }

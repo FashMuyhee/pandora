@@ -9,6 +9,7 @@ import { openWithOtherApp } from '../services/openFile';
 import { fileSize } from '../services/fileInfo';
 import { setLandscape } from '../services/screenOrientation';
 import { seekVideo, setVideoRate, setVideoSubtitles } from '../services/videoControls';
+import { fileUri } from '@/lib/fileUri';
 
 /** Playback speeds the Speed button cycles through (VideoPlayer artboard). */
 export const VIDEO_SPEEDS = [1, 1.25, 1.5, 2, 0.5, 0.75];
@@ -28,7 +29,7 @@ const HIDE_AFTER_MS = 3000;
  *   `subtitlesOn`, `fill`).
  */
 export function useVideoScreen(path: string) {
-  const player = useVideoPlayer({ uri: `file://${path}` }, (p) => {
+  const player = useVideoPlayer({ uri: fileUri(path) }, (p) => {
     p.timeUpdateEventInterval = 0.25;
     p.keepScreenOnWhilePlaying = true;
     p.play();

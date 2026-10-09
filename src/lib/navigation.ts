@@ -43,16 +43,52 @@ export function openPickedFolder(uri: string, name: string): void {
   router.push({ pathname: '/files/folder', params: { uri, name } });
 }
 
+/** A stack navigator's routes, as `useNavigation().getState()` reports them. */
+export interface StackRoutesState {
+  index: number;
+  routes: readonly { name: string; params?: object }[];
+}
+
+/** The part of a screen's `navigation` object (`useNavigation()`) that `goBackToFolder` uses. */
+export interface StackNavigatorHandle {
+  getState: () => StackRoutesState | undefined;
+  dispatch: (action: { type: 'POP'; payload: { count: number } }) => void;
+}
+
 /**
- * Pops back to a folder already on the stack (pushing it if it isn't there).
+ * How many screens to pop to get back to a folder already on the stack below the current one.
+ *
+ * @param state - The stack's routes and focused index.
+ * @param routeName - Route to look for (`folder`, or `index` for the Files tab root).
+ * @param path - Folder path the route must show (ignored for `index`, which has no params).
+ * @returns The number of screens to pop, or 0 when the folder isn't below the current screen.
+ */
+export function folderRouteDistance(state: StackRoutesState, routeName: string, path: string): number {
+  for (let i = state.index - 1; i >= 0; i--) {
+    const route = state.routes[i];
+    if (route?.name !== routeName) continue;
+    if (routeName === 'index' || (route.params as { path?: string } | undefined)?.path === path) return state.index - i;
+  }
+  return 0;
+}
+
+/**
+ * Breadcrumb jump: pops back to the folder when it is already on this screen's stack, otherwise
+ * opens it on top. (expo-router's `dismissTo` can't be used: it matches the first route with the
+ * same name, which for folder-in-folder is the current screen, so the tap did nothing.)
  *
  * @param path - Absolute folder path of the ancestor.
  * @param stack - Stack the current folder screen lives in.
  * @param isFilesRoot - True when `path` is the Files tab's root folder, which has its own route.
+ * @param navigation - The current screen's navigator (`useNavigation()`).
  */
-export function goBackToFolder(path: string, stack: FolderStack, isFilesRoot: boolean): void {
-  if (stack === 'files' && isFilesRoot) router.dismissTo('/files');
-  else router.dismissTo({ pathname: FOLDER_ROUTE[stack], params: { path } });
+export function goBackToFolder(path: string, stack: FolderStack, isFilesRoot: boolean, navigation: StackNavigatorHandle): void {
+  const filesRoot = stack === 'files' && isFilesRoot;
+  const state = navigation.getState();
+  const count = state ? folderRouteDistance(state, filesRoot ? 'index' : 'folder', path) : 0;
+  if (count > 0) navigation.dispatch({ type: 'POP', payload: { count } });
+  else if (filesRoot) router.navigate('/files');
+  else openFolder(path, stack);
 }
 
 /**

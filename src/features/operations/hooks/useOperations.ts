@@ -38,6 +38,17 @@ export function useOperations() {
   const allLabel = pending.length === 0 ? null : running || queued.length ? 'Pause all' : 'Resume all';
 
   const pause = act(pauseTransfer);
+
+  /**
+   * Takes a waiting job off the queue. It is cancelled and read back first, so whoever awaits it
+   * (a folder's paste bar) settles instead of waiting forever for a job that no longer exists.
+   */
+  const remove = (id: string) => {
+    cancelTransfer(id);
+    refreshJobs();
+    removeTransfer(id);
+    refreshJobs();
+  };
   const resume = act(resumeTransfer);
 
   /** Pauses everything that can run, or resumes everything paused. */
@@ -57,7 +68,7 @@ export function useOperations() {
     /** Pauses or resumes the active job. */
     toggle: (job: TransferJob) => (job.state === 'paused' ? resume : pause)(job.id),
     cancel: act(cancelTransfer),
-    remove: act(removeTransfer),
+    remove,
     resume,
   };
 }

@@ -11,7 +11,8 @@ const keyOf = (g: ReviewGroup) => g.sha256;
 /** Props for `DuplicateList`. */
 export interface DuplicateListProps {
   groups: ReviewGroup[];
-  keepOf: (sha256: string, best: string) => KeepChoice;
+  /** The choice in force for a group (a stale kept path falls back to the suggested copy). */
+  keepOf: (group: ReviewGroup) => KeepChoice;
   onKeep: (sha256: string, path: string) => void;
   onToggleKeepAll: (sha256: string, best: string) => void;
   /** Title, chips and scan status; collapses into the top bar. */
@@ -26,7 +27,7 @@ export interface DuplicateListProps {
 export function DuplicateList({ groups, keepOf, onKeep, onToggleKeepAll, header, renderScrollComponent, bottomInset }: DuplicateListProps) {
   const insets = useSafeAreaInsets();
   const renderItem: ListRenderItem<ReviewGroup> = useCallback(
-    ({ item }) => <DuplicateGroupCard group={item} keep={keepOf(item.sha256, item.best)} onKeep={onKeep} onToggleKeepAll={onToggleKeepAll} />,
+    ({ item }) => <DuplicateGroupCard group={item} keep={keepOf(item)} onKeep={onKeep} onToggleKeepAll={onToggleKeepAll} />,
     [keepOf, onKeep, onToggleKeepAll],
   );
   return (

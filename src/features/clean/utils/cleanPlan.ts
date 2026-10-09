@@ -2,6 +2,7 @@
 
 import type { CategoryFiles } from 'pandora-core';
 
+import type { ReviewGroup } from '@/features/duplicates/types';
 import { joinPath } from '@/lib/files';
 import { formatBytes, plural } from '@/lib/format';
 
@@ -24,14 +25,27 @@ export function partOf(key: CleanKey, listing: CategoryFiles | null): CleanPart 
  * Everything the included parts would clean. A file in two groups (an old download over 100 MB)
  * is moved and counted once.
  *
+ * While Duplicates is included, a group whose kept copy is also picked by another group (an old
+ * download that is the oldest copy of a photo) keeps that copy, so a duplicate group is never
+ * cleaned away entirely.
+ *
  * @param parts - Every part.
  * @param included - Keys the user left on.
  * @param sizeOf - Bytes of a path (from the listings).
+ * @param duplicates - Duplicate review groups (their `best` copy is the one Duplicates keeps).
  * @returns Unique paths and their total bytes.
  */
-export function cleanPlan(parts: CleanPart[], included: ReadonlySet<CleanKey>, sizeOf: ReadonlyMap<string, number>): { paths: string[]; bytes: number } {
+export function cleanPlan(
+  parts: CleanPart[],
+  included: ReadonlySet<CleanKey>,
+  sizeOf: ReadonlyMap<string, number>,
+  duplicates: readonly ReviewGroup[] = [],
+): { paths: string[]; bytes: number } {
   const paths = new Set<string>();
   for (const p of parts) if (included.has(p.key)) p.paths.forEach((path) => paths.add(path));
+  if (included.has('duplicates')) {
+    for (const g of duplicates) if (g.copies.every((c) => paths.has(c.path))) paths.delete(g.best);
+  }
   let bytes = 0;
   for (const path of paths) bytes += sizeOf.get(path) ?? 0;
   return { paths: [...paths], bytes };

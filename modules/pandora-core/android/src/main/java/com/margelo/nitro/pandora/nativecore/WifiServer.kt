@@ -21,6 +21,7 @@ import java.net.ServerSocket
 import java.net.Socket
 import java.net.URLDecoder
 import java.net.URLEncoder
+import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
@@ -34,12 +35,12 @@ import java.util.concurrent.atomic.AtomicLong
  * Only shared-storage volumes are reachable, minus Android/data, Android/obb and Pandora's own
  * vault and trash. Every response closes its connection, which keeps the parser simple.
  */
-internal class WifiServer(private val context: Context, val port: Int, val pin: String) {
+internal class WifiServer(private val context: Context, host: String, val port: Int, val pin: String) {
   /** A browser that has talked to the server. */
   class Client(val ip: String, var agent: String, val since: Long, var lastSeen: Long)
 
   /** One upload or download, for the activity log. */
-  class LogItem(val id: String, val name: String, val path: String, val upload: Boolean, val total: Long) {
+  class LogItem(val id: String, @Volatile var name: String, @Volatile var path: String, val upload: Boolean, val total: Long) {
     val bytes = AtomicLong(0)
     @Volatile var state = "active"
     val at = System.currentTimeMillis()
@@ -53,7 +54,9 @@ internal class WifiServer(private val context: Context, val port: Int, val pin: 
   private val pool = Executors.newFixedThreadPool(MAX_CONNECTIONS)
   private val socket = ServerSocket().apply {
     reuseAddress = true
-    bind(InetSocketAddress(port))
+    // Only the Wi-Fi / hotspot address: binding every interface would also listen on mobile data,
+    // where carriers can hand out a public IPv6 address.
+    bind(InetSocketAddress(host, port))
   }
   @Volatile private var running = true
 
@@ -75,7 +78,12 @@ internal class WifiServer(private val context: Context, val port: Int, val pin: 
       } catch (e: Exception) {
         break
       }
-      pool.execute { client.use { handle(it) } }
+      // After stop() the pool refuses work; an uncaught throw here would take the whole app down.
+      try {
+        pool.execute { client.use { handle(it) } }
+      } catch (e: Exception) {
+        runCatching { client.close() }
+      }
     }
   }
 
@@ -155,23 +163,37 @@ internal class WifiServer(private val context: Context, val port: Int, val pin: 
   }
 
   private fun login(req: Request, ip: String, out: OutputStream) {
-    val (fails, until) = failures[ip] ?: (0 to 0L)
-    if (until > System.currentTimeMillis()) return json(out, 429, JSONObject().put("error", "wait").put("retryMs", until - System.currentTimeMillis()))
     val length = req.headers["content-length"]?.toIntOrNull() ?: 0
-    if (length > 1024) return json(out, 413, JSONObject().put("error", "tooLarge"))
+    if (length !in 0..1024) return json(out, 413, JSONObject().put("error", "tooLarge"))
     val body = String(readExactly(req.body, length))
     val typed = body.substringAfter("pin=", body).filter { it.isDigit() }
-    if (typed != pin) {
-      val n = fails + 1
-      // Five free tries, then a pause that doubles: 30 s, 1 min, 2 min…
-      val wait = if (n >= 5) 30_000L shl minOf(n - 5, 6) else 0L
-      failures[ip] = n to (System.currentTimeMillis() + wait)
-      return json(out, 403, JSONObject().put("error", "wrong"))
+    // Checked and counted under one lock so parallel requests can't all slip in before a pause.
+    // A count across all addresses as well as per address: a client can switch addresses at will
+    // (many IPv6 addresses per device), which would otherwise give it unlimited free tries.
+    val waitMs = synchronized(failures) {
+      val now = System.currentTimeMillis()
+      val until = maxOf(failures[ip]?.second ?: 0L, failures[ANY_IP]?.second ?: 0L)
+      if (until > now) return@synchronized until - now
+      if (MessageDigest.isEqual(typed.toByteArray(), pin.toByteArray())) {
+        failures.remove(ip)
+        return@synchronized 0L
+      }
+      fail(ip, IP_FREE_TRIES, now)
+      fail(ANY_IP, ALL_FREE_TRIES, now)
+      -1L
     }
-    failures.remove(ip)
+    if (waitMs > 0) return json(out, 429, JSONObject().put("error", "wait").put("retryMs", waitMs))
+    if (waitMs < 0) return json(out, 403, JSONObject().put("error", "wrong"))
     val token = ByteArray(24).also { random.nextBytes(it) }.joinToString("") { "%02x".format(it) }
     sessions.add(token)
     json(out, 200, JSONObject().put("ok", true), mapOf("Set-Cookie" to "$COOKIE=$token; Path=/; HttpOnly; SameSite=Strict"))
+  }
+
+  /** Counts a wrong PIN for `key`: free tries first, then a pause that doubles (30 s, 1 min, 2 min…). */
+  private fun fail(key: String, free: Int, now: Long) {
+    val n = (failures[key]?.first ?: 0) + 1
+    val wait = if (n >= free) 30_000L shl minOf(n - free, 6) else 0L
+    failures[key] = n to (now + wait)
   }
 
   // ---- Files -----------------------------------------------------------------------------
@@ -194,7 +216,8 @@ internal class WifiServer(private val context: Context, val port: Int, val pin: 
 
   private fun relative(root: File, file: File) = file.path.removePrefix(root.path).trimStart('/')
 
-  private fun blocked(rel: String) = BLOCKED.any { rel == it || rel.startsWith("$it/") }
+  // Shared storage ignores case ("/sdcard/.pandora" opens ".Pandora"), so compare without it.
+  private fun blocked(rel: String) = rel.lowercase().let { r -> BLOCKED.any { r == it || r.startsWith("$it/") } }
 
   private fun roots(out: OutputStream) {
     val sm = context.getSystemService(StorageManager::class.java)
@@ -315,13 +338,22 @@ internal class WifiServer(private val context: Context, val port: Int, val pin: 
     val name = req.query["name"]?.let(::safeName) ?: return json(out, 400, JSONObject().put("error", "name"))
     val length = req.headers["content-length"]?.toLongOrNull() ?: return json(out, 411, JSONObject().put("error", "length"))
     if (dir.usableSpace in 0 until length) return json(out, 507, JSONObject().put("error", "space"))
-    val target = freeFile(dir, name, false)
-    val part = File(target.path + ".pandora-part")
-    val item = LogItem(newId(), target.name, target.path, true, length).also(::addLog)
+    // Each upload streams to its own hidden part file; the final name is picked and taken under a
+    // lock, so two uploads of the same name can't share a part file or replace each other.
+    val part = try {
+      File.createTempFile(".pandora-", ".pandora-part", dir)
+    } catch (e: Exception) {
+      return json(out, 500, JSONObject().put("error", "write"))
+    }
+    val item = LogItem(newId(), name, File(dir, name).path, true, length).also(::addLog)
     try {
       part.outputStream().buffered(256 * 1024).use { copy(req.body, it, length, item) }
       if (part.length() != length) throw IllegalStateException("short")
-      if (!part.renameTo(target)) throw IllegalStateException("rename")
+      val target = synchronized(this) {
+        freeFile(dir, name, false).also { if (!part.renameTo(it)) throw IllegalStateException("rename") }
+      }
+      item.name = target.name
+      item.path = target.path
       item.state = "done"
       MediaScannerConnection.scanFile(context, arrayOf(target.path), null, null)
       json(out, 200, JSONObject().put("name", target.name))
@@ -415,7 +447,11 @@ internal class WifiServer(private val context: Context, val port: Int, val pin: 
     private val IMAGE_EXT = setOf("jpg", "jpeg", "png", "webp", "gif", "heic", "heif", "bmp")
     private val VIDEO_EXT = setOf("mp4", "mkv", "mov", "webm", "3gp", "m4v", "avi")
     /** Folders the browser never sees (relative to a volume root). */
-    private val BLOCKED = listOf("Android/data", "Android/obb", ".Pandora")
+    private val BLOCKED = listOf("android/data", "android/obb", ".pandora")
+    /** Failure key that counts wrong PINs from every address together. */
+    private const val ANY_IP = "*"
+    private const val IP_FREE_TRIES = 5
+    private const val ALL_FREE_TRIES = 20
     private val REASONS = mapOf(
       200 to "OK", 206 to "Partial Content", 400 to "Bad Request", 401 to "Unauthorized", 403 to "Forbidden",
       404 to "Not Found", 409 to "Conflict", 411 to "Length Required", 413 to "Payload Too Large",

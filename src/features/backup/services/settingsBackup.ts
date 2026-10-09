@@ -8,6 +8,7 @@ import { holdLocks } from '@/features/security/services/lockHold';
 import { reloadFilesSettings } from '@/features/settings/services/filesSettings';
 import { notifyFileChanges } from '@/features/storage/services/fileChanges';
 import { applySecureWindow } from '@/features/vault/services/vaultSession';
+import { fileUri } from '@/lib/fileUri';
 import { keys, store, writePersisted } from '@/lib/store';
 
 import { backupName, decodeBackup, encodeBackup, isBackupKey } from '../utils/backupFile';
@@ -52,7 +53,7 @@ export async function restoreSettings(): Promise<RestoreResult> {
   if (!path) return { ok: false, reason: 'cancelled' };
   let text: string;
   try {
-    text = await new File(`file://${path}`).text();
+    text = await new File(fileUri(path)).text();
   } catch {
     return { ok: false, reason: 'unreadable' };
   }

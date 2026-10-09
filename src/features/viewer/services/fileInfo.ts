@@ -2,6 +2,8 @@
 
 import { File } from 'expo-file-system';
 
+import { fileUri } from '@/lib/fileUri';
+
 /**
  * Size of a file in bytes.
  *
@@ -10,7 +12,7 @@ import { File } from 'expo-file-system';
  */
 export function fileSize(path: string): number {
   try {
-    return new File(`file://${path}`).size;
+    return new File(fileUri(path)).size;
   } catch {
     return 0;
   }

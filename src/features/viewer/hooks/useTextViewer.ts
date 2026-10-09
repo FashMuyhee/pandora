@@ -15,7 +15,8 @@ import { findInLines, parseText, textSummary, withLineEnding } from '../utils/te
  * @returns Document state (`load`, `lines`, `language`, `code`, `lineEnding`, `subtitle`),
  *   view state (`wrap`, `toggleWrap`, `line`, `setLine`), find (`finding`, `toggleFind`, `query`,
  *   `setQuery`, `matches`, `matchIndex`, `nextMatch`, `prevMatch`, `focusLine`), editing (`editing`,
- *   `draft`, `setDraft`, `dirty`, `toggleEdit`, `saveError`) and `openWith()`.
+ *   `draft`, `setDraft`, `dirty`, `canEdit` (false when the file isn't valid UTF-8), `toggleEdit`,
+ *   `saveError`) and `openWith()`.
  */
 export function useTextViewer(path: string) {
   const name = basename(path);
@@ -55,8 +56,11 @@ export function useTextViewer(path: string) {
   const [draft, setDraft] = useState('');
   const [saveError, setSaveError] = useState(false);
   const dirty = editing && !!load?.ok && draft !== load.text;
+  // Bytes that aren't UTF-8 (Latin-1 / UTF-16 text, binary files) decode to U+FFFD; saving would
+  // write those replacement characters back and destroy the originals, so such files stay read-only.
+  const canEdit = useMemo(() => !!load?.ok && !load.text.includes('\uFFFD'), [load]);
   const toggleEdit = () => {
-    if (!load?.ok || !doc) return;
+    if (!load?.ok || !doc || !canEdit) return;
     if (!editing) {
       setDraft(load.text);
       setFinding(false);
@@ -117,6 +121,7 @@ export function useTextViewer(path: string) {
     draft,
     setDraft,
     dirty,
+    canEdit,
     toggleEdit,
     saveError,
     openWith: () => openWithOtherApp(path),

@@ -10,8 +10,9 @@ import { moveToTrash } from '@/features/trash/services/trashService';
 
 import { DUPLICATE_KINDS } from '../constants';
 import { cancelScan, scanSnapshot, startScan, subscribeScan } from '../services/duplicateScan';
-import type { DuplicateKind, KeepChoice } from '../types';
-import { freedBytes, plannedDrops, toReviewGroups } from '../utils/duplicates';
+import { groupsWithoutKeeper } from '../services/keptCopies';
+import type { DuplicateKind, KeepChoice, ReviewGroup } from '../types';
+import { freedBytes, keepChoiceOf, plannedDrops, toReviewGroups } from '../utils/duplicates';
 
 const noop = () => {};
 
@@ -40,6 +41,7 @@ export function useDuplicatesScreen() {
   const [busy, setBusy] = useState(false);
   const [freed, setFreed] = useState<number | null>(null);
   const toast = useToast();
+  const showToast = toast.show;
   const snackbar = useSnackbar();
   const { onDeleted } = useDeleteFlow({ reload: noop, exitSelection: noop, showToast: toast.show, showSnackbar: snackbar.show });
 
@@ -61,7 +63,7 @@ export function useDuplicatesScreen() {
   const groups = useMemo(() => (kind ? all.filter((g) => g.kind === kind) : all), [all, kind]);
   const drops = useMemo(() => plannedDrops(groups, keep), [groups, keep]);
 
-  const keepOf = useCallback((sha: string, best: string): KeepChoice => keep[sha] ?? best, [keep]);
+  const keepOf = useCallback((group: ReviewGroup): KeepChoice => keepChoiceOf(group, keep), [keep]);
   const keepCopy = useCallback((sha: string, path: string) => setKeep((k) => ({ ...k, [sha]: path })), []);
   const toggleKeepAll = useCallback(
     (sha: string, best: string) => setKeep((k) => ({ ...k, [sha]: k[sha] === 'all' ? best : 'all' })),
@@ -71,14 +73,23 @@ export function useDuplicatesScreen() {
   const trash = useCallback(async () => {
     if (busy || drops.paths.length === 0) return;
     setBusy(true);
-    const { moved, failed } = await moveToTrash(drops.paths);
+    // Another app may have deleted or rewritten a kept copy since the scan: leave those groups be.
+    const changed = await groupsWithoutKeeper(groups, keep);
+    const paths = changed.size > 0 ? plannedDrops(groups.filter((g) => !changed.has(g.sha256)), keep).paths : drops.paths;
+    if (paths.length === 0) {
+      setBusy(false);
+      showToast('Files changed since the scan. Scanning again…');
+      rescan();
+      return;
+    }
+    const { moved, failed } = await moveToTrash(paths);
     setBusy(false);
     const bytes = freedBytes(groups, moved.map((m) => m.originalPath));
     setFreed(bytes);
     setKeep({});
     onDeleted({ mode: 'trash', moved, failed: failed.length, bytes });
-    if (moved.length > 0) rescan();
-  }, [busy, drops.paths, groups, onDeleted, rescan]);
+    if (moved.length > 0 || changed.size > 0) rescan();
+  }, [busy, drops.paths, groups, keep, onDeleted, rescan, showToast]);
 
   return {
     snapshot,

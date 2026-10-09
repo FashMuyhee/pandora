@@ -59,7 +59,7 @@ export function CategoryOverlays({
       />
       <DestinationSheet ref={destSheet} draft={transfer.draft} onConfirm={transfer.confirm} onBrowse={transfer.browse} />
       <ArchiveSheets compressSheet={compressSheet} extractSheet={extractSheet} pickSheet={pickSheet} state={archives} />
-      <TagsSheet ref={tagsSheet} items={actions.targets.map((i) => ({ entry: i.hit.entry, path: i.path }))} />
+      <TagsSheet ref={tagsSheet} items={actions.targets.map((i) => ({ entry: i.hit.entry, path: i.path }))} onDone={selection.exit} />
       <PasteOverlay paste={paste} conflictSheet={conflictSheet} destName="" hidden={selection.selecting} canPaste={false} />
       <EntryInfoSheet ref={infoSheet} target={details?.target ?? null} actions={details?.actions} />
       <OverlaySlot>

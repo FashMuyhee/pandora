@@ -1,3 +1,4 @@
+#include <dirent.h>
 #include <sys/stat.h>
 
 #include <cerrno>
@@ -64,6 +65,13 @@ TEST(rename_entry_allows_case_change) {
   test::writeFile(dir / "photo.jpg", 3);
   CHECK_EQ(pandora::renameEntry(dir / "photo.jpg", dir / "Photo.jpg"), 0);
   CHECK(isFile(dir / "Photo.jpg"));
+  // The new spelling is what's on disk (not just reachable through a case-insensitive lookup).
+  bool renamed = false;
+  if (DIR* d = opendir(dir.path.c_str())) {
+    while (const dirent* e = readdir(d)) renamed = renamed || std::string(e->d_name) == "Photo.jpg";
+    closedir(d);
+  }
+  CHECK(renamed);
 }
 
 TEST(rename_entry_renames_folders) {

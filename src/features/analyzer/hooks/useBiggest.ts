@@ -26,7 +26,7 @@ export function useBiggest(root: string, ready: boolean, scannedAt: number | nul
       .then((f) => alive && setFolders(f))
       .catch(() => alive && setFolders([]));
     void core
-      .largeFiles(root, 0, FILES)
+      .largeFiles(root, 1, FILES)
       .then((r) => alive && setFiles(r.hits))
       .catch(() => alive && setFiles([]));
     return () => {

@@ -8,6 +8,7 @@
 #include <atomic>
 #include <cerrno>
 #include <climits>
+#include <exception>
 #include <cstdio>
 #include <fstream>
 #include <sstream>
@@ -119,10 +120,15 @@ bool readRecord(const std::string& root, const std::string& id, TrashRecord& r) 
     if (eq == std::string::npos) continue;
     const std::string key = line.substr(0, eq);
     const std::string value = line.substr(eq + 1);
-    if (key == "path") r.originalPath = unescape(value);
-    else if (key == "deleted") r.deletedAtMs = std::stoll(value);
-    else if (key == "size") r.size = std::stoull(value);
-    else if (key == "kind") r.kind = static_cast<EntryKind>(std::stoi(value));
+    // A damaged record (e.g. cut short by a power loss) must not take the whole trash down:
+    // a bad number is left at its default instead of throwing out of listTrash/purgeTrash.
+    try {
+      if (key == "path") r.originalPath = unescape(value);
+      else if (key == "deleted") r.deletedAtMs = std::stoll(value);
+      else if (key == "size") r.size = std::stoull(value);
+      else if (key == "kind") r.kind = static_cast<EntryKind>(std::stoi(value));
+    } catch (const std::exception&) {
+    }
   }
   r.name = basenameOf(r.originalPath);
   return !r.originalPath.empty();

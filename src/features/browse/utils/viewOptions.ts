@@ -74,3 +74,14 @@ export function saveViewOptions(location: string, options: ViewOptions, perFolde
 export function sortSignature(options: ViewOptions): string {
   return `${options.sort}:${isDescending(options.sort, options.order)}:${options.foldersFirst}`;
 }
+
+/**
+ * Signature of everything that changes which rows show and in what order (all but the layout,
+ * which remounts the list anyway). The folder list scrolls back to the top when it changes.
+ *
+ * @param options - Current view.
+ * @returns A string like "modified:true:true:none:false".
+ */
+export function rowOrderSignature(options: ViewOptions): string {
+  return `${sortSignature(options)}:${options.group}:${options.showHidden}`;
+}

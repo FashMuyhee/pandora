@@ -2,15 +2,16 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { OverlaySlot } from '@/components/layout/OverlaySlot';
-import { primaryRoot } from '@/features/access/utils/volumes';
-import { goBackToFolder, openSearch } from '@/lib/navigation';
+import { PinnedChips } from '@/features/category/components/PinnedChips';
+import { useStickyChips } from '@/features/category/hooks/useStickyChips';
+import { openSearch } from '@/lib/navigation';
 import { useTransitionSettled } from '@/lib/transitions';
 import { useTheme } from '@/theme';
 
 import { LAYOUT_COLUMNS } from '../constants';
 import { useCollapsingHeader } from '../hooks/useCollapsingHeader';
 import { useFolderBrowser } from '../hooks/useFolderBrowser';
-import { useFolderStack } from '../hooks/useFolderStack';
+import { useGoToAncestor } from '../hooks/useGoToAncestor';
 import type { Location } from '../types';
 import { CreateFab } from './CreateFab';
 import { FolderEntryList } from './FolderEntryList';
@@ -38,15 +39,14 @@ export interface FolderBrowserProps {
 export function FolderBrowser({ location, isRoot, title }: FolderBrowserProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const stack = useFolderStack();
-  // Breadcrumbs jump back within this screen's stack; in Files the volume root has its own route.
-  const goToAncestor = (path: string) => goBackToFolder(path, stack, path === primaryRoot());
+  const goToAncestor = useGoToAncestor();
   const { viewSheet, newSheet, infoSheet, actionsSheet, renameSheet, batchSheet, deleteSheet, conflictSheet, destSheet, compressSheet, extractSheet, pickSheet, tagsSheet, ...browser } =
     useFolderBrowser(location, title);
   const { key, isPosix, posixPath, view, listing, filter, labels, status, create, actions, selection } = browser;
   const columns = LAYOUT_COLUMNS[view.options.layout];
   const canCreate = isPosix && status.readable;
   const collapse = useCollapsingHeader(theme.reduceMotion);
+  const sticky = useStickyChips(collapse.scrollY, collapse.titleBottom);
   // The sheets and bars on top aren't needed until something is tapped: mounting them after the
   // slide lands keeps the push itself light.
   const settled = useTransitionSettled();
@@ -62,6 +62,12 @@ export function FolderBrowser({ location, isRoot, title }: FolderBrowserProps) {
     onCreate: () => create.start('folder'),
   });
 
+  // Under the large title in the list, and pinned under the top bar once the title has collapsed.
+  const chips =
+    status.readable && listing.entries.length > 0 ? (
+      <FolderFilterBar filter={filter.value} counts={filter.counts} onFilter={filter.set} options={view.options} onFlipOrder={filter.flipOrder} />
+    ) : null;
+
   const header = (
     <FolderHeader
       crumbs={labels.crumbs}
@@ -71,9 +77,7 @@ export function FolderBrowser({ location, isRoot, title }: FolderBrowserProps) {
       titleStyle={collapse.largeTitleStyle}
       onTitleLayout={collapse.onTitleLayout}
     >
-      {status.readable && listing.entries.length > 0 && (
-        <FolderFilterBar filter={filter.value} counts={filter.counts} onFilter={filter.set} options={view.options} onFlipOrder={filter.flipOrder} />
-      )}
+      {chips}
     </FolderHeader>
   );
 
@@ -112,7 +116,13 @@ export function FolderBrowser({ location, isRoot, title }: FolderBrowserProps) {
         selected={selection.selected}
         renderScrollComponent={collapse.renderScrollComponent}
         onRemount={collapse.reset}
+        orderKey={view.orderKey}
       />
+      {chips && (
+        <PinnedChips style={sticky.style} pinned={sticky.pinned}>
+          {chips}
+        </PinnedChips>
+      )}
       <OverlaySlot>
         {canCreate && !selection.selecting && (
           <CreateFab open={create.menuOpen} onToggle={create.toggleMenu} onPick={create.start} bottom={insets.bottom + theme.size.dockBottom} />

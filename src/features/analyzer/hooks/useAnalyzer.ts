@@ -69,7 +69,7 @@ export function useAnalyzer() {
       .finally(() => setRescanning(false));
   }, [root]);
 
-  const status = !ready ? 'Needs All files access' : scan && scannedAt ? `Scanned ${timeAgo(scannedAt)} · ${formatCount(scan.totalFiles)} files` : 'Scanning…';
+  const status = mode !== 'all' ? 'Needs All files access' : ready && scan && scannedAt ? `Scanned ${timeAgo(scannedAt)} · ${formatCount(scan.totalFiles)} files` : 'Scanning…';
 
   return {
     status,

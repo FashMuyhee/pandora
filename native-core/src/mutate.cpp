@@ -1,6 +1,7 @@
 #include "pandora/mutate.hpp"
 
 #include <fcntl.h>
+#include <strings.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -54,6 +55,18 @@ int renameEntry(const std::string& from, const std::string& to) {
   struct stat dst {};
   if (exists(to, dst)) {
     if (!sameFile(src, dst)) return EEXIST;
+    // Case-only change on a case-insensitive volume (shared storage, SD cards): both names
+    // resolve to the same inode, so rename(2) is a silent no-op. Go through a temporary name.
+    if (from != to && strcasecmp(from.c_str(), to.c_str()) == 0) {
+      const std::string temp = parentOf(from) + "/.pandora-rename-" + std::to_string(getpid()) + "-case";
+      if (::rename(from.c_str(), temp.c_str()) != 0) return errno;
+      if (::rename(temp.c_str(), to.c_str()) != 0) {
+        const int err = errno;
+        ::rename(temp.c_str(), from.c_str());
+        return err;
+      }
+      return 0;
+    }
   } else if (errno != ENOENT) {
     return errno;
   }

@@ -87,6 +87,21 @@ export function pruneGroups(groups: DuplicateGroup[], removed: ReadonlySet<strin
 }
 
 /**
+ * The choice that applies to a group. A kept path that is no longer one of the group's copies
+ * (deleted elsewhere, or gone after a rescan) falls back to the suggested copy, so a stale
+ * choice can never leave a group with nothing kept.
+ *
+ * @param group - A group on screen.
+ * @param keep - Choices made so far.
+ * @returns The path to keep, or "all".
+ */
+export function keepChoiceOf(group: ReviewGroup, keep: Readonly<Record<string, KeepChoice>>): KeepChoice {
+  const choice = keep[group.sha256];
+  if (choice === 'all') return 'all';
+  return choice !== undefined && group.copies.some((c) => c.path === choice) ? choice : group.best;
+}
+
+/**
  * Copies that will go to the Trash: every copy but the kept one, in groups not kept whole.
  *
  * @param groups - Groups on screen.
@@ -97,7 +112,7 @@ export function plannedDrops(groups: ReviewGroup[], keep: Readonly<Record<string
   const paths: string[] = [];
   let bytes = 0;
   for (const g of groups) {
-    const choice = keep[g.sha256] ?? g.best;
+    const choice = keepChoiceOf(g, keep);
     if (choice === 'all') continue;
     for (const c of g.copies) {
       if (c.path === choice) continue;

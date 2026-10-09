@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { joinPath } from '@/lib/files';
 
 import { VIEWER_COLORS } from '../constants';
+import { fileUri } from '@/lib/fileUri';
 import { stripWindow } from '../utils/stripWindow';
 
 /** Props for `ViewerStrip`. */
@@ -22,7 +23,7 @@ export function ViewerStrip({ folder, images, index, onPick }: ViewerStripProps)
     <View style={styles.row}>
       {stripWindow(index, images.length).map((i) => {
         const current = i === index;
-        const uri = `file://${joinPath(folder, images[i]!.name)}`;
+        const uri = fileUri(joinPath(folder, images[i]!.name));
         return (
           <Pressable
             key={images[i]!.name}

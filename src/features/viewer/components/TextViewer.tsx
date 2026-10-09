@@ -70,7 +70,7 @@ export function TextViewer({ path }: { path: string }) {
             editing={t.editing}
             line={t.line + 1}
             error={t.saveError ? "Couldn't save" : undefined}
-            canEdit
+            canEdit={t.canEdit}
             onToggleEdit={t.toggleEdit}
           />
         </>

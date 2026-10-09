@@ -24,7 +24,7 @@ internal object WifiHost {
     val pin = SecureRandom().nextInt(1_000_000).toString().padStart(6, '0')
     // 8080 is often taken by other apps' servers; try the next few.
     val started = (FIRST_PORT until FIRST_PORT + 10).firstNotNullOfOrNull { port ->
-      runCatching { WifiServer(context.applicationContext, port, pin) }.getOrNull()
+      runCatching { WifiServer(context.applicationContext, ip, port, pin) }.getOrNull()
     } ?: return "port"
     server = started
     address = "http://$ip:${started.port}"

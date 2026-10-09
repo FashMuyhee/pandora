@@ -24,7 +24,7 @@ export default function SearchScreen() {
         highlight={search.highlight}
         onToggleGroup={search.toggleGroup}
         header={<SearchSummary summary={search.summary} elapsedMs={search.elapsedMs} />}
-        footer={<SearchFooter query={search.query} noMatches={search.noMatches} />}
+        footer={<SearchFooter query={search.query} noMatches={search.noMatches} filtered={search.filtered} />}
       />
     </View>
   );

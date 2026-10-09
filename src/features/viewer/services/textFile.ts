@@ -4,6 +4,8 @@ import { File } from 'expo-file-system';
 
 import { notifyFileChanges } from '@/features/storage/services/fileChanges';
 
+import { fileUri } from '@/lib/fileUri';
+
 /** Bigger files aren't loaded into the viewer (they'd stall the JS thread); they open elsewhere. */
 export const MAX_TEXT_BYTES = 2 * 1024 * 1024;
 
@@ -17,7 +19,7 @@ export type TextLoad = { ok: true; text: string; size: number } | { ok: false; r
  * @returns The text, or why it couldn't be shown.
  */
 export async function readTextFile(path: string): Promise<TextLoad> {
-  const file = new File(`file://${path}`);
+  const file = new File(fileUri(path));
   let size = 0;
   try {
     size = file.size;
@@ -37,7 +39,7 @@ export async function readTextFile(path: string): Promise<TextLoad> {
  */
 export function saveTextFile(path: string, text: string): number | null {
   try {
-    const file = new File(`file://${path}`);
+    const file = new File(fileUri(path));
     file.write(text);
     notifyFileChanges({ removed: [path], added: [path] });
     return file.size;

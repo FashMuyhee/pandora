@@ -23,7 +23,11 @@ export function useNameSearch(root: string, query: string, enabled: boolean): Se
       getPandoraCore()
         .searchByName(root, query, { limit: RESULT_LIMIT })
         .then((r) => {
-          if (!cancelled) setResult({ hits: r.hits, truncated: r.truncated, ms: Date.now() - started, query });
+          if (!cancelled) setResult({ hits: r.hits, truncated: r.truncated, ms: Date.now() - started, query, root });
+        })
+        .catch(() => {
+          // A folder that can't be read (gone, or no access) has no matches.
+          if (!cancelled) setResult({ hits: [], truncated: false, ms: Date.now() - started, query, root });
         });
     }, SEARCH_DEBOUNCE_MS);
     return () => {

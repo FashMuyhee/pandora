@@ -13,6 +13,7 @@ import { remapPaths } from '@/lib/remapPaths';
 import { keys, readPersisted, writePersisted } from '@/lib/store';
 
 import type { Favourite } from '../types';
+import { fileUri } from '@/lib/fileUri';
 
 /**
  * Reads the favourites outside React.
@@ -50,7 +51,7 @@ subscribeFileChanges(({ removed, added }) => {
  */
 export function statFavourite(path: string): SearchHit | null {
   try {
-    const file = new File(`file://${path}`);
+    const file = new File(fileUri(path));
     if (!file.exists) return null;
     const entry: FileEntry = {
       name: basename(path),

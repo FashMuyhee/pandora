@@ -22,7 +22,7 @@ export interface SearchScreenParams {
  * @param params - Route params.
  * @returns `input` (text, set), `filters` (state, toggle, folder scope available), `rows`,
  *   `toggleGroup`, `summary`, `elapsedMs`, `highlight` (query the rows were found for),
- *   `query` (trimmed) and `noMatches`.
+ *   `query` (trimmed), `noMatches` and `filtered` (some filter pill is on).
  */
 export function useSearchScreen({ folderRoot, initialQuery }: SearchScreenParams) {
   const { mode } = useStorageAccess();
@@ -40,7 +40,7 @@ export function useSearchScreen({ folderRoot, initialQuery }: SearchScreenParams
 
   const groups = useMemo(() => groupHits(result?.hits ?? [], filters), [result, filters]);
   const rows = useMemo(() => buildResultRows(groups, expanded), [groups, expanded]);
-  const upToDate = !!result && result.query === query;
+  const upToDate = !!result && result.query === query && result.root === root;
 
   const toggleFilter = useCallback((key: SearchFilterKey) => setFilters((f) => ({ ...f, [key]: !f[key] })), []);
   const toggleGroup = useCallback((group: SearchGroup) => setExpanded((e) => ({ ...e, [group]: !(e[group] ?? false) })), []);
@@ -56,5 +56,6 @@ export function useSearchScreen({ folderRoot, initialQuery }: SearchScreenParams
     highlight: result?.query ?? '',
     query,
     noMatches: !!query && upToDate && groups.total === 0,
+    filtered: filters.type || filters.date || filters.size || (filters.loc && !!folderRoot),
   };
 }

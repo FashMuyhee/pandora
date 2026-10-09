@@ -7,6 +7,7 @@ import { useStorageAccess } from '@/features/access/hooks/useStorageAccess';
 import { primaryRoot } from '@/features/access/utils/volumes';
 import { useDeleteFlow } from '@/features/browse/hooks/useDeleteFlow';
 import { scanSnapshot, startScan, subscribeScan } from '@/features/duplicates/services/duplicateScan';
+import { groupsWithoutKeeper } from '@/features/duplicates/services/keptCopies';
 import { plannedDrops, toReviewGroups } from '@/features/duplicates/utils/duplicates';
 import { useSearchIndex } from '@/features/storage/hooks/useSearchIndex';
 import { subscribeFileChanges } from '@/features/storage/services/fileChanges';
@@ -69,7 +70,7 @@ export function useCleanScreen() {
   }, [review, groups]);
 
   const included = useMemo(() => new Set(parts.map((p) => p.key).filter((k) => !off.has(k))), [parts, off]);
-  const plan = useMemo(() => cleanPlan(parts, included, sizeOf), [parts, included, sizeOf]);
+  const plan = useMemo(() => cleanPlan(parts, included, sizeOf, review), [parts, included, sizeOf, review]);
 
   const toggle = useCallback((key: CleanKey) => {
     setFreed(null);
@@ -85,12 +86,17 @@ export function useCleanScreen() {
     if (freed !== null) return setFreed(null);
     if (busy || plan.paths.length === 0) return;
     setBusy(true);
-    const { moved, failed } = await moveToTrash(plan.paths);
+    // A duplicate group whose kept copy changed since the scan is left out entirely, so cleaning
+    // can't take its last copy.
+    const changed = included.has('duplicates') ? await groupsWithoutKeeper(review, {}) : new Set<string>();
+    const skip = new Set(review.filter((g) => changed.has(g.sha256)).flatMap((g) => g.copies.map((c) => c.path)));
+    const { moved, failed } = await moveToTrash(plan.paths.filter((p) => !skip.has(p)));
     setBusy(false);
     const bytes = moved.reduce((n, m) => n + (sizeOf.get(m.originalPath) ?? 0), 0);
     setFreed(bytes);
     onDeleted({ mode: 'trash', moved, failed: failed.length, bytes });
-  }, [freed, busy, plan.paths, sizeOf, onDeleted]);
+    if (changed.size > 0) startScan(primaryRoot());
+  }, [freed, busy, plan.paths, included, review, sizeOf, onDeleted]);
 
   return {
     ready,

@@ -1,6 +1,6 @@
-import { FlashList, type ListRenderItem } from '@shopify/flash-list';
+import { FlashList, type FlashListRef, type ListRenderItem } from '@shopify/flash-list';
 import type { FileEntry } from 'pandora-core';
-import { useCallback, useEffect, type ReactElement, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, type ReactElement, type ReactNode } from 'react';
 import { View, type ScrollViewProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -14,6 +14,9 @@ import { EntryTile } from './entries/EntryTile';
 import { SectionHeader } from './entries/SectionHeader';
 
 const NO_ROWS: Row[] = [];
+// Sorting and filtering reorder whole folders. Anchoring the first visible row (FlashList's
+// default) made the list jump to wherever that row landed, e.g. after View options.
+const NO_ANCHOR = { disabled: true };
 
 /** Props for `FolderEntryList`. */
 export interface FolderEntryListProps {
@@ -37,6 +40,8 @@ export interface FolderEntryListProps {
   renderScrollComponent?: (props: ScrollViewProps) => ReactElement;
   /** Called when the list remounts (layout change), so scroll-linked state can reset. */
   onRemount?: () => void;
+  /** Changes when sort, grouping or hidden files change; the list then starts again at the top. */
+  orderKey?: string;
 }
 
 /**
@@ -44,7 +49,7 @@ export interface FolderEntryListProps {
  * recycle separately; the header scrolls with the list. Its scroll offset reaches the UI thread
  * through `renderScrollComponent`, for the collapsing header.
  */
-export function FolderEntryList({ rows, columns, folderPath, header, body, insetBody, onOpen, onLongPress, renderScrollComponent, onRemount, selecting, selected }: FolderEntryListProps) {
+export function FolderEntryList({ rows, columns, folderPath, header, body, insetBody, onOpen, onLongPress, renderScrollComponent, onRemount, orderKey, selecting, selected }: FolderEntryListProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   // Tiles carry their own 6 px padding, so the grid's gutter shrinks to keep edges aligned.
@@ -56,6 +61,11 @@ export function FolderEntryList({ rows, columns, folderPath, header, body, inset
   useEffect(() => {
     onRemount?.();
   }, [columns, onRemount]);
+
+  const list = useRef<FlashListRef<Row>>(null);
+  useEffect(() => {
+    list.current?.scrollToOffset({ offset: 0, animated: false });
+  }, [orderKey]);
 
   const renderItem: ListRenderItem<Row> = useCallback(
     ({ item }) => {
@@ -71,7 +81,9 @@ export function FolderEntryList({ rows, columns, folderPath, header, body, inset
 
   return (
     <FlashList
+      ref={list}
       key={`cols-${columns}`}
+      maintainVisibleContentPosition={NO_ANCHOR}
       renderScrollComponent={renderScrollComponent}
       scrollEventThrottle={16}
       data={body ? NO_ROWS : rows}

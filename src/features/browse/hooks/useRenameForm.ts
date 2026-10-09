@@ -51,7 +51,13 @@ export function useRenameForm({ entry, folderPath, existingNames, onRenamed }: R
   const hasExt = original.ext !== '';
   const candidate = locked && hasExt ? joinName(value, original.ext) : value;
   const newExt = splitName(candidate, isFolder).ext;
-  const check: NameCheck = error ? { tone: 'bad', message: error } : validateRename(candidate, entry?.name ?? '', existingNames);
+  // With the extension locked, an empty stem would still pass as ".jpg" and hide the file.
+  const emptyStem = locked && hasExt && !value.trim();
+  const check: NameCheck = error
+    ? { tone: 'bad', message: error }
+    : emptyStem
+      ? { tone: 'bad', message: 'Name can’t be empty' }
+      : validateRename(candidate, entry?.name ?? '', existingNames);
   const warning = extensionWarning(original.ext, locked, newExt);
 
   const setValue = (text: string) => {

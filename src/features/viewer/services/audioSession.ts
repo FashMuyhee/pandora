@@ -10,6 +10,7 @@ import { getStorageAccess, type AudioFileInfo, type FileEntry } from 'pandora-co
 import { joinPath } from '@/lib/files';
 
 import { trackByline, trackTitle } from '../utils/audioLabels';
+import { fileUri } from '@/lib/fileUri';
 
 /** What is playing. Null fields while nothing is. */
 export interface AudioSession {
@@ -65,7 +66,7 @@ function load(index: number) {
   const path = joinPath(session.folder, track.name);
   set({ index, currentPath: path, info: null });
   const p = audioPlayer();
-  p.replace({ uri: `file://${path}` });
+  p.replace({ uri: fileUri(path) });
   p.play();
   showOnLockScreen(null);
   void getStorageAccess()

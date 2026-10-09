@@ -133,6 +133,15 @@ bool sameContent(const std::string& a, const std::string& b) {
   return same;
 }
 
+// Temp file a copy is written to before it's renamed into place: "<dest>.pandora-part", or a
+// short hidden name next to it when that would pass the 255-byte name limit (long file names).
+std::string partPathFor(const std::string& to) {
+  constexpr const char* kSuffix = ".pandora-part";
+  if (basenameOf(to).size() + std::strlen(kSuffix) <= 255) return to + kSuffix;
+  static std::atomic<uint64_t> counter{0};
+  return parentOf(to) + "/.pandora-part-" + std::to_string(getpid()) + "-" + std::to_string(counter++);
+}
+
 // Copies one regular file via a ".pandora-part" temp file. Returns 0 or errno. When replacing a
 // file that is already an identical copy (same size, timestamp and bytes, e.g. a retried folder),
 // it's counted as done without copying.
@@ -144,7 +153,7 @@ int copyFile(const std::string& from, const std::string& to, const struct stat& 
     ctl.bytesDone += static_cast<uint64_t>(st.st_size);
     return 0;
   }
-  const std::string part = to + ".pandora-part";
+  const std::string part = partPathFor(to);
   const int in = open(from.c_str(), O_RDONLY | O_CLOEXEC);
   if (in < 0) return errno;
   const int out = open(part.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, st.st_mode & 0777);

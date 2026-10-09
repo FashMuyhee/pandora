@@ -218,3 +218,17 @@ TEST(retry_skips_files_already_copied) {
   CHECK_EQ(before.st_ino, after.st_ino);  // Not rewritten (a copy lands as a new file).
   CHECK_EQ(retry.bytesDone.load(), 6000u);
 }
+
+TEST(copy_keeps_long_names) {
+  TempDir dir;
+  test::makeDir(dir / "src");
+  test::makeDir(dir / "dst");
+  // 250 bytes: valid, but "<name>.pandora-part" would pass the 255-byte limit.
+  const std::string name = std::string(246, 'n') + ".jpg";
+  writeText(dir / ("src/" + name), "long");
+  pandora::TransferControl ctl;
+  const auto errs = pandora::transfer({{dir / ("src/" + name), dir / ("dst/" + name), false}}, pandora::TransferMode::Copy, ctl);
+  CHECK_EQ(errs[0], 0);
+  CHECK_EQ(read(dir / ("dst/" + name)), std::string("long"));
+  CHECK_EQ(namesIn(dir / "dst").size(), 1u);
+}

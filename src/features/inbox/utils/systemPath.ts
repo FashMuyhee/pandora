@@ -15,7 +15,8 @@ const LINKABLE: Record<string, string> = { folder: '/folder', archive: '/archive
 export function rewriteSystemPath(path: string): string {
   if (/^(content|file):/i.test(path)) return '/';
   const match = /^pandora:\/\/(?:files\/)?([a-z]+)\/?(\?.*)?$/i.exec(path);
-  if (!match) return path;
+  // Other apps can send any pandora:// link; only the screens above may be opened from outside.
+  if (!match) return /^pandora:/i.test(path) ? '/' : path;
   const route = LINKABLE[match[1]!.toLowerCase()];
   return route ? `${route}${match[2] ?? ''}` : '/';
 }

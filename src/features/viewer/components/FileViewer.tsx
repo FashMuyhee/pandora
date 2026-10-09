@@ -1,3 +1,4 @@
+import { useCloseWhenVaultLocks } from '@/features/vault/hooks/useCloseWhenVaultLocks';
 import { useSecureScreen } from '@/features/vault/hooks/useSecureScreen';
 import { isVaultCopy } from '@/features/vault/utils/vaultPaths';
 import { basename } from '@/lib/files';
@@ -13,6 +14,7 @@ import { VideoPlayer } from './video/VideoPlayer';
 /** Picks the viewer for a file by its type; anything without one shows as text. Vault copies block screenshots. */
 export function FileViewer({ path }: { path: string }) {
   useSecureScreen(isVaultCopy(path));
+  useCloseWhenVaultLocks(isVaultCopy(path));
   switch (viewerKindOf(basename(path))) {
     case 'image':
       return <ImageViewer path={path} />;

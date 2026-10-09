@@ -8,6 +8,7 @@ import { rememberDestination } from '../services/recentDestinations';
 import type { Clipboard, Conflict, ConflictChoice } from '../types';
 import { buildTransferItems, findConflicts } from '../utils/conflicts';
 import { itemsLabel, prettyPath } from '../utils/jobs';
+import { destinationProblem } from '../utils/tree';
 import { setClipboard, useClipboard } from './useClipboard';
 import { useTransferJob } from './useTransferJob';
 
@@ -81,12 +82,24 @@ export function usePaste({ current, conflictSheet, reload, showToast }: PasteInp
     else showToast(`${verb} ${plural(result.done, 'item')} to ${dest.name}${result.failed ? ` · ${result.failed} failed` : ''}`);
   };
 
+  /** One paste at a time per screen: say so instead of silently ignoring the request. */
+  const busy = () => {
+    if (job.progress) showToast('Wait for the current paste to finish');
+    return !!job.progress;
+  };
+
   const start = (clip: Clipboard, dest: PasteTarget) => {
-    if (job.progress) return;
+    if (busy()) return;
     setTarget(dest);
     const sameFolder = clip.fromFolder === dest.folder;
     if (sameFolder && clip.mode === 'move') {
       showToast('These items are already in this folder');
+      return;
+    }
+    // "Paste here" inside a folder that is itself on the clipboard (the picker already blocks it).
+    const problem = destinationProblem(clip, dest.folder);
+    if (problem) {
+      showToast(problem);
       return;
     }
     const conflicts = findConflicts(clip.items, dest.entries);
@@ -98,12 +111,14 @@ export function usePaste({ current, conflictSheet, reload, showToast }: PasteInp
     conflictSheet.current?.present();
   };
 
+  // Lists the folder afresh (hidden files included) rather than trusting the screen's listing,
+  // which hides dot files and may be stale: missed clashes would fail instead of asking.
   const paste = () => {
-    if (clipboard) start(clipboard, current);
+    if (clipboard) void pasteInto(current.folder, current.name, clipboard);
   };
 
   const pasteInto = async (folder: string, name: string, clip: Clipboard | null = clipboard) => {
-    if (!clip) return;
+    if (!clip || busy()) return;
     if (clip !== clipboard) setClipboard(clip);
     const listed = await getPandoraCore().listDirectory(folder, { includeHidden: true });
     start(clip, { folder, name, entries: listed.entries });
