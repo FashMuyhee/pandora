@@ -4,7 +4,7 @@ import { basename } from '@/lib/files';
 
 import { openWithOtherApp } from '../services/openFile';
 import { readTextFile, saveTextFile, type TextLoad } from '../services/textFile';
-import { isCode, languageOf } from '../utils/textLanguage';
+import { isCode, isMarkdownFile, languageOf } from '../utils/textLanguage';
 import { findInLines, parseText, textSummary, withLineEnding } from '../utils/textDocument';
 
 /**
@@ -21,7 +21,10 @@ import { findInLines, parseText, textSummary, withLineEnding } from '../utils/te
 export function useTextViewer(path: string) {
   const name = basename(path);
   const language = languageOf(name);
+  const markdown = isMarkdownFile(name);
   const [load, setLoad] = useState<TextLoad | null>(null);
+  // Markdown opens as a formatted preview; everything else as source.
+  const [preview, setPreview] = useState(markdown);
 
   useEffect(() => {
     let live = true;
@@ -95,6 +98,12 @@ export function useTextViewer(path: string) {
     load,
     lines,
     language,
+    markdown,
+    preview: markdown && preview,
+    togglePreview: () => {
+      setPreview((p) => !p);
+      setFinding(false);
+    },
     code: isCode(language),
     lineEnding: doc?.lineEnding ?? 'LF',
     subtitle,

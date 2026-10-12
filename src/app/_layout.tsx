@@ -6,10 +6,12 @@ import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { BlankStack } from 'react-native-screen-transitions/expo-router';
 
+import { useStorageAccess } from '@/features/access/hooks/useStorageAccess';
 import { useIncomingIntents } from '@/features/inbox/hooks/useIncomingIntents';
 import { useOnboarded } from '@/features/onboarding/hooks/useOnboarded';
 import { AppLockGate } from '@/features/security/components/AppLockGate';
 import { useAppLock } from '@/features/security/hooks/useAppLock';
+import { useScanOnLaunch } from '@/features/storage/hooks/useScanOnLaunch';
 import { crossFade, rise, slide } from '@/lib/transitions';
 import { ThemeProvider, useTheme } from '@/theme';
 
@@ -25,9 +27,12 @@ function RootStack() {
   const theme = useTheme();
   const onboarded = useOnboarded();
   const { locked } = useAppLock();
+  const { allFiles } = useStorageAccess();
   // While the lock screen covers the app, screen readers must not reach (and press) what's under it.
   const hidden = onboarded && locked;
   useIncomingIntents(onboarded);
+  // Refresh the storage index once on launch so files added elsewhere show up right away.
+  useScanOnLaunch(onboarded && allFiles);
 
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(theme.colors.ground);

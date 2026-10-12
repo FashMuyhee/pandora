@@ -2,7 +2,7 @@
   "expo": {
     "name": "Pandora",
     "slug": "pandora",
-    "version": "1.4.4",
+    "version": "1.5.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "pandora",
@@ -108,7 +108,7 @@
           ]
         }
       ],
-      "versionCode": 9
+      "versionCode": 10
     },
     "plugins": [
       "expo-router",
@@ -146,7 +146,8 @@
           "recordAudioAndroid": false,
           "enableBackgroundPlayback": true
         }
-      ]
+      ],
+      "./plugins/withWifiShortcut"
     ],
     "experiments": {
       "typedRoutes": true,

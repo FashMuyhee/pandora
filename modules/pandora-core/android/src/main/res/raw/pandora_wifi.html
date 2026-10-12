@@ -279,6 +279,7 @@
 </section>
 
 <div id="toast" role="status" aria-live="polite"></div>
+<iframe name="pandora-dl" class="hidden" title="Downloads" aria-hidden="true"></iframe>
 
 <script>
 (() => {
@@ -511,13 +512,22 @@
     $('selCount').textContent = n + ' selected';
   }
   $('selClear').addEventListener('click', () => { state.selected.clear(); render(); });
-  $('selDl').addEventListener('click', async () => {
-    const files = state.entries.filter((f) => state.selected.has(f.name));
-    toast('Downloading ' + files.length + (files.length === 1 ? ' file' : ' files'));
-    // One at a time, a moment apart: browsers block bursts of downloads.
-    for (const f of files) { download(f); await new Promise((r) => setTimeout(r, 450)); }
+  $('selDl').addEventListener('click', () => {
+    const files = state.entries.filter((f) => state.selected.has(f.name) && !f.dir);
+    if (!files.length) return;
+    // One file downloads as-is; several become one ZIP named after the folder.
+    if (files.length === 1) { download(files[0]); toast('Downloading ' + files[0].name); }
+    else { zipDownload(files); toast('Zipping ' + files.length + ' files'); }
     state.selected.clear(); render();
   });
+  // POST the selected names to /api/zip through a hidden iframe so the phone streams one ZIP
+  // straight to the browser's downloads without leaving the page (and without buffering in memory).
+  function zipDownload(files) {
+    const zipName = (($('title').textContent || 'files').trim() || 'files') + '.zip';
+    const form = h('form', { method: 'POST', action: '/api/zip?dir=' + encodeURIComponent(state.cwd) + '&zip=' + encodeURIComponent(zipName), target: 'pandora-dl' });
+    files.forEach((f) => form.append(h('input', { type: 'hidden', name: 'name', value: f.name })));
+    document.body.append(form); form.submit(); form.remove();
+  }
 
   // ---- view, sort, filter -------------------------------------------------------------
   function setView(v) {

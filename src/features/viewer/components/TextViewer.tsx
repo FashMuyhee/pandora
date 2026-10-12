@@ -10,6 +10,7 @@ import { useViewerFileActions } from '../hooks/useViewerFileActions';
 import { MAX_TEXT_BYTES } from '../services/textFile';
 import { CodeView } from './CodeView';
 import { DocumentTopBar } from './DocumentTopBar';
+import { MarkdownView } from './MarkdownView';
 import { RoundToggle } from './RoundToggle';
 import { TextEditor } from './TextEditor';
 import { FindBar } from './FindBar';
@@ -31,7 +32,12 @@ export function TextViewer({ path }: { path: string }) {
   return (
     <View style={[styles.screen, { backgroundColor: theme.colors.ground, paddingTop: insets.top }]}>
       <DocumentTopBar title={t.name} subtitle={t.subtitle} subtitleColor={t.dirty ? theme.colors.warning : undefined}>
-        <RoundToggle icon="search" accessibilityLabel="Find in file" pressed={t.finding} onPress={load?.ok && !t.editing ? t.toggleFind : undefined} />
+        {t.markdown && !t.editing && (
+          <RoundToggle icon="eye" accessibilityLabel={t.preview ? 'Show source' : 'Preview formatting'} pressed={t.preview} onPress={load?.ok ? t.togglePreview : undefined} />
+        )}
+        {!t.preview && (
+          <RoundToggle icon="search" accessibilityLabel="Find in file" pressed={t.finding} onPress={load?.ok && !t.editing ? t.toggleFind : undefined} />
+        )}
         <RoundToggle icon="share" accessibilityLabel="Share" onPress={f.share} />
         <RoundToggle icon="openWith" accessibilityLabel="Open with" onPress={t.openWith} />
         {f.trash && <RoundToggle icon="trash" accessibilityLabel="Move to Trash" onPress={f.trash} destructive />}
@@ -49,7 +55,8 @@ export function TextViewer({ path }: { path: string }) {
           onOpenWith={t.openWith}
         />
       )}
-      {load?.ok && (
+      {load?.ok && t.preview && <MarkdownView text={load.text} bottomInset={bottomInset} />}
+      {load?.ok && !t.preview && (
         <>
           {!t.editing && <TextToolbar wrap={t.wrap} onToggleWrap={t.toggleWrap} language={t.language} lineEnding={t.lineEnding} />}
           {t.editing ? (

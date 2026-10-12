@@ -1,13 +1,14 @@
 /** Rewrites links the system hands the router. Pure, no React. */
 
 /** Screens a `pandora://` link may open, with the param that carries the path. */
-const LINKABLE: Record<string, string> = { folder: '/folder', archive: '/archive', viewer: '/viewer' };
+const LINKABLE: Record<string, string> = { folder: '/folder', archive: '/archive', viewer: '/viewer', wifi: '/wifi' };
 
 /**
  * Turns an incoming system URL into a route. Files from other apps (content:// and file://) are
  * handled by the inbox, not the router, so they land on Home. `pandora://folder?path=…`,
- * `pandora://files/folder?path=…`, `pandora://archive?path=…` and `pandora://viewer?path=…`
- * open those screens; anything else unknown goes Home instead of a "not found" page.
+ * `pandora://files/folder?path=…`, `pandora://archive?path=…`, `pandora://viewer?path=…` and
+ * `pandora://wifi` (the launcher shortcut) open those screens; anything else unknown goes Home
+ * instead of a "not found" page.
  *
  * @param path - Whatever the system passed (a URL or a path).
  * @returns The route to open.
