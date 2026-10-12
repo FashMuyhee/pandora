@@ -7,8 +7,8 @@ const LANGUAGES: Record<string, string> = {
   ts: 'TypeScript', tsx: 'TypeScript', py: 'Python', rb: 'Ruby', go: 'Go', rs: 'Rust', swift: 'Swift', c: 'C', h: 'C',
   cpp: 'C++', cc: 'C++', hpp: 'C++', cs: 'C#', php: 'PHP', sh: 'Shell', bash: 'Shell', zsh: 'Shell', sql: 'SQL',
   json: 'JSON', xml: 'XML', html: 'HTML', htm: 'HTML', css: 'CSS', scss: 'SCSS', yml: 'YAML', yaml: 'YAML',
-  toml: 'TOML', ini: 'INI', md: 'Markdown', gradle: 'Gradle', properties: 'Properties', csv: 'CSV', log: 'Log',
-  txt: 'Plain text', srt: 'Subtitles',
+  toml: 'TOML', ini: 'INI', md: 'Markdown', markdown: 'Markdown', mdown: 'Markdown', mkd: 'Markdown',
+  gradle: 'Gradle', properties: 'Properties', csv: 'CSV', log: 'Log', txt: 'Plain text', srt: 'Subtitles',
 };
 
 /** Extensions the text viewer opens (beyond what `kindOf` calls documents). */
@@ -42,4 +42,14 @@ export function isTextFile(name: string): boolean {
  */
 export function isCode(language: string): boolean {
   return !['Plain text', 'Markdown', 'CSV', 'Log', 'Subtitles'].includes(language);
+}
+
+/**
+ * Whether a file is Markdown, so the text viewer offers a formatted preview.
+ *
+ * @param name - File name.
+ * @returns True for `.md`, `.markdown`, `.mdown` and `.mkd`.
+ */
+export function isMarkdownFile(name: string): boolean {
+  return languageOf(name) === 'Markdown';
 }

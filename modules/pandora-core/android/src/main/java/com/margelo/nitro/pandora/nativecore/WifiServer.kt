@@ -26,6 +26,9 @@ import java.security.SecureRandom
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicLong
+import java.util.zip.Deflater
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 
 /**
  * A small HTTP/1.1 server for Wi-Fi transfer. A browser on the same network opens the page, enters
@@ -143,6 +146,7 @@ internal class WifiServer(private val context: Context, host: String, val port: 
       req.path == "/api/roots" && req.method == "GET" -> roots(out)
       req.path == "/api/list" && req.method == "GET" -> list(req, out)
       req.path == "/api/file" && req.method == "GET" -> download(req, out)
+      req.path == "/api/zip" && req.method == "POST" -> zip(req, out)
       req.path == "/api/thumb" && req.method == "GET" -> thumb(req, out)
       req.path == "/api/upload" && (req.method == "PUT" || req.method == "POST") -> upload(req, out)
       req.path == "/api/mkdir" && req.method == "POST" -> mkdir(req, out)
@@ -296,6 +300,55 @@ internal class WifiServer(private val context: Context, host: String, val port: 
     }
   }
 
+  /**
+   * Bundles the files selected in the browser into one ZIP and streams it as a download. The POST
+   * body is `name=<file>&name=<file>…` (the files, all in `dir`); `zip` is the download's file name.
+   * Only plain files inside an allowed folder are added; the ZIP's size isn't known ahead of time,
+   * so the connection closes to mark its end.
+   */
+  private fun zip(req: Request, out: OutputStream) {
+    val dir = allowed(req.query["dir"])?.takeIf { it.isDirectory } ?: return json(out, 404, JSONObject().put("error", "notFound"))
+    val length = req.headers["content-length"]?.toIntOrNull() ?: return json(out, 411, JSONObject().put("error", "length"))
+    if (length !in 1..MAX_ZIP_BODY) return json(out, 413, JSONObject().put("error", "tooLarge"))
+    val body = String(readExactly(req.body, length))
+    val files = body.split('&')
+      .filter { it.substringBefore('=') == "name" }
+      .mapNotNull { safeName(decode(it.substringAfter('='))) }
+      .mapNotNull { allowed(File(dir, it).path)?.takeIf(File::isFile) }
+    if (files.isEmpty()) return json(out, 404, JSONObject().put("error", "notFound"))
+    val base = req.query["zip"]?.let(::safeName) ?: dir.name.ifBlank { "files" }
+    val zipName = if (base.endsWith(".zip", true)) base else "$base.zip"
+    streamZip(out, dir, zipName, files)
+  }
+
+  /** Writes a ZIP of `files` to `out`, deflating at the fastest level (most media won't shrink). */
+  private fun streamZip(out: OutputStream, dir: File, zipName: String, files: List<File>) {
+    val item = LogItem(newId(), zipName, dir.path, false, files.sumOf { it.length() }).also(::addLog)
+    val head = StringBuilder()
+      .append("HTTP/1.1 200 OK\r\n")
+      .append("Content-Type: application/zip\r\n")
+      .append("Connection: close\r\n")
+      .append("X-Content-Type-Options: nosniff\r\n")
+      .append("X-Frame-Options: DENY\r\n")
+      .append("Cache-Control: no-store\r\n")
+      .append("Content-Disposition: attachment; filename*=UTF-8''${URLEncoder.encode(zipName, "UTF-8").replace("+", "%20")}\r\n")
+      .append("\r\n")
+    try {
+      out.write(head.toString().toByteArray())
+      ZipOutputStream(out).use { zos ->
+        zos.setLevel(Deflater.BEST_SPEED)
+        for (file in files) {
+          zos.putNextEntry(ZipEntry(file.name).apply { time = file.lastModified() })
+          file.inputStream().use { input -> copyAll(input, zos, item) }
+          zos.closeEntry()
+        }
+      }
+      item.state = "done"
+    } catch (e: Exception) {
+      item.state = "failed"
+    }
+  }
+
   /** A small JPEG of a picture or a video frame, made once and kept in the cache. */
   private fun thumb(req: Request, out: OutputStream) {
     val file = allowed(req.query["path"])?.takeIf { it.isFile } ?: return json(out, 404, JSONObject().put("error", "notFound"))
@@ -414,6 +467,17 @@ internal class WifiServer(private val context: Context, host: String, val port: 
     output.flush()
   }
 
+  /** Copies a whole file into `output` (the ZIP stream), counting bytes for the activity log. */
+  private fun copyAll(input: InputStream, output: OutputStream, item: LogItem?) {
+    val buf = ByteArray(128 * 1024)
+    while (true) {
+      val r = input.read(buf)
+      if (r < 0) break
+      output.write(buf, 0, r)
+      item?.bytes?.addAndGet(r.toLong())
+    }
+  }
+
   private fun json(out: OutputStream, status: Int, body: JSONObject, extra: Map<String, String> = emptyMap()) {
     val bytes = body.toString().toByteArray()
     respond(out, status, "application/json", bytes.size.toLong(), extra + ("Cache-Control" to "no-store")) { it.write(bytes) }
@@ -438,6 +502,8 @@ internal class WifiServer(private val context: Context, host: String, val port: 
     private const val COOKIE = "pandora"
     private const val MAX_CONNECTIONS = 16
     private const val LOG_SIZE = 40
+    /** Cap on the ZIP request body (the list of selected file names). */
+    private const val MAX_ZIP_BODY = 512 * 1024
     /** MIME types that can run script when a browser renders them. */
     private val ACTIVE_TYPES = setOf(
       "text/html", "application/xhtml+xml", "image/svg+xml", "application/xml", "text/xml",
