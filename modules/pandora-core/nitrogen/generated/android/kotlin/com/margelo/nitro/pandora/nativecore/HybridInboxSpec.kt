@@ -54,6 +54,10 @@ abstract class HybridInboxSpec: HybridObject() {
   @DoNotStrip
   @Keep
   abstract fun pickFiles(): Promise<Array<String>>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun returnToCaller(): Unit
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {

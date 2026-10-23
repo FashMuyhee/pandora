@@ -1,13 +1,13 @@
-import { router } from 'expo-router';
 import { Pressable, StyleSheet } from 'react-native';
 
+import { goBack } from '@/lib/navigation';
 import { useTheme } from '@/theme';
 
 import { Icon } from './Icon';
 
 /** Props for `BackButton`. */
 export interface BackButtonProps {
-  /** Defaults to `router.back()`. */
+  /** Defaults to `goBack()` (Home when there is nothing to go back to). */
   onPress?: () => void;
   /** Spoken label (default "Back"). */
   accessibilityLabel?: string;
@@ -16,7 +16,7 @@ export interface BackButtonProps {
 }
 
 /** 44 px round back chevron used at the top-left of stacked screens. */
-export function BackButton({ onPress = router.back, accessibilityLabel = 'Back', color }: BackButtonProps) {
+export function BackButton({ onPress = goBack, accessibilityLabel = 'Back', color }: BackButtonProps) {
   const theme = useTheme();
   return (
     <Pressable

@@ -46,13 +46,15 @@ export function ImagePager({ folder, images, index, onIndexChange, onTap, onImag
     ({ item, index: i }: { item: FileEntry; index: number }) => (
       <ZoomableImage
         uri={fileUri(joinPath(folder, item.name))}
+        name={item.name}
         width={width}
         height={height}
         active={i === index}
         zoomed={zoomed && i === index}
         onTap={onTap}
         onZoomChange={setZoomed}
-        onSize={(size) => onImageSize(item.name, size)}
+        // Passed as is (not wrapped per page), so pages that didn't change skip re-rendering on swipe.
+        onSize={onImageSize}
       />
     ),
     [folder, width, height, index, zoomed, onTap, onImageSize],

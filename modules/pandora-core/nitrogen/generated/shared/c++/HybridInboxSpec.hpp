@@ -59,6 +59,7 @@ namespace margelo::nitro::pandora {
       virtual std::shared_ptr<Promise<std::vector<std::string>>> importItems(const std::vector<std::string>& uris, const std::vector<std::string>& names, const std::string& folder) = 0;
       virtual std::shared_ptr<Promise<std::string>> openablePath(const std::string& uri, const std::string& name) = 0;
       virtual std::shared_ptr<Promise<std::vector<std::string>>> pickFiles() = 0;
+      virtual void returnToCaller() = 0;
 
     protected:
       // Hybrid Setup

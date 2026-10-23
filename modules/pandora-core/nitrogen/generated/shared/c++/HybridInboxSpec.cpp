@@ -19,6 +19,7 @@ namespace margelo::nitro::pandora {
       prototype.registerHybridMethod("importItems", &HybridInboxSpec::importItems);
       prototype.registerHybridMethod("openablePath", &HybridInboxSpec::openablePath);
       prototype.registerHybridMethod("pickFiles", &HybridInboxSpec::pickFiles);
+      prototype.registerHybridMethod("returnToCaller", &HybridInboxSpec::returnToCaller);
     });
   }
 

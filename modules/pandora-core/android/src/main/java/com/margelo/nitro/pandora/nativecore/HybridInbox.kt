@@ -136,6 +136,12 @@ class HybridInbox : HybridInboxSpec() {
     return promise
   }
 
+  override fun returnToCaller() {
+    val activity = context.currentActivity ?: return
+    // Not Back's default: on Android 12+ that finishes any task whose root isn't the launcher entry.
+    activity.runOnUiThread { activity.moveTaskToBack(true) }
+  }
+
   private companion object {
     const val PICK_REQUEST = 4211
     const val HANDLED = "dev.pandora.inbox.HANDLED"

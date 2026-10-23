@@ -104,18 +104,20 @@ export function openSearch(params: SearchParams = {}): void {
  * Opens a file in Pandora's viewer for its type (pictures page through their folder).
  *
  * @param path - Absolute path of the file.
+ * @param external - Opened for another app ("Open with"): closing it returns to that app.
  */
-export function openViewer(path: string): void {
-  router.push({ pathname: '/viewer', params: { path } });
+export function openViewer(path: string, external = false): void {
+  router.push({ pathname: '/viewer', params: external ? { path, external: '1' } : { path } });
 }
 
 /**
  * Opens an archive (zip, 7z, tar…) like a folder.
  *
  * @param path - Absolute path of the archive.
+ * @param external - Opened for another app ("Open with"): closing it returns to that app.
  */
-export function openArchive(path: string): void {
-  router.push({ pathname: '/archive', params: { path } });
+export function openArchive(path: string, external = false): void {
+  router.push({ pathname: '/archive', params: external ? { path, external: '1' } : { path } });
 }
 
 /**
@@ -226,7 +228,25 @@ export function replaceJob(id: string): void {
   router.replace({ pathname: '/operations/[id]', params: { id } });
 }
 
-/** Closes the current screen. */
+/** Takes over `goBack` on a screen with nothing under it; returns true when it handled it. */
+let rootBack: (() => boolean) | null = null;
+
+/**
+ * Lets the screen at the bottom of the stack decide what closing it means (a file opened for
+ * another app returns to that app instead of showing Home).
+ *
+ * @param handler - Called by `goBack` when there is nothing to go back to; null to clear.
+ */
+export function setRootBackHandler(handler: (() => boolean) | null): void {
+  rootBack = handler;
+}
+
+/**
+ * Closes the current screen. A screen the app was launched straight into (a file from another
+ * app, a launcher shortcut) has nothing under it, so it is replaced by Home instead, unless it
+ * registered its own handler (`setRootBackHandler`).
+ */
 export function goBack(): void {
-  router.back();
+  if (router.canGoBack()) router.back();
+  else if (!rootBack?.()) router.replace('/');
 }

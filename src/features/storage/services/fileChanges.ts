@@ -24,13 +24,17 @@ const listeners = new Set<(changes: Required<FileChanges>) => void>();
  * forget; failures only delay the update until the next media scan or index rebuild.
  *
  * @param changes - Absolute paths that were removed and added.
+ * @param options - `mediaScan: false` for changes MediaStore itself reported, which it already
+ *   knows about (asking it to rescan them would report them again, in a loop).
  */
-export function notifyFileChanges({ removed = [], added = [] }: FileChanges): void {
+export function notifyFileChanges({ removed = [], added = [] }: FileChanges, { mediaScan = true }: { mediaScan?: boolean } = {}): void {
   if (removed.length === 0 && added.length === 0) return;
-  try {
-    getStorageAccess().scanPaths([...removed, ...added]);
-  } catch {
-    // Not fatal.
+  if (mediaScan) {
+    try {
+      getStorageAccess().scanPaths([...removed, ...added]);
+    } catch {
+      // Not fatal.
+    }
   }
   getPandoraCore()
     .updateIndex(removed, added, snapshotFile())

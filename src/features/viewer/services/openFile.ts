@@ -60,16 +60,17 @@ export function shareManyWithOtherApps(paths: string[]): boolean {
  * audio, PDF, text, APK), archives like a folder, otherwise through the "Open with" chooser.
  *
  * @param path - Absolute file path.
+ * @param options - `external`: opened for another app ("Open with"); closing returns there.
  * @returns False when nothing could open it.
  */
-export function openFile(path: string): boolean {
+export function openFile(path: string, options: { external?: boolean } = {}): boolean {
   const name = basename(path);
   if (viewerKindOf(name)) {
-    openViewer(path);
+    openViewer(path, options.external);
     return true;
   }
   if (isBrowsableArchive(name)) {
-    openArchive(path);
+    openArchive(path, options.external);
     return true;
   }
   return openWithOtherApp(path);

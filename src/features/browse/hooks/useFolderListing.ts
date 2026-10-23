@@ -3,6 +3,7 @@ import { getPandoraCore, type FileEntry, type ListResult } from 'pandora-core';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { listSafFolder } from '@/features/access/utils/saf';
+import { subscribeMediaChanges } from '@/features/storage/services/mediaChanges';
 import { joinPath } from '@/lib/files';
 import { useTransitionSettled } from '@/lib/transitions';
 
@@ -65,6 +66,8 @@ export function useFolderListing(location: Location, options: ViewOptions) {
   }, [key, isPosix, showHidden]);
 
   useFocusEffect(load);
+  // Files another app adds here while the folder is on screen (a download) appear without leaving it.
+  useFocusEffect(useCallback(() => (isPosix ? subscribeMediaChanges(load) : undefined), [isPosix, load]));
 
   const sorted = useMemo(() => {
     if (!settled || !listing) return NO_ENTRIES;

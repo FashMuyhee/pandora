@@ -1,5 +1,15 @@
 /** Rewrites links the system hands the router. Pure, no React. */
 
+/**
+ * Whether a system URL is a file another app handed over ("Open with"), not a `pandora://` link.
+ *
+ * @param path - Whatever the system passed.
+ * @returns True for content:// and file:// URLs.
+ */
+export function isSystemFile(path: string): boolean {
+  return /^(content|file):/i.test(path);
+}
+
 /** Screens a `pandora://` link may open, with the param that carries the path. */
 const LINKABLE: Record<string, string> = { folder: '/folder', archive: '/archive', viewer: '/viewer', wifi: '/wifi' };
 
@@ -14,7 +24,7 @@ const LINKABLE: Record<string, string> = { folder: '/folder', archive: '/archive
  * @returns The route to open.
  */
 export function rewriteSystemPath(path: string): string {
-  if (/^(content|file):/i.test(path)) return '/';
+  if (isSystemFile(path)) return '/';
   const match = /^pandora:\/\/(?:files\/)?([a-z]+)\/?(\?.*)?$/i.exec(path);
   // Other apps can send any pandora:// link; only the screens above may be opened from outside.
   if (!match) return /^pandora:/i.test(path) ? '/' : path;

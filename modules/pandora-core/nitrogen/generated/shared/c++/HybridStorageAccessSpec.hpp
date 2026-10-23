@@ -83,6 +83,7 @@ namespace margelo::nitro::pandora {
       virtual void scanPaths(const std::vector<std::string>& paths) = 0;
       virtual void startTransferService() = 0;
       virtual double mediaGeneration() = 0;
+      virtual std::shared_ptr<Promise<std::vector<std::string>>> mediaChangedSince(double generation) = 0;
       virtual bool openWith(const std::string& path) = 0;
       virtual bool shareFile(const std::string& path) = 0;
       virtual bool shareFiles(const std::vector<std::string>& paths) = 0;
@@ -92,6 +93,7 @@ namespace margelo::nitro::pandora {
       virtual std::shared_ptr<Promise<bool>> writeTextFile(const std::string& path, const std::string& text) = 0;
       virtual std::shared_ptr<Promise<std::vector<double>>> addedDates(const std::vector<std::string>& paths) = 0;
       virtual void setVolumeListener(const std::function<void()>& listener) = 0;
+      virtual void setMediaListener(const std::function<void()>& listener) = 0;
       virtual void openStorageSettings() = 0;
       virtual std::shared_ptr<Promise<PdfDocumentInfo>> pdfInfo(const std::string& path) = 0;
       virtual std::shared_ptr<Promise<std::string>> renderPdfPage(const std::string& path, double page, double width) = 0;

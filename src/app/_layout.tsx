@@ -11,6 +11,7 @@ import { useIncomingIntents } from '@/features/inbox/hooks/useIncomingIntents';
 import { useOnboarded } from '@/features/onboarding/hooks/useOnboarded';
 import { AppLockGate } from '@/features/security/components/AppLockGate';
 import { useAppLock } from '@/features/security/hooks/useAppLock';
+import { useLiveRescan } from '@/features/storage/hooks/useLiveRescan';
 import { useScanOnLaunch } from '@/features/storage/hooks/useScanOnLaunch';
 import { crossFade, rise, slide } from '@/lib/transitions';
 import { ThemeProvider, useTheme } from '@/theme';
@@ -33,6 +34,8 @@ function RootStack() {
   useIncomingIntents(onboarded);
   // Refresh the storage index once on launch so files added elsewhere show up right away.
   useScanOnLaunch(onboarded && allFiles);
+  // ...and again whenever another app adds files while Pandora is open.
+  useLiveRescan(onboarded && allFiles);
 
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(theme.colors.ground);

@@ -12,6 +12,8 @@ import type { ImageSize } from '../utils/imageChips';
 export interface ZoomableImageProps {
   /** `file://` URI of the picture. */
   uri: string;
+  /** File name, handed back with `onSize` so the pager can pass one stable callback to every page. */
+  name: string;
   /** Page size in px. */
   width: number;
   height: number;
@@ -22,11 +24,11 @@ export interface ZoomableImageProps {
   onTap: () => void;
   onZoomChange: (zoomed: boolean) => void;
   /** Decoded pixel size, once the picture has loaded. */
-  onSize?: (size: ImageSize) => void;
+  onSize?: (name: string, size: ImageSize) => void;
 }
 
 /** One page of the image viewer: the picture fitted to the screen, with pinch, pan and double-tap zoom. */
-export const ZoomableImage = memo(function ZoomableImage({ uri, width, height, active, zoomed, onTap, onZoomChange, onSize }: ZoomableImageProps) {
+export const ZoomableImage = memo(function ZoomableImage({ uri, name, width, height, active, zoomed, onTap, onZoomChange, onSize }: ZoomableImageProps) {
   const scale = useSharedValue(1);
   const savedScale = useSharedValue(1);
   const x = useSharedValue(0);
@@ -135,7 +137,7 @@ export const ZoomableImage = memo(function ZoomableImage({ uri, width, height, a
           contentFit="contain"
           transition={120}
           style={StyleSheet.absoluteFill}
-          onLoad={(e) => onSize?.({ width: e.source.width, height: e.source.height })}
+          onLoad={(e) => onSize?.(name, { width: e.source.width, height: e.source.height })}
         />
       </Animated.View>
     </GestureDetector>

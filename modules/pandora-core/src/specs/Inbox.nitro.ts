@@ -44,4 +44,9 @@ export interface Inbox extends HybridObject<{ android: 'kotlin' }> {
    * cancelled.
    */
   pickFiles(): Promise<string[]>;
+  /**
+   * Sends Pandora's task to the background without finishing it (`moveTaskToBack`), so the app
+   * that opened a file comes back and Pandora keeps its screens for next time.
+   */
+  returnToCaller(): void;
 }

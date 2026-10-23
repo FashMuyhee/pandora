@@ -63,6 +63,7 @@ namespace margelo::nitro::pandora {
     void scanPaths(const std::vector<std::string>& paths) override;
     void startTransferService() override;
     double mediaGeneration() override;
+    std::shared_ptr<Promise<std::vector<std::string>>> mediaChangedSince(double generation) override;
     bool openWith(const std::string& path) override;
     bool shareFile(const std::string& path) override;
     bool shareFiles(const std::vector<std::string>& paths) override;
@@ -72,6 +73,7 @@ namespace margelo::nitro::pandora {
     std::shared_ptr<Promise<bool>> writeTextFile(const std::string& path, const std::string& text) override;
     std::shared_ptr<Promise<std::vector<double>>> addedDates(const std::vector<std::string>& paths) override;
     void setVolumeListener(const std::function<void()>& listener) override;
+    void setMediaListener(const std::function<void()>& listener) override;
     void openStorageSettings() override;
     std::shared_ptr<Promise<PdfDocumentInfo>> pdfInfo(const std::string& path) override;
     std::shared_ptr<Promise<std::string>> renderPdfPage(const std::string& path, double page, double width) override;

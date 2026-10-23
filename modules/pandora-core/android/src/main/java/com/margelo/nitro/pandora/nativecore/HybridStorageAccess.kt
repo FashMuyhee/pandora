@@ -1,6 +1,7 @@
 package com.margelo.nitro.pandora.nativecore
 
 import android.content.BroadcastReceiver
+import android.database.ContentObserver
 import android.content.ClipData
 import android.content.ContentUris
 import android.content.Context
@@ -12,6 +13,8 @@ import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
+import android.os.Handler
+import android.os.HandlerThread
 import android.os.StatFs
 import android.os.storage.StorageManager
 import android.provider.DocumentsContract
@@ -230,6 +233,24 @@ class HybridStorageAccess : HybridStorageAccessSpec() {
     volumeReceiver = receiver
   }
 
+  override fun setMediaListener(listener: () -> Unit) {
+    mediaListener = listener
+    if (mediaObserver != null) return
+    val thread = HandlerThread("pandora-media-observer").apply { start() }
+    val handler = Handler(thread.looper)
+    val fire = Runnable { mediaListener?.invoke() }
+    val observer =
+      object : ContentObserver(handler) {
+        override fun onChange(selfChange: Boolean) {
+          // A download or a camera burst sends a change per file; wait for a quiet moment.
+          handler.removeCallbacks(fire)
+          handler.postDelayed(fire, MEDIA_DEBOUNCE_MS)
+        }
+      }
+    context.contentResolver.registerContentObserver(MediaStore.Files.getContentUri("external"), true, observer)
+    mediaObserver = observer
+  }
+
   override fun openStorageSettings() {
     val intent = Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     try {
@@ -441,6 +462,14 @@ class HybridStorageAccess : HybridStorageAccessSpec() {
     @Volatile var volumeListener: (() -> Unit)? = null
     var volumeReceiver: BroadcastReceiver? = null
 
+    /** Quiet time after the last media change before the listener runs. */
+    const val MEDIA_DEBOUNCE_MS = 1200L
+
+    /** Most changed files `mediaChangedSince` returns; a bigger batch is left to the full walk. */
+    const val MEDIA_CHANGES_LIMIT = 500
+    @Volatile var mediaListener: (() -> Unit)? = null
+    var mediaObserver: ContentObserver? = null
+
     /**
      * Two workers taking the newest request first: after a fling, the tiles now on screen are
      * decoded before the ones scrolled past.
@@ -463,6 +492,25 @@ class HybridStorageAccess : HybridStorageAccessSpec() {
   override fun startTransferService() {
     TransferService.start(context)
   }
+
+  override fun mediaChangedSince(generation: Double): Promise<Array<String>> =
+    Promise.async {
+      if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return@async emptyArray<String>()
+      val paths = ArrayList<String>()
+      try {
+        val uri = MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        val selection = "${MediaStore.MediaColumns.GENERATION_MODIFIED} > ?"
+        val order = "${MediaStore.MediaColumns.GENERATION_MODIFIED} DESC"
+        context.contentResolver.query(uri, arrayOf(MediaStore.MediaColumns.DATA), selection, arrayOf(generation.toLong().toString()), order)?.use { c ->
+          while (c.moveToNext() && paths.size < MEDIA_CHANGES_LIMIT) {
+            if (!c.isNull(0)) paths.add(c.getString(0))
+          }
+        }
+      } catch (e: Exception) {
+        // Unreadable media library: the full walk still catches up.
+      }
+      paths.toTypedArray()
+    }
 
   override fun mediaGeneration(): Double =
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {

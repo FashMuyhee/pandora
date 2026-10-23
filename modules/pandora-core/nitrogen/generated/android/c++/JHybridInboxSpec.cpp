@@ -155,5 +155,9 @@ namespace margelo::nitro::pandora {
       return __promise;
     }();
   }
+  void JHybridInboxSpec::returnToCaller() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void()>("returnToCaller");
+    method(_javaPart);
+  }
 
 } // namespace margelo::nitro::pandora

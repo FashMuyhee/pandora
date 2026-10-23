@@ -68,6 +68,10 @@ abstract class HybridStorageAccessSpec: HybridObject() {
   
   @DoNotStrip
   @Keep
+  abstract fun mediaChangedSince(generation: Double): Promise<Array<String>>
+  
+  @DoNotStrip
+  @Keep
   abstract fun openWith(path: String): Boolean
   
   @DoNotStrip
@@ -104,6 +108,15 @@ abstract class HybridStorageAccessSpec: HybridObject() {
   @Keep
   private fun setVolumeListener_cxx(listener: Func_void): Unit {
     val __result = setVolumeListener(listener)
+    return __result
+  }
+  
+  abstract fun setMediaListener(listener: () -> Unit): Unit
+  
+  @DoNotStrip
+  @Keep
+  private fun setMediaListener_cxx(listener: Func_void): Unit {
+    val __result = setMediaListener(listener)
     return __result
   }
   

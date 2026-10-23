@@ -122,6 +122,11 @@ export async function ensureSearchIndex(root: string): Promise<IndexInfo> {
 export const isIndexing = () => inFlight !== null;
 
 /**
+ * @returns The walk in progress, or null when none is running.
+ */
+export const runningScan = (): Promise<CachedScan> | null => inFlight;
+
+/**
  * @returns The last persisted scan, or null if none.
  */
 export function readCachedScan(): CachedScan | null {

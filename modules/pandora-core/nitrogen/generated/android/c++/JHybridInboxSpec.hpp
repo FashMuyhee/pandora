@@ -59,6 +59,7 @@ namespace margelo::nitro::pandora {
     std::shared_ptr<Promise<std::vector<std::string>>> importItems(const std::vector<std::string>& uris, const std::vector<std::string>& names, const std::string& folder) override;
     std::shared_ptr<Promise<std::string>> openablePath(const std::string& uri, const std::string& name) override;
     std::shared_ptr<Promise<std::vector<std::string>>> pickFiles() override;
+    void returnToCaller() override;
 
   private:
     jni::global_ref<JHybridInboxSpec::JavaPart> _javaPart;

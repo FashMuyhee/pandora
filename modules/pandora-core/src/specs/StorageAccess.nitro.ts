@@ -149,6 +149,12 @@ export interface StorageAccess extends HybridObject<{ android: 'kotlin' }> {
    */
   mediaGeneration(): number;
   /**
+   * Paths of files on internal storage that MediaStore saw added or changed after `generation`
+   * (a value from `mediaGeneration`), newest first, at most 500. Lets a single new download reach
+   * the search index without walking all storage. Empty before Android 11 or when unreadable.
+   */
+  mediaChangedSince(generation: number): Promise<string[]>;
+  /**
    * Shows the system "Open with" chooser for the file at `path` (type from its extension), handing
    * apps a read-only content:// URI. False when the file is missing or
    * outside shared storage.
@@ -186,6 +192,12 @@ export interface StorageAccess extends HybridObject<{ android: 'kotlin' }> {
    * USB drive plugged in over OTG. Replaces the previous listener.
    */
   setVolumeListener(listener: () => void): void;
+  /**
+   * Calls `listener` (on any thread) when files on shared storage were added, removed or changed
+   * by any app (a WhatsApp download, a photo, a browser download), once things settle (~1 s
+   * after the last change). Backed by a MediaStore observer. Replaces the previous listener.
+   */
+  setMediaListener(listener: () => void): void;
   /**
    * Opens the system Storage settings, where removable drives can be ejected (apps can't unmount
    * volumes themselves).
