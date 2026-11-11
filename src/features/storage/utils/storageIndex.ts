@@ -25,17 +25,28 @@ let indexed: IndexInfo | null = null;
 export const snapshotFile = () => `${uriToPath(Paths.document.uri)}/name-index.bin`;
 
 /**
+ * How a walk reads storage. `refresh` reads only folders changed since the loaded index (a
+ * fraction of a second on a full phone); `full` reads every folder again (several seconds), which
+ * also catches files other apps rewrote in place.
+ */
+export type ScanMode = 'refresh' | 'full';
+
+/**
  * Walks storage under `root`, rebuilding the name index and category totals. Concurrent calls
  * share the running walk.
  *
  * @param root - Volume root to walk, e.g. "/storage/emulated/0".
+ * @param mode - `refresh` (default) or `full`; see {@link ScanMode}.
  * @returns A promise of the new (also persisted) scan.
  */
-export function scanStorage(root: string): Promise<CachedScan> {
+export function scanStorage(root: string, mode: ScanMode = 'refresh'): Promise<CachedScan> {
+  if (inFlight) return inFlight;
   // Read before walking: anything that changes during the walk makes the next check rescan.
   const generation = mediaGeneration();
-  inFlight ??= getPandoraCore()
-    .indexStorage(root, snapshotFile())
+  const core = getPandoraCore();
+  // A refresh builds on the saved index, so it waits for the snapshot to be in memory.
+  const walk = mode === 'full' ? core.indexStorage(root, snapshotFile()) : loadSearchIndex().then(() => core.refreshStorage(root, snapshotFile()));
+  inFlight = walk
     .then((result) => {
       const cached: CachedScan = { at: Date.now(), root, scan: result, generation };
       writePersisted(keys.storageScan, cached);

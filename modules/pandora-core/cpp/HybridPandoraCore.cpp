@@ -167,7 +167,7 @@ CategoryFiles toJs(const core::CategoryListing& listing) {
   std::vector<SearchHit> hits;
   hits.reserve(listing.hits.size());
   for (const auto& hit : listing.hits) hits.emplace_back(hit.parentPath, toJs(hit.entry));
-  return CategoryFiles(hits, static_cast<double>(listing.files), static_cast<double>(listing.bytes), listing.truncated);
+  return CategoryFiles(std::move(hits), static_cast<double>(listing.files), static_cast<double>(listing.bytes), listing.truncated);
 }
 
 size_t toLimit(double limit) { return static_cast<size_t>(std::max(limit, 0.0)); }
@@ -235,22 +235,36 @@ std::shared_ptr<Promise<std::vector<FolderSize>>> HybridPandoraCore::biggestFold
   });
 }
 
+namespace {
+
+// Builds the index of `root` (reusing unchanged folders of the loaded one when `reuse`), makes
+// it current, saves it and returns the category totals.
+CategoryScan buildIndex(const std::string& root, const std::string& snapshotFile, bool reuse) {
+  const auto base = reuse ? loadedIndex() : nullptr;
+  auto built = core::NameIndex::build(root, base.get());
+  const auto& r = built.scan;
+  auto idx = std::make_shared<const core::NameIndex>(std::move(built.index));
+  {
+    std::lock_guard lock(indexMutex);
+    currentIndex = idx;
+  }
+  if (!snapshotFile.empty()) idx->save(snapshotFile);
+  using C = core::Category;
+  return CategoryScan(toJs(r[C::Photos]), toJs(r[C::Videos]), toJs(r[C::Audio]), toJs(r[C::Documents]),
+                      toJs(r[C::Apps]), toJs(r[C::Archives]), toJs(r[C::Other]), static_cast<double>(r.totalBytes),
+                      static_cast<double>(r.totalFiles), static_cast<double>(r.folders));
+}
+
+}  // namespace
+
 std::shared_ptr<Promise<CategoryScan>> HybridPandoraCore::indexStorage(const std::string& root,
                                                                        const std::string& snapshotFile) {
-  return Promise<CategoryScan>::async([root, snapshotFile]() {
-    auto built = core::NameIndex::build(root);
-    const auto& r = built.scan;
-    auto idx = std::make_shared<const core::NameIndex>(std::move(built.index));
-    {
-      std::lock_guard lock(indexMutex);
-      currentIndex = idx;
-    }
-    if (!snapshotFile.empty()) idx->save(snapshotFile);
-    using C = core::Category;
-    return CategoryScan(toJs(r[C::Photos]), toJs(r[C::Videos]), toJs(r[C::Audio]), toJs(r[C::Documents]),
-                        toJs(r[C::Apps]), toJs(r[C::Archives]), toJs(r[C::Other]), static_cast<double>(r.totalBytes),
-                        static_cast<double>(r.totalFiles), static_cast<double>(r.folders));
-  });
+  return Promise<CategoryScan>::async([root, snapshotFile]() { return buildIndex(root, snapshotFile, false); });
+}
+
+std::shared_ptr<Promise<CategoryScan>> HybridPandoraCore::refreshStorage(const std::string& root,
+                                                                         const std::string& snapshotFile) {
+  return Promise<CategoryScan>::async([root, snapshotFile]() { return buildIndex(root, snapshotFile, true); });
 }
 
 std::shared_ptr<Promise<IndexInfo>> HybridPandoraCore::loadIndex(const std::string& snapshotFile) {
@@ -402,6 +416,16 @@ std::string HybridPandoraCore::enqueueTransfer(const TransferJobSpec& spec) {
 std::vector<TransferJob> HybridPandoraCore::listTransfers() {
   std::vector<TransferJob> out;
   for (const auto& s : core::JobQueue::shared().list()) out.push_back(toJs(s));
+  return out;
+}
+
+std::vector<TransferProgress> HybridPandoraCore::listTransferProgress() {
+  std::vector<TransferProgress> out;
+  for (const auto& s : core::JobQueue::shared().list()) {
+    out.emplace_back(s.id, toJs(s.state), static_cast<double>(s.bytesDone), static_cast<double>(s.bytesTotal),
+                     static_cast<double>(s.itemsDone), static_cast<double>(s.filesDone), static_cast<double>(s.filesTotal),
+                     s.currentName, static_cast<double>(s.startedAtMs), static_cast<double>(s.finishedAtMs), s.speed);
+  }
   return out;
 }
 

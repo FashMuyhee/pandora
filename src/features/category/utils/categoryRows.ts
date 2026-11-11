@@ -2,27 +2,28 @@
 
 import { isDescending } from '@/features/browse/utils/viewOptions';
 import { dateBucket, sizeBucket } from '@/features/browse/utils/groupRows';
+import { sortByKey } from '@/lib/compare';
 import { extensionOf } from '@/lib/files';
 
 import type { CategoryItem, CategoryRow, CategoryView } from '../types';
 
-/** Ascending comparator for one sort key ("created" uses the media library's dates when known). */
-function compareBy(sort: CategoryView['sort'], created?: Map<string, number> | null): (a: CategoryItem, b: CategoryItem) => number {
+/** Sort key of an item for one sort ("created" uses the media library's dates when known). */
+function keyOf(sort: CategoryView['sort'], created?: Map<string, number> | null): (i: CategoryItem) => number | string {
   switch (sort) {
-    case 'created': {
-      const time = (i: CategoryItem) => created?.get(i.path) ?? i.hit.entry.modifiedMs;
-      return (a, b) => time(a) - time(b);
-    }
+    case 'created':
+      return (i) => created?.get(i.path) ?? i.hit.entry.modifiedMs;
     case 'size':
-      return (a, b) => a.hit.entry.size - b.hit.entry.size;
+      return (i) => i.hit.entry.size;
     case 'name':
-      return (a, b) => a.hit.entry.name.toLowerCase().localeCompare(b.hit.entry.name.toLowerCase());
+      return (i) => i.hit.entry.name;
     case 'kind':
-      return (a, b) => extensionOf(a.hit.entry.name).localeCompare(extensionOf(b.hit.entry.name));
+      return (i) => extensionOf(i.hit.entry.name);
     default:
-      return (a, b) => a.hit.entry.modifiedMs - b.hit.entry.modifiedMs;
+      return (i) => i.hit.entry.modifiedMs;
   }
 }
+
+const newestFirst = (a: CategoryItem, b: CategoryItem) => b.hit.entry.modifiedMs - a.hit.entry.modifiedMs;
 
 /**
  * Applies the hidden toggle and the location chip.
@@ -46,9 +47,9 @@ export function filterItems(items: CategoryItem[], showHidden: boolean, source: 
  * @returns A new sorted array.
  */
 export function sortItems(items: CategoryItem[], view: Pick<CategoryView, 'sort' | 'order'>, created?: Map<string, number> | null): CategoryItem[] {
-  const cmp = compareBy(view.sort, created);
-  const dir = isDescending(view.sort, view.order) ? -1 : 1;
-  return [...items].sort((a, b) => dir * cmp(a, b) || b.hit.entry.modifiedMs - a.hit.entry.modifiedMs);
+  // Keys once per item and a natural compare: a name sort of thousands of photos used to call
+  // toLowerCase and localeCompare (ICU) on every comparison and stall the JS thread.
+  return sortByKey(items, keyOf(view.sort, created), newestFirst, isDescending(view.sort, view.order));
 }
 
 /**

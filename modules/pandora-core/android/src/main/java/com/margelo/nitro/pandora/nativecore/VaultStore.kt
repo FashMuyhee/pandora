@@ -104,7 +104,7 @@ internal object VaultStore {
     try {
       itemFile(id).inputStream().use { raw ->
         k.streaming.newDecryptingStream(raw, id.toByteArray()).use { dec ->
-          part.outputStream().buffered(64 * 1024).use { if (task != null) task.copy(dec, it) else dec.copyTo(it, 64 * 1024) }
+          part.outputStream().buffered(IO_BUFFER_BYTES).use { if (task != null) task.copy(dec, it) else dec.copyTo(it, IO_BUFFER_BYTES) }
         }
       }
       if (out.exists()) out.delete()

@@ -42,7 +42,12 @@ export function PdfViewer({ path }: { path: string }) {
     () => (doc ? doc.pageWidths.map((w, i) => (w > 0 ? (pageW * doc.pageHeights[i]!) / w : pageW * 1.414)) : []),
     [doc, pageW],
   );
-  const offsets = useMemo(() => heights.reduce<number[]>((acc, h, i) => [...acc, i === 0 ? 0 : acc[i - 1]! + heights[i - 1]! + GAP], []), [heights]);
+  // One pass: copying the array per page made this quadratic, noticeable on long documents.
+  const offsets = useMemo(() => {
+    const out = new Array<number>(heights.length);
+    for (let i = 0, y = 0; i < heights.length; y += heights[i]! + GAP, i++) out[i] = y;
+    return out;
+  }, [heights]);
 
   const goTo = (page: number) => {
     strip.show();

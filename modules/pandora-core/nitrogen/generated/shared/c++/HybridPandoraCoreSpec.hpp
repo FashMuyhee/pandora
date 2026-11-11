@@ -55,6 +55,8 @@ namespace margelo::nitro::pandora { struct TrashRestore; }
 namespace margelo::nitro::pandora { struct TransferJobSpec; }
 // Forward declaration of `TransferJob` to properly resolve imports.
 namespace margelo::nitro::pandora { struct TransferJob; }
+// Forward declaration of `TransferProgress` to properly resolve imports.
+namespace margelo::nitro::pandora { struct TransferProgress; }
 
 #include <string>
 #include "ListResult.hpp"
@@ -81,6 +83,7 @@ namespace margelo::nitro::pandora { struct TransferJob; }
 #include "TrashRestore.hpp"
 #include "TransferJobSpec.hpp"
 #include "TransferJob.hpp"
+#include "TransferProgress.hpp"
 
 namespace margelo::nitro::pandora {
 
@@ -123,6 +126,7 @@ namespace margelo::nitro::pandora {
       virtual std::shared_ptr<Promise<FolderUsage>> folderUsage(const std::string& path) = 0;
       virtual std::shared_ptr<Promise<std::vector<FolderSize>>> biggestFolders(const std::string& path, double limit) = 0;
       virtual std::shared_ptr<Promise<CategoryScan>> indexStorage(const std::string& root, const std::string& snapshotFile) = 0;
+      virtual std::shared_ptr<Promise<CategoryScan>> refreshStorage(const std::string& root, const std::string& snapshotFile) = 0;
       virtual std::shared_ptr<Promise<void>> updateIndex(const std::vector<std::string>& removed, const std::vector<std::string>& added, const std::string& snapshotFile) = 0;
       virtual std::shared_ptr<Promise<IndexInfo>> loadIndex(const std::string& snapshotFile) = 0;
       virtual std::string startDuplicateScan(const std::string& root, double minBytes) = 0;
@@ -144,6 +148,7 @@ namespace margelo::nitro::pandora {
       virtual std::shared_ptr<Promise<std::vector<double>>> deletePermanently(const std::vector<std::string>& paths) = 0;
       virtual std::string enqueueTransfer(const TransferJobSpec& spec) = 0;
       virtual std::vector<TransferJob> listTransfers() = 0;
+      virtual std::vector<TransferProgress> listTransferProgress() = 0;
       virtual std::optional<TransferJob> getTransfer(const std::string& jobId) = 0;
       virtual void pauseTransfer(const std::string& jobId) = 0;
       virtual void resumeTransfer(const std::string& jobId) = 0;

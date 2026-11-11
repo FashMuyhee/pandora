@@ -21,7 +21,7 @@ internal object ZipExtractor {
             continue
           }
           out.parentFile?.mkdirs()
-          zip.getInputStream(entry).use { input -> out.outputStream().use { input.copyTo(it) } }
+          zip.getInputStream(entry).use { input -> out.outputStream().buffered(IO_BUFFER_BYTES).use { input.copyTo(it, IO_BUFFER_BYTES) } }
           written++
         }
       }

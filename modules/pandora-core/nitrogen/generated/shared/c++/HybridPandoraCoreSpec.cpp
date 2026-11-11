@@ -25,6 +25,7 @@ namespace margelo::nitro::pandora {
       prototype.registerHybridMethod("folderUsage", &HybridPandoraCoreSpec::folderUsage);
       prototype.registerHybridMethod("biggestFolders", &HybridPandoraCoreSpec::biggestFolders);
       prototype.registerHybridMethod("indexStorage", &HybridPandoraCoreSpec::indexStorage);
+      prototype.registerHybridMethod("refreshStorage", &HybridPandoraCoreSpec::refreshStorage);
       prototype.registerHybridMethod("updateIndex", &HybridPandoraCoreSpec::updateIndex);
       prototype.registerHybridMethod("loadIndex", &HybridPandoraCoreSpec::loadIndex);
       prototype.registerHybridMethod("startDuplicateScan", &HybridPandoraCoreSpec::startDuplicateScan);
@@ -46,6 +47,7 @@ namespace margelo::nitro::pandora {
       prototype.registerHybridMethod("deletePermanently", &HybridPandoraCoreSpec::deletePermanently);
       prototype.registerHybridMethod("enqueueTransfer", &HybridPandoraCoreSpec::enqueueTransfer);
       prototype.registerHybridMethod("listTransfers", &HybridPandoraCoreSpec::listTransfers);
+      prototype.registerHybridMethod("listTransferProgress", &HybridPandoraCoreSpec::listTransferProgress);
       prototype.registerHybridMethod("getTransfer", &HybridPandoraCoreSpec::getTransfer);
       prototype.registerHybridMethod("pauseTransfer", &HybridPandoraCoreSpec::pauseTransfer);
       prototype.registerHybridMethod("resumeTransfer", &HybridPandoraCoreSpec::resumeTransfer);

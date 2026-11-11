@@ -64,7 +64,8 @@ export function useAnalyzer() {
 
   const rescan = useCallback(() => {
     setRescanning(true);
-    void scanStorage(root)
+    // Asked for by hand: read everything, not just the folders that changed.
+    void scanStorage(root, 'full')
       .catch(() => undefined)
       .finally(() => setRescanning(false));
   }, [root]);

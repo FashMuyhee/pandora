@@ -22,6 +22,7 @@ class HybridPandoraCore : public HybridPandoraCoreSpec {
   std::shared_ptr<Promise<FolderUsage>> folderUsage(const std::string& path) override;
   std::shared_ptr<Promise<std::vector<FolderSize>>> biggestFolders(const std::string& path, double limit) override;
   std::shared_ptr<Promise<CategoryScan>> indexStorage(const std::string& root, const std::string& snapshotFile) override;
+  std::shared_ptr<Promise<CategoryScan>> refreshStorage(const std::string& root, const std::string& snapshotFile) override;
   std::shared_ptr<Promise<IndexInfo>> loadIndex(const std::string& snapshotFile) override;
   std::shared_ptr<Promise<void>> updateIndex(const std::vector<std::string>& removed, const std::vector<std::string>& added,
                                              const std::string& snapshotFile) override;
@@ -42,6 +43,7 @@ class HybridPandoraCore : public HybridPandoraCoreSpec {
   std::shared_ptr<Promise<std::vector<double>>> deletePermanently(const std::vector<std::string>& paths) override;
   std::string enqueueTransfer(const TransferJobSpec& spec) override;
   std::vector<TransferJob> listTransfers() override;
+  std::vector<TransferProgress> listTransferProgress() override;
   std::optional<TransferJob> getTransfer(const std::string& jobId) override;
   void pauseTransfer(const std::string& jobId) override;
   void resumeTransfer(const std::string& jobId) override;

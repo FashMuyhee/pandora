@@ -252,6 +252,24 @@ export interface TransferJob {
   errors: number[];
 }
 
+/**
+ * A job's progress without its item list (see `listTransferProgress`): cheap enough to read
+ * several times a second while a transfer of thousands of files runs.
+ */
+export interface TransferProgress {
+  id: string;
+  state: JobState;
+  bytesDone: number;
+  bytesTotal: number;
+  itemsDone: number;
+  filesDone: number;
+  filesTotal: number;
+  currentName: string;
+  startedAtMs: number;
+  finishedAtMs: number;
+  speed: number;
+}
+
 export interface PandoraCore extends HybridObject<{ android: 'c++' }> {
   readonly version: string;
   /** Lists and sorts a directory on a background thread. */
@@ -299,6 +317,13 @@ export interface PandoraCore extends HybridObject<{ android: 'c++' }> {
    * per category (storage bar, analyzer).
    */
   indexStorage(root: string, snapshotFile: string): Promise<CategoryScan>;
+  /**
+   * Like `indexStorage`, but folders unchanged since the loaded index (same modification time)
+   * keep their entries instead of being read again, so only what changed is walked: a fraction
+   * of a second instead of seconds. Files rewritten in place keep their old size until reported
+   * through `updateIndex` or a full `indexStorage`. A full walk when no index of `root` is loaded.
+   */
+  refreshStorage(root: string, snapshotFile: string): Promise<CategoryScan>;
   /**
    * Updates the loaded name index for changes Pandora made (so new names are searchable right
    * away) and saves it to `snapshotFile`. No-op when no index is loaded.
@@ -357,6 +382,8 @@ export interface PandoraCore extends HybridObject<{ android: 'c++' }> {
   enqueueTransfer(spec: TransferJobSpec): string;
   /** Every job (queued, running, paused, finished), newest first. */
   listTransfers(): TransferJob[];
+  /** Every job's progress, in `listTransfers` order, without the item lists. */
+  listTransferProgress(): TransferProgress[];
   /** One job, or undefined when unknown (removed). */
   getTransfer(jobId: string): TransferJob | undefined;
   /** Pauses the running job (it holds the queue) or a waiting one (it steps aside). */

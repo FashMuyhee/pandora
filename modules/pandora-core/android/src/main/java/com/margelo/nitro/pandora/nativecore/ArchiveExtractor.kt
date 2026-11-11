@@ -69,7 +69,7 @@ internal object ArchiveExtractor {
     out.parentFile?.mkdirs()
     val part = File(out.path + PART)
     try {
-      part.outputStream().buffered(64 * 1024).use { task.copy(content, it) }
+      part.outputStream().buffered(IO_BUFFER_BYTES).use { task.copy(content, it) }
       if (out.exists() && !out.delete()) throw TaskFailure("io")
       if (!part.renameTo(out)) throw TaskFailure("io")
     } catch (e: Throwable) {

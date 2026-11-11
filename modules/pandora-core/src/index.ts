@@ -49,6 +49,7 @@ export type {
   JobState,
   TransferItem,
   TransferJob,
+  TransferProgress,
   TransferJobSpec,
   TransferMode,
   TrashMove,

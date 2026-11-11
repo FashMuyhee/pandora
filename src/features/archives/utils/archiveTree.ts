@@ -2,6 +2,7 @@
 
 import type { ArchiveEntry } from 'pandora-core';
 
+import { naturalCompare } from '@/lib/compare';
 import { kindOf } from '@/lib/files';
 
 import type { ArchiveNode, ArchiveTree } from '../types';
@@ -54,7 +55,8 @@ export function buildArchiveTree(entries: ArchiveEntry[]): ArchiveTree {
     if (parent) folder(parent).children++;
   }
   for (const list of tree.values()) {
-    list.sort((a, b) => (a.isDirectory === b.isDirectory ? a.name.localeCompare(b.name, undefined, { numeric: true }) : a.isDirectory ? -1 : 1));
+    // naturalCompare, not localeCompare: archives can hold tens of thousands of entries.
+    list.sort((a, b) => (a.isDirectory === b.isDirectory ? naturalCompare(a.name, b.name) : a.isDirectory ? -1 : 1));
   }
   return tree;
 }

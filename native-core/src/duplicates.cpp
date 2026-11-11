@@ -1,11 +1,14 @@
 #include "pandora/duplicates.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <cerrno>
 #include <limits>
 #include <map>
+#include <mutex>
 
 #include "pandora/hash.hpp"
+#include "pandora/parallel.hpp"
 
 namespace pandora {
 
@@ -18,32 +21,59 @@ bool startsWithDir(const std::string& path, const std::string& dir) {
 }
 
 // Runs one hashing pass over `sets`, splitting each set by hash. Sets that end up with one
-// file are dropped. Returns false when cancelled.
+// file are dropped. Files are hashed kIoThreads at a time: phase 1 is two small reads per file,
+// so it waits on storage round trips far more than on the CPU. Returns false when cancelled.
 bool refine(std::vector<std::vector<SearchHit>>& sets, uint64_t sample, int phase, const DuplicateProgressFn& progress,
             std::vector<std::string>* hashesOut) {
   DuplicateProgress p;
   p.phase = phase;
-  for (const auto& set : sets) {
+  std::vector<SearchHit*> todo;
+  for (auto& set : sets) {
     p.filesTotal += set.size();
-    for (const auto& hit : set) p.bytesTotal += sample > 0 ? std::min<uint64_t>(hit.entry.size, sample * 2) : hit.entry.size;
+    for (auto& hit : set) {
+      p.bytesTotal += sample > 0 ? std::min<uint64_t>(hit.entry.size, sample * 2) : hit.entry.size;
+      todo.push_back(&hit);
+    }
   }
   if (progress && !progress(p)) return false;
 
+  // Progress is reported from every worker, one at a time; a false answer stops them all.
+  std::mutex mutex;
+  std::atomic<bool> stop{false};
+  const auto report = [&](uint64_t bytes, uint64_t done) {
+    std::lock_guard lock(mutex);
+    p.bytesDone += bytes;
+    p.filesDone += done;
+    if (progress && !progress(p)) stop = true;
+    return !stop.load();
+  };
+  std::vector<std::string> hashes(todo.size());
+  std::vector<uint8_t> ok(todo.size(), 0);
+  parallelFor(todo.size(), kIoThreads, [&](size_t i) {
+    if (stop.load()) return;
+    uint64_t counted = 0;
+    const int err = sha256File(pathOf(*todo[i]), hashes[i], sample, [&](uint64_t read) {
+      const uint64_t delta = read - counted;
+      counted = read;
+      return report(delta, 0);
+    });
+    if (err == ECANCELED) {
+      stop = true;
+      return;
+    }
+    ok[i] = err == 0 ? 1 : 0;
+    report(0, 1);
+  });
+  if (stop.load()) return false;
+
   std::vector<std::vector<SearchHit>> next;
   std::vector<std::string> nextHashes;
+  size_t at = 0;
   for (auto& set : sets) {
     std::map<std::string, std::vector<SearchHit>> byHash;
     for (auto& hit : set) {
-      const uint64_t before = p.bytesDone;
-      std::string hex;
-      const int err = sha256File(pathOf(hit), hex, sample, [&](uint64_t read) {
-        p.bytesDone = before + read;
-        return !progress || progress(p);
-      });
-      if (err == ECANCELED) return false;
-      ++p.filesDone;
-      if (err == 0) byHash[hex].push_back(std::move(hit));
-      if (progress && !progress(p)) return false;
+      const size_t i = at++;
+      if (ok[i]) byHash[hashes[i]].push_back(std::move(hit));
     }
     for (auto& [hex, files] : byHash) {
       if (files.size() < 2) continue;

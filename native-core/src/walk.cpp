@@ -16,6 +16,8 @@ void walk(const std::string& root, const WalkOptions& options, const WalkVisitor
   listOptions.includeHidden = options.includeHidden;
   listOptions.followSymlinks = false;
   listOptions.typeOnly = options.typeOnly;
+  // Walks visit entries in order and may stop early; a parallel stat would mostly be wasted.
+  listOptions.threads = 1;
 
   while (!stack.empty()) {
     Frame frame = std::move(stack.back());

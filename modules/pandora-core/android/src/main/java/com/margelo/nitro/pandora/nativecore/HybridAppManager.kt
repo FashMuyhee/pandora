@@ -22,6 +22,8 @@ import com.margelo.nitro.NitroModules
 import com.margelo.nitro.core.Promise
 import java.io.File
 import java.io.FileOutputStream
+import java.util.concurrent.Callable
+import java.util.concurrent.Executors
 import java.util.zip.CRC32
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
@@ -102,6 +104,9 @@ class HybridAppManager : HybridAppManagerSpec() {
   private companion object {
     const val DAY_MS = 86_400_000L
 
+    /** Apps described at once by `list`. */
+    const val LIST_THREADS = 4
+
     fun start(ctx: Context, intent: Intent): Boolean =
       try {
         ctx.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -143,49 +148,60 @@ class HybridAppManager : HybridAppManagerSpec() {
           emptyMap()
         }
       val stats = if (canQuery) ctx.getSystemService(StorageStatsManager::class.java) else null
-      val out = mutableListOf<InstalledApp>()
-      for (info in pm.getInstalledPackages(0)) {
-        val app = info.applicationInfo ?: continue
-        val system = app.flags and ApplicationInfo.FLAG_SYSTEM != 0
-        if (system && app.flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP == 0) continue
-        var appBytes = apkFiles(app).sumOf { it.length() }
-        var dataBytes = 0L
-        var cacheBytes = 0L
-        var known = false
-        if (stats != null && Build.VERSION.SDK_INT >= 26) {
-          try {
-            val s = stats.queryStatsForPackage(app.storageUuid, info.packageName, Process.myUserHandle())
-            appBytes = s.appBytes
-            // dataBytes includes the cache; the design shows them apart.
-            cacheBytes = s.cacheBytes
-            dataBytes = (s.dataBytes - s.cacheBytes).coerceAtLeast(0)
-            known = true
-          } catch (e: Exception) {
-            // Keep the APK size.
-          }
+      val shown =
+        pm.getInstalledPackages(0).filter { info ->
+          val app = info.applicationInfo ?: return@filter false
+          val system = app.flags and ApplicationInfo.FLAG_SYSTEM != 0
+          !system || app.flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP != 0
         }
-        out.add(
-          InstalledApp(
-            packageName = info.packageName,
-            label = try { app.loadLabel(pm).toString() } catch (e: Exception) { info.packageName },
-            versionName = info.versionName ?: "",
-            versionCode = versionOf(info).toDouble(),
-            system = system,
-            appBytes = appBytes.toDouble(),
-            dataBytes = dataBytes.toDouble(),
-            cacheBytes = cacheBytes.toDouble(),
-            sizesKnown = known,
-            lastUsedMs = (lastUsed[info.packageName] ?: 0L).toDouble(),
-            installedMs = info.firstInstallTime.toDouble(),
-            updatedMs = info.lastUpdateTime.toDouble(),
-            targetSdk = app.targetSdkVersion.toDouble(),
-            minSdk = (if (Build.VERSION.SDK_INT >= 24) app.minSdkVersion else 0).toDouble(),
-            splitCount = (app.splitSourceDirs?.size ?: 0).toDouble(),
-            apkPath = app.sourceDir,
-          ),
-        )
+      // Each app's sizes and label are separate system-service calls; a few at a time instead of
+      // one by one keeps the list from waiting on ~2 IPC round trips per installed app.
+      val pool = Executors.newFixedThreadPool(LIST_THREADS)
+      return try {
+        pool.invokeAll(shown.map { info -> Callable { describe(pm, stats, info, lastUsed) } }).map { it.get() }.toTypedArray()
+      } finally {
+        pool.shutdown()
       }
-      return out.toTypedArray()
+    }
+
+    fun describe(pm: PackageManager, stats: StorageStatsManager?, info: PackageInfo, lastUsed: Map<String, Long>): InstalledApp {
+      val app = info.applicationInfo!!
+      val system = app.flags and ApplicationInfo.FLAG_SYSTEM != 0
+      var appBytes = 0L
+      var dataBytes = 0L
+      var cacheBytes = 0L
+      var known = false
+      if (stats != null && Build.VERSION.SDK_INT >= 26) {
+        try {
+          val s = stats.queryStatsForPackage(app.storageUuid, info.packageName, Process.myUserHandle())
+          appBytes = s.appBytes
+          // dataBytes includes the cache; the design shows them apart.
+          cacheBytes = s.cacheBytes
+          dataBytes = (s.dataBytes - s.cacheBytes).coerceAtLeast(0)
+          known = true
+        } catch (e: Exception) {
+          // Falls back to the APK size below.
+        }
+      }
+      if (!known) appBytes = apkFiles(app).sumOf { it.length() }
+      return InstalledApp(
+        packageName = info.packageName,
+        label = try { app.loadLabel(pm).toString() } catch (e: Exception) { info.packageName },
+        versionName = info.versionName ?: "",
+        versionCode = versionOf(info).toDouble(),
+        system = system,
+        appBytes = appBytes.toDouble(),
+        dataBytes = dataBytes.toDouble(),
+        cacheBytes = cacheBytes.toDouble(),
+        sizesKnown = known,
+        lastUsedMs = (lastUsed[info.packageName] ?: 0L).toDouble(),
+        installedMs = info.firstInstallTime.toDouble(),
+        updatedMs = info.lastUpdateTime.toDouble(),
+        targetSdk = app.targetSdkVersion.toDouble(),
+        minSdk = (if (Build.VERSION.SDK_INT >= 24) app.minSdkVersion else 0).toDouble(),
+        splitCount = (app.splitSourceDirs?.size ?: 0).toDouble(),
+        apkPath = app.sourceDir,
+      )
     }
 
     /** Cached PNG of the launcher icon; a new file whenever the app updates. */
@@ -224,9 +240,9 @@ class HybridAppManager : HybridAppManagerSpec() {
       val part = File(out.path + ".pandora-part")
       return try {
         if (apks.size == 1) {
-          apks[0].inputStream().use { input -> part.outputStream().use { input.copyTo(it, 64 * 1024) } }
+          apks[0].inputStream().use { input -> part.outputStream().use { input.copyTo(it, IO_BUFFER_BYTES) } }
         } else {
-          ZipOutputStream(part.outputStream().buffered(64 * 1024)).use { zip ->
+          ZipOutputStream(part.outputStream().buffered(IO_BUFFER_BYTES)).use { zip ->
             for (apk in apks) {
               // Stored, not deflated: APKs are already compressed and installers read them faster.
               val crc = CRC32()
@@ -245,7 +261,7 @@ class HybridAppManager : HybridAppManagerSpec() {
                 this.crc = crc.value
               }
               zip.putNextEntry(entry)
-              apk.inputStream().use { it.copyTo(zip, 64 * 1024) }
+              apk.inputStream().use { it.copyTo(zip, IO_BUFFER_BYTES) }
               zip.closeEntry()
             }
           }

@@ -309,3 +309,106 @@ TEST(index_biggest_folders_finds_where_space_sits) {
   }
   CHECK_EQ(built.index.biggestFolders(dir.path, 1).size(), size_t{1});
 }
+
+namespace {
+
+// Backdates a folder, so its time is old enough for a later build to trust.
+void backdate(const std::string& path) {
+  struct timeval times[2];
+  times[0].tv_sec = times[1].tv_sec = time(nullptr) - 3600;
+  times[0].tv_usec = times[1].tv_usec = 0;
+  utimes(path.c_str(), times);
+}
+
+void backdateTree(const TempDir& dir) {
+  for (const char* d : {"", "DCIM", "DCIM/Camera", "Download", ".hidden", "Android", "Android/media"}) {
+    backdate(*d ? dir / d : dir.path);
+  }
+}
+
+}  // namespace
+
+TEST(index_rebuild_reuses_unchanged_folders_and_reads_changed_ones) {
+  TempDir dir;
+  buildTree(dir);
+  backdateTree(dir);
+  const auto first = NameIndex::build(dir.path);
+
+  // A new file and a removed one change their folder's time: Download is read again.
+  writeFile(dir / "Download/new_report.pdf", 11);
+  unlink((dir / "Download/old_report.txt").c_str());
+  // A file rewritten in place doesn't; with Camera's time unchanged its old size is kept.
+  writeFile(dir / "DCIM/Camera/IMG_1.jpg", 1000);
+  backdate(dir / "DCIM/Camera");
+
+  const auto again = NameIndex::build(dir.path, &first.index);
+  CHECK_EQ(again.index.search(dir.path, "new_report").hits.size(), size_t{1});
+  CHECK_EQ(again.index.search(dir.path, "old_report").hits.size(), size_t{0});
+  CHECK_EQ(again.scan[Category::Documents].bytes, uint64_t{68});
+  CHECK_EQ(again.scan[Category::Photos].bytes, uint64_t{109});
+  CHECK_EQ(again.index.size(), first.index.size());
+
+  // A full build reads everything.
+  const auto full = NameIndex::build(dir.path);
+  CHECK_EQ(full.scan[Category::Photos].bytes, uint64_t{1009});
+  // Same node order as a reused build of the same tree.
+  const auto a = full.index.search(dir.path, "o", {.includeHidden = true, .limit = 100});
+  const auto b = NameIndex::build(dir.path, &again.index).index.search(dir.path, "o", {.includeHidden = true, .limit = 100});
+  CHECK_EQ(a.hits.size(), b.hits.size());
+  for (size_t i = 0; i < a.hits.size() && i < b.hits.size(); ++i) CHECK_EQ(a.hits[i].entry.name, b.hits[i].entry.name);
+}
+
+TEST(index_rebuild_reads_new_and_removed_folders) {
+  TempDir dir;
+  buildTree(dir);
+  backdateTree(dir);
+  const auto first = NameIndex::build(dir.path);
+
+  makeDir(dir / "Music");
+  writeFile(dir / "Music/song.mp3", 40);
+  std::system(("rm -rf '" + (dir / "DCIM/Camera") + "'").c_str());
+
+  const auto again = NameIndex::build(dir.path, &first.index);
+  CHECK_EQ(again.scan[Category::Audio].files, uint64_t{1});
+  CHECK_EQ(again.scan[Category::Photos].files, uint64_t{1});
+  CHECK_EQ(again.scan[Category::Videos].files, uint64_t{0});
+  CHECK_EQ(again.index.search(dir.path, "clip").hits.size(), size_t{0});
+}
+
+TEST(index_snapshot_keeps_folder_times_for_reuse) {
+  TempDir dir;
+  buildTree(dir);
+  backdateTree(dir);
+  const auto first = NameIndex::build(dir.path);
+  const std::string file = dir / "index.bin";
+  CHECK(first.index.save(file));
+  const auto loaded = NameIndex::load(file);
+  CHECK(loaded.has_value());
+  unlink(file.c_str());
+  backdate(dir.path);
+
+  // Rewritten in place, folder time unchanged: the reused size proves the folder wasn't read.
+  writeFile(dir / "Download/report.pdf", 500);
+  backdate(dir / "Download");
+  const auto again = NameIndex::build(dir.path, &*loaded);
+  CHECK_EQ(again.scan[Category::Documents].bytes, uint64_t{62});
+  // Category queries see the reloaded categories.
+  CHECK_EQ(again.index.inCategory(dir.path, Category::Documents, 10).files, uint64_t{3});
+}
+
+TEST(index_changes_made_in_the_app_are_read_again_on_rebuild) {
+  TempDir dir;
+  buildTree(dir);
+  backdateTree(dir);
+  const auto first = NameIndex::build(dir.path);
+  // Pandora makes a folder and reports it; a later rebuild must not trust its (unset) time.
+  makeDir(dir / "Download/Sub");
+  writeFile(dir / "Download/Sub/a.txt", 3);
+  backdate(dir / "Download/Sub");
+  backdate(dir / "Download");
+  const auto changed = first.index.withChanges({}, {dir / "Download/Sub"});
+  writeFile(dir / "Download/Sub/b.txt", 4);
+  backdate(dir / "Download/Sub");
+  const auto again = NameIndex::build(dir.path, &changed);
+  CHECK_EQ(again.index.search(dir.path, "b.txt").hits.size(), size_t{1});
+}

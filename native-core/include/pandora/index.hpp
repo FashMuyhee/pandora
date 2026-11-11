@@ -64,8 +64,12 @@ class NameIndex {
  public:
   struct Built;
 
-  // Walks `root` (hidden entries included, so the scan counts them too).
-  static Built build(const std::string& root);
+  // Walks `root` (hidden entries included, so the scan counts them too), several folders at a
+  // time. With `reuse` (an earlier index of the same root), a folder whose modification time is
+  // unchanged keeps its entries from `reuse` instead of being read again: adding, removing or
+  // renaming anything in a folder changes its time, so only changed folders are listed. A file
+  // rewritten in place keeps its old size until it is reported (withChanges) or a full build.
+  static Built build(const std::string& root, const NameIndex* reuse = nullptr);
 
   // Case-insensitive substring match under `scope` (the root or any folder inside it). Names that
   // start with the query come first; `truncated` is set when more than `limit` matched.
@@ -124,6 +128,8 @@ class NameIndex {
     EntryKind kind;
     // The entry or one of its ancestors is hidden.
     bool hidden;
+    // Files only (Other for the rest); classified once instead of per query.
+    Category category;
     uint64_t size;
     int64_t modifiedMs;
     std::string name;
@@ -134,6 +140,9 @@ class NameIndex {
   int64_t builtAtMs_ = 0;
   // Full folder paths; dirs_[0] is the root. Nodes point into it.
   std::vector<std::string> dirs_;
+  // Each folder's modification time (ns) when it was read, for `build(root, reuse)`; 0 forces a
+  // fresh read (unknown, unreadable, or changed too recently to trust).
+  std::vector<int64_t> dirMtimeNs_;
   std::vector<Node> nodes_;
 };
 

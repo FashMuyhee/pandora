@@ -8,6 +8,8 @@
 #include <cerrno>
 #include <cstring>
 
+#include "pandora/parallel.hpp"
+
 namespace pandora {
 namespace {
 
@@ -80,6 +82,9 @@ ListResult listDirectory(const std::string& path, const ListOptions& options) {
   }
   const int fd = dirfd(dir);
 
+  // Names first, then stats, then child counts: the counts (one folder each) can run several at a
+  // time. Stats can't usefully: lookups in one folder queue behind each other in FUSE.
+  std::vector<uint8_t> needsStat;
   errno = 0;
   while (const dirent* ent = readdir(dir)) {
     const char* name = ent->d_name;
@@ -90,37 +95,40 @@ ListResult listDirectory(const std::string& path, const ListOptions& options) {
     Entry entry;
     entry.name = name;
     entry.hidden = hidden;
-
-    if (options.typeOnly && kindFromDirent(ent, entry)) {
-      result.entries.push_back(std::move(entry));
-      errno = 0;
-      continue;
-    }
-
-    struct stat st {};
-    if (fstatat(fd, name, &st, AT_SYMLINK_NOFOLLOW) != 0) {
-      // Vanished between readdir and stat, or unreadable: keep the name, unknown kind.
-      result.entries.push_back(std::move(entry));
-      errno = 0;
-      continue;
-    }
-    fill(entry, st);
-    if (S_ISLNK(st.st_mode)) {
-      entry.isSymlink = true;
-      struct stat target {};
-      if (options.followSymlinks && fstatat(fd, name, &target, 0) == 0) fill(entry, target);
-    }
-    if (options.countChildren && entry.kind == EntryKind::Directory) {
-      entry.childCount = countChildren(path + "/" + entry.name, options.includeHidden);
-    }
+    const bool known = options.typeOnly && kindFromDirent(ent, entry);
     result.entries.push_back(std::move(entry));
+    needsStat.push_back(known ? 0 : 1);
     errno = 0;
   }
   if (errno != 0) {
     result.errorCode = errno;
     result.error = std::strerror(errno);
   }
+
+  std::vector<size_t> folders;
+  for (size_t i = 0; i < result.entries.size(); ++i) {
+    Entry& entry = result.entries[i];
+    if (needsStat[i]) {
+      struct stat st {};
+      // Vanished between readdir and stat, or unreadable: keep the name, unknown kind.
+      if (fstatat(fd, entry.name.c_str(), &st, AT_SYMLINK_NOFOLLOW) != 0) continue;
+      fill(entry, st);
+      if (S_ISLNK(st.st_mode)) {
+        entry.isSymlink = true;
+        struct stat target {};
+        if (options.followSymlinks && fstatat(fd, entry.name.c_str(), &target, 0) == 0) fill(entry, target);
+      }
+    }
+    if (options.countChildren && entry.kind == EntryKind::Directory) folders.push_back(i);
+  }
   closedir(dir);
+
+  // A couple of folders aren't worth the thread start-up.
+  const unsigned threads = folders.size() >= 4 ? options.threads : 1;
+  parallelFor(folders.size(), threads, [&](size_t k) {
+    Entry& entry = result.entries[folders[k]];
+    entry.childCount = countChildren(path + "/" + entry.name, options.includeHidden);
+  });
   return result;
 }
 

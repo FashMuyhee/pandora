@@ -70,7 +70,7 @@ internal object ArchiveWriter {
 
   private fun writeZip(part: File, items: List<Item>, level: Int, password: String, task: ArchiveProgress) {
     val encrypt = password.isNotEmpty()
-    ZipOutputStream(FileOutputStream(part).buffered(64 * 1024), if (encrypt) password.toCharArray() else null).use { zip ->
+    ZipOutputStream(FileOutputStream(part).buffered(IO_BUFFER_BYTES), if (encrypt) password.toCharArray() else null).use { zip ->
       for (item in items) {
         val isDir = item.file.isDirectory
         val params =
@@ -120,7 +120,7 @@ internal object ArchiveWriter {
     val gzip = GzipParameters().apply {
       compressionLevel = when (level) { 0 -> Deflater.NO_COMPRESSION; 1 -> Deflater.BEST_SPEED; 3 -> Deflater.BEST_COMPRESSION; else -> Deflater.DEFAULT_COMPRESSION }
     }
-    TarArchiveOutputStream(GzipCompressorOutputStream(FileOutputStream(part).buffered(64 * 1024), gzip)).use { tar ->
+    TarArchiveOutputStream(GzipCompressorOutputStream(FileOutputStream(part).buffered(IO_BUFFER_BYTES), gzip)).use { tar ->
       tar.setLongFileMode(TarArchiveOutputStream.LONGFILE_POSIX)
       tar.setBigNumberMode(TarArchiveOutputStream.BIGNUMBER_POSIX)
       for (item in items) {

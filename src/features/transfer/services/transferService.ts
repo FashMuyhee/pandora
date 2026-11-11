@@ -1,6 +1,6 @@
 /** Thin wrappers over the native transfer queue, plus what to report once a job finishes. */
 
-import { getPandoraCore, getStorageAccess, type TransferItem, type TransferJob, type TransferJobSpec, type TransferMode } from 'pandora-core';
+import { getPandoraCore, getStorageAccess, type TransferItem, type TransferJob, type TransferJobSpec, type TransferMode, type TransferProgress } from 'pandora-core';
 
 import { notifyFileChanges } from '@/features/storage/services/fileChanges';
 
@@ -23,6 +23,16 @@ export function enqueueTransfer(spec: TransferJobSpec): string {
 /** @returns Every job the native queue knows, newest first. */
 export function listTransfers(): TransferJob[] {
   return getPandoraCore().listTransfers();
+}
+
+/**
+ * Every job's progress without its item list: cheap enough to poll several times a second, even
+ * while a job of thousands of files runs.
+ *
+ * @returns Progress per job, in `listTransfers` order.
+ */
+export function listTransferProgress(): TransferProgress[] {
+  return getPandoraCore().listTransferProgress();
 }
 
 /**

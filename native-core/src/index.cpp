@@ -7,16 +7,23 @@
 #include <cstring>
 #include <sys/stat.h>
 
+#include <condition_variable>
+#include <deque>
+#include <mutex>
+#include <thread>
 #include <unordered_map>
 #include <unordered_set>
 
+#include "pandora/listing.hpp"
+#include "pandora/parallel.hpp"
 #include "pandora/walk.hpp"
 
 namespace pandora {
 namespace {
 
 constexpr char kMagic[4] = {'P', 'N', 'D', 'X'};
-constexpr uint32_t kVersion = 1;
+// 2: folder modification times (for builds that reuse unchanged folders).
+constexpr uint32_t kVersion = 2;
 
 std::string lowered(std::string_view s) {
   std::string out(s);
@@ -82,53 +89,176 @@ struct Reader {
 
 }  // namespace
 
-NameIndex::Built NameIndex::build(const std::string& rootPath) {
+namespace {
+
+// One folder as read during a build.
+struct ReadFolder {
+  std::vector<Entry> entries;
+  int64_t mtimeNs = 0;
+};
+
+// A folder changed this recently may change again within the same filesystem timestamp tick
+// (coarse clocks), so its time can't prove it unchanged later; it is read again next time.
+constexpr int64_t kRacyNs = 2'000'000'000;
+
+int64_t nowNs() {
+  using namespace std::chrono;
+  return duration_cast<nanoseconds>(system_clock::now().time_since_epoch()).count();
+}
+
+int64_t mtimeNsOf(const struct stat& st) {
+#if defined(__APPLE__)
+  return static_cast<int64_t>(st.st_mtimespec.tv_sec) * 1'000'000'000 + st.st_mtimespec.tv_nsec;
+#else
+  return static_cast<int64_t>(st.st_mtim.tv_sec) * 1'000'000'000 + st.st_mtim.tv_nsec;
+#endif
+}
+
+// Reads every folder under `root` on kIoThreads threads (FUSE answers them in parallel). `reuse`
+// returns a folder's entries when its time proves them current; null means read it from disk.
+// Returns every folder read, by path.
+template <typename Reuse>
+std::unordered_map<std::string, ReadFolder> readTree(const std::string& root, const Reuse& reuse) {
+  std::unordered_map<std::string, ReadFolder> out;
+  std::mutex mutex;
+  std::condition_variable wake;
+  std::deque<std::string> queue{root};
+  unsigned busy = 0;
+  const int64_t racyAfter = nowNs() - kRacyNs;
+
+  const auto work = [&] {
+    ListOptions options;
+    options.includeHidden = true;
+    options.followSymlinks = false;
+    options.threads = 1;
+    for (;;) {
+      std::string path;
+      {
+        std::unique_lock lock(mutex);
+        wake.wait(lock, [&] { return !queue.empty() || busy == 0; });
+        if (queue.empty()) return;
+        path = std::move(queue.front());
+        queue.pop_front();
+        ++busy;
+      }
+      ReadFolder folder;
+      struct stat st {};
+      // The time is taken before reading, so a change made while reading shows up next time.
+      if (lstat(path.c_str(), &st) == 0) {
+        const int64_t mtime = mtimeNsOf(st);
+        const std::vector<Entry>* kept = mtime > 0 ? reuse(path, mtime) : nullptr;
+        bool read = kept != nullptr;
+        if (kept) {
+          folder.entries = *kept;
+        } else {
+          auto listing = listDirectory(path, options);
+          // Unreadable folders (Android/data) stay empty and are tried again next time.
+          read = listing.ok();
+          if (read) folder.entries = std::move(listing.entries);
+        }
+        if (read && mtime < racyAfter) folder.mtimeNs = mtime;
+      }
+      {
+        std::lock_guard lock(mutex);
+        for (const auto& e : folder.entries) {
+          if (e.kind == EntryKind::Directory) queue.push_back(path + "/" + e.name);
+        }
+        out.emplace(std::move(path), std::move(folder));
+        --busy;
+      }
+      wake.notify_all();
+    }
+  };
+  std::vector<std::thread> pool;
+  for (unsigned t = 1; t < kIoThreads; ++t) pool.emplace_back(work);
+  work();
+  for (auto& t : pool) t.join();
+  return out;
+}
+
+}  // namespace
+
+NameIndex::Built NameIndex::build(const std::string& rootPath, const NameIndex* reuse) {
   Built out;
   NameIndex& index = out.index;
   ScanResult& scan = out.scan;
   index.root_ = trimmed(rootPath);
   index.builtAtMs_ = nowMs();
-  index.dirs_.push_back(index.root_);
+  if (reuse && reuse->root_ != index.root_) reuse = nullptr;
 
+  // Entries of the earlier index per folder, with the time they were read at.
+  std::unordered_map<std::string_view, std::pair<int64_t, std::vector<Entry>>> earlier;
+  if (reuse) {
+    earlier.reserve(reuse->dirs_.size());
+    for (size_t i = 0; i < reuse->dirs_.size(); ++i) {
+      const int64_t mtime = i < reuse->dirMtimeNs_.size() ? reuse->dirMtimeNs_[i] : 0;
+      if (mtime > 0) earlier.emplace(reuse->dirs_[i], std::make_pair(mtime, std::vector<Entry>{}));
+    }
+    for (const Node& n : reuse->nodes_) {
+      const auto it = earlier.find(reuse->dirs_[n.dir]);
+      if (it == earlier.end()) continue;
+      Entry e;
+      e.name = n.name;
+      e.kind = n.kind;
+      e.size = n.size;
+      e.modifiedMs = n.modifiedMs;
+      e.hidden = !n.name.empty() && n.name[0] == '.';
+      it->second.second.push_back(std::move(e));
+    }
+  }
+  auto tree = readTree(index.root_, [&](const std::string& path, int64_t mtime) -> const std::vector<Entry>* {
+    const auto it = earlier.find(path);
+    return it != earlier.end() && it->second.first == mtime ? &it->second.second : nullptr;
+  });
+
+  index.dirs_.push_back(index.root_);
+  const auto rootRead = tree.find(index.root_);
+  index.dirMtimeNs_.push_back(rootRead == tree.end() ? 0 : rootRead->second.mtimeNs);
   std::vector<bool> dirHidden{false};
-  std::unordered_map<std::string, uint32_t> dirIds{{index.root_, 0}};
   // App-private media and caches; never a category preview.
   const std::string androidDir = index.root_ + "/Android";
-  // Entries of one folder arrive together, so the parent lookup is cached between them.
-  std::string lastParent;
-  bool haveParent = false;
-  uint32_t dir = 0;
 
-  walk(index.root_, {.includeHidden = true, .maxDepth = 0}, [&](const std::string& parent, const Entry& entry, int) {
-    if (!haveParent || parent != lastParent) {
-      const auto it = dirIds.find(parent);
-      dir = it == dirIds.end() ? 0 : it->second;
-      lastParent = parent;
-      haveParent = true;
-    }
-    const bool hidden = entry.hidden || dirHidden[dir];
-
-    if (entry.kind == EntryKind::Directory) {
-      ++scan.folders;
-      std::string path = parent + "/" + entry.name;
-      dirIds.emplace(path, static_cast<uint32_t>(index.dirs_.size()));
-      index.dirs_.push_back(std::move(path));
-      dirHidden.push_back(hidden);
-    } else if (entry.kind == EntryKind::File) {
-      auto& bucket = scan.categories[static_cast<size_t>(categoryOf(entry.name))];
-      bucket.bytes += entry.size;
-      ++bucket.files;
-      scan.totalBytes += entry.size;
-      ++scan.totalFiles;
-      if (!hidden && entry.size > 0 && entry.modifiedMs > bucket.latestMs && !isInside(parent, androidDir)) {
-        bucket.latestMs = entry.modifiedMs;
-        bucket.latestPath = parent + "/" + entry.name;
+  // Same depth-first order as a plain walk, so node order (and search ties) stay stable between
+  // builds no matter which thread read which folder.
+  struct Frame {
+    std::string path;
+    uint32_t dir;
+  };
+  std::vector<Frame> stack{{index.root_, 0}};
+  while (!stack.empty()) {
+    Frame frame = std::move(stack.back());
+    stack.pop_back();
+    const auto it = tree.find(frame.path);
+    if (it == tree.end()) continue;
+    const std::string& parent = frame.path;
+    const uint32_t dir = frame.dir;
+    for (const Entry& entry : it->second.entries) {
+      const bool hidden = entry.hidden || dirHidden[dir];
+      Category category = Category::Other;
+      if (entry.kind == EntryKind::Directory) {
+        ++scan.folders;
+        std::string path = parent + "/" + entry.name;
+        const auto read = tree.find(path);
+        const auto id = static_cast<uint32_t>(index.dirs_.size());
+        index.dirMtimeNs_.push_back(read == tree.end() ? 0 : read->second.mtimeNs);
+        index.dirs_.push_back(path);
+        dirHidden.push_back(hidden);
+        stack.push_back({std::move(path), id});
+      } else if (entry.kind == EntryKind::File) {
+        category = categoryOf(entry.name);
+        auto& bucket = scan.categories[static_cast<size_t>(category)];
+        bucket.bytes += entry.size;
+        ++bucket.files;
+        scan.totalBytes += entry.size;
+        ++scan.totalFiles;
+        if (!hidden && entry.size > 0 && entry.modifiedMs > bucket.latestMs && !isInside(parent, androidDir)) {
+          bucket.latestMs = entry.modifiedMs;
+          bucket.latestPath = parent + "/" + entry.name;
+        }
       }
+      index.nodes_.push_back({dir, entry.kind, hidden, category, entry.size, entry.modifiedMs, entry.name, lowered(entry.name)});
     }
-
-    index.nodes_.push_back({dir, entry.kind, hidden, entry.size, entry.modifiedMs, entry.name, lowered(entry.name)});
-    return true;
-  });
+  }
   return out;
 }
 
@@ -157,7 +287,9 @@ NameIndex NameIndex::withChanges(const std::vector<std::string>& removed, const 
       }
     }
     for (size_t i = 0; i < dead.size(); ++i) {
-      if (dead[i]) out.dirs_[i] = std::string(1, '\0');
+      if (!dead[i]) continue;
+      out.dirs_[i] = std::string(1, '\0');
+      out.dirMtimeNs_[i] = 0;
     }
     out.nodes_.erase(std::remove_if(out.nodes_.begin(), out.nodes_.end(),
                                     [&](const Node& n) { return dead[n.dir] || exact.count(out.dirs_[n.dir] + "/" + n.name) > 0; }),
@@ -175,6 +307,8 @@ NameIndex NameIndex::withChanges(const std::vector<std::string>& removed, const 
     if (it != dirIds.end()) return it->second;
     const auto id = static_cast<uint32_t>(out.dirs_.size());
     out.dirs_.push_back(path);
+    // Never read by a build yet: the next one reads it.
+    out.dirMtimeNs_.push_back(0);
     dirIds.emplace(path, id);
     return id;
   };
@@ -184,7 +318,8 @@ NameIndex NameIndex::withChanges(const std::vector<std::string>& removed, const 
   };
   const auto addNode = [&](const std::string& parent, const Entry& e) {
     const std::string full = parent + "/" + e.name;
-    out.nodes_.push_back({dirIdFor(parent), e.kind, hiddenPath(full), e.size, e.modifiedMs, e.name, lowered(e.name)});
+    const Category category = e.kind == EntryKind::File ? categoryOf(e.name) : Category::Other;
+    out.nodes_.push_back({dirIdFor(parent), e.kind, hiddenPath(full), category, e.size, e.modifiedMs, e.name, lowered(e.name)});
     if (e.kind == EntryKind::Directory) dirIdFor(full);
   };
 
@@ -299,7 +434,7 @@ CategoryListing NameIndex::inCategory(const std::string& scope, Category categor
   std::vector<uint32_t> picks;
   for (uint32_t i = 0; i < nodes_.size(); ++i) {
     const Node& n = nodes_[i];
-    if (n.kind != EntryKind::File || !eligible[n.dir] || categoryOf(n.name) != category) continue;
+    if (n.kind != EntryKind::File || !eligible[n.dir] || n.category != category) continue;
     out.bytes += n.size;
     picks.push_back(i);
   }
@@ -351,7 +486,7 @@ CategoryListing NameIndex::find(const std::string& scope, const FileQuery& query
     const Node& n = nodes_[i];
     if (n.kind != EntryKind::File || n.size < query.minBytes || !eligible[n.dir]) continue;
     if (query.modifiedBeforeMs > 0 && n.modifiedMs >= query.modifiedBeforeMs) continue;
-    if (query.category && categoryOf(n.name) != *query.category) continue;
+    if (query.category && n.category != *query.category) continue;
     out.bytes += n.size;
     picks.push_back(i);
   }
@@ -419,7 +554,7 @@ FolderUsage NameIndex::usage(const std::string& scope) const {
     UsageItem& item = out.items[static_cast<size_t>(at == kSelf ? slotFor(n.name, false) : at)];
     item.bytes += n.size;
     ++item.files;
-    item.categoryBytes[static_cast<size_t>(categoryOf(n.name))] += n.size;
+    item.categoryBytes[static_cast<size_t>(n.category)] += n.size;
     out.bytes += n.size;
     ++out.files;
   }
@@ -495,7 +630,10 @@ bool NameIndex::save(const std::string& file) const {
   put<int64_t>(out, builtAtMs_);
   putString(out, root_);
   put<uint32_t>(out, static_cast<uint32_t>(dirs_.size()));
-  for (const auto& d : dirs_) putString(out, d);
+  for (size_t i = 0; i < dirs_.size(); ++i) {
+    putString(out, dirs_[i]);
+    put<int64_t>(out, i < dirMtimeNs_.size() ? dirMtimeNs_[i] : 0);
+  }
   put<uint32_t>(out, static_cast<uint32_t>(nodes_.size()));
   for (const auto& n : nodes_) {
     put<uint32_t>(out, n.dir);
@@ -537,7 +675,11 @@ std::optional<NameIndex> NameIndex::load(const std::string& file) {
   const auto dirCount = in.get<uint32_t>();
   if (!in.ok || dirCount == 0) return std::nullopt;
   index.dirs_.reserve(dirCount);
-  for (uint32_t i = 0; i < dirCount && in.ok; ++i) index.dirs_.push_back(in.getString());
+  index.dirMtimeNs_.reserve(dirCount);
+  for (uint32_t i = 0; i < dirCount && in.ok; ++i) {
+    index.dirs_.push_back(in.getString());
+    index.dirMtimeNs_.push_back(in.get<int64_t>());
+  }
   const auto nodeCount = in.get<uint32_t>();
   if (!in.ok) return std::nullopt;
   index.nodes_.reserve(nodeCount);
@@ -551,6 +693,7 @@ std::optional<NameIndex> NameIndex::load(const std::string& file) {
     node.name = in.getString();
     if (node.dir >= dirCount) in.ok = false;
     node.lower = lowered(node.name);
+    node.category = node.kind == EntryKind::File ? categoryOf(node.name) : Category::Other;
     index.nodes_.push_back(std::move(node));
   }
   if (!in.ok) return std::nullopt;

@@ -1,6 +1,6 @@
 /** Deciding when to walk storage again, shared by Home (on focus) and the app (on resume). */
 
-import { listTransfers } from '@/features/transfer/services/transferService';
+import { listTransferProgress } from '@/features/transfer/services/transferService';
 import { isFinished } from '@/features/transfer/utils/jobs';
 
 import type { CachedScan } from '../types';
@@ -18,7 +18,7 @@ let launchScanDone = false;
 let liveQueued = false;
 
 /** True while a copy/move is running, so a walk would fight it for the disk. */
-const transferBusy = () => listTransfers().some((job) => !isFinished(job));
+const transferBusy = () => listTransferProgress().some((job) => !isFinished(job));
 
 /**
  * Starts a background walk of `root` when the cached scan is old or files changed since it (in
@@ -47,7 +47,9 @@ export function rescanOnLaunch(root: string): Promise<CachedScan> | null {
   if (launchScanDone) return rescanIfStale(root);
   if (transferBusy()) return rescanIfStale(root);
   launchScanDone = true;
-  return scanStorage(root);
+  // The one full walk per launch also catches files other apps rewrote in place, which the
+  // quicker refreshes (unchanged folders kept as they were) can miss.
+  return scanStorage(root, 'full');
 }
 
 /**

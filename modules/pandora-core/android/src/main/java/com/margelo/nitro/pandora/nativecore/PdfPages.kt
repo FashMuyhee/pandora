@@ -50,15 +50,36 @@ internal object PdfPages {
       PdfDocumentInfo(0.0, DoubleArray(0), DoubleArray(0), false, "damaged")
     }
 
-  @Synchronized
+  /**
+   * Draws a page to a cached JPEG. Only the drawing holds the renderer lock; the JPEG encode and
+   * write run outside it, so the next page (or a thumbnail) is drawn meanwhile.
+   */
   fun render(context: Context, path: String, page: Int, width: Int): String {
     val file = File(path)
     val out = File(cacheDir(context), "${key(path, file.lastModified())}-$page-$width.jpg")
     if (out.exists()) return out.path
+    val bitmap = draw(path, page, width) ?: return ""
+    // Written aside and renamed, so a failed write never leaves a broken page in the cache. The
+    // name is per thread: two requests for the same page can now encode at once.
+    val part = File("${out.path}.${Thread.currentThread().id}.part")
     return try {
+      FileOutputStream(part).use { bitmap.compress(Bitmap.CompressFormat.JPEG, 88, it) }
+      if (!part.renameTo(out)) throw java.io.IOException("rename failed")
+      out.path
+    } catch (e: Exception) {
+      ""
+    } finally {
+      part.delete()
+      bitmap.recycle()
+    }
+  }
+
+  @Synchronized
+  private fun draw(path: String, page: Int, width: Int): Bitmap? =
+    try {
       val r = rendererFor(path)
-      if (page !in 0 until r.pageCount) return ""
-      r.openPage(page).use { p ->
+      if (page !in 0 until r.pageCount) null
+      else r.openPage(page).use { p ->
         val ratio = p.height.toDouble() / p.width.coerceAtLeast(1)
         var w = width.coerceIn(16, 2400)
         // Very tall pages (receipts, long web exports) would need a bitmap of hundreds of MB at full
@@ -69,21 +90,11 @@ internal object PdfPages {
         // Pages are transparent where nothing is drawn; paper is white.
         bitmap.eraseColor(Color.WHITE)
         p.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-        // Written aside and renamed, so a failed write never leaves a broken page in the cache.
-        val part = File(out.path + ".part")
-        try {
-          FileOutputStream(part).use { bitmap.compress(Bitmap.CompressFormat.JPEG, 88, it) }
-          if (!part.renameTo(out)) throw java.io.IOException("rename failed")
-        } finally {
-          part.delete()
-          bitmap.recycle()
-        }
+        bitmap
       }
-      out.path
     } catch (e: Exception) {
-      ""
+      null
     }
-  }
 
   /** Bumped by every search and by `cancelSearch`; a scan stops once it no longer owns the latest value. */
   @Volatile private var searchGeneration = 0L

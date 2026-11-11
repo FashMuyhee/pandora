@@ -17,6 +17,10 @@ struct ListOptions {
   // 0. Much faster on Android's FUSE-backed shared storage, where every stat is a round trip.
   // Entries the filesystem reports as DT_UNKNOWN are still stat'ed.
   bool typeOnly = false;
+  // Threads that count subfolders' children at once (`countChildren`). Each count opens another
+  // folder, and FUSE serves different folders in parallel: the storage root's listing went from
+  // ~110-540 ms to ~50-75 ms. Walks that already read several folders at a time pass 1.
+  unsigned threads = 4;
 };
 
 // Fills `entry`'s kind, size and modifiedMs from the file at `path` (no symlink follow).

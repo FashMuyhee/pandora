@@ -305,7 +305,7 @@ class HybridInbox : HybridInboxSpec() {
       out.parentFile?.mkdirs()
       val part = File(out.path + ".pandora-part")
       try {
-        open(ctx, uri).use { input -> part.outputStream().buffered(64 * 1024).use { input.copyTo(it, 64 * 1024) } }
+        open(ctx, uri).use { input -> part.outputStream().buffered(IO_BUFFER_BYTES).use { input.copyTo(it, IO_BUFFER_BYTES) } }
         if (!part.renameTo(out)) throw IllegalStateException("rename")
       } catch (e: Exception) {
         part.delete()
