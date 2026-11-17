@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import java.io.File
 
 /** Native video playback state and the original custom control behavior. */
-internal data class VideoUi(val playing: Boolean = false, val position: Long = 0, val duration: Long = 0, val buffered: Long = 0, val controls: Boolean = true, val locked: Boolean = false, val fill: Boolean = false, val landscape: Boolean = false, val speed: Float = 1f, val subtitles: Boolean = true, val hasSubtitles: Boolean = false, val error: String = "", val renderer: Int = 0)
+internal data class VideoUi(val playing: Boolean = false, val position: Long = 0, val duration: Long = 0, val buffered: Long = 0, val controls: Boolean = true, val locked: Boolean = false, val fill: Boolean = false, val landscape: Boolean = false, val speed: Float = 1f, val subtitles: Boolean = true, val hasSubtitles: Boolean = false, val error: String = "", val renderer: Int = 0, val subtitle: String = "")
 /** Owns a native ExoPlayer with seek, subtitles, speed and auto-hiding controls. */
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 internal class VideoViewModel(application: Application, saved: SavedStateHandle) : AndroidViewModel(application) {
@@ -34,6 +34,9 @@ internal class VideoViewModel(application: Application, saved: SavedStateHandle)
             override fun onEvents(player: Player, events: Player.Events) {
                 state.value = state.value.copy(playing = player.isPlaying, duration = player.duration.coerceAtLeast(0), hasSubtitles = player.currentTracks.groups.any { it.type == C.TRACK_TYPE_TEXT })
                 if (player.isPlaying) poke()
+            }
+            override fun onVideoSizeChanged(videoSize: VideoSize) {
+                state.value = state.value.copy(subtitle = "${videoSize.width} × ${videoSize.height} · ${File(opened).extension.uppercase()}")
             }
             override fun onPlayerError(error: PlaybackException) {
                 val decoding = error.errorCode in setOf(PlaybackException.ERROR_CODE_DECODING_FAILED, PlaybackException.ERROR_CODE_DECODER_INIT_FAILED)

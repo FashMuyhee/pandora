@@ -45,26 +45,17 @@ import pandora.fashmuyhee.dev.ui.*
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         AndroidView(factory = { context -> PlayerView(context).apply { player = model.player; useController = false; keepScreenOn = true } }, update = { if (it.player !== model.player) it.player = model.player; it.resizeMode = if (state.fill) AspectRatioFrameLayout.RESIZE_MODE_ZOOM else AspectRatioFrameLayout.RESIZE_MODE_FIT }, modifier = Modifier.fillMaxSize())
         if (!pip) Box(Modifier.fillMaxSize().clickable(onClickLabel = if (shown) "Hide video controls" else "Show video controls", onClick = model::controls))
-        if (shown) Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-            ViewerToolbar(path, app)
+        if (shown) Column(Modifier.fillMaxSize()) {
+            Box(Modifier.background(Color.Black.copy(alpha = .85f))) { ViewerToolbar(path, app, subtitle = state.subtitle) }
             Spacer(Modifier.weight(1f))
             if (state.error.isNotBlank()) Text(state.error, color = Color.White)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                OutlinedButton({ model.skip(-10_000) }) { Text("−10 s") }
-                FilledIconButton(model::toggle, Modifier.size(64.dp).semantics { contentDescription = if (state.playing) "Pause video" else "Play video" }) { PandoraIcon(if (state.playing) "pause" else "play", color = LocalPandoraColors.current.onAccent) }
-                OutlinedButton({ model.skip(10_000) }) { Text("+10 s") }
+                FilledTonalButton({ model.skip(-10_000) }, colors = ButtonDefaults.filledTonalButtonColors(containerColor = LocalPandoraColors.current.surface, contentColor = Color.White)) { Text("−10 s") }
+                FilledIconButton(model::toggle, Modifier.size(76.dp).semantics { contentDescription = if (state.playing) "Pause video" else "Play video" }, colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color.White, contentColor = Color.Black)) { PandoraIcon(if (state.playing) "pause" else "play", Modifier.size(30.dp), Color.Black) }
+                FilledTonalButton({ model.skip(10_000) }, colors = ButtonDefaults.filledTonalButtonColors(containerColor = LocalPandoraColors.current.surface, contentColor = Color.White)) { Text("+10 s") }
             }
             Spacer(Modifier.weight(1f))
-            Slider(state.position.toFloat().coerceAtMost(state.duration.toFloat().coerceAtLeast(1f)), { model.seek(it.toLong()) }, valueRange = 0f..state.duration.toFloat().coerceAtLeast(1f))
-            Row(Modifier.fillMaxWidth()) { Text(mediaTime(state.position), Modifier.weight(1f), color = Color.White, style = PandoraType.caption); Text(mediaTime(state.duration), color = Color.White, style = PandoraType.caption) }
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(model::speed) { Text("${state.speed}×") }
-                RoundAction("subtitles", if (state.subtitles) "Turn subtitles off" else "Turn subtitles on", model::subtitles, enabled = state.hasSubtitles)
-                RoundAction("pip", "Picture in picture", { activity?.enterPictureInPictureMode(PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9)).build()) })
-                RoundAction("lock", "Lock video controls", model::lock)
-                RoundAction("grid", if (state.fill) "Fit video" else "Fill screen", model::fit)
-                RoundAction("rotate", "Rotate video", model::rotate)
-            }
+            VideoBottomBar(state, model, { activity?.enterPictureInPictureMode(PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9)).build()) }, path.contains("/vault-open/"))
         }
         if (state.locked && state.controls && !pip) Button(model::lock, Modifier.align(Alignment.BottomCenter).padding(30.dp)) { Text("Unlock controls") }
     }

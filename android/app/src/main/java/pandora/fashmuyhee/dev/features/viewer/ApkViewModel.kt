@@ -11,7 +11,8 @@ internal class ApkViewModel(private val path: String) : ViewModel() {
     val info = MutableStateFlow<ApkInfo?>(null)
     val error = MutableStateFlow("")
     val extracting = MutableStateFlow(false)
-    fun refresh() = viewModelScope.launch { try { info.value = AppServices.storage.apkInfo(path).await() } catch (e: Exception) { error.value = e.message ?: "Couldn't inspect APK" } }
+    val bytes = MutableStateFlow(0L)
+    fun refresh() = viewModelScope.launch { try { bytes.value = withContext(Dispatchers.IO) { java.io.File(path).length() }; info.value = AppServices.storage.apkInfo(path).await() } catch (e: CancellationException) { throw e } catch (e: Exception) { error.value = e.message ?: "Couldn't inspect APK" } }
     fun install(app: AppViewModel) {
         app.holdExternalLock = true
         when (AppServices.storage.installApk(path)) { ApkInstallResult.NEEDSPERMISSION -> app.message("Allow Install unknown apps for Pandora, then tap Install again."); ApkInstallResult.FAILED -> app.message("No package installer is available"); else -> Unit }

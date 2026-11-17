@@ -2,7 +2,7 @@
   "expo": {
     "name": "Pandora",
     "slug": "pandora",
-    "version": "1.8.0",
+    "version": "1.9.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "pandora",
@@ -108,7 +108,7 @@
           ]
         }
       ],
-      "versionCode": 14
+      "versionCode": 15
     },
     "plugins": [
       "expo-router",

@@ -61,9 +61,9 @@ class NativeUiTest {
     @Test fun textViewerFindAndAtomicSaveWork() {
         navigate(Destination("viewer", File(folder, "notes.txt").path))
         awaitText("Hello native Pandora")
-        compose.onNodeWithText("Find").performClick()
+        compose.onNodeWithContentDescription("Find in file").performClick()
         compose.onNodeWithText("Find in file").performTextInput("Second")
-        awaitText("1 of 1 matching lines")
+        awaitText("1 / 1")
         compose.onNodeWithText("Edit").performClick()
         compose.onNodeWithText("File contents").performTextReplacement("Edited in Kotlin\n")
         compose.onNodeWithText("Save").performClick()
@@ -95,16 +95,16 @@ class NativeUiTest {
         // The viewer follows the folder's default Recent sort, so make "first" the newer file.
         File(folder, "second.png").setLastModified(System.currentTimeMillis() - 60_000)
         navigate(Destination("viewer", File(folder, "first.png").path))
-        compose.waitUntil(10_000) { compose.onAllNodesWithText("1 of 2", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("1 / 2", substring = true).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithContentDescription("first.png").performTouchInput { swipeLeft() }
-        compose.waitUntil(10_000) { compose.onAllNodesWithText("2 of 2", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("2 / 2", substring = true).fetchSemanticsNodes().isNotEmpty() }
     }
     @Test fun audioPlaysPausesAndKeepsItsMiniPlayer() {
         val audio = File(folder, "sample.m4a")
         InstrumentationRegistry.getInstrumentation().context.assets.open("sample.m4a").use { source -> audio.outputStream().use { source.copyTo(it) } }
         navigate(Destination("viewer", audio.path))
         compose.waitUntil(10_000) { pandora.fashmuyhee.dev.features.viewer.AudioPlayback.state.value.playing }
-        compose.onNodeWithContentDescription("Pause audio").performClick()
+        compose.onNodeWithContentDescription("Pause audio").performScrollTo().performClick()
         compose.waitUntil(3000) { !pandora.fashmuyhee.dev.features.viewer.AudioPlayback.state.value.playing }
         compose.onNodeWithContentDescription("Back").performClick()
         compose.onNodeWithContentDescription("Play audio").assertExists()

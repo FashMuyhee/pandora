@@ -158,6 +158,6 @@ internal class AppViewModel(saved: SavedStateHandle) : ViewModel() {
     /** Hands a read-only URI to Android while suspending the lock for the owned external action. */
     fun external(action: () -> Boolean) { holdExternalLock = true; if (!action()) { holdExternalLock = false; message("No app could complete this action") } }
     companion object {
-        fun isText(name: String) = name.substringAfterLast('.').lowercase() in setOf("txt", "md", "json", "xml", "html", "htm", "css", "js", "jsx", "ts", "tsx", "kt", "java", "py", "c", "cpp", "h", "yaml", "yml", "sh", "log", "ini", "conf", "toml", "sql", "csv", "tsv", "srt", "vtt")
+        fun isText(name: String) = pandora.fashmuyhee.dev.features.viewer.isViewerText(name)
     }
 }

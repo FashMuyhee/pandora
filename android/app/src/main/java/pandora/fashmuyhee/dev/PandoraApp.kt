@@ -1,6 +1,7 @@
 package pandora.fashmuyhee.dev
 
 import pandora.fashmuyhee.dev.files.plural
+import pandora.fashmuyhee.dev.files.kindOf
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.*
@@ -27,6 +28,7 @@ import pandora.fashmuyhee.dev.navigation.Destination
 import pandora.fashmuyhee.dev.ui.*
 
 /** Native application composition: saved navigation, shared file actions, app lock and original dock. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable internal fun PandoraApp(app: AppViewModel, lock: LockViewModel, pip: Boolean) {
     val revision by app.settings.revision.collectAsState()
     val stack by app.navigator.stack.collectAsState()
@@ -57,12 +59,15 @@ import pandora.fashmuyhee.dev.ui.*
             AppServices.activity?.let { activity ->
                 if (privateScreen || security.optBoolean("blockScreenshots")) activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) else activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
                 val bars = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
-                bars.isAppearanceLightStatusBars = !c.dark && destination.screen != "viewer"
-                bars.isAppearanceLightNavigationBars = !c.dark && destination.screen != "viewer"
+                val blackViewer = destination.screen == "viewer" && kindOf(destination.path) in setOf("image", "video")
+                bars.isAppearanceLightStatusBars = !c.dark && !blackViewer
+                bars.isAppearanceLightNavigationBars = !c.dark && !blackViewer
             }
         }
-        Surface(Modifier.fillMaxSize(), color = c.ground) {
-            Box(Modifier.fillMaxSize().then(if (!pip) Modifier.windowInsetsPadding(WindowInsets.safeDrawing) else Modifier)) {
+        val mediaViewer = destination.screen == "viewer" && kindOf(destination.path) in setOf("image", "video")
+        Surface(Modifier.fillMaxSize(), color = if (mediaViewer) androidx.compose.ui.graphics.Color.Black else c.ground) {
+            val immersive = destination.screen == "viewer" && kindOf(destination.path) in setOf("image", "video")
+            Box(Modifier.fillMaxSize().then(if (!pip) Modifier.windowInsetsPadding(if (immersive) WindowInsets.statusBarsIgnoringVisibility.union(WindowInsets.navigationBars) else WindowInsets.safeDrawing) else Modifier)) {
                 when {
                     !onboarded -> OnboardingScreen { AppServices.files.changed() }
                     locked && !recovering -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -95,7 +100,7 @@ import pandora.fashmuyhee.dev.ui.*
                             "security" -> SecurityScreen(app)
                             "backup" -> BackupScreen(app)
                             "about" -> AboutScreen(app)
-                            "viewer" -> PandoraTheme(JSONObject(appearance.toString()).put("theme", "dark")) { ViewerScreen(destination.path, app, pip) }
+                            "viewer" -> ViewerScreen(destination.path, app, pip)
                         }
                     }
                 }

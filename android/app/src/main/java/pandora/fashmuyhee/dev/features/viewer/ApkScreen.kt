@@ -1,22 +1,23 @@
 package pandora.fashmuyhee.dev.features.viewer
 
-import android.content.*
+import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.lazy.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.*
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import pandora.fashmuyhee.dev.*
+import pandora.fashmuyhee.dev.files.formatBytes
 import pandora.fashmuyhee.dev.ui.*
 import java.io.File
 
-/** Existing APK inspector, including sensitive permissions, certificate, installer and extraction. */
+/** APK identity, expandable permission review and signature, with a fixed installer/extraction footer. */
 @Composable internal fun ApkScreen(path: String, app: AppViewModel) {
     val model: ApkViewModel = viewModel(key = "apk:$path", factory = object : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST") override fun <T : ViewModel> create(modelClass: Class<T>): T = ApkViewModel(path) as T
@@ -24,35 +25,40 @@ import java.io.File
     val info by model.info.collectAsState()
     val error by model.error.collectAsState()
     val extracting by model.extracting.collectAsState()
-    val context = LocalContext.current
+    val bytes by model.bytes.collectAsState()
+    var all by remember { mutableStateOf(false) }
+    val c = LocalPandoraColors.current
     LifecycleResumeEffect(path) { model.refresh(); onPauseOrDispose {} }
-    PageScaffold(info?.label?.ifBlank { "APK details" } ?: "APK details", info?.packageName ?: "", { app.navigator.back() }, actions = { RoundAction("share", "Share APK", { app.external { AppServices.storage.shareFile(path) } }) }) {
-        if (info == null) item { if (error.isBlank()) CircularProgressIndicator() else StatusMessage("Couldn't inspect APK", error, "apk") }
-        info?.let { apk ->
-            if (apk.error.isNotBlank()) item { StatusMessage("Couldn't inspect APK", apk.error, "apk") }
-            else {
-                item { GroupCard {
-                    if (apk.iconPath.isNotBlank()) AsyncImage(File(apk.iconPath), null, Modifier.size(76.dp))
-                    Text("${apk.versionName} (${apk.versionCode.toLong()})", style = PandoraType.title)
-                    Text("Minimum API ${apk.minSdk.toInt()} · Target API ${apk.targetSdk.toInt()}", style = PandoraType.body)
-                    Text(if (apk.abis.isEmpty()) "No native libraries" else apk.abis.joinToString(" · "), style = PandoraType.caption)
-                    if (apk.installedVersion.isNotBlank()) Text("Installed ${apk.installedVersion} · ${if (apk.sameSigner) "same signing certificate" else "different signing certificate"}", style = PandoraType.caption)
-                    Button({ model.install(app) }, Modifier.fillMaxWidth()) { Text(if (apk.installedVersion.isBlank()) "Install" else if (apk.installedVersion == apk.versionName) "Reinstall" else "Update") }
-                    if (apk.installedVersion.isNotBlank()) OutlinedButton({ app.external { AppServices.storage.launchApp(apk.packageName) } }, Modifier.fillMaxWidth()) { Text("Open app") }
-                    OutlinedButton({ model.extract(app) }, Modifier.fillMaxWidth(), enabled = !extracting) { Text(if (extracting) "Extracting…" else "Extract APK") }
-                } }
-                item { GroupCard {
-                    SectionHeading("Signing certificate")
-                    SelectionContainer { Column { Text(apk.certSubject.ifBlank { "No certificate" }, style = PandoraType.caption); Text(apk.certSha256, style = PandoraType.caption) } }
-                    if (apk.certSha256.isNotBlank()) TextButton({ (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Certificate SHA-256", apk.certSha256)); app.message("Certificate fingerprint copied") }) { Text("Copy SHA-256") }
-                } }
-                item { GroupCard {
-                    SectionHeading("Permissions · ${apk.permissions.size}")
-                    apk.permissions.sortedByDescending { it.sensitive }.forEach { permission -> Column {
-                        Text(permission.label.ifBlank { permission.name.substringAfterLast('.') }, style = PandoraType.body, color = if (permission.sensitive) LocalPandoraColors.current.danger else LocalPandoraColors.current.text)
-                        Text(permission.name, style = PandoraType.caption, color = LocalPandoraColors.current.secondary)
+    Column(Modifier.fillMaxSize().background(c.ground)) {
+        ViewerToolbar(path, app, title = "APK details", subtitle = File(path).name)
+        val apk = info
+        when {
+            apk == null -> StatusMessage(if (error.isBlank()) "Reading APK…" else "Can't read this APK", error.ifBlank { "Reading package details." }, "apk")
+            apk.error.isNotBlank() -> StatusMessage("Can't read this APK", "It may be damaged, incomplete or a split APK bundle.", "apk", "Open with", { app.external { AppServices.storage.openWith(path) } })
+            else -> {
+                LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                    item { Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (apk.iconPath.isNotBlank()) AsyncImage(File(apk.iconPath), null, Modifier.size(88.dp)) else IconWell("apk", 88.dp, 24.dp, background = c.kind("apk").bg, color = c.kind("apk").fg)
+                        Text(apk.label, style = PandoraType.title, textAlign = TextAlign.Center)
+                        Text(apk.packageName, style = PandoraType.code, color = c.secondary, textAlign = TextAlign.Center)
+                        Text("${File(path).name} · ${File(path).parentFile?.name.orEmpty()}", style = PandoraType.caption, color = c.secondary, textAlign = TextAlign.Center)
+                        ViewerChips(listOf("v${apk.versionName} (${apk.versionCode.toLong()})", formatBytes(bytes), androidVersionLabel(apk.minSdk.toInt())) + apk.abis.joinToString(", ").let { if (it.isBlank()) emptyList() else listOf(it) })
                     } }
-                } }
+                    item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("Permissions", style = PandoraType.headline)
+                        Text("${apk.permissions.size} requested${apk.permissions.count { it.sensitive }.let { if (it > 0) " · $it sensitive" else "" }}", style = PandoraType.caption, color = c.secondary)
+                    } }
+                    if (apk.permissions.isEmpty()) item { Text("This app asks for no permissions.", style = PandoraType.subhead, color = c.secondary) }
+                    items(if (all) apk.permissions.toList() else apk.permissions.take(5), key = { it.name }) { permission -> ApkPermissionRow(permission) }
+                    if (apk.permissions.size > 5) item { TextButton({ all = !all }) { Text(if (all) "Show fewer" else "Show all ${apk.permissions.size}") } }
+                    item { Text("Signature", style = PandoraType.headline) }
+                    item { ApkSignature(apk, app) }
+                }
+                Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedButton({ model.extract(app) }, Modifier.weight(1f).heightIn(min = 54.dp), enabled = !extracting && !path.contains("/vault-open/")) { Text(if (extracting) "Extracting…" else "Extract") }
+                    if (apk.installedVersion.isNotBlank()) OutlinedButton({ app.external { AppServices.storage.launchApp(apk.packageName) } }, Modifier.weight(1f).heightIn(min = 54.dp)) { Text("Open") }
+                    Button({ model.install(app) }, Modifier.weight(1f).heightIn(min = 54.dp), colors = ButtonDefaults.buttonColors(containerColor = c.text, contentColor = c.ground)) { Text(if (apk.installedVersion.isBlank()) "Install" else if (apk.installedVersion == apk.versionName) "Reinstall" else "Update") }
+                }
             }
         }
     }

@@ -44,10 +44,16 @@ The RN source in `src/` is the reference. Status: ✅ matched, 🟡 partly, ❌ 
 | Conflict | RN: asked per clash after choosing a folder: side-by-side previews with Newer badge, Replace/Merge, Keep both, Skip, "Apply to the other N". Native: chips per name before pasting | ✅ |
 | Compress, Extract | RN: format segmented, 4-stop level slider, ZIP password with strength hint, name with locked extension, estimate card, progress inside the button; extract stats, Here/New folder/Choose folder, Ask/Skip/Replace/Keep both with per-name choices, space line, unlock for encrypted archives | ✅ |
 | View options | RN: layout cards, wrapped sort chips, sort-aware order segmented, group chips, "Apply to this folder only", Done applies a draft | ✅ |
+| Image viewer | RN: tap-to-hide overlay, filename/date/position, dimension/size/format chips, bounded thumbnail strip and Share/Favourite/Open with/Details/Delete dock | ✅ (source compared; emulator swipe, tap, favourite and sheet checks) |
+| Video viewer | RN: media metadata, neutral transport, timing/buffered seek and captioned Speed/Subtitles/PiP/Rotate/Lock/Fit dock | ✅ (source compared; emulator playback, seek, speed, fit, lock and rotation checks) |
+| Audio viewer | RN: Playing from header, artwork, tag/format lines, waveform seek, selected transport toggles and inline Up next with real art/tags/duration | ✅ (source compared; emulator playback, queue and transport checks) |
+| PDF viewer | RN: document header, occurrence search/highlights, shared list zoom with vertical scrolling, page pill and floating rendered thumbnail strip | ✅ (source compared; emulator search, zoom, thumbnail and page-jump checks) |
+| Text/code viewer | RN: document header, language/encoding/wrap toolbar, occurrence search, Markdown preview and floating status/Edit/Save | ✅ (source compared; emulator find/edit/save/discard, encoding, external-change and theme checks) |
+| APK viewer | RN: identity and metadata chips, expandable permission preview, signature and fixed Extract/Open/Install footer | ✅ (source compared; emulator identity, permission list and signature checks) |
 | Vault | Screenshots blocked (FLAG_SECURE) on both; compare by hand | — |
 
 Routes with no native screen yet: `receive` (share inbox), `settings/passcode`,
-`vault/recovery`, `vault/reset`, onboarding `folders` and `notifications` steps.
+`vault/recovery`, `vault/reset`, onboarding `folders` step. The native notifications step exists.
 
 ## Notes
 
@@ -69,7 +75,15 @@ Routes with no native screen yet: `receive` (share inbox), `settings/passcode`,
   progress shows in the button instead of the separate task sheet.
 - Emulator verification: launch with `adb shell am start -W -n pandora.fashmuyhee.dev/.MainActivity`.
   Launching through `monkey` sometimes leaves SystemUI's splash window stuck over the app.
+- Viewer pass: native 1.9.0, version code 15. Comparisons used RN source and saved artboards;
+  no fresh RN build was made. See [viewer verification](VIEWER-VERIFICATION.md) for evidence and limits.
+- Image/video retain a black AMOLED canvas. Audio and document viewers now follow the saved theme.
+- Viewer delete actions retain the native review sheet. Decrypted image copies expose only Share
+  and Open with, and retain screenshot protection.
+- Native audio's queue sheet, playback speed and three repeat modes remain available; PDF keeps
+  its page-jump dialog. Narrow document controls stack at large font sizes instead of clipping.
 
 ## Next, in order
 
-Check the form sheets on a device; viewers; vault; onboarding; then the missing routes above.
+Check the form sheets on a device; vault; onboarding; then the missing routes above. Archive browser
+comparison and routing it through the new Extract sheet remain open, as does session password reuse.
