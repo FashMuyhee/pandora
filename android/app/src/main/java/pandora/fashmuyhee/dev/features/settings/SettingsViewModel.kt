@@ -57,8 +57,13 @@ internal class SettingsViewModel : ViewModel() {
         } catch (e: Exception) { app.message(e.message ?: "This isn't a valid Pandora backup") }
         finally { busy.value = false }
     }
+    /** Status under "Export logs", and whether the last export succeeded (true), failed (false) or has not run (null). */
+    val logs = MutableStateFlow<Pair<String, Boolean?>>("Diagnostics from this session, saved to Download" to null)
+    /** Saves this process's diagnostics to Download and reports where they went. */
     fun exportLogs(app: AppViewModel) = viewModelScope.launch {
-        val path = "${AppServices.files.root}/Download/pandora-logs-${System.currentTimeMillis()}.txt"
-        if (AppServices.storage.exportLogs(path).await() >= 0) app.message("Logs saved to Download") else app.message("Couldn't export logs")
+        val name = "pandora-logs-${System.currentTimeMillis()}.txt"
+        val ok = AppServices.storage.exportLogs("${AppServices.files.root}/Download/$name").await() >= 0
+        logs.value = if (ok) "Saved $name in Download" to true else "Couldn't export logs" to false
+        app.message(if (ok) "Logs saved to Download" else "Couldn't export logs")
     }
 }

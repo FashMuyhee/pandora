@@ -1,47 +1,49 @@
 package pandora.fashmuyhee.dev.features.tools
 
-import androidx.compose.foundation.*
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.*
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.*
 import androidx.lifecycle.viewmodel.compose.viewModel
 import pandora.fashmuyhee.dev.*
 import pandora.fashmuyhee.dev.files.*
 import pandora.fashmuyhee.dev.ui.*
 
-/** Original Trash file-location screen with restore, retention chips and confirmed permanent deletion. */
+/** Auto-delete periods the retention pill steps through. */
+private val periods = listOf(7, 30, 60, 0)
+
+/** Trash: size and auto-delete card, recently deleted items to select, restore, or delete for good after confirming. */
 @Composable internal fun TrashScreen(app: AppViewModel, model: TrashViewModel = viewModel()) {
+    val c = LocalPandoraColors.current
     val items by model.items.collectAsState()
     val loading by model.loading.collectAsState()
     val error by model.error.collectAsState()
+    val revision by app.settings.revision.collectAsState()
     var selected by remember { mutableStateOf<Set<String>>(emptySet()) }
-    var filter by remember { mutableStateOf("All") }
     var deleting by remember { mutableStateOf<List<TrashItem>?>(null) }
-    val days = app.settings.number("trash.retentionDays", 30)
-    val filtered = items.filter { filter == "All" || kindOf(it.name) == filter }
-    val targets = items.filter { it.key in selected }.ifEmpty { items }
-    LocationScaffold("Trash", "${plural(items.size, "item")} · ${formatBytes(items.sumOf { it.size })}", { app.navigator.back() }, actions = {
-        if (items.isNotEmpty()) { RoundAction("restore", "Restore selected or all", { model.restore(targets, app); selected = emptySet() }); RoundAction("trash", "Delete selected or empty trash", { deleting = targets }) }
-    }, chips = {
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            (listOf("All") + items.map { kindOf(it.name) }.distinct()).forEach { ChoiceChip(it.replaceFirstChar { char -> char.uppercase() }, filter == it, { filter = it }) }
-            ChoiceChip(if (days == 0) "Keep until deleted" else "$days days", false, { app.navigator.open(pandora.fashmuyhee.dev.navigation.Destination("fileSettings")) })
-        }
+    val days = remember(revision) { app.settings.number("trash.retentionDays", 30) }
+    val chosen = items.filter { it.key in selected }
+    LocationScaffold("Trash", "${plural(items.size, "item")} · ${formatBytes(items.sumOf { it.size })}", { app.navigator.back() }, eyebrow = { Text("Tools / Trash", style = PandoraType.subhead, color = c.tertiary) }, actions = {
+        if (chosen.isNotEmpty()) { RoundAction("restore", "Restore selected", { model.restore(chosen, app); selected = emptySet() }); RoundAction("trash", "Delete selected forever", { deleting = chosen }) }
+        if (items.isNotEmpty()) Text(if (chosen.size == items.size) "Deselect" else "Select all", Modifier.clickable { selected = if (chosen.size == items.size) emptySet() else items.map { it.key }.toSet() }.padding(horizontal = 12.dp, vertical = 10.dp),
+            style = PandoraType.callout.copy(fontWeight = FontWeight.SemiBold))
     }) {
-        if (loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+        item { Box(Modifier.padding(horizontal = 20.dp)) { TrashStorageCard(items, days, { app.settings.put("trash.retentionDays", periods[(periods.indexOf(days) + 1) % periods.size]) }) { deleting = items } } }
+        if (loading) item { LinearProgressIndicator(Modifier.fillMaxWidth().padding(20.dp)) }
         if (error.isNotBlank()) item { StatusMessage("Couldn't read Trash", error, "trash") }
-        if (items.isEmpty() && !loading) item { StatusMessage("Trash is empty", "Deleted files appear here until you restore or permanently remove them.", "trash") }
-        items(filtered, key = { it.key }) { item ->
-            Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
-                FileRow(FileItem(item.stored.path, item.name, item.directory, item.size, item.deleted), item.key in selected, true,
-                    onClick = { selected = selected + item.key }, onSelect = { selected = if (item.key in selected) selected - item.key else selected + item.key }, onMore = { selected = selected + item.key })
-                val remaining = days - ((System.currentTimeMillis() - item.deleted) / 86_400_000).toInt()
-                Text(if (days == 0) "Kept until you delete it" else if (remaining <= 1) "Deletes tomorrow" else "Deletes in $remaining days", Modifier.padding(start = 64.dp), style = PandoraType.caption, color = LocalPandoraColors.current.secondary)
+        if (items.isEmpty() && !loading) item {
+            Column(Modifier.fillMaxWidth().padding(top = 72.dp, start = 40.dp, end = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                IconWell("trash", 88.dp, 28.dp, c.control, c.secondary, iconSize = 38.dp, strokeWidth = 1.6f)
+                Text("Trash is empty", Modifier.padding(top = 18.dp), style = PandoraType.title.copy(fontSize = 22.sp, letterSpacing = (-.5).sp))
+                Text("Deleted files wait here before they are gone for good.", Modifier.padding(top = 8.dp), style = PandoraType.bodyRegular.copy(lineHeight = 22.sp), color = c.secondary, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             }
         }
+        items(items, key = { it.key }) { item -> Box(Modifier.padding(horizontal = 12.dp)) { TrashRow(item, item.key in selected, days) { selected = if (item.key in selected) selected - item.key else selected + item.key } } }
     }
-    deleting?.let { targetsToDelete -> AlertDialog({ deleting = null }, title = { Text(if (targetsToDelete.size == items.size) "Empty Trash?" else "Delete permanently?") }, text = { Text("${targetsToDelete.size} items cannot be restored after this.") }, confirmButton = { TextButton({ model.delete(targetsToDelete, app); deleting = null; selected = emptySet() }) { Text("Delete permanently", color = LocalPandoraColors.current.danger) } }, dismissButton = { TextButton({ deleting = null }) { Text("Cancel") } }) }
+    deleting?.let { targets -> AlertDialog({ deleting = null }, title = { Text(if (targets.size == items.size) "Empty Trash?" else "Delete permanently?") }, text = { Text("${plural(targets.size, "item")} cannot be restored after this.") },
+        confirmButton = { TextButton({ model.delete(targets, app); deleting = null; selected = emptySet() }) { Text("Delete permanently", color = c.danger) } }, dismissButton = { TextButton({ deleting = null }) { Text("Cancel") } }) }
 }

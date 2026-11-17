@@ -29,13 +29,14 @@ The RN source in `src/` is the reference. Status: ✅ matched, 🟡 partly, ❌ 
 | Settings | RN: section labels (General, Privacy & power, Data), Storage access row with status dot, Wi-Fi transfer row, AI "Soon" row, version on About, footer note | ✅ |
 | Appearance | RN: theme preview cards, accent swatches with preview (hex, slider, chip, FAB), segmented Motion and Density with hints | ✅ |
 | Files & trash | RN: Trash / Browsing / Thumbnails sections, segmented auto-empty and sort, Open trash row, cache meter with "Clear cache" | ✅ |
-| Storage analyzer | RN: "Analyzer" with scanned eyebrow, big figure, bar + legend, "What's using space" rows with bars, Biggest folders with bars. Native: treemap/sunburst | ❌ |
+| Storage analyzer | RN: "Analyzer" with scanned eyebrow, big figure, bar + legend, "What's using space" rows with bars, Biggest folders with bars. Native: treemap/sunburst | ✅ |
 | Apps | RN: Tools / Apps eyebrow, search + sort buttons, usage-access card with button, User/System segmented counts, expandable rows with mono size | ❌ |
-| Wi-Fi transfer | RN: status line, QR + PIN + network card, URL copy row, Activity list, Start server button. Native: a single switch | ❌ |
-| Trash | RN: Tools / Trash eyebrow, size figure with Empty trash, retention picker, Recently deleted list with "Deletes in n days" | 🟡 (not compared with data) |
-| Operations | RN: Tools eyebrow, "Nothing running" dashed card | ❌ |
+| Wi-Fi transfer | RN: status line, QR + PIN + network card, URL copy row, Activity list, Start server button. Native: a single switch | ✅ |
+| Trash | RN: Tools / Trash eyebrow, size figure with Empty trash, retention picker, Recently deleted list with "Deletes in n days" | ✅ (empty state compared; rows ported from RN) |
+| Operations | RN: Tools eyebrow, "Nothing running" dashed card | ✅ |
 | Duplicates | RN: explainer + Scan button before scanning | 🟡 |
 | Large files | RN: Size sort chip + type chips with counts (both now shared with folders); header and rows not yet compared | 🟡 |
+| Security, Backup, About | RN: status card, App lock/Vault sections; pill-button export/restore rows; expandable What's new, Privacy and licences | ✅ |
 | Vault | Screenshots blocked (FLAG_SECURE) on both; compare by hand | — |
 
 Routes with no native screen yet: `receive` (share inbox), `settings/passcode`,
@@ -47,11 +48,15 @@ Routes with no native screen yet: `receive` (share inbox), `settings/passcode`,
   the existing confirmation flow), where the RN build moves them straight away with an Undo.
 - "Thumbnail caches" on Clean is now the system `.thumbnails` folders, as in RN; Pandora's own
   preview cache stays under Settings › Files & trash.
+- Trash keeps the confirmation dialog before permanent deletion and puts Restore/Delete in the
+  top bar, where RN uses a bottom selection bar.
+- About lists the libraries the native APK actually bundles, not RN's JavaScript dependencies.
+- Wi-Fi transfer speed in Operations is the average since the job started (the queue reports
+  bytes, not a rate).
 - Emulator verification: launch with `adb shell am start -W -n pandora.fashmuyhee.dev/.MainActivity`.
   Launching through `monkey` sometimes leaves SystemUI's splash window stuck over the app.
 
 ## Next, in order
 
-Security, Backup, About; Storage analyzer; Apps; Wi-Fi transfer; Trash; Operations;
-Duplicates; Large files (category); file action sheets and viewers; onboarding; then the
-missing routes above.
+Apps; Duplicates; Large files header and rows; file action sheets and viewers; onboarding; then
+the missing routes above.

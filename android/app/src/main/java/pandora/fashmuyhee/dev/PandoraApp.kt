@@ -80,7 +80,7 @@ import pandora.fashmuyhee.dev.ui.*
                             "analyzer" -> AnalyzerScreen(app)
                             "trash" -> TrashScreen(app)
                             "operations" -> OperationsScreen(app)
-                            "job" -> OperationsScreen(app, destination.path)
+                            "job" -> JobDetailScreen(app, destination.path)
                             "archive" -> ArchiveScreen(destination.path, app)
                             "wifi" -> WifiScreen(app)
                             "vault" -> VaultScreen(app, destination.extra) {

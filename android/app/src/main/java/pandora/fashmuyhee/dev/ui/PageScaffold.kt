@@ -16,10 +16,11 @@ import androidx.compose.ui.unit.*
  *
  * @param parent Parent screen name shown above the title; tapping it goes back.
  * @param actions Controls at the top-right of the back bar, or beside a tab page's title.
+ * @param note Status line above the title that is not a link, such as "Scanned just now".
  * @param gap Space between sections, overriding the 24 or 28 dp default.
  * A blank [title] on a tab page (Clean) drops the header and starts the content 20 dp down.
  */
-@Composable internal fun PageScaffold(title: String, subtitle: String = "", onBack: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}, parent: String? = null, gap: Dp? = null, content: LazyListScope.() -> Unit) {
+@Composable internal fun PageScaffold(title: String, subtitle: String = "", onBack: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}, parent: String? = null, note: String? = null, gap: Dp? = null, content: LazyListScope.() -> Unit) {
     val c = LocalPandoraColors.current
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = if (title.isBlank() && onBack == null) 20.dp else 0.dp, bottom = 150.dp), verticalArrangement = Arrangement.spacedBy(gap ?: if (onBack != null) 24.dp else 28.dp)) {
         if (title.isNotBlank() || onBack != null) item {
@@ -32,6 +33,7 @@ import androidx.compose.ui.unit.*
                 Row(Modifier.fillMaxWidth().padding(top = if (onBack != null) 6.dp else 20.dp), verticalAlignment = Alignment.Top) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         if (parent != null) Text(parent, Modifier.padding(bottom = 2.dp).then(if (onBack != null) Modifier.clickable(onClick = onBack) else Modifier), style = PandoraType.subhead, color = c.tertiary)
+                        if (note != null) Text(note, Modifier.padding(bottom = 2.dp), style = PandoraType.subhead, color = c.tertiary)
                         Text(title, Modifier.semantics { heading() }, style = PandoraType.large)
                         if (subtitle.isNotBlank()) Text(subtitle, style = PandoraType.subhead, color = c.secondary)
                     }

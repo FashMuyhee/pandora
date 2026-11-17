@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
     Column(modifier.fillMaxSize()) {
         Column(Modifier.background(c.ground)) {
             Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (onBack != null) RoundAction("back", "Back", onBack)
+                if (onBack != null) BackButton(onBack)
                 if (search != null) Box(Modifier.weight(1f)) { search() }
                 else Column(Modifier.weight(1f).padding(start = 8.dp)) {
                     if (collapsed) {
