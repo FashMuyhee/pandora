@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.core.net.toUri
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
@@ -20,29 +23,29 @@ import androidx.compose.ui.unit.dp
 import pandora.fashmuyhee.dev.*
 import pandora.fashmuyhee.dev.R
 
-/** Existing welcome and storage-access flow, the Choose folders step for picker-only access, and optional notifications. */
+/** Welcome → storage access (→ Choose folders) → notifications, then the app. */
 @Composable internal fun OnboardingScreen(onContinue: () -> Unit) {
     val context = LocalContext.current
     val c = LocalPandoraColors.current
-    var stage by remember { mutableIntStateOf(0) }
-    val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { AppServices.settings.put("onboarding.done", true); onContinue() }
-    val access = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { if (AppServices.storage.hasAllFilesAccess()) stage = 2 }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(28.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
-        Spacer(Modifier.height(48.dp))
-        if (stage != 3) Image(painterResource(R.drawable.pandora_brand), "Pandora", Modifier.size(92.dp).clip(RoundedCornerShape(26.dp)))
-        if (stage != 3) Text(when (stage) { 0 -> "A calm place for your files."; 1 -> "Your files, within reach."; else -> "Stay in the loop." }, style = PandoraType.large)
-        if (stage != 3) Text(when (stage) { 0 -> "Every file on your phone, calm and in order. Browse, organise and free up space, all on your device."; 1 -> "Allow file access to browse storage, search, clean up and organise your files. You can also choose specific folders."; else -> "Notifications show progress for copies, moves and Wi-Fi transfers. You can change this later in Android settings." }, style = PandoraType.body, color = c.secondary)
-        if (stage == 0) {
-            GroupCard { Text("No account. No ads. No tracking.", style = PandoraType.headline); Text("Your files stay on your phone unless you choose to share them.", style = PandoraType.body, color = c.secondary) }
-            Button({ stage = if (AppServices.storage.hasAllFilesAccess()) 2 else 1 }, Modifier.fillMaxWidth()) { Text("Continue") }
-        } else if (stage == 3) {
-            OnboardingFolders({ stage = 2 }, { stage = 1 })
-        } else if (stage == 1) {
-            Button({ if (Build.VERSION.SDK_INT >= 30) access.launch(Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:${context.packageName}"))) else AppServices.storage.openAllFilesAccessSettings() }, Modifier.fillMaxWidth()) { Text("Allow file access") }
-            OutlinedButton({ stage = 3 }, Modifier.fillMaxWidth()) { Text("Choose folders instead") }
-        } else {
-            Button({ if (Build.VERSION.SDK_INT >= 33) notifications.launch(Manifest.permission.POST_NOTIFICATIONS) else { AppServices.settings.put("onboarding.done", true); onContinue() } }, Modifier.fillMaxWidth()) { Text("Enable notifications") }
-            TextButton({ AppServices.settings.put("onboarding.done", true); onContinue() }, Modifier.fillMaxWidth()) { Text("Not now") }
+    var stage by rememberSaveable { mutableIntStateOf(0) }
+    var granted by remember { mutableStateOf(AppServices.storage.hasAllFilesAccess()) }
+    LifecycleResumeEffect(Unit) { granted = AppServices.storage.hasAllFilesAccess(); onPauseOrDispose {} }
+    fun finish() { AppServices.settings.put("onboarding.done", true); onContinue() }
+    val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { finish() }
+    val access = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { granted = AppServices.storage.hasAllFilesAccess() }
+    when (stage) {
+        0 -> OnboardingWelcome { stage = 1 }
+        1 -> OnboardingAccess(granted, {
+            if (Build.VERSION.SDK_INT >= 30) access.launch(Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, "package:${context.packageName}".toUri())) else AppServices.storage.openAllFilesAccessSettings()
+        }, { stage = 3 }, { stage = 2 }, ::finish)
+        3 -> Column(Modifier.fillMaxSize().background(c.ground).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = 16.dp, bottom = 28.dp)) { OnboardingFolders({ stage = 2 }, { stage = 1 }) }
+        else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(28.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
+            Spacer(Modifier.height(48.dp))
+            Image(painterResource(R.drawable.pandora_brand), "Pandora", Modifier.size(92.dp).clip(RoundedCornerShape(26.dp)))
+            Text("Stay in the loop.", style = PandoraType.large)
+            Text("Notifications show progress for copies, moves and Wi-Fi transfers. You can change this later in Android settings.", style = PandoraType.body, color = c.secondary)
+            Button({ if (Build.VERSION.SDK_INT >= 33) notifications.launch(Manifest.permission.POST_NOTIFICATIONS) else finish() }, Modifier.fillMaxWidth()) { Text("Enable notifications") }
+            TextButton(::finish, Modifier.fillMaxWidth()) { Text("Not now") }
         }
     }
 }

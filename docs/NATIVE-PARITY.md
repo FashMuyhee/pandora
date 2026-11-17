@@ -104,5 +104,6 @@ notifications step. In 1.13.0:
 ## Next, in order
 
 Re-compare the vault browser layout with RN. The form sheets (Rename, New item, Delete, Details,
-Tags) are checked on a device by `NativeSheetsTest`. The onboarding welcome and
-access pages still use the earlier native layout rather than RN's collage and value list.
+Tags) are checked on a device by `NativeSheetsTest`. Onboarding welcome (drifting photo collage, wordmark, expandable values) and access (photo stack,
+checklist, granted banner, Skip) match RN as of 1.16.0. The notifications step keeps its simpler native
+layout; RN's live job-notification preview is not ported.

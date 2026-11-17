@@ -36,7 +36,10 @@ private val SUGGESTED_FOLDERS = listOf("Documents", "Pictures", "Music")
     val suggested = SUGGESTED_FOLDERS.filter { name -> folders.none { it.optString("name") == name } }
     BackHandler(onBack = onRetryAccess)
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Step 2 of 3", Modifier.semantics { heading() }, style = PandoraType.code, color = c.tertiary)
+        Row(Modifier.fillMaxWidth().offset(x = (-12).dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            BackButton(onRetryAccess)
+            Text("2 / 3", Modifier.offset(x = 12.dp).semantics { contentDescription = "Step 2 of 3" }, style = PandoraType.code, color = c.tertiary)
+        }
         Text("Choose folders", Modifier.semantics { heading() }, style = PandoraType.large)
         Text("No problem. Pandora will only see the folders you pick. You can switch to All files access later in Settings.", style = PandoraType.body, color = c.secondary)
         if (suggested.isNotEmpty()) {

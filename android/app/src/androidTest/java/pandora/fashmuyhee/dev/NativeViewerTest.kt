@@ -180,11 +180,12 @@ class NativeViewerTest {
         InstrumentationRegistry.getInstrumentation().context.assets.open("sample.mp4").use { source -> file.outputStream().use { source.copyTo(it) } }
         open(file)
         compose.waitUntil(10_000) { compose.onAllNodesWithContentDescription("Pause video").fetchSemanticsNodes().isNotEmpty() }
-        val shown = System.currentTimeMillis()
         compose.waitUntil(15_000) { compose.onAllNodesWithContentDescription("Lock video controls").fetchSemanticsNodes().isEmpty() }
-        assertTrue(System.currentTimeMillis() - shown >= 9_000)
         compose.onRoot().performTouchInput { click(center) }
         awaitContent("Pause video")
+        // The playback clock, not the test's polling, shows how long the controls stayed up.
+        val played = compose.onAllNodes(hasText(" / 0:", substring = true)).onFirst().fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].first().text.substringBefore(" /")
+        assertTrue("controls hid after only $played of playback", played.split(":").let { (m, sec) -> m.toInt() * 60 + sec.toInt() } >= 9)
         compose.onNodeWithContentDescription("Pause video").performClick(); awaitContent("Play video")
         Thread.sleep(11_000); compose.waitForIdle()
         compose.onNodeWithContentDescription("Lock video controls").assertExists()
