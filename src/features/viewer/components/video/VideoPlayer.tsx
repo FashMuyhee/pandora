@@ -38,7 +38,8 @@ export function VideoPlayer({ path }: { path: string }) {
         nativeControls={false}
         contentFit={v.fill ? 'cover' : 'contain'}
         allowsPictureInPicture
-        startsPictureInPictureAutomatically
+        // Only a playing video follows the app into PiP; a paused or finished one stays put.
+        startsPictureInPictureAutomatically={v.playing}
         style={StyleSheet.absoluteFill}
       />
       <Pressable
