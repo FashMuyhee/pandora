@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.*
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         if (parent != null) Text(parent, Modifier.padding(bottom = 2.dp).then(if (onBack != null) Modifier.clickable(onClick = onBack) else Modifier), style = PandoraType.subhead, color = c.tertiary)
                         if (note != null) Text(note, Modifier.padding(bottom = 2.dp), style = PandoraType.subhead, color = c.tertiary)
-                        Text(title, Modifier.semantics { heading() }, style = PandoraType.large)
+                        if (title.isNotBlank()) Text(title, Modifier.semantics { heading() }, style = PandoraType.large)
                         if (subtitle.isNotBlank()) Text(subtitle, style = PandoraType.subhead, color = c.secondary)
                     }
                     if (onBack == null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, content = actions)

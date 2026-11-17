@@ -30,13 +30,15 @@ The RN source in `src/` is the reference. Status: ✅ matched, 🟡 partly, ❌ 
 | Appearance | RN: theme preview cards, accent swatches with preview (hex, slider, chip, FAB), segmented Motion and Density with hints | ✅ |
 | Files & trash | RN: Trash / Browsing / Thumbnails sections, segmented auto-empty and sort, Open trash row, cache meter with "Clear cache" | ✅ |
 | Storage analyzer | RN: "Analyzer" with scanned eyebrow, big figure, bar + legend, "What's using space" rows with bars, Biggest folders with bars. Native: treemap/sunburst | ✅ |
-| Apps | RN: Tools / Apps eyebrow, search + sort buttons, usage-access card with button, User/System segmented counts, expandable rows with mono size | ❌ |
+| Apps | RN: Tools / Apps eyebrow, search + sort buttons, usage-access card with button, User/System segmented counts, expandable rows with mono size | ✅ |
 | Wi-Fi transfer | RN: status line, QR + PIN + network card, URL copy row, Activity list, Start server button. Native: a single switch | ✅ |
 | Trash | RN: Tools / Trash eyebrow, size figure with Empty trash, retention picker, Recently deleted list with "Deletes in n days" | ✅ (empty state compared; rows ported from RN) |
 | Operations | RN: Tools eyebrow, "Nothing running" dashed card | ✅ |
-| Duplicates | RN: explainer + Scan button before scanning | 🟡 |
+| Duplicates | RN: explainer + Scan button before scanning | ✅ |
 | Large files | RN: Size sort chip + type chips with counts (both now shared with folders); header and rows not yet compared | 🟡 |
 | Security, Backup, About | RN: status card, App lock/Vault sections; pill-button export/restore rows; expandable What's new, Privacy and licences | ✅ |
+| App detail | RN: icon header, storage card (app/data/cache), Backup/App info/Uninstall rows, dates and target SDK | ✅ |
+| File actions sheet | RN: thumbnail header with mono meta, round Share/Copy/Move/Pin, borderless list with hints | ✅ |
 | Vault | Screenshots blocked (FLAG_SECURE) on both; compare by hand | — |
 
 Routes with no native screen yet: `receive` (share inbox), `settings/passcode`,
@@ -53,10 +55,13 @@ Routes with no native screen yet: `receive` (share inbox), `settings/passcode`,
 - About lists the libraries the native APK actually bundles, not RN's JavaScript dependencies.
 - Wi-Fi transfer speed in Operations is the average since the job started (the queue reports
   bytes, not a rate).
+- App detail keeps native's "Open app" row, which the RN build does not have.
+- Duplicates now scans when asked (as in RN) instead of on opening; Free goes through the
+  existing delete review sheet.
 - Emulator verification: launch with `adb shell am start -W -n pandora.fashmuyhee.dev/.MainActivity`.
   Launching through `monkey` sometimes leaves SystemUI's splash window stuck over the app.
 
 ## Next, in order
 
-Apps; Duplicates; Large files header and rows; file action sheets and viewers; onboarding; then
-the missing routes above.
+Large files header and rows; remaining sheets (rename, new item, details, destination, tags,
+compress/extract); viewers; vault; onboarding; then the missing routes above.

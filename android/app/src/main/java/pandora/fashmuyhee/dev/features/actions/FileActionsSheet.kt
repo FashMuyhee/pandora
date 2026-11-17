@@ -1,40 +1,61 @@
 package pandora.fashmuyhee.dev.features.actions
 
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
 import androidx.compose.ui.unit.dp
 import pandora.fashmuyhee.dev.*
 import pandora.fashmuyhee.dev.ui.*
 
-/** Contextual file actions and the folder's create/select/refresh menu, matching existing scope. */
-@Composable internal fun FileActionsSheet(state: ActionState, app: AppViewModel) {
-    SheetFrame(if (state.sheet == "folderMenu") "Folder actions" else if (state.targets.size == 1) state.targets[0].name else "${state.targets.size} selected", state, app::dismissSheet) {
-        if (state.sheet == "folderMenu") {
-            if (!state.folder.startsWith("content://")) {
-                ActionRow("New folder", icon = "folder", onClick = { app.showSheet("newFolder", folder = state.folder) })
-                ActionRow("New file", icon = "file", onClick = { app.showSheet("newFile", folder = state.folder) })
-            }
-            ActionRow("Refresh", icon = "refresh", onClick = { AppServices.files.changed(); app.dismissSheet() })
-            ActionRow("Pin folder", icon = "pin", onClick = { app.action("pin") })
-            ActionRow("Details", icon = "info", onClick = { app.action("details") })
-            ActionRow("Storage settings", "Manage mounted drives", "eject", { AppServices.storage.openStorageSettings(); app.dismissSheet() })
-        } else {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                listOf("share" to "Share", "copy" to "Copy", "move" to "Move", "pin" to "Pin").forEach { (key, label) ->
-                    Column { RoundAction(key, label, { app.action(key) }); Text(label, style = PandoraType.caption, modifier = Modifier.padding(top = 6.dp)) }
-                }
-            }
-            HorizontalDivider(color = LocalPandoraColors.current.separator)
-            ActionRow(if (state.targets.size > 1) "Batch rename" else "Rename", icon = "rename", onClick = { app.action("rename") })
-            if (state.targets.size == 1 && !state.targets[0].directory) ActionRow("Open with", icon = "openWith", onClick = { app.action("openWith") })
-            if (state.targets.size == 1 && state.targets[0].kind == "archive") ActionRow("Extract", "ZIP · 7z · tar", "archive", { app.action("extract") })
-            ActionRow("Compress", "ZIP · 7z · TAR.GZ", "archive", { app.action("compress") })
-            ActionRow("Add tag", icon = "tag", onClick = { app.action("tag") })
-            if (state.targets.all { !it.directory }) ActionRow("Move to Vault", "Encrypted private storage", "vault", { app.action("vault") })
-            ActionRow("Details & checksums", icon = "info", onClick = { app.action("details") })
-            ActionRow("Delete", icon = "trash", onClick = { app.action("delete") }, danger = true)
+/** An action row with its icon, an optional hint on the right, and whether it is destructive. */
+private data class SheetAction(val key: String, val label: String, val icon: String, val hint: String? = null, val danger: Boolean = false)
+
+/** Menu of sheet actions in a borderless group; each shows its hint or a chevron, and destructive ones are red. */
+@Composable private fun ActionList(actions: List<SheetAction>, onRun: (String) -> Unit) {
+    val c = LocalPandoraColors.current
+    GroupCard(padded = false, bordered = false) {
+        actions.forEachIndexed { i, a ->
+            ListRow(a.label, leading = { PandoraIcon(a.icon, color = if (a.danger) c.danger else c.text) }, trailing = { if (a.hint != null) Text(a.hint, style = PandoraType.callout, color = c.tertiary) },
+                chevron = a.hint == null, onClick = { onRun(a.key) }, minHeight = 50.dp, last = i == actions.lastIndex, danger = a.danger, label = listOfNotNull(a.label, a.hint).joinToString(", "))
         }
+    }
+}
+
+/** File actions sheet (thumbnail header, quick actions, action list) and the folder's create/refresh menu. */
+@Composable internal fun FileActionsSheet(state: ActionState, app: AppViewModel) {
+    val revision by app.settings.revision.collectAsState()
+    if (state.sheet == "folderMenu") {
+        SheetFrame("Folder actions", state, app::dismissSheet) {
+            val local = !state.folder.startsWith("content://")
+            ActionList(listOfNotNull(
+                if (local) SheetAction("newFolder", "New folder", "newFolder") else null, if (local) SheetAction("newFile", "New text file", "newFile") else null,
+                SheetAction("refresh", "Refresh", "refresh"), SheetAction("pin", "Pin folder", "pin"), SheetAction("details", "Details", "info"),
+                SheetAction("storage", "Storage settings", "eject", "Drives"),
+            )) { key -> when (key) {
+                "newFolder", "newFile" -> app.showSheet(key, folder = state.folder)
+                "refresh" -> { AppServices.files.changed(); app.dismissSheet() }
+                "storage" -> { AppServices.storage.openStorageSettings(); app.dismissSheet() }
+                else -> app.action(key)
+            } }
+        }
+        return
+    }
+    val items = state.targets
+    val single = items.size == 1
+    val pinned = remember(revision, items) { single && items[0].path in app.settings.pins() }
+    val days = remember(revision) { app.settings.number("trash.retentionDays", 30) }
+    val useTrash = remember(revision) { app.settings.obj("settings.files").optBoolean("useTrash", true) }
+    SheetFrame("", state, app::dismissSheet) {
+        ActionsHeader(items)
+        QuickActions(listOfNotNull(QuickAction("share", "share", "Share"), QuickAction("copy", "copy", "Copy"), QuickAction("move", "move", "Move"),
+            if (single) QuickAction("pin", "pin", if (pinned) "Pinned" else "Pin", pinned) else null), app::action)
+        ActionList(listOfNotNull(
+            SheetAction("rename", if (single) "Rename" else "Batch rename", "rename"),
+            if (single && !items[0].directory) SheetAction("openWith", "Open with", "openWith") else null,
+            if (single && items[0].kind == "archive") SheetAction("extract", "Extract", "extract", "zip · 7z · tar") else null,
+            SheetAction("compress", "Compress", "archive", "zip · 7z"), SheetAction("tag", "Add tag", "tag"),
+            if (items.all { !it.directory }) SheetAction("vault", "Move to Vault", "vault", "Encrypted") else null,
+            if (single) SheetAction("details", "Details & checksums", "info") else null,
+            if (useTrash) SheetAction("delete", "Move to Trash", "trash", if (days == 0) null else "$days days", danger = true) else SheetAction("delete", "Delete", "trash", "Permanent", danger = true),
+        ), app::action)
     }
 }
