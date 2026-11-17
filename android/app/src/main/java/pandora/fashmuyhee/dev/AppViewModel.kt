@@ -112,10 +112,14 @@ internal class AppViewModel(saved: SavedStateHandle) : ViewModel() {
     }
     fun cancelPaste() { mutableClipboard.value = null; dismissSheet() }
     /** Copies files explicitly shared to Pandora into the folder selected by the user. */
-    fun prepareIncoming(items: List<FileItem>) {
-        mutableClipboard.value = FileClipboard(items, false)
-        showSheet("destination", items, AppServices.files.root)
-    }
+    /** Files another app shared, waiting on the Save to Pandora screen; held in memory only. */
+    var incoming: List<FileItem> = emptyList()
+    /** Opens Save to Pandora for files shared from another app. */
+    fun prepareIncoming(items: List<FileItem>) { incoming = items; navigator.open(Destination("receive")) }
+    /** Folders recently saved, copied or moved into, newest first. */
+    fun recentDestinations(): List<String> = settings.array("transfer.recentDestinations").let { array -> (0 until array.length()).map { array.optString(it) } }
+    /** Puts [folder] first in the recent destinations, keeping eight. */
+    fun rememberDestination(folder: String) = settings.put("transfer.recentDestinations", JSONArray((listOf(folder) + recentDestinations()).distinct().take(8)))
     /** Resolves collisions explicitly before queuing copy or move work. */
     fun paste(folder: String, policy: String, choices: Map<String, String> = emptyMap()) {
         val clip = clipboard.value ?: return
@@ -132,7 +136,7 @@ internal class AppViewModel(saved: SavedStateHandle) : ViewModel() {
                 TransferItem(item.path, destination.path, resolved == "replace")
             }
             if (items.isNotEmpty()) AppServices.transfers.enqueue(items, clip.move)
-            settings.put("transfer.recentDestinations", JSONArray((listOf(folder) + settings.array("transfer.recentDestinations").let { array -> (0 until array.length()).map { array.optString(it) } }).distinct().take(8)))
+            rememberDestination(folder)
             mutableClipboard.value = null; message("Added to Operations")
         }
     }

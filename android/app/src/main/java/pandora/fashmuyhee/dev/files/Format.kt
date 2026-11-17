@@ -1,5 +1,6 @@
 package pandora.fashmuyhee.dev.files
 
+import pandora.fashmuyhee.dev.AppServices
 import java.text.NumberFormat
 import java.util.Calendar
 import java.util.Locale
@@ -75,3 +76,10 @@ private fun dayMonth(ms: Long, now: Long): String {
 internal fun formatDateTime(ms: Long): String = Calendar.getInstance().apply { timeInMillis = ms }.let {
     String.format(Locale.US, "%d %s %d, %02d:%02d", it.get(Calendar.DAY_OF_MONTH), MONTHS[it.get(Calendar.MONTH)], it.get(Calendar.YEAR), it.get(Calendar.HOUR_OF_DAY), it.get(Calendar.MINUTE))
 }
+
+/**
+ * A folder path for people: the primary storage root reads as "Internal" ("Internal/Download").
+ * @param root The primary storage root to replace.
+ */
+internal fun displayPath(path: String, root: String = AppServices.files.root): String =
+    if (path == root || path.startsWith("$root/")) "Internal" + path.removePrefix(root) else path

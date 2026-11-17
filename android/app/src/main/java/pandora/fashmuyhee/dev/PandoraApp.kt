@@ -88,6 +88,7 @@ import pandora.fashmuyhee.dev.ui.*
                             "job" -> JobDetailScreen(app, destination.path)
                             "archive" -> ArchiveScreen(destination.path, app)
                             "wifi" -> WifiScreen(app)
+                            "receive" -> pandora.fashmuyhee.dev.features.receive.ReceiveScreen(app)
                             "vault" -> VaultScreen(app, destination.extra) {
                                 lock.locked.value = false
                                 if (destination.extra == "reset") app.navigator.back()

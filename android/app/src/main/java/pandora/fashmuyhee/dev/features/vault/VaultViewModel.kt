@@ -32,10 +32,12 @@ internal class VaultViewModel(private val mode: String) : ViewModel() {
     fun filter(value: String) { state.value = state.value.copy(filter = value, selected = emptySet()) }
     fun select(id: String) { state.value = state.value.copy(selected = if (id in state.value.selected) state.value.selected - id else state.value.selected + id) }
     fun clearSelection() { state.value = state.value.copy(selected = emptySet()) }
+    /** Clears a shown error once the person edits what caused it. */
+    fun clearError() { state.value = state.value.copy(error = "") }
     fun forgot() { state.value = state.value.copy(stage = "recover", error = "") }
     fun recovery(phrase: String) {
-        val words = phrase.trim().lowercase().split(Regex("\\s+"))
-        if (words.size != 24) { state.value = state.value.copy(error = "Enter all 24 recovery words in order."); return }
+        val words = parsePhrase(phrase)
+        if (words.size != PHRASE_LENGTH) { state.value = state.value.copy(error = "Enter all 24 recovery words in order."); return }
         recoveryWords = words; state.value = state.value.copy(stage = "recoverPin", error = "")
     }
     /** Confirms new passcodes before changing any encrypted key wrapper. */
@@ -47,6 +49,7 @@ internal class VaultViewModel(private val mode: String) : ViewModel() {
                 state.value = state.value.copy(stage = when (state.value.stage) { "setup" -> "confirm"; "newPin" -> "newConfirm"; else -> "recoverConfirm" }, error = "")
             }
             "confirm", "newConfirm", "recoverConfirm" -> {
+                if (pin != firstPin && state.value.stage == "newConfirm") { firstPin = ""; state.value = state.value.copy(stage = "newPin", error = "Those didn't match. Choose the new passcode again."); return }
                 if (pin != firstPin) { state.value = state.value.copy(error = "Passcodes don't match. Try again."); return }
                 work {
                     when (state.value.stage) {
@@ -64,6 +67,19 @@ internal class VaultViewModel(private val mode: String) : ViewModel() {
                 afterUnlock(app)
             }
         }
+    }
+    /** Returns from choosing a new passcode to the recovery words, keeping nothing typed. */
+    fun backToPhrase() { recoveryWords = emptyList(); state.value = state.value.copy(stage = "recover", error = "") }
+
+    /**
+     * Opens the vault with the recovery words and a new passcode, as the original restore flow did.
+     * Wrong words send the person back to the phrase with an explanation.
+     */
+    fun restore(pin: String, onRecovered: () -> Unit) = work {
+        val ok = runCatching { AppServices.vault.recover(recoveryWords.toTypedArray(), pin).await() }.getOrDefault(false)
+        recoveryWords = emptyList()
+        if (!ok) { state.value = state.value.copy(stage = "recover", error = "Those words don't open this vault. Check each word and its order."); return@work }
+        onRecovered(); state.value = state.value.copy(stage = "browser"); load()
     }
     fun biometric(app: AppViewModel) = work { if (AppServices.vault.unlockWithBiometric("Unlock vault").await()) afterUnlock(app) }
     private suspend fun afterUnlock(app: AppViewModel) {

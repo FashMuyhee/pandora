@@ -53,8 +53,19 @@ The RN source in `src/` is the reference. Status: ✅ matched, 🟡 partly, ❌ 
 | APK viewer | RN: identity and metadata chips, expandable permission preview, signature and fixed Extract/Open/Install footer | ✅ (source compared; emulator identity, permission list and signature checks) |
 | Vault | Screenshots blocked (FLAG_SECURE) on both; compare by hand | — |
 
-Routes with no native screen yet: `receive` (share inbox), `settings/passcode`,
-`vault/recovery`, `vault/reset`. Onboarding now has the Choose folders step (1.12.0) and the notifications step.
+Every RN route now has a native screen. Onboarding has the Choose folders step (1.12.0) and the
+notifications step. In 1.13.0:
+
+- `receive`: Save to Pandora (`Destination("receive")`) lists shared files, saves them to the most
+  recent destination or Download under free names (never overwriting), then offers Done / Open folder.
+  Pandora's private copies of shared content are deleted when the screen closes.
+- `settings/passcode`, `vault/recovery`, `vault/reset`: kept on `Destination("vault", extra = change |
+  recovery | reset)` so screenshot blocking and app-lock recovery are unchanged, now with RN's keypad
+  and dots, the masked two-column phrase with Copy blocked and the paper acknowledgement, and the
+  two-step phrase → new passcode restore. Change passcode no longer offers fingerprint in place of the
+  current passcode (that path called `changePasscode` with an empty old passcode and always failed).
+- Device tests for change, recovery and reset skip when the emulator already holds a vault, as the
+  existing vault round-trip test does; their UI is also covered by a render-only test.
 
 ## Notes
 
@@ -89,5 +100,5 @@ Routes with no native screen yet: `receive` (share inbox), `settings/passcode`,
 
 ## Next, in order
 
-Check the form sheets on a device; vault; then the missing routes above. The onboarding welcome and
+Check the form sheets on a device; compare the vault browser and unlock with RN by hand. The onboarding welcome and
 access pages still use the earlier native layout rather than RN's collage and value list.

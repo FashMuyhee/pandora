@@ -25,8 +25,6 @@ import pandora.fashmuyhee.dev.ui.*
     })
     val state by model.state.collectAsState()
     val context = LocalContext.current
-    var phrase by remember { mutableStateOf("") }
-    var saved by remember { mutableStateOf(false) }
     var exportDialog by remember { mutableStateOf(false) }
     var exportFolder by remember { mutableStateOf("${AppServices.files.root}/Download") }
     var shred by remember { mutableStateOf(false) }
@@ -35,7 +33,13 @@ import pandora.fashmuyhee.dev.ui.*
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNotEmpty()) app.runWork { val items = uris.map { IncomingFiles.openCopy(context, it.toString()) }; model.importFiles(items.map { it.path }, app) }
     }
-    when (state.stage) {
+    // Change-passcode and show-phrase modes get their own keypad pages instead of the generic unlock form.
+    val page = when {
+        mode == "change" && state.stage in setOf("unlock", "newPin", "newConfirm") -> "change"
+        mode == "recovery" && state.stage == "unlock" -> "recoveryUnlock"
+        else -> state.stage
+    }
+    when (page) {
         "browser" -> {
             val filtered = state.items.filter { item -> when (state.filter) { "Photos" -> kindOf(item.name) == "image"; "Videos" -> kindOf(item.name) == "video"; "Docs" -> kindOf(item.name) in setOf("doc", "pdf", "sheet"); else -> true } }
             Box(Modifier.fillMaxSize()) {
@@ -63,25 +67,10 @@ import pandora.fashmuyhee.dev.ui.*
                 }
             }
         }
-        "phrase" -> PageScaffold("Recovery phrase", "Keep these 24 words somewhere safe. They restore your vault after reinstalling.", { app.navigator.back() }) {
-            item {
-                GroupCard {
-                    state.words.chunked(3).forEachIndexed { row, words ->
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            words.forEachIndexed { column, word ->
-                                Text("${row * 3 + column + 1}. $word", Modifier.weight(1f), style = PandoraType.caption)
-                            }
-                        }
-                    }
-                }
-            }
-            item { SwitchSetting("I've saved my recovery phrase", "Anyone with these words can unlock your vault", saved, { saved = it }); Button({ model.savedPhrase(app) }, Modifier.fillMaxWidth(), enabled = saved) { Text("Continue") } }
-        }
-        "recover" -> PageScaffold("Recover vault", "Enter your 24 recovery words in their original order.", { app.navigator.back() }) {
-            item { OutlinedTextField(phrase, { phrase = it }, Modifier.fillMaxWidth(), label = { Text("Recovery phrase") }, minLines = 5) }
-            if (state.error.isNotBlank()) item { Text(state.error, color = LocalPandoraColors.current.danger) }
-            item { Button({ model.recovery(phrase); phrase = "" }, Modifier.fillMaxWidth()) { Text("Set a new passcode") } }
-        }
+        "phrase" -> RecoveryPhraseScreen(state.words, setup = mode != "recovery", { model.savedPhrase(app) }, { app.navigator.back() })
+        "recover", "recoverPin", "recoverConfirm" -> VaultRestoreScreen(state, model, forgot = mode == "reset" || AppServices.vault.status().ready, { app.navigator.back() }, onRecovered)
+        "change" -> ChangePasscodeScreen(state, model, app)
+        "recoveryUnlock" -> VaultKeypadUnlock("Recovery phrase", "Enter your passcode to show the 24 words.", state, model, app)
         else -> Column {
             Row(Modifier.fillMaxWidth().padding(12.dp)) { RoundAction("back", "Back", { app.navigator.back() }) }
             PasscodeForm(when (state.stage) { "setup" -> "Set up your vault"; "confirm", "newConfirm", "recoverConfirm" -> "Confirm passcode"; "newPin", "recoverPin" -> "New passcode"; else -> "Unlock vault" },
