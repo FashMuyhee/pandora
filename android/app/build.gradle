@@ -9,9 +9,8 @@ android {
         applicationId 'pandora.fashmuyhee.dev'
         minSdk 26
         targetSdk 37
-        def release = new groovy.json.JsonSlurper().parse(rootProject.file('../app.json')).expo
-        versionCode release.android.versionCode
-        versionName release.version
+        versionCode 17
+        versionName '1.17.1'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
     compileOptions {

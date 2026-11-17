@@ -1,9 +1,6 @@
 package pandora.fashmuyhee.dev.services
 
-import pandora.fashmuyhee.dev.R
 import android.content.Context
-import pandora.fashmuyhee.dev.AppServices
-
 import android.os.Environment
 import android.view.WindowManager
 import androidx.biometric.BiometricManager
@@ -13,6 +10,8 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import org.json.JSONArray
 import org.json.JSONObject
+import pandora.fashmuyhee.dev.AppServices
+import pandora.fashmuyhee.dev.R
 import java.io.File
 import javax.crypto.Cipher
 
@@ -212,20 +211,32 @@ internal class Vault(private val context: Context) {
     }
   }
 
+  /** Exports encrypted items to [folder], or their original shared folders when blank. */
   fun startExport(ids: Array<String>, folder: String): String =
     ArchiveTasks.start(context, "v-", "Moving ${ids.size} ${if (ids.size == 1) "file" else "files"} out of the vault") { task ->
       val k = VaultStore.keys ?: throw TaskFailure("locked")
       val index = VaultStore.readIndex(k)
       val wanted = (0 until index.length()).map { index.getJSONObject(it) }.filter { it.getString("id") in ids }
       task.totals(wanted.size.toLong(), wanted.sumOf { it.optLong("size") })
+      val downloads = File(Environment.getExternalStorageDirectory(), "Download")
+      val sharedRoots = if (folder.isBlank()) AppServices.storage.getVolumes().map { File(it.path).canonicalPath } else emptyList()
       var last = folder
       for (item in wanted) {
         val id = item.getString("id")
         task.startEntry(item.getString("name"))
-        val dest = File(folder.ifBlank { item.optString("from") }).takeIf { it.isDirectory || it.mkdirs() }
-          ?: File(Environment.getExternalStorageDirectory(), "Download")
+        val dest = if (folder.isNotBlank()) {
+          File(folder).takeIf { it.isDirectory || it.mkdirs() } ?: downloads
+        } else {
+          val original = item.optString("from").takeIf(String::isNotBlank)?.let { path ->
+            runCatching { File(path).canonicalFile }.getOrNull()
+          }
+          original?.takeIf { candidate ->
+            candidate.isDirectory && candidate.canWrite() && sharedRoots.any { candidate.path == it || candidate.path.startsWith("$it/") }
+          } ?: downloads
+        }
+        check(dest.isDirectory || dest.mkdirs()) { "Couldn't open the destination folder" }
         val out = freeFile(dest, item.getString("name"), false)
-        VaultStore.decrypt(k, id, out, task)
+        VaultStore.decrypt(k, id, out, task, replaceExisting = false)
         out.setLastModified(item.optLong("modified"))
         removeFromIndex(k, listOf(id))
         last = dest.path

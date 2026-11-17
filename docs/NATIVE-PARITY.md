@@ -1,5 +1,7 @@
 # Native parity audit
 
+This is the historical migration audit. The React Native source referenced below is available in Git history.
+
 Side-by-side comparison of the Expo build (1.7.0, Pixel 8) and the native Kotlin build
 (1.8.0, emulator), both 1080×2400 at 345 dpi, dark theme, mint, comfortable density.
 The RN source in `src/` is the reference. Status: ✅ matched, 🟡 partly, ❌ open.
@@ -51,7 +53,7 @@ The RN source in `src/` is the reference. Status: ✅ matched, 🟡 partly, ❌ 
 | PDF viewer | RN: document header, occurrence search/highlights, shared list zoom with vertical scrolling, page pill and floating rendered thumbnail strip | ✅ (source compared; emulator search, zoom, thumbnail and page-jump checks) |
 | Text/code viewer | RN: document header, language/encoding/wrap toolbar, occurrence search, Markdown preview and floating status/Edit/Save | ✅ (source compared; emulator find/edit/save/discard, encoding, external-change and theme checks) |
 | APK viewer | RN: identity and metadata chips, expandable permission preview, signature and fixed Extract/Open/Install footer | ✅ (source compared; emulator identity, permission list and signature checks) |
-| Vault | Compared by source (screenshots blocked on both). 1.15.0: RN lock screen for vault and app lock (fingerprint first when on, keypad, "Wrong passcode · N tries left", live wait countdown), single-entry setup with fingerprint switch and the three vault facts. Native keeps "Forgot passcode?" on the app lock | 🟡 browser layout not yet re-compared |
+| Vault | Compared by source (screenshots blocked on both). 1.15.0: RN lock screen for vault and app lock (fingerprint first when on, keypad, "Wrong passcode · N tries left", live wait countdown), single-entry setup with fingerprint switch and the three vault facts. Native keeps "Forgot passcode?" on the app lock | ✅ unlocked browser ported from RN source in 1.17.0 |
 
 Every RN route now has a native screen. Onboarding has the Choose folders step (1.12.0) and the
 notifications step. In 1.13.0:
@@ -101,9 +103,10 @@ notifications step. In 1.13.0:
 - Native audio's queue sheet, playback speed and three repeat modes remain available; PDF keeps
   its page-jump dialog. Narrow document controls stack at large font sizes instead of clipping.
 
-## Next, in order
+## 1.17.0 parity pass
 
-Re-compare the vault browser layout with RN. The form sheets (Rename, New item, Delete, Details,
-Tags) are checked on a device by `NativeSheetsTest`. Onboarding welcome (drifting photo collage, wordmark, expandable values) and access (photo stack,
-checklist, granted banner, Skip) match RN as of 1.16.0. The notifications step keeps its simpler native
-layout; RN's live job-notification preview is not ported.
+- Search uses the filename index with the original type, date, size and folder-scope filters, highlighted filenames, a result summary and expandable groups.
+- The unlocked Vault uses square private thumbnails, counted filters, a filtered empty state, a selection bar and transfer progress. Move out returns files to their original shared folders under free names, with Downloads as the fallback.
+- The notifications step includes the interactive sample transfer, the checklist and the granted-permission confirmation.
+- Wi-Fi transfer requests Android 17 Local network permission before listening and prefers the address on Android’s connected Wi-Fi link.
+- Compare the populated Vault and Search screens on the original phone build when checking exact spacing and motion.

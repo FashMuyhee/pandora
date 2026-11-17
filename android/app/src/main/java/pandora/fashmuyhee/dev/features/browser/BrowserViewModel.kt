@@ -24,21 +24,19 @@ internal data class ViewOptions(val layout: String = "list", val sort: String = 
  */
 internal data class BrowserState(val title: String = "", val subtitle: String = "", val all: List<FileItem> = emptyList(), val items: List<FileItem> = emptyList(), val filters: List<Pair<String, Int>> = emptyList(), val groups: Map<String, List<FileItem>> = emptyMap(), val loading: Boolean = true, val error: String? = null)
 
-/** Loads and transforms a folder, category or search result on a background dispatcher. */
+/** Loads and transforms a folder or category on a background dispatcher. */
 internal class BrowserViewModel(val destination: Destination) : ViewModel() {
     val path = if (destination.screen == "files") AppServices.files.root else destination.path
     val collection = destination.screen == "category"
-    val search = destination.screen == "search"
     private val settings = AppServices.settings
     private val optionsKey = if (collection) "view.category.$path" else "view.folders"
     val options = MutableStateFlow(loadOptions())
     val filter = MutableStateFlow("All")
-    val query = MutableStateFlow("")
     private val mutableState = MutableStateFlow(BrowserState())
     val state = mutableState.asStateFlow()
     init {
         viewModelScope.launch {
-            combine(AppServices.files.entries, AppServices.files.revision, settings.revision, options, filter, query) { values -> values }.collectLatest {
+            combine(AppServices.files.entries, AppServices.files.revision, settings.revision, options, filter) { values -> values }.collectLatest {
                 mutableState.value = state.value.copy(loading = state.value.all.isEmpty(), error = null)
                 try {
                     val result = withContext(Dispatchers.IO) { load() }
@@ -66,7 +64,6 @@ internal class BrowserViewModel(val destination: Destination) : ViewModel() {
     fun refresh() { AppServices.files.changed() }
     private suspend fun load(): BrowserState {
         var all = when {
-            search -> AppServices.files.search(query.value, path.ifBlank { AppServices.files.root })
             collection && path == "installedApks" -> {
                 val apks = AppServices.files.collection("apps")
                 val installed = AppServices.apps.installedApkFiles(apks.map { it.path }.toTypedArray()).await().toSet()
@@ -90,7 +87,7 @@ internal class BrowserViewModel(val destination: Destination) : ViewModel() {
             else -> formatDate(item.modified)
         } }
         val title = when {
-            search -> "Search"; collection && path == "tagged" -> settings.obj("files.tags").optJSONArray("tags")?.let { tags -> (0 until tags.length()).mapNotNull { tags.optJSONObject(it) }.find { it.optString("id") == destination.extra }?.optString("name") } ?: "Tagged"
+            collection && path == "tagged" -> settings.obj("files.tags").optJSONArray("tags")?.let { tags -> (0 until tags.length()).mapNotNull { tags.optJSONObject(it) }.find { it.optString("id") == destination.extra }?.optString("name") } ?: "Tagged"
             collection -> collectionTitle(path); path == AppServices.files.root -> "Internal storage"
             path.startsWith("content://") -> destination.extra.ifBlank { "Folder" }; else -> File(path).name
         }

@@ -155,6 +155,23 @@ class NativeRoutesTest {
         createdVault = false
     }
 
+    @Test fun vaultBrowserFiltersAndMovesFilesBackWithoutOverwriting() {
+        val source = vaultWithFile()
+        source.writeText("replacement")
+        assertEquals(UnlockResult.OK, runBlocking { AppServices.vault.unlockWithPasscode("123456").await() })
+        open("")
+        await("Docs 1")
+        compose.onNodeWithText("Photos 0").performClick()
+        await("Nothing of this kind in the vault")
+        compose.onNodeWithText("Docs 1").performClick()
+        compose.onNodeWithContentDescription(source.name).performTouchInput { longClick() }
+        await("1 selected")
+        compose.onNodeWithText("Move out").performClick()
+        await("Nothing here yet")
+        assertEquals("replacement", source.readText())
+        assertTrue(folder.listFiles()!!.any { it != source && it.readText() == "private words" })
+    }
+
     @Test fun deletingTheVaultRestoresItsFilesToWhereTheyCameFrom() {
         val source = vaultWithFile()
         AppServices.settings.update("settings.security", "appLock", true)
@@ -183,12 +200,12 @@ class NativeRoutesTest {
         compose.onAllNodesWithText("Unlock with fingerprint").fetchSemanticsNodes().let { if (it.isNotEmpty()) compose.onNodeWithText("Unlock with fingerprint").performClick() }
         compose.onNodeWithText("Continue").performClick(); await("STEP 2 OF 2")
         compose.onNodeWithText("I wrote it down on paper").performScrollTo().performClick()
-        compose.onNodeWithText("Continue").performClick(); await("Your private space")
+        compose.onNodeWithText("Continue").performClick(); await("Nothing here yet")
         compose.onNodeWithContentDescription("Lock vault").performClick()
         // The keypad view prompts for the passcode; the fingerprint view (when enabled) shows the locked status instead.
         compose.waitUntil(15_000) { listOf("Enter your 6-digit passcode", "Use passcode").any { compose.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() } }
         if (compose.onAllNodesWithText("Use passcode").fetchSemanticsNodes().isNotEmpty()) compose.onNodeWithText("Use passcode").performClick()
         keypad("000000"); await("Wrong passcode · 4 tries left")
-        keypad("123456"); await("Your private space")
+        keypad("123456"); await("Nothing here yet")
     }
 }

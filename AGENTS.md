@@ -1,7 +1,7 @@
 # Pandora
 
 Pandora is a native Kotlin Android file manager. Preserve the existing features and UI in
-`docs/design/screens/` and the prior implementation in `src/`. Do not add roadmap features.
+`docs/design/screens/`. Do not add roadmap features.
 Do not open Android Studio. Use the Android SDK command-line tools and Gradle wrapper.
 
 ## Native builds
@@ -9,8 +9,7 @@ Do not open Android Studio. Use the Android SDK command-line tools and Gradle wr
 Run only ONE native build at a time, in any project. Finish it and check its actual exit
 status before starting another. This includes Gradle, Expo, Android and iOS builds.
 
-`android/` is now handwritten, source-controlled native application code. NEVER run Expo
-prebuild or `expo run:android`: these regenerate and overwrite this application.
+`android/` contains the source-controlled application and its Gradle configuration.
 
 ## Commands
 
@@ -24,7 +23,6 @@ Set `ANDROID_HOME` to the local Android SDK and use JDK 17.
 ```
 
 Run native compilation, relevant tests and Android lint before declaring changes done.
-While the previous TypeScript source remains, also run `npm run typecheck` and `npm run lint`.
 Never launch a second native build while the first is running.
 
 ## Architecture
@@ -69,17 +67,11 @@ Do not replace encryption formats or lose settings, favourites, pins, tags or re
 Destructive actions require the existing review/confirmation flow. Never silently overwrite
 collisions, traverse symlinks outside a selected tree, or permit archive path traversal.
 
-The previous Expo/React Native code in `src/`, `modules/` and `native-core/` is retained as
-migration reference, including any pre-existing uncommitted changes. It is not linked into
-the native APK. Do not expand or revive the previous runtime.
-
 ## Versioning
 
-Every feature/fix bumps `expo.version` in `app.json` and `version` in `package.json` together,
-plus the root package version in `package-lock.json`. Increment `expo.android.versionCode`
-once per release. Gradle reads versionName/versionCode directly from `app.json`.
-Visible behavior/features bump minor, bug fixes patch, incompatible data formats major.
-Do not run prebuild to propagate versions: the native Gradle configuration reads them.
+Every feature or fix updates `versionName` in `android/app/build.gradle`. Increment
+`versionCode` once per release. Visible behavior and features bump minor, bug fixes
+bump patch, and incompatible data formats bump major.
 
 ## Commits
 

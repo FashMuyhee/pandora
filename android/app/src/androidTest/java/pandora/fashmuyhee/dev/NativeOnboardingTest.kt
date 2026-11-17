@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -53,6 +55,30 @@ class NativeOnboardingTest {
         assertTrue(retried); assertTrue(continued)
     }
 
+    @Test fun notificationPreviewActionsAndGrantedState() {
+        AppServices.settings.update("settings.theme", "motion", "reduced")
+        var allowed by androidx.compose.runtime.mutableStateOf(false)
+        var finished = false
+        scenario.onActivity { activity -> activity.setContent {
+            PandoraTheme(AppServices.settings.obj("settings.theme")) {
+                Surface { OnboardingNotifications(allowed, { allowed = true }, { finished = true }) }
+            }
+        } }
+        compose.onNodeWithContentDescription("Step 3 of 3").assertExists()
+        compose.onNodeWithText("Pause").performScrollTo().performClick()
+        compose.onNodeWithText("Paused · 128 photos to SD card").assertExists()
+        compose.onNodeWithText("Resume").performClick()
+        compose.onNodeWithText("Copying 128 photos to SD card").assertExists()
+        compose.onNodeWithText("Cancel").performClick()
+        compose.onNodeWithText("Copy cancelled").assertExists()
+        compose.onNodeWithText("Start again").performClick()
+        compose.onNodeWithText("Copying 128 photos to SD card").assertExists()
+        compose.onNodeWithText("Allow notifications").performScrollTo().performClick()
+        compose.onNodeWithText("Notifications are on").assertExists()
+        compose.onNodeWithText("Open Pandora").performScrollTo().performClick()
+        compose.runOnIdle { assertTrue(finished) }
+    }
+
     private fun shot(name: String) {
         compose.waitForIdle(); Thread.sleep(800)
         val out = File(InstrumentationRegistry.getInstrumentation().targetContext.getExternalFilesDir(null), "onboarding/$name.png").apply { parentFile!!.mkdirs() }
@@ -61,6 +87,7 @@ class NativeOnboardingTest {
     }
 
     @Test fun welcomeAndAccessFollowTheOriginalFlow() {
+        AppServices.settings.update("settings.theme", "motion", "reduced")
         InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("appops set pandora.fashmuyhee.dev MANAGE_EXTERNAL_STORAGE allow").close()
         scenario.close()
         AppServices.settings.put("onboarding.done", false)
@@ -75,8 +102,11 @@ class NativeOnboardingTest {
         compose.onNodeWithText("All files access is on").performScrollTo().assertExists()
         shot("access")
         compose.onNodeWithText("Continue").performScrollTo().performClick()
-        compose.waitUntil(10_000) { compose.onAllNodesWithText("Stay in the loop.").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("Not now").performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("Know when big copies finish.").fetchSemanticsNodes().isNotEmpty() }
+        val exit = if (android.os.Build.VERSION.SDK_INT < 33 ||
+            InstrumentationRegistry.getInstrumentation().targetContext.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED) "Open Pandora" else "Not now"
+        compose.onNodeWithText(exit).performScrollTo().performClick()
         compose.waitUntil(10_000) { AppServices.settings.bool("onboarding.done") }
     }
 }

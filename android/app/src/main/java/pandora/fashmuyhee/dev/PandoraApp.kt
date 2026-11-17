@@ -76,7 +76,8 @@ import pandora.fashmuyhee.dev.ui.*
                         when (destination.screen) {
                             "home" -> HomeScreen(app)
                             "files" -> if (access) BrowserScreen(destination, app) else GrantedFoldersScreen(app)
-                            "folder", "category", "search" -> BrowserScreen(destination, app)
+                            "folder", "category" -> BrowserScreen(destination, app)
+                            "search" -> pandora.fashmuyhee.dev.features.search.SearchScreen(destination.path, app)
                             "tools" -> ToolsScreen(app)
                             "clean" -> CleanScreen(app, clean)
                             "cleanReview" -> CleanReviewScreen(destination.path, app, clean)

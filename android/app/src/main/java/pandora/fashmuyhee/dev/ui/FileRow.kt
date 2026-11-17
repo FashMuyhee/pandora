@@ -10,6 +10,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -19,7 +20,7 @@ import java.io.File
 
 /** Shared native list row with long-press selection, previews and a labelled actions button. */
 @OptIn(ExperimentalFoundationApi::class)
-@Composable internal fun FileRow(item: FileItem, selected: Boolean = false, selecting: Boolean = false, showLocation: Boolean = false, onClick: () -> Unit, onSelect: () -> Unit, onMore: () -> Unit) {
+@Composable internal fun FileRow(item: FileItem, selected: Boolean = false, selecting: Boolean = false, showLocation: Boolean = false, onClick: () -> Unit, onSelect: () -> Unit, onMore: () -> Unit, displayName: AnnotatedString = AnnotatedString(item.name)) {
     val c = LocalPandoraColors.current
     val minimum = if (LocalCompact.current) 52.dp else 68.dp
     Row(Modifier.fillMaxWidth().heightIn(min = minimum).clip(RoundedCornerShape(14.dp)).background(if (selected) c.accentSoft else Color.Transparent)
@@ -27,7 +28,7 @@ import java.io.File
         .semantics { if (selecting) this.selected = selected }.padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         FileThumbnail(item, Modifier.size(44.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(item.name, style = PandoraType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(displayName, style = PandoraType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(if (item.directory) (if (item.children >= 0) plural(item.children, "item") else "Folder") else if (showLocation) "${(File(item.path).parent ?: "").removePrefix(AppServices.files.root).trim('/').ifBlank { "Internal" }} · ${formatBytes(item.size)}" else "${formatBytes(item.size)} · ${formatDate(item.modified)}", style = PandoraType.caption, color = c.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (selecting) Checkbox(selected, { onSelect() }, Modifier.size(44.dp))

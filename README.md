@@ -27,11 +27,10 @@ Pandora is an offline file manager for Android. It shows what's on your phone at
   copy/move queue with foreground notifications.
 - Media3 for video, background audio and lock-screen controls; Android PdfRenderer for PDF.
 - The existing Tink vault, zip4j/Commons Compress archives and local Wi-Fi server, called
-  directly from Kotlin services without a JavaScript bridge.
+  directly from Kotlin services.
 - The existing MMKV id and JSON keys, vault encryption and per-volume trash formats.
 
-The APK contains no Expo, React Native, Hermes or Nitro runtime. Node and Metro are not
-needed to build or run the native application.
+The app builds with the Android SDK, JDK and Gradle wrapper.
 
 ## Project layout
 
@@ -46,7 +45,6 @@ android/app/src/main/java/pandora/fashmuyhee/dev/
 android/app/src/test/          filesystem and geometry tests
 android/app/src/androidTest/   emulator UI and data-compatibility tests
 docs/                         existing design references
-src/, modules/, native-core/  previous implementation retained as migration reference
 ```
 
 Coding conventions, the versioning rule and screen patterns are in [AGENTS.md](AGENTS.md).
@@ -70,27 +68,16 @@ To compile a release artifact:
 ./android/gradlew -p android assembleRelease
 ```
 
-Run one native build at a time. `android/` is now source-controlled application code;
-do not run Expo prebuild, which would overwrite it.
+Run one native build at a time.
 
 ## Checks
 
 ```bash
 ./android/gradlew -p android testDebugUnitTest lintDebug
 ./android/run-emulator-tests.sh  # builds, installs, tests and launches on the emulator
-npm run typecheck   # retained TypeScript reference
-npm run lint        # retained TypeScript reference
-```
-
-Previous C++ engine tests remain available for comparison:
-
-```bash
-cmake -S native-core -B native-core/build && cmake --build native-core/build
-./native-core/build/native_core_tests
 ```
 
 ## Versioning
 
-Every feature or fix bumps the version (`major.minor.patch`) in `app.json` and `package.json`,
-and Android's `versionCode` goes up by 1. Gradle reads the version directly from `app.json`.
+Set `versionName` and `versionCode` in [android/app/build.gradle](android/app/build.gradle).
 See [AGENTS.md](AGENTS.md#versioning).

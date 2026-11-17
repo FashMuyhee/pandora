@@ -1,7 +1,11 @@
 package pandora.fashmuyhee.dev
 
+import android.Manifest
 import android.graphics.*
 import android.graphics.pdf.PdfDocument
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.os.Build
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.runBlocking
@@ -11,6 +15,8 @@ import org.junit.runner.RunWith
 import pandora.fashmuyhee.dev.services.*
 import java.io.File
 import java.net.HttpURLConnection
+import java.net.Inet4Address
+import java.net.Proxy
 import java.net.ServerSocket
 import java.net.URL
 import java.net.URLEncoder
@@ -57,6 +63,39 @@ class NativeMediaTest {
         assertTrue(AppServices.files.search("FolderToFind").any { it.path == child.path && it.directory })
         assertTrue(AppServices.files.search("FileToFind").any { it.name == "FileToFind.txt" })
     }
+    @Test fun wifiHostRequiresLanPermissionAndServesItsPublishedAddress() {
+        val network = requireNotNull(context.getSystemService(ConnectivityManager::class.java))
+        val active = network.activeNetwork
+        Assume.assumeNotNull(active)
+        val wifi = network.getNetworkCapabilities(active!!)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
+        val address = network.getLinkProperties(active)?.linkAddresses?.map { it.address }
+            ?.filterIsInstance<Inet4Address>()?.firstOrNull { it.isSiteLocalAddress }?.hostAddress
+        Assume.assumeTrue("Requires a connected Wi-Fi network with a private IPv4 address", wifi && address != null)
+
+        try {
+            if (Build.VERSION.SDK_INT >= 37 && !WifiHost.hasLocalNetworkAccess(context)) {
+                assertEquals("localNetwork", WifiHost.start(context))
+                assertNull(WifiHost.server)
+                InstrumentationRegistry.getInstrumentation().uiAutomation
+                    .grantRuntimePermission(context.packageName, Manifest.permission.ACCESS_LOCAL_NETWORK)
+            }
+            assertEquals("", WifiHost.start(context))
+            val endpoint = URL(WifiHost.address)
+            assertEquals(address, endpoint.host)
+            val request = endpoint.openConnection(Proxy.NO_PROXY) as HttpURLConnection
+            try {
+                request.connectTimeout = 5000
+                request.readTimeout = 5000
+                assertEquals(200, request.responseCode)
+                assertTrue(request.inputStream.bufferedReader().use { "Pandora" in it.readText() })
+            } finally {
+                request.disconnect()
+            }
+        } finally {
+            WifiTransferService.stop(context)
+        }
+    }
+
     @Test fun wifiServerRequiresPinAndBlocksVaultPaths() {
         val port = ServerSocket(0).use { it.localPort }
         val server = WifiServer(context, "127.0.0.1", port, "123456")

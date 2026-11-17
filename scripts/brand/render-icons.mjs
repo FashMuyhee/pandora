@@ -15,7 +15,7 @@ const IMAGES = join(ROOT, 'assets/images');
 const BRAND = join(ROOT, 'assets/brand');
 const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
-// Keep in sync with src/theme/brand.ts.
+// Pandora brand palette.
 const MINT = '#6FE0CF';
 const SIDE_LEFT = '#3BAE9E';
 const SIDE_RIGHT = '#2F8F82';
@@ -23,7 +23,7 @@ const GROUND_TOP = '#123330';
 const GROUND_BOTTOM = '#081211';
 /** Ground colour behind the plates (60% down the tile gradient) used for the solid tiers. */
 const GROUND_MID = '#0C1F1D';
-/** Splash background from app.json. */
+/** Splash background used by the Android theme. */
 const SPLASH_GROUND = '#0A0A0C';
 
 /** Hex colour `a` of the way from `under` to `over` (opaque stand-in for alpha). */

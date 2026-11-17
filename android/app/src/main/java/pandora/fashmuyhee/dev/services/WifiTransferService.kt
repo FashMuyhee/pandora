@@ -83,8 +83,12 @@ class WifiTransferService : Service() {
       }
     }
 
-    fun stop(context: Context) {
-      context.stopService(Intent(context, WifiTransferService::class.java))
+    /** Stops serving immediately and lets the service finish its Android foreground startup. */
+    internal fun stop(context: Context) {
+      WifiHost.stop()
+      // Stopping a pending startForegroundService before onStartCommand runs can crash the app.
+      // Re-deliver the state instead so the service can promote itself before stopping.
+      runCatching { context.startService(Intent(context, WifiTransferService::class.java)) }
     }
 
     private fun ensureChannel(context: Context) {

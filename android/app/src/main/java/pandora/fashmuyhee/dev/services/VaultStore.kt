@@ -12,6 +12,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 
 /**
  * Where the vault lives and what's in it. On shared storage (survives a reinstall):
@@ -102,18 +104,18 @@ internal object VaultStore {
       .put("from", source.parent ?: "")
   }
 
-  /** Decrypts one item to `out` (through a part file). */
-  fun decrypt(k: VaultCrypto.Keys, id: String, out: File, task: ArchiveProgress?) {
+  /** Decrypts through a temporary file. Shared exports set [replaceExisting] to false. */
+  fun decrypt(k: VaultCrypto.Keys, id: String, out: File, task: ArchiveProgress?, replaceExisting: Boolean = true) {
     out.parentFile?.mkdirs()
-    val part = File(out.path + ".pandora-part")
+    val part = File.createTempFile(".pandora-", ".part", out.parentFile)
     try {
       itemFile(id).inputStream().use { raw ->
         k.streaming.newDecryptingStream(raw, id.toByteArray()).use { dec ->
           part.outputStream().buffered(IO_BUFFER_BYTES).use { if (task != null) task.copy(dec, it) else dec.copyTo(it, IO_BUFFER_BYTES) }
         }
       }
-      if (out.exists()) out.delete()
-      if (!part.renameTo(out)) throw IllegalStateException("rename")
+      if (replaceExisting) Files.move(part.toPath(), out.toPath(), StandardCopyOption.REPLACE_EXISTING)
+      else Files.move(part.toPath(), out.toPath())
     } catch (e: Throwable) {
       part.delete()
       throw e

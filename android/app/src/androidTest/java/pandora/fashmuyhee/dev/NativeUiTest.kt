@@ -58,6 +58,23 @@ class NativeUiTest {
         compose.waitUntil(10_000) { File(folder, "renamed.txt").exists() }
         assertEquals("Hello native Pandora\nSecond line\n", File(folder, "renamed.txt").readText())
     }
+    @Test fun filenameSearchUsesFolderScopeAndSizeFilters() {
+        File(folder, "pandora-parity-small.txt").writeText("small document")
+        File(folder, "pandora-parity-large.txt").writeBytes(ByteArray(1_000_001))
+        kotlinx.coroutines.runBlocking { AppServices.files.refresh() }
+        navigate(Destination("search", folder.path))
+        compose.onNodeWithText("This folder").assertExists()
+        compose.onNode(hasSetTextAction()).performTextInput("pandora-parity")
+        compose.onNode(hasSetTextAction()).performImeAction()
+        awaitText("2 results for “pandora-parity”")
+        compose.onNodeWithText("Any size").performClick()
+        awaitText("1 result for “pandora-parity”")
+        compose.onNodeWithText("pandora-parity-large.txt").assertExists()
+        compose.onNodeWithText("pandora-parity-small.txt").assertDoesNotExist()
+        compose.onNodeWithText("This folder").performScrollTo().performClick()
+        compose.onNodeWithText("Everywhere").assertExists()
+    }
+
     @Test fun textViewerFindAndAtomicSaveWork() {
         navigate(Destination("viewer", File(folder, "notes.txt").path))
         awaitText("Hello native Pandora")

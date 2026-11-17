@@ -25,7 +25,17 @@ internal class WifiViewModel : ViewModel() {
             }
         }
     }
-    fun stop() { WifiHost.stop(); AppServices.activity?.let { WifiTransferService.stop(it) }; state.value = snapshot(""); qr.value = null; AppServices.files.changed() }
+    /** Reports a denied Local network request without starting a server. */
+    fun localNetworkDenied() { state.value = snapshot("localNetwork") }
+
+    /** Stops the server and removes the active QR code. */
+    fun stop() {
+        val activity = AppServices.activity
+        if (activity == null) WifiHost.stop() else WifiTransferService.stop(activity)
+        state.value = snapshot("")
+        qr.value = null
+        AppServices.files.changed()
+    }
     private fun snapshot(error: String): WifiTransferStatus {
         val server = WifiHost.server
         return WifiTransferStatus(server != null, WifiHost.address, server?.pin ?: "", AppServices.activity?.let { WifiHost.network(it) } ?: "",

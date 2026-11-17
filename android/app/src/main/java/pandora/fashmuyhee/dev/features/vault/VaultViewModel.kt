@@ -5,9 +5,13 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import pandora.fashmuyhee.dev.*
 import pandora.fashmuyhee.dev.services.*
+import pandora.fashmuyhee.dev.files.plural
 
 /** Native vault state: credentials and decrypted keys stay in service memory, never saved navigation. */
-internal data class VaultUi(val stage: String = "unlock", val items: List<VaultItem> = emptyList(), val words: List<String> = emptyList(), val busy: Boolean = false, val error: String = "", val filter: String = "All", val selected: Set<String> = emptySet(), val biometric: Boolean = false, val task: String = "")
+internal data class VaultUi(val stage: String = "unlock", val items: List<VaultItem> = emptyList(), val words: List<String> = emptyList(), val busy: Boolean = false, val error: String = "", val filter: String = "All", val selected: Set<String> = emptySet(), val biometric: Boolean = false, val progress: VaultProgress? = null)
+
+/** Visible title and completion fraction for an encrypted file transfer. */
+internal data class VaultProgress(val title: String, val fraction: Float)
 
 /** Preserves vault setup, recovery, biometric unlock and encrypted-file operations. */
 internal class VaultViewModel(private val mode: String) : ViewModel() {
@@ -26,8 +30,8 @@ internal class VaultViewModel(private val mode: String) : ViewModel() {
             status.unlocked && mode.isBlank() -> "browser"
             else -> "unlock"
         }
-        if (state.value.stage !in setOf("phrase", "confirm", "newPin", "newConfirm", "recoverPin", "recoverConfirm")) state.value = state.value.copy(stage = stage, biometric = status.biometricEnabled)
-        if (stage == "browser") load()
+        if (state.value.stage !in setOf("phrase", "confirm", "newPin", "newConfirm", "recoverPin", "recoverConfirm")) state.value = if (stage == "browser") state.value.copy(stage = stage, biometric = status.biometricEnabled) else VaultUi(stage = stage, biometric = status.biometricEnabled, busy = state.value.busy)
+        if (stage == "browser") work { load() }
     }
     fun filter(value: String) { state.value = state.value.copy(filter = value, selected = emptySet()) }
     fun select(id: String) { state.value = state.value.copy(selected = if (id in state.value.selected) state.value.selected - id else state.value.selected + id) }
@@ -106,7 +110,7 @@ internal class VaultViewModel(private val mode: String) : ViewModel() {
     fun deleteVault(restore: Boolean, app: AppViewModel) = work {
         val ids = AppServices.vault.list().await().map { it.id }
         if (ids.isNotEmpty()) {
-            if (restore) waitTask(AppServices.vault.startExport(ids.toTypedArray(), "")) else AppServices.vault.remove(ids.toTypedArray()).await()
+            if (restore) waitTask(AppServices.vault.startExport(ids.toTypedArray(), ""), "Restoring files") else AppServices.vault.remove(ids.toTypedArray()).await()
         }
         check(AppServices.vault.list().await().isEmpty()) { "Some files are still in the vault, so it wasn't deleted" }
         check(AppServices.vault.destroy().await()) { "Couldn't delete the vault" }
@@ -116,14 +120,22 @@ internal class VaultViewModel(private val mode: String) : ViewModel() {
         app.message(when { ids.isEmpty() -> "Vault deleted"; restore -> "Vault deleted · ${pandora.fashmuyhee.dev.files.plural(ids.size, "file")} restored"; else -> "Vault deleted · ${pandora.fashmuyhee.dev.files.plural(ids.size, "file")} shredded" })
         app.navigator.back()
     }
-    fun savedPhrase(app: AppViewModel) { state.value = state.value.copy(words = emptyList(), stage = "browser"); if (mode == "recovery") app.navigator.back() else load() }
-    private fun load() = work { state.value = state.value.copy(items = AppServices.vault.list().await().toList()) }
+    fun savedPhrase(app: AppViewModel) { state.value = state.value.copy(words = emptyList(), stage = "browser"); if (mode == "recovery") app.navigator.back() else work { load() } }
+    private suspend fun load() {
+        val items = AppServices.vault.list().await().toList()
+        if (AppServices.vault.status().unlocked) state.value = state.value.copy(items = items)
+    }
     fun lock() { AppServices.vault.lock(); state.value = VaultUi(stage = "unlock", biometric = AppServices.vault.status().biometricEnabled) }
+    /** Encrypts files, then refreshes the index and vault even when an import stops partway through. */
     fun importFiles(paths: List<String>, app: AppViewModel) = work {
-        val id = AppServices.vault.startImport(paths.toTypedArray()); waitTask(id)
-        paths.filter { !java.io.File(it).exists() }.forEach { AppServices.settings.remap(it, null) }
-        AppServices.storage.scanPaths(paths.toTypedArray()); AppServices.files.changed(); app.message("Files moved into Vault")
-        state.value = state.value.copy(items = AppServices.vault.list().await().toList(), task = "")
+        try {
+            waitTask(AppServices.vault.startImport(paths.toTypedArray()), "Encrypting ${plural(paths.size, "file")}")
+            app.message("Files moved into Vault")
+        } finally {
+            paths.filter { !java.io.File(it).exists() }.forEach { AppServices.settings.remap(it, null) }
+            AppServices.storage.scanPaths(paths.toTypedArray())
+            refreshAfterTransfer()
+        }
     }
     fun open(item: VaultItem, app: AppViewModel) = work {
         val path = AppServices.vault.openCopy(item.id).await()
@@ -134,26 +146,46 @@ internal class VaultViewModel(private val mode: String) : ViewModel() {
         val paths = state.value.selected.map { AppServices.vault.openCopy(it).await() }.filter { it.isNotBlank() }
         withContext(Dispatchers.Main) { app.external { AppServices.storage.shareFiles(paths.toTypedArray()) } }
     }
-    fun export(folder: String, app: AppViewModel) = work {
-        val id = AppServices.vault.startExport(state.value.selected.toTypedArray(), folder); waitTask(id)
-        state.value = state.value.copy(items = AppServices.vault.list().await().toList(), selected = emptySet(), task = "")
-        AppServices.files.changed(); app.message("Moved out of Vault")
+    /** Restores the selected files to their original folders, using Downloads for private imports. */
+    fun export(app: AppViewModel) = work {
+        val selected = state.value.selected
+        state.value = state.value.copy(selected = emptySet())
+        try {
+            waitTask(AppServices.vault.startExport(selected.toTypedArray(), ""), "Decrypting ${plural(selected.size, "file")}")
+            app.message("Moved out of Vault")
+        } finally {
+            refreshAfterTransfer()
+        }
+    }
+
+    private suspend fun refreshAfterTransfer() {
+        AppServices.files.changed()
+        if (AppServices.vault.status().unlocked) {
+            state.value = state.value.copy(items = AppServices.vault.list().await().toList())
+        }
     }
     fun shred(app: AppViewModel) = work {
         AppServices.vault.remove(state.value.selected.toTypedArray()).await()
         state.value = state.value.copy(items = AppServices.vault.list().await().toList(), selected = emptySet()); app.message("Files removed from Vault")
     }
-    private suspend fun waitTask(id: String) {
-        state.value = state.value.copy(task = id)
+    private suspend fun waitTask(id: String, title: String) {
+        state.value = state.value.copy(progress = VaultProgress(title, 0f))
         while (true) {
             val task = AppServices.archives.getTask(id) ?: error("Operation is no longer available")
             if (task.state != TaskState.RUNNING) { check(task.state == TaskState.DONE) { task.error.ifBlank { "Operation cancelled" } }; break }
+            val fraction = when {
+                task.bytesTotal > 0 -> task.bytesDone / task.bytesTotal
+                task.entriesTotal > 0 -> task.entriesDone / task.entriesTotal
+                else -> 0.0
+            }
+            state.value = state.value.copy(progress = VaultProgress(title, fraction.toFloat().coerceIn(0f, 1f)))
             delay(200)
         }
     }
     private fun work(block: suspend () -> Unit) = viewModelScope.launch {
+        if (state.value.busy) return@launch
         state.value = state.value.copy(busy = true, error = "")
         try { block() } catch (e: CancellationException) { throw e } catch (e: Exception) { state.value = state.value.copy(error = e.message ?: "Couldn't access the vault") }
-        finally { state.value = state.value.copy(busy = false) }
+        finally { state.value = state.value.copy(busy = false, progress = null) }
     }
 }

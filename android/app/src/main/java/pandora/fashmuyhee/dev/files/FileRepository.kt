@@ -144,7 +144,7 @@ internal class FileRepository(private val context: Context, private val storage:
         return result.take(5000)
     }
     /** Case-insensitive filename search within the selected root. */
-    fun search(query: String, under: String = root) = if (query.isBlank()) emptyList() else (entries.value + indexedFolders).asSequence()
-        .filter { it.path.startsWith("${under.trimEnd('/')}/") && it.name.contains(query.trim(), true) && visible(it.path) }.take(5000).toList()
+    fun search(query: String, under: String = root, limit: Int = 5000) = if (query.isBlank()) emptyList() else (entries.value + indexedFolders).asSequence()
+        .filter { it.path.startsWith("${under.trimEnd('/')}/") && it.name.contains(query.trim(), true) && visible(it.path) }.take(limit).toList()
     private fun visible(path: String) = !path.split('/').any { it.startsWith('.') } && !path.contains("/Android/")
 }
