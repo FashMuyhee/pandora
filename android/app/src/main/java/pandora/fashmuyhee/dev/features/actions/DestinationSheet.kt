@@ -1,45 +1,45 @@
 package pandora.fashmuyhee.dev.features.actions
 
-import androidx.compose.foundation.*
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 import pandora.fashmuyhee.dev.*
-import pandora.fashmuyhee.dev.files.FileItem
-import pandora.fashmuyhee.dev.ui.*
+import pandora.fashmuyhee.dev.files.*
 import java.io.File
 
-/** Folder picker for existing copy/move operations, with explicit name-collision choices. */
+/** A clash found when pasting: the item being pasted and the one already in the folder. */
+private data class Clash(val incoming: FileItem, val existing: FileItem)
+
+/**
+ * Copy/move destination picker. After a folder is chosen, every name that is already taken
+ * there is asked about in turn before anything is queued; nothing is overwritten silently.
+ */
 @Composable internal fun DestinationSheet(state: ActionState, app: AppViewModel) {
-    var folder by remember { mutableStateOf(state.folder.ifBlank { AppServices.files.root }) }
-    var policy by remember { mutableStateOf("ask") }
     val clipboard by app.clipboard.collectAsState()
-    var choices by remember(folder) { mutableStateOf<Map<String, String>>(emptyMap()) }
-    val conflicts by produceState<List<String>>(emptyList(), folder, state.targets) {
-        value = withContext(Dispatchers.IO) { state.targets.filter { File(folder, it.name).exists() }.map { it.path } }
+    val clip = clipboard ?: return
+    val scope = rememberCoroutineScope()
+    var target by remember { mutableStateOf<String?>(null) }
+    var clashes by remember { mutableStateOf<List<Clash>>(emptyList()) }
+    var choices by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    val from = File(clip.items.first().path).parent ?: AppServices.files.root
+    fun choose(folder: String) = scope.launch {
+        val found = withContext(Dispatchers.IO) { clip.items.mapNotNull { item -> File(folder, item.name).takeIf { it.exists() }?.let { Clash(item, fileItem(it, true)) } } }
+        if (found.isEmpty()) app.paste(folder, "keep") else { target = folder; clashes = found; choices = emptyMap() }
     }
-    val listing by produceState<Result<List<FileItem>>?>(null, folder) {
-        value = null
-        value = runCatching { withContext(Dispatchers.IO) { AppServices.files.list(folder).filter { it.directory }.sortedBy { it.name.lowercase() } } }
-    }
-    SheetFrame("Choose destination", state, app::dismissSheet) {
-        Text(folder, style = PandoraType.caption)
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            AppServices.storage.getVolumes().forEach { volume -> ChoiceChip(volume.label, folder == volume.path, { folder = volume.path }) }
+    val pending = clashes.firstOrNull { it.incoming.path !in choices }
+    SheetFrame("", state, app::dismissSheet, scrollable = pending != null) {
+        val folder = target
+        if (pending != null && folder != null) key(pending.incoming.path) {
+            ConflictPrompt(pending.incoming, pending.existing, folder, clashes.count { it.incoming.path !in choices } - 1, clip.move) { choice, rest ->
+                val next = choices + (if (rest) clashes.filter { it.incoming.path !in choices }.associate { it.incoming.path to choice } else mapOf(pending.incoming.path to choice))
+                choices = next
+                if (clashes.all { it.incoming.path in next }) app.paste(folder, "ask", next)
+            }
+        } else {
+            val bytes = clip.items.sumOf { if (it.directory) 0L else it.size }
+            FolderPicker(
+                "${if (clip.move) "Move" else "Copy"} ${plural(clip.items.size, "item")}", "${if (bytes > 0) "${formatBytes(bytes)} · " else ""}from ${locationLabel(from)}",
+                if (clip.move) "Move here" else "Copy here", from, { destinationProblem(clip.items, clip.move, from, it) }, { choose(it) }, onBrowse = app::dismissSheet,
+            )
         }
-        if (folder != AppServices.files.root) ActionRow("Parent folder", icon = "back", onClick = { folder = File(folder).parent ?: AppServices.files.root })
-        if (listing == null) CircularProgressIndicator()
-        listing?.exceptionOrNull()?.let { Text(it.message ?: "Couldn't read folders", color = LocalPandoraColors.current.danger) }
-        listing?.getOrNull()?.forEach { item -> ActionRow(item.name, icon = "folder", onClick = { folder = item.path }) }
-        Text("If a name is already used", style = PandoraType.headline)
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf("ask" to "Ask", "keep" to "Keep both", "skip" to "Skip", "replace" to "Replace").forEach { (key, label) -> ChoiceChip(label, policy == key, { policy = key }) }
-        }
-        if (policy == "ask") ConflictRows(conflicts, choices) { key, value -> choices = choices + (key to value) }
-        Button({ app.paste(folder, policy, choices) }, Modifier.fillMaxWidth(), enabled = !state.busy && listing?.isSuccess == true && (policy != "ask" || conflicts.all { it in choices })) { Text(if (clipboard?.move == true) "Move here" else "Copy here") }
     }
 }

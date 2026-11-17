@@ -1,30 +1,54 @@
 package pandora.fashmuyhee.dev.features.browser
 
-import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import pandora.fashmuyhee.dev.features.actions.*
+import pandora.fashmuyhee.dev.files.plural
 import pandora.fashmuyhee.dev.ui.*
 
-/** Existing layout, order, grouping and visibility options, saved per location or as the default. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable internal fun ViewOptionsSheet(options: ViewOptions, collection: Boolean, onChange: (ViewOptions, Boolean) -> Unit, onDismiss: () -> Unit) {
-    ModalBottomSheet(onDismiss, containerColor = LocalPandoraColors.current.surface) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            SectionHeading("View options", "Done", onDismiss)
-            Text("Layout", style = PandoraType.headline)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("list", "grid", "gallery").forEach { ChoiceChip(it.replaceFirstChar { char -> char.uppercase() }, options.layout == it, { onChange(options.copy(layout = it), false) }) } }
-            Text("Sort by", style = PandoraType.headline)
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf("name", "modified", "created", "size", "kind").forEach { value -> ChoiceChip(when (value) { "modified" -> "Date modified"; "created" -> "Date created"; "kind" -> "Type"; else -> value.replaceFirstChar { it.uppercase() } }, options.sort == value, { onChange(options.copy(sort = value), false) }) } }
-            val labels = if (options.sort in setOf("name", "kind")) listOf("A to Z", "Z to A") else if (options.sort == "size") listOf("Largest first", "Smallest first") else listOf("Newest first", "Oldest first")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { labels.forEachIndexed { index, label -> ChoiceChip(label, options.order == if (index == 0) "a" else "b", { onChange(options.copy(order = if (index == 0) "a" else "b"), false) }) } }
-            Text("Group by", style = PandoraType.headline)
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) { (if (collection) listOf("none", "source", "date", "size") else listOf("none", "date", "type", "size")).forEach { value -> ChoiceChip(if (value == "source") "Location" else value.replaceFirstChar { it.uppercase() }, options.group == value, { onChange(options.copy(group = value), false) }) } }
-            if (!collection) SwitchSetting("Folders first", "Keep folders above files", options.foldersFirst, { onChange(options.copy(foldersFirst = it), false) })
-            SwitchSetting("Show hidden files", "Names beginning with a dot", options.showHidden, { onChange(options.copy(showHidden = it), false) })
-            if (!collection) OutlinedButton({ onChange(options, true); onDismiss() }, Modifier.fillMaxWidth()) { Text("Use as default for folders") }
+/** Sort keys and their names in the View options sheet. */
+private val SORTS = listOf("name" to "Name", "modified" to "Date modified", "created" to "Date created", "size" to "Size", "kind" to "Type")
+
+/** Labels for the two orders of a sort ("A to Z", "Z to A"). */
+private fun orderLabels(sort: String) = when (sort) { "name", "kind" -> listOf("A to Z", "Z to A"); "size" -> listOf("Largest first", "Smallest first"); else -> listOf("Newest first", "Oldest first") }
+
+/**
+ * View options: layout, sort, sort-aware order, group by and toggles. Edits stay a draft until
+ * Done; dismissing the sheet discards them.
+ *
+ * @param collection Category and search lists, which group by location and save their own view.
+ * @param perFolder This folder has its own view rather than the default.
+ * @param onApply Saves the draft; the flag says whether it becomes the default for every folder.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable internal fun ViewOptionsSheet(options: ViewOptions, collection: Boolean, perFolder: Boolean, title: String, count: Int, onApply: (ViewOptions, Boolean) -> Unit, onDismiss: () -> Unit) {
+    var draft by remember { mutableStateOf(options) }
+    var onlyHere by remember { mutableStateOf(perFolder) }
+    val groups = if (collection) listOf("none" to "None", "source" to "Location", "date" to "Date", "size" to "Size") else listOf("none" to "None", "date" to "Date", "type" to "Type", "size" to "Size")
+    SheetFrame("", ActionState(), onDismiss) {
+        Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            SheetTitle("View options", "$title · ${plural(count, "item")}")
+            Option("Layout") { LayoutPicker(draft.layout) { draft = draft.copy(layout = it) } }
+            Option("Sort by") { FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { SORTS.forEach { (key, label) -> ChoiceChip(label, draft.sort == key, { draft = draft.copy(sort = key) }) } } }
+            Option("Order") { SegmentedControl(orderLabels(draft.sort), if (draft.order == "a") 0 else 1, { draft = draft.copy(order = if (it == 0) "a" else "b") }) }
+            Option("Group by") { FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { groups.forEach { (key, label) -> ChoiceChip(label, draft.group == key, { draft = draft.copy(group = key) }) } } }
+            GroupCard(padded = false, bordered = false) {
+                if (!collection) SwitchSetting("Folders first", "", draft.foldersFirst, { draft = draft.copy(foldersFirst = it) })
+                SwitchSetting("Show hidden files", "Dot files like .nomedia and .thumbnails", draft.showHidden, { draft = draft.copy(showHidden = it) }, last = collection)
+                if (!collection) SwitchSetting("Apply to this folder only", if (onlyHere) "Other folders keep your default view" else "Becomes the default for every folder", onlyHere, { onlyHere = it }, last = true)
+            }
+            PandoraButton({ onApply(draft, !collection && !onlyHere); onDismiss() }, Modifier.fillMaxWidth()) { Text("Done") }
         }
+    }
+}
+
+/** Labelled block in the View options sheet ("Layout", "Sort by"…). */
+@Composable private fun Option(label: String, content: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SectionLabel(label, inset = false)
+        content()
     }
 }

@@ -66,5 +66,5 @@ import java.io.File
             }
         }
     }
-    if (showOptions) ViewOptionsSheet(options, browser.collection, { view, default -> browser.setOptions(view, default) }, { showOptions = false })
+    if (showOptions) ViewOptionsSheet(options, browser.collection, browser.perFolder, state.title, state.items.size, { view, default -> browser.setOptions(view, default) }, { showOptions = false })
 }

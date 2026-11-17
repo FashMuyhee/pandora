@@ -40,6 +40,10 @@ The RN source in `src/` is the reference. Status: ✅ matched, 🟡 partly, ❌ 
 | App detail | RN: icon header, storage card (app/data/cache), Backup/App info/Uninstall rows, dates and target SDK | ✅ |
 | File actions sheet | RN: thumbnail header with mono meta, round Share/Copy/Move/Pin, borderless list with hints | ✅ |
 | Rename, New item, Delete, Details, Tags sheets | RN: form title, 54 dp focus-ring field, live name checks with counter, locked extension pill and warnings; delete mode radio cards; details table with checksum rows; tag chips with partial state and colour swatches | ✅ (built and unit-tested; not yet checked on a device) |
+| Destination picker | RN: recents chips, volume cards with usage bar, lazy folder tree with counts and New folder, fixed footer "Into …" with Copy/Move here and "Browse to a folder instead" | ✅ |
+| Conflict | RN: asked per clash after choosing a folder: side-by-side previews with Newer badge, Replace/Merge, Keep both, Skip, "Apply to the other N". Native: chips per name before pasting | ✅ |
+| Compress, Extract | RN: format segmented, 4-stop level slider, ZIP password with strength hint, name with locked extension, estimate card, progress inside the button; extract stats, Here/New folder/Choose folder, Ask/Skip/Replace/Keep both with per-name choices, space line, unlock for encrypted archives | ✅ |
+| View options | RN: layout cards, wrapped sort chips, sort-aware order segmented, group chips, "Apply to this folder only", Done applies a draft | ✅ |
 | Vault | Screenshots blocked (FLAG_SECURE) on both; compare by hand | — |
 
 Routes with no native screen yet: `receive` (share inbox), `settings/passcode`,
@@ -59,10 +63,13 @@ Routes with no native screen yet: `receive` (share inbox), `settings/passcode`,
 - App detail keeps native's "Open app" row, which the RN build does not have.
 - Duplicates now scans when asked (as in RN) instead of on opening; Free goes through the
   existing delete review sheet.
+- Extract does not yet remember an archive's password for the session the way RN did; the
+  archive browser still keeps it in memory.
+- Closing the Compress or Extract sheet while it works cancels the task, as RN's sheet did;
+  progress shows in the button instead of the separate task sheet.
 - Emulator verification: launch with `adb shell am start -W -n pandora.fashmuyhee.dev/.MainActivity`.
   Launching through `monkey` sometimes leaves SystemUI's splash window stuck over the app.
 
 ## Next, in order
 
-Check the new sheets on a device; destination picker, compress/extract and conflict sheets;
-view options sheet; viewers; vault; onboarding; then the missing routes above.
+Check the form sheets on a device; viewers; vault; onboarding; then the missing routes above.

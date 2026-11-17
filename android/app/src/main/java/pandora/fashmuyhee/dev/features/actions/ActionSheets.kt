@@ -13,7 +13,8 @@ import pandora.fashmuyhee.dev.AppViewModel
         "destination" -> DestinationSheet(state, app)
         "details" -> DetailsSheet(state, app)
         "tag" -> TagsSheet(state, app)
-        "compress", "extract" -> ArchiveActionSheet(state, app)
+        "compress" -> CompressSheet(state, app)
+        "extract" -> ExtractSheet(state, app)
         "task" -> TaskProgressSheet(state, app)
     }
 }

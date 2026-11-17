@@ -54,9 +54,12 @@ internal class BrowserViewModel(val destination: Destination) : ViewModel() {
         val result = ViewOptions.read(saved, collection)
         return if (collection && path in setOf("large", "oldDownloads", "installedApks", "screenshots") && !saved.has("sort")) result.copy(sort = "size") else result
     }
+    /** Whether this folder keeps its own view rather than following the default. */
+    val perFolder: Boolean get() = !collection && settings.obj(optionsKey).has(path)
+    /** Saves the view for this location, or as the default for every folder (this one then follows it). */
     fun setOptions(value: ViewOptions, asDefault: Boolean = false) {
         options.value = value
-        if (asDefault) settings.put("view.default", value.json())
+        if (asDefault) { settings.put("view.default", value.json()); if (!collection) settings.put(optionsKey, settings.obj(optionsKey).apply { remove(path) }) }
         else if (collection) settings.put(optionsKey, value.json())
         else settings.put(optionsKey, settings.obj(optionsKey).put(path, value.json()))
     }
