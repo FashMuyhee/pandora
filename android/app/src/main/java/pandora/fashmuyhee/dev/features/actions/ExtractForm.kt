@@ -18,12 +18,13 @@ internal val EXTRACT_POLICIES = listOf("ask" to "Ask", "skip" to "Skip", "replac
  * for locked archives.
  *
  * @property target "here", "newFolder" or "chosen".
+ * @param picked Archive paths chosen in the archive browser; empty extracts everything.
  */
-internal class ExtractForm(val archive: String, private val scope: CoroutineScope) {
+internal class ExtractForm(val archive: String, private val scope: CoroutineScope, val picked: Set<String> = emptySet()) {
     val here: String = File(archive).parent ?: AppServices.files.root
     val newFolderName = archiveStem(File(archive).name)
     var info by mutableStateOf<ArchiveInfo?>(null); private set
-    var password by mutableStateOf("")
+    var password by mutableStateOf(ArchivePasswords.remembered(archive))
     var target by mutableStateOf("newFolder")
     var chosen by mutableStateOf<String?>(null); private set
     var policy by mutableStateOf("ask")
@@ -31,7 +32,7 @@ internal class ExtractForm(val archive: String, private val scope: CoroutineScop
     var names by mutableStateOf<Set<String>>(emptySet()); private set
 
     val parent get() = if (target == "chosen") chosen ?: here else here
-    val entries get() = info?.takeIf { it.status == ArchiveStatus.OK }?.entries?.toList().orEmpty()
+    val entries get() = info?.takeIf { it.status == ArchiveStatus.OK }?.entries?.filter { isPicked(it.path, picked) }.orEmpty()
     val counts get() = archiveCounts(entries)
     val needed get() = entries.filter { !it.isDirectory }.sumOf { it.size.toLong() }
     val topNames get() = topLevelNames(entries)
@@ -39,10 +40,18 @@ internal class ExtractForm(val archive: String, private val scope: CoroutineScop
     val clashNames get() = if (target == "newFolder") emptyList() else topNames.filter { it in names }
     val volume get() = AppServices.storage.getVolumes().filter { parent == it.path || parent.startsWith(it.path + "/") }.maxByOrNull { it.path.length }
 
-    init { read(""); listNames(here) }
+    init { read(password); listNames(here) }
 
-    /** Reads the archive's details with [pw]; a locked archive reports it needs (or got a wrong) password. */
-    fun read(pw: String) = scope.launch { info = runCatching { AppServices.archives.inspect(archive, pw).await() }.getOrElse { null } ?: ArchiveInfo(ArchiveStatus.UNREADABLE, "", "", "", false, emptyArray(), 0.0) }
+    /**
+     * Reads the archive's details with [pw]; a locked archive reports it needs (or got a wrong) password.
+     * A password that works is remembered until Pandora closes, as the original app did.
+     */
+    fun read(pw: String) = scope.launch {
+        val result = runCatching { AppServices.archives.inspect(archive, pw).await() }.getOrNull() ?: ArchiveInfo(ArchiveStatus.UNREADABLE, "", "", "", false, emptyArray(), 0.0)
+        if (result.status == ArchiveStatus.OK && pw.isNotEmpty()) ArchivePasswords.remember(archive, pw)
+        if (result.status == ArchiveStatus.WRONGPASSWORD && pw == ArchivePasswords.remembered(archive)) ArchivePasswords.remember(archive, "")
+        info = result
+    }
 
     private fun listNames(folder: String) = scope.launch { names = withContext(Dispatchers.IO) { File(folder).list()?.toSet().orEmpty() } }
 
@@ -56,8 +65,8 @@ internal class ExtractForm(val archive: String, private val scope: CoroutineScop
     fun steps(): List<() -> String> {
         val folderName = if (target == "newFolder") newFolderName else ""
         fun spec(entries: List<String>, policy: ConflictPolicy) = ExtractSpec(archive, password, parent, folderName, entries.toTypedArray(), policy)
-        if (policy != "ask" || clashNames.isEmpty()) return listOf { AppServices.archives.startExtract(spec(emptyList(), policyOf(if (policy == "ask") "keep" else policy))) }
+        if (policy != "ask" || clashNames.isEmpty()) return listOf { AppServices.archives.startExtract(spec(picked.toList(), policyOf(if (policy == "ask") "keep" else policy))) }
         // Names without a clash go in with "keep" (there is nothing to clash with); skipped names are left out.
-        return topNames.groupBy { choices[it] ?: "keep" }.filterKeys { it != "skip" }.map { (choice, group) -> { AppServices.archives.startExtract(spec(group, policyOf(choice))) } }
+        return topNames.groupBy { choices[it] ?: "keep" }.filterKeys { it != "skip" }.map { (choice, group) -> { AppServices.archives.startExtract(spec(group.flatMap { pickedUnder(it, picked) }, policyOf(choice))) } }
     }
 }

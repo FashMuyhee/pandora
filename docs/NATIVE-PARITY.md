@@ -43,6 +43,7 @@ The RN source in `src/` is the reference. Status: ✅ matched, 🟡 partly, ❌ 
 | Destination picker | RN: recents chips, volume cards with usage bar, lazy folder tree with counts and New folder, fixed footer "Into …" with Copy/Move here and "Browse to a folder instead" | ✅ |
 | Conflict | RN: asked per clash after choosing a folder: side-by-side previews with Newer badge, Replace/Merge, Keep both, Skip, "Apply to the other N". Native: chips per name before pasting | ✅ |
 | Compress, Extract | RN: format segmented, 4-stop level slider, ZIP password with strength hint, name with locked extension, estimate card, progress inside the button; extract stats, Here/New folder/Choose folder, Ask/Skip/Replace/Keep both with per-name choices, space line, unlock for encrypted archives | ✅ |
+| Archive browser | RN: floating Extract all / Extract selected bar with selection size; tapping a file selects it; Extract opens the shared Extract sheet limited to the picked entries; password sheet with Remember | ✅ (1.11.0; device tests for picked extraction and password carry-over) |
 | View options | RN: layout cards, wrapped sort chips, sort-aware order segmented, group chips, "Apply to this folder only", Done applies a draft | ✅ |
 | Image viewer | RN: tap-to-hide overlay, filename/date/position, dimension/size/format chips, bounded thumbnail strip and Share/Favourite/Open with/Details/Delete dock | ✅ (source compared; emulator swipe, tap, favourite and sheet checks) |
 | Video viewer | RN: media metadata, neutral transport, timing/buffered seek and captioned Speed/Subtitles/PiP/Rotate/Lock/Fit dock | ✅ (source compared; emulator playback, seek, speed, fit, lock and rotation checks) |
@@ -69,8 +70,9 @@ Routes with no native screen yet: `receive` (share inbox), `settings/passcode`,
 - App detail keeps native's "Open app" row, which the RN build does not have.
 - Duplicates now scans when asked (as in RN) instead of on opening; Free goes through the
   existing delete review sheet.
-- Extract does not yet remember an archive's password for the session the way RN did; the
-  archive browser still keeps it in memory.
+- Archive passwords live in one in-memory store (`ArchivePasswords`) shared by the browser and the
+  Extract sheet, as in RN: a password that works in Extract is kept until Pandora closes; one entered
+  in the browser without "Remember" is forgotten when the browser closes.
 - Closing the Compress or Extract sheet while it works cancels the task, as RN's sheet did;
   progress shows in the button instead of the separate task sheet.
 - Emulator verification: launch with `adb shell am start -W -n pandora.fashmuyhee.dev/.MainActivity`.
@@ -87,5 +89,4 @@ Routes with no native screen yet: `receive` (share inbox), `settings/passcode`,
 
 ## Next, in order
 
-Check the form sheets on a device; vault; onboarding; then the missing routes above. Archive browser
-comparison and routing it through the new Extract sheet remain open, as does session password reuse.
+Check the form sheets on a device; vault; onboarding; then the missing routes above.

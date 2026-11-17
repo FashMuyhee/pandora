@@ -82,6 +82,20 @@ internal fun archiveCounts(entries: List<ArchiveEntry>): Triple<Int, Int, Int> {
     return Triple(files + folders.size, files, folders.size)
 }
 
+/** Whether [path] is one of the [picked] archive paths or inside a picked folder; everything matches when none are picked. */
+internal fun isPicked(path: String, picked: Set<String>): Boolean {
+    if (picked.isEmpty()) return true
+    val clean = path.trim('/')
+    return picked.any { val p = it.trim('/'); p.isNotEmpty() && (clean == p || clean.startsWith("$p/")) }
+}
+
+/**
+ * The picked paths that sit under the top-level name [top], so a per-name clash choice extracts only
+ * what was picked; with nothing picked, the whole top-level name.
+ */
+internal fun pickedUnder(top: String, picked: Set<String>): List<String> =
+    if (picked.isEmpty()) listOf(top) else picked.filter { it.trim('/').substringBefore('/') == top }
+
 /** Top-level names extraction would create, to count clashes at a destination. */
 internal fun topLevelNames(entries: List<ArchiveEntry>): List<String> = entries.mapNotNull { it.path.substringBefore('/').ifBlank { null } }.distinct()
 

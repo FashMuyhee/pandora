@@ -42,4 +42,16 @@ class ArchiveRulesTest {
         assertEquals("ZIP · AES-256", formatChip(ArchiveInfo(ArchiveStatus.OK, "zip", "Deflate", "AES-256", false, emptyArray(), 0.0)))
         assertEquals("TAR.GZ", formatChip(ArchiveInfo(ArchiveStatus.OK, "tar.gz", "", "", false, emptyArray(), 0.0)))
     }
+    @Test fun pickedEntriesIncludeFolderContentsOnly() {
+        val picked = setOf("docs/", "notes.txt")
+        assertTrue(isPicked("docs/a.md", picked)); assertTrue(isPicked("docs", picked)); assertTrue(isPicked("notes.txt", picked))
+        assertFalse(isPicked("docsx/a.md", picked)); assertFalse(isPicked("other.txt", picked))
+        assertTrue(isPicked("anything", emptySet()))
+        assertEquals(listOf("docs/"), pickedUnder("docs", picked))
+        assertEquals(listOf("photos"), pickedUnder("photos", emptySet()))
+    }
+    @Test fun archivePasswordsAreForgottenWithAnEmptyValue() {
+        ArchivePasswords.remember("/a.zip", "secret"); assertEquals("secret", ArchivePasswords.remembered("/a.zip"))
+        ArchivePasswords.remember("/a.zip", ""); assertEquals("", ArchivePasswords.remembered("/a.zip"))
+    }
 }

@@ -46,7 +46,7 @@ internal class AppViewModel(saved: SavedStateHandle) : ViewModel() {
     fun select(item: FileItem) { mutableSelection.value = if (selection.value.any { it.path == item.path }) selection.value.filterNot { it.path == item.path } else selection.value + item }
     fun selectAll(items: List<FileItem>) { mutableSelection.value = items }
     fun clearSelection() { mutableSelection.value = emptyList() }
-    fun showSheet(sheet: String, targets: List<FileItem> = selection.value, folder: String = "") { mutableActions.value = ActionState(sheet, targets, folder) }
+    fun showSheet(sheet: String, targets: List<FileItem> = selection.value, folder: String = "", entries: Set<String> = emptySet()) { mutableActions.value = ActionState(sheet, targets, folder, entries = entries) }
     fun dismissSheet() { if (!actions.value.busy) mutableActions.value = ActionState() }
     fun message(text: String) { noticesChannel.trySend(Notice(text)) }
     /** Runs a service action with visible progress and an actionable error in the current sheet. */

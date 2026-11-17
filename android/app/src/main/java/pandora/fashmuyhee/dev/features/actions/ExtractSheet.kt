@@ -17,7 +17,7 @@ import java.io.File
     val c = LocalPandoraColors.current
     val archive = state.targets.firstOrNull()?.path ?: return
     val scope = rememberCoroutineScope()
-    val form = remember(archive) { ExtractForm(archive, scope) }
+    val form = remember(archive, state.entries) { ExtractForm(archive, scope, state.entries) }
     val job = remember { ArchiveJob(scope) }
     var picking by remember { mutableStateOf(false) }
     val info = form.info
@@ -32,7 +32,7 @@ import java.io.File
             FolderPicker("Extract to", File(archive).name, "Extract here", form.chosen ?: form.here, { null }, { form.choose(it); picking = false })
             return@SheetFrame
         }
-        SheetTitle("Extract archive", if (info != null && info.format.isNotBlank()) "${File(archive).name} · ${formatChip(info)}" else File(archive).name, mono = true) { ArchiveIcon() }
+        SheetTitle(if (form.picked.isEmpty()) "Extract archive" else "Extract selected", if (info != null && info.format.isNotBlank()) "${File(archive).name} · ${formatChip(info)}" else File(archive).name, mono = true) { ArchiveIcon() }
         when {
             info == null -> Text("Reading the archive…", style = PandoraType.callout, color = c.tertiary)
             locked -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
