@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.animation.core.*
 import androidx.compose.ui.*
 import androidx.compose.ui.platform.*
 import androidx.compose.ui.unit.dp
@@ -49,8 +50,15 @@ import pandora.fashmuyhee.dev.ui.*
     val c = LocalPandoraColors.current
     LaunchedEffect(list) {
         var last = 0
-        snapshotFlow { list.firstVisibleItemIndex * 10000 + list.firstVisibleItemScrollOffset }.collect { position -> strip = position <= last || !list.canScrollForward; last = position }
+        snapshotFlow { list.firstVisibleItemIndex * 10000 + list.firstVisibleItemScrollOffset }.collect { position ->
+            // Scrolling forward hides the strip; scrolling back or reaching the end brings it back.
+            if (position != last) strip = position < last || !list.canScrollForward
+            last = position
+        }
     }
+    val stripTimer = rememberChromeAutoHide(strip, paused = jump) { strip = false }
+    LaunchedEffect(hit, matches) { if (matches.isNotEmpty()) { strip = true; stripTimer.poke() } }
+    val pillLift by animateDpAsState(if (strip && count > 1) 140.dp else 24.dp, if (LocalReducedMotion.current) snap() else tween(240), label = "page pill")
     LaunchedEffect(active) { active?.let { match ->
         list.scrollToItem(match.page)
         val layout = list.layoutInfo
@@ -72,7 +80,7 @@ import pandora.fashmuyhee.dev.ui.*
                 !info?.error.isNullOrBlank() || count == 0 -> StatusMessage(if (info?.error == "password") "This PDF is password-protected" else "Can't open this PDF", if (info?.error == "password") "Open it in an app that can unlock it." else "The file may be damaged or not a PDF.", "pdf", "Open with", { app.external { AppServices.storage.openWith(path) } })
                 else -> {
                     val document = info ?: return
-                    PdfZoom(Modifier.weight(1f), { zoom = it }) {
+                    PdfZoom(Modifier.weight(1f), { zoom = it }, onTap = { strip = !strip; stripTimer.poke() }) {
                     LazyColumn(state = list, modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(16.dp), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 140.dp)) {
                         items(count, key = { it }) { page -> PdfPage(path, page, (document.pageWidths[page] / document.pageHeights[page].coerceAtLeast(1.0)).toFloat(), (width * zoom).toInt().coerceAtMost(2400), matches.filter { it.page == page }, active) }
                     }
@@ -81,10 +89,12 @@ import pandora.fashmuyhee.dev.ui.*
             }
         }
         if (count > 0 && info?.error.isNullOrBlank()) {
-            Surface(modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = if (strip && count > 1) 140.dp else 24.dp), shape = CircleShape, color = c.sheet, border = BorderStroke(1.dp, c.border), onClick = { jump = true }) {
+            Surface(modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = pillLift), shape = CircleShape, color = c.sheet, border = BorderStroke(1.dp, c.border), onClick = { jump = true }) {
                 Box(Modifier.heightIn(min = 44.dp).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) { Text("${page + 1} / $count", style = PandoraType.code) }
             }
-            if (strip && count > 1) PdfThumbStrip(path, count, page, matches.map { it.page }.toSet(), Modifier.align(Alignment.BottomCenter)) { target -> scope.launch { list.scrollToItem(target) } }
+            if (count > 1) AutoHideChrome(strip, Modifier.align(Alignment.BottomCenter)) {
+                PdfThumbStrip(path, count, page, matches.map { it.page }.toSet(), Modifier.keepsChrome(stripTimer::poke)) { target -> scope.launch { list.scrollToItem(target) } }
+            }
         }
     }
     if (jump) AlertDialog({ jump = false }, title = { Text("Go to page") }, text = { OutlinedTextField(pageText, { pageText = it.filter(Char::isDigit) }, label = { Text("Page number") }, singleLine = true) }, confirmButton = { TextButton({ val page = (pageText.toIntOrNull() ?: 1).coerceIn(1, count.coerceAtLeast(1)); scope.launch { list.scrollToItem(page - 1) }; jump = false }) { Text("Go") } }, dismissButton = { TextButton({ jump = false }) { Text("Cancel") } })

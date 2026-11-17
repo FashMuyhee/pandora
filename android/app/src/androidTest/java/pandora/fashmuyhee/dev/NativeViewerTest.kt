@@ -157,6 +157,39 @@ class NativeViewerTest {
         compose.onNodeWithText("Page number").performTextInput("1")
         compose.onNodeWithText("Go").performClick(); awaitText("1 / 2")
     }
+    @Test fun pdfThumbnailsToggleOnPageTapAndHideAfterTenSeconds() {
+        val file = File(folder, "strip.pdf")
+        val document = PdfDocument()
+        repeat(3) { i -> document.finishPage(document.startPage(PdfDocument.PageInfo.Builder(300, 400, i + 1).create())) }
+        file.outputStream().use { document.writeTo(it) }; document.close()
+        open(file); awaitText("1 / 3")
+        compose.onNodeWithContentDescription("Show page 2").assertExists()
+        compose.onNodeWithContentDescription("PDF pages").performTouchInput { click(center) }
+        compose.waitUntil(5_000) { compose.onAllNodesWithContentDescription("Show page 2").fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithContentDescription("PDF pages").performTouchInput { click(center) }
+        compose.waitUntil(5_000) { compose.onAllNodesWithContentDescription("Show page 2").fetchSemanticsNodes().isNotEmpty() }
+        // Effect delays run on the test's virtual clock, so drive it explicitly across the 10 s timeout.
+        compose.mainClock.autoAdvance = false
+        compose.mainClock.advanceTimeBy(9_000); compose.onNodeWithContentDescription("Show page 2").assertExists()
+        compose.mainClock.advanceTimeBy(1_500); compose.mainClock.autoAdvance = true
+        compose.waitUntil(5_000) { compose.onAllNodesWithContentDescription("Show page 2").fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithText("1 / 3").assertExists()
+    }
+    @Test fun playingVideoControlsHideAfterTenSecondsAndPauseShowsThem() {
+        val file = File(folder, "auto.mp4")
+        InstrumentationRegistry.getInstrumentation().context.assets.open("sample.mp4").use { source -> file.outputStream().use { source.copyTo(it) } }
+        open(file)
+        compose.waitUntil(10_000) { compose.onAllNodesWithContentDescription("Pause video").fetchSemanticsNodes().isNotEmpty() }
+        val shown = System.currentTimeMillis()
+        compose.waitUntil(15_000) { compose.onAllNodesWithContentDescription("Lock video controls").fetchSemanticsNodes().isEmpty() }
+        assertTrue(System.currentTimeMillis() - shown >= 9_000)
+        compose.onRoot().performTouchInput { click(center) }
+        awaitContent("Pause video")
+        compose.onNodeWithContentDescription("Pause video").performClick(); awaitContent("Play video")
+        Thread.sleep(11_000); compose.waitForIdle()
+        compose.onNodeWithContentDescription("Lock video controls").assertExists()
+    }
+    private fun awaitContent(label: String) { compose.waitUntil(10_000) { compose.onAllNodesWithContentDescription(label).fetchSemanticsNodes().isNotEmpty() } }
     @Test fun apkIdentityPermissionsAndSignatureAreVisible() {
         val file = File(folder, "pandora.apk"); File(context.applicationInfo.sourceDir).copyTo(file)
         open(file); awaitText("APK details")

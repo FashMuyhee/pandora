@@ -45,18 +45,22 @@ import pandora.fashmuyhee.dev.ui.*
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         AndroidView(factory = { context -> PlayerView(context).apply { player = model.player; useController = false; keepScreenOn = true } }, update = { if (it.player !== model.player) it.player = model.player; it.resizeMode = if (state.fill) AspectRatioFrameLayout.RESIZE_MODE_ZOOM else AspectRatioFrameLayout.RESIZE_MODE_FIT }, modifier = Modifier.fillMaxSize())
         if (!pip) Box(Modifier.fillMaxSize().clickable(onClickLabel = if (shown) "Hide video controls" else "Show video controls", onClick = model::controls))
-        if (shown) Column(Modifier.fillMaxSize()) {
-            Box(Modifier.background(Color.Black.copy(alpha = .85f))) { ViewerToolbar(path, app, subtitle = state.subtitle) }
-            Spacer(Modifier.weight(1f))
-            if (state.error.isNotBlank()) Text(state.error, color = Color.White)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                FilledTonalButton({ model.skip(-10_000) }, colors = ButtonDefaults.filledTonalButtonColors(containerColor = LocalPandoraColors.current.surface, contentColor = Color.White)) { Text("−10 s") }
-                FilledIconButton(model::toggle, Modifier.size(76.dp).semantics { contentDescription = if (state.playing) "Pause video" else "Play video" }, colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color.White, contentColor = Color.Black)) { PandoraIcon(if (state.playing) "pause" else "play", Modifier.size(30.dp), Color.Black) }
-                FilledTonalButton({ model.skip(10_000) }, colors = ButtonDefaults.filledTonalButtonColors(containerColor = LocalPandoraColors.current.surface, contentColor = Color.White)) { Text("+10 s") }
-            }
-            Spacer(Modifier.weight(1f))
-            VideoBottomBar(state, model, { activity?.enterPictureInPictureMode(PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9)).build()) }, path.contains("/vault-open/"))
+        AutoHideChrome(shown, Modifier.align(Alignment.TopCenter), fromTop = true) {
+            Box(Modifier.keepsChrome(model::touch).background(Color.Black.copy(alpha = .85f))) { ViewerToolbar(path, app, subtitle = state.subtitle) }
         }
-        if (state.locked && state.controls && !pip) Button(model::lock, Modifier.align(Alignment.BottomCenter).padding(30.dp)) { Text("Unlock controls") }
+        AutoHideChrome(shown, Modifier.align(Alignment.Center)) {
+            Column(Modifier.fillMaxWidth().keepsChrome(model::touch), horizontalAlignment = Alignment.CenterHorizontally) {
+                if (state.error.isNotBlank()) Text(state.error, color = Color.White)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                    FilledTonalButton({ model.skip(-10_000) }, colors = ButtonDefaults.filledTonalButtonColors(containerColor = LocalPandoraColors.current.surface, contentColor = Color.White)) { Text("−10 s") }
+                    FilledIconButton(model::toggle, Modifier.size(76.dp).semantics { contentDescription = if (state.playing) "Pause video" else "Play video" }, colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color.White, contentColor = Color.Black)) { PandoraIcon(if (state.playing) "pause" else "play", Modifier.size(30.dp), Color.Black) }
+                    FilledTonalButton({ model.skip(10_000) }, colors = ButtonDefaults.filledTonalButtonColors(containerColor = LocalPandoraColors.current.surface, contentColor = Color.White)) { Text("+10 s") }
+                }
+            }
+        }
+        AutoHideChrome(shown, Modifier.align(Alignment.BottomCenter)) {
+            Box(Modifier.keepsChrome(model::touch)) { VideoBottomBar(state, model, { activity?.enterPictureInPictureMode(PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9)).build()) }, path.contains("/vault-open/")) }
+        }
+        AutoHideChrome(state.locked && state.controls && !pip, Modifier.align(Alignment.BottomCenter)) { Button(model::lock, Modifier.padding(30.dp)) { Text("Unlock controls") } }
     }
 }

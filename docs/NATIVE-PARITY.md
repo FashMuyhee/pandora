@@ -75,7 +75,9 @@ Routes with no native screen yet: `receive` (share inbox), `settings/passcode`,
   progress shows in the button instead of the separate task sheet.
 - Emulator verification: launch with `adb shell am start -W -n pandora.fashmuyhee.dev/.MainActivity`.
   Launching through `monkey` sometimes leaves SystemUI's splash window stuck over the app.
-- Viewer pass: native 1.9.0, version code 15. Comparisons used RN source and saved artboards;
+- Viewer pass: native 1.9.0, version code 15. 1.10.0 adds auto-hiding PDF thumbnails, image and video
+  chrome (tap to toggle, 10 s timeout).
+- Viewer pass detail: Comparisons used RN source and saved artboards;
   no fresh RN build was made. See [viewer verification](VIEWER-VERIFICATION.md) for evidence and limits.
 - Image/video retain a black AMOLED canvas. Audio and document viewers now follow the saved theme.
 - Viewer delete actions retain the native review sheet. Decrypted image copies expose only Share

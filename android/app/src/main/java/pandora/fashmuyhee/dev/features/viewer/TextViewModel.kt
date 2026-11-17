@@ -64,7 +64,11 @@ internal class TextViewModel(private val path: String) : ViewModel() {
     fun wrap() { state.value = state.value.copy(wrap = !state.value.wrap) }
     fun edit() { if (state.value.editable) state.value = state.value.copy(editing = true) }
     fun update(text: String) { state.value = state.value.copy(text = text, dirty = text != state.value.lines.joinToString("\n")) }
-    fun discard() { state.value = state.value.copy(text = state.value.lines.joinToString("\n"), editing = false, dirty = false, error = "") }
+    /** Drops the draft, re-reading the file when it changed on disk so the viewer never shows stale contents. */
+    fun discard() {
+        if (File(path).lastModified() != stamp) { state.value = state.value.copy(editing = false, dirty = false); refresh(); return }
+        state.value = state.value.copy(text = state.value.lines.joinToString("\n"), editing = false, dirty = false, error = "")
+    }
 
     /** Refuses to overwrite an externally modified file and cleans up temporary files on every exit. */
     fun save(onSaved: () -> Unit) = viewModelScope.launch {

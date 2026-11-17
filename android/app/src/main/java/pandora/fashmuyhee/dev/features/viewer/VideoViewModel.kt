@@ -33,7 +33,7 @@ internal class VideoViewModel(application: Application, saved: SavedStateHandle)
         player.addListener(object : Player.Listener {
             override fun onEvents(player: Player, events: Player.Events) {
                 state.value = state.value.copy(playing = player.isPlaying, duration = player.duration.coerceAtLeast(0), hasSubtitles = player.currentTracks.groups.any { it.type == C.TRACK_TYPE_TEXT })
-                if (player.isPlaying) poke()
+                if (events.contains(Player.EVENT_IS_PLAYING_CHANGED)) { if (player.isPlaying) poke() else { hide?.cancel(); state.value = state.value.copy(controls = true) } }
             }
             override fun onVideoSizeChanged(videoSize: VideoSize) {
                 state.value = state.value.copy(subtitle = "${videoSize.width} × ${videoSize.height} · ${File(opened).extension.uppercase()}")
@@ -86,7 +86,12 @@ internal class VideoViewModel(application: Application, saved: SavedStateHandle)
     fun rotate() { state.value = state.value.copy(landscape = !state.value.landscape); poke() }
     fun subtitles() { val enabled = !state.value.subtitles; player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !enabled).build(); state.value = state.value.copy(subtitles = enabled); poke() }
     fun speed() { val choices = listOf(.5f, 1f, 1.25f, 1.5f, 2f); val next = choices[(choices.indexOf(state.value.speed) + 1) % choices.size]; player.setPlaybackSpeed(next); state.value = state.value.copy(speed = next); poke() }
-    private fun poke() { hide?.cancel(); if (player.isPlaying) hide = viewModelScope.launch { delay(3000); state.value = state.value.copy(controls = false) } }
+    /** Restarts the controls' hide timer after any touch on them. */
+    fun touch() = poke()
+    private fun poke() {
+        hide?.cancel()
+        if (player.isPlaying && getApplication<Application>().chromeMayAutoHide()) hide = viewModelScope.launch { delay(ViewerChromeTimeout); state.value = state.value.copy(controls = false) }
+    }
     override fun onCleared() { if (!released) player.release() }
     fun close() { hide?.cancel(); player.release(); released = true; opened = "" }
 }

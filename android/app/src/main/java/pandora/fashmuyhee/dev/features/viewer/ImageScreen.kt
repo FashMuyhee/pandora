@@ -30,11 +30,12 @@ import pandora.fashmuyhee.dev.ui.*
     val scope = rememberCoroutineScope()
     var zoomed by remember { mutableStateOf(false) }
     var chrome by remember { mutableStateOf(true) }
+    val timer = rememberChromeAutoHide(chrome) { chrome = false }
     if (images.isEmpty()) { LaunchedEffect(Unit) { app.navigator.back() }; return }
     val current = images[pager.currentPage.coerceIn(0, images.lastIndex)]
     val favourite = remember(revision, current.path) { app.settings.isFavourite(current.path) }
     LaunchedEffect(images) { val index = images.indexOfFirst { it.path == path }; if (index >= 0) pager.scrollToPage(index) }
-    LaunchedEffect(current.path) { zoomed = false; model.inspect(current) }
+    LaunchedEffect(current.path) { zoomed = false; timer.poke(); model.inspect(current) }
     val activity = AppServices.activity
     LaunchedEffect(chrome) { activity?.let {
         val bars = WindowCompat.getInsetsController(it.window, it.window.decorView)
@@ -43,10 +44,10 @@ import pandora.fashmuyhee.dev.ui.*
     DisposableEffect(Unit) { onDispose { activity?.let { WindowCompat.getInsetsController(it.window, it.window.decorView).show(WindowInsetsCompat.Type.statusBars()) } } }
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         HorizontalPager(pager, Modifier.fillMaxSize(), userScrollEnabled = !zoomed, key = { images[it].path }) { page ->
-            ZoomableImage(images[page].path, images[page].name, Modifier.fillMaxSize(), { if (page == pager.currentPage) zoomed = it }, { chrome = !chrome })
+            ZoomableImage(images[page].path, images[page].name, Modifier.fillMaxSize(), { if (page == pager.currentPage) zoomed = it }, { chrome = !chrome; timer.poke() })
         }
-        if (chrome) {
-            Row(Modifier.align(Alignment.TopCenter).fillMaxWidth().background(Color.Black.copy(alpha = .85f)).padding(start = 8.dp, end = 16.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        AutoHideChrome(chrome, Modifier.align(Alignment.TopCenter), fromTop = true) {
+            Row(Modifier.fillMaxWidth().keepsChrome(timer::poke).background(Color.Black.copy(alpha = .85f)).padding(start = 8.dp, end = 16.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 BackButton({ app.navigator.back() })
                 Column(Modifier.weight(1f)) {
                     Text(current.name, style = PandoraType.headline, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -54,7 +55,9 @@ import pandora.fashmuyhee.dev.ui.*
                 }
                 Text("${pager.currentPage + 1} / ${images.size}", style = PandoraType.code, color = LocalPandoraColors.current.secondary)
             }
-            Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color.Black.copy(alpha = .85f)).padding(vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        }
+        AutoHideChrome(chrome, Modifier.align(Alignment.BottomCenter)) {
+            Column(Modifier.fillMaxWidth().keepsChrome(timer::poke).background(Color.Black.copy(alpha = .85f)).padding(vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 ViewerChips(chips, Modifier.padding(horizontal = 20.dp))
                 ImageStrip(images, pager.currentPage) { index -> scope.launch { pager.scrollToPage(index) } }
                 Surface(Modifier.padding(horizontal = 16.dp), shape = androidx.compose.foundation.shape.CircleShape, color = LocalPandoraColors.current.surface, border = BorderStroke(1.dp, LocalPandoraColors.current.border)) {

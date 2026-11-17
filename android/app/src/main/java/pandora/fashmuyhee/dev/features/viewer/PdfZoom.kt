@@ -17,12 +17,14 @@ import kotlin.math.abs
 /**
  * Zooms the entire PDF list toward the fingers; vertical drags continue to scroll while zoomed.
  * @param onZoom Reports the settled scale so visible pages can redraw at a bounded higher resolution.
+ * @param onTap Single tap on a page, used to show or hide the thumbnail strip.
  */
-@Composable internal fun PdfZoom(modifier: Modifier = Modifier, onZoom: (Float) -> Unit, content: @Composable () -> Unit) {
+@Composable internal fun PdfZoom(modifier: Modifier = Modifier, onZoom: (Float) -> Unit, onTap: () -> Unit = {}, content: @Composable () -> Unit) {
     var scale by remember { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
     var bounds by remember { mutableStateOf(IntSize.Zero) }
     val settled by rememberUpdatedState(onZoom)
+    val tapped by rememberUpdatedState(onTap)
     fun clamp(point: Offset, zoom: Float): Offset = Offset(point.x.coerceIn(-bounds.width * (zoom - 1) / 2, bounds.width * (zoom - 1) / 2), point.y.coerceIn(-bounds.height * (zoom - 1) / 2, bounds.height * (zoom - 1) / 2))
     val gestures = Modifier.pointerInput(Unit) {
         awaitEachGesture {
@@ -49,7 +51,7 @@ import kotlin.math.abs
             settled(scale)
         }
     }.pointerInput(Unit) {
-        detectTapGestures(onDoubleTap = { tap ->
+        detectTapGestures(onTap = { tapped() }, onDoubleTap = { tap ->
             val next = if (scale > 1f) 1f else 2.5f
             offset = if (next == 1f) Offset.Zero else clamp((Offset(bounds.width / 2f, bounds.height / 2f) - tap) * (next - 1), next)
             scale = next; settled(next)
@@ -61,6 +63,7 @@ import kotlin.math.abs
         customActions = listOf(
             CustomAccessibilityAction("Zoom in") { scale = (scale + 1).coerceAtMost(5f); settled(scale); true },
             CustomAccessibilityAction("Reset zoom") { scale = 1f; offset = Offset.Zero; settled(1f); true },
+            CustomAccessibilityAction("Show or hide page thumbnails") { tapped(); true },
         )
     }.focusable()) {
         Box(Modifier.fillMaxSize().graphicsLayer(scaleX = scale, scaleY = scale, translationX = offset.x, translationY = offset.y)) { content() }
