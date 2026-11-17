@@ -70,9 +70,8 @@ import pandora.fashmuyhee.dev.ui.*
             Box(Modifier.fillMaxSize().then(if (!pip) Modifier.windowInsetsPadding(if (immersive) WindowInsets.statusBarsIgnoringVisibility.union(WindowInsets.navigationBars) else WindowInsets.safeDrawing) else Modifier)) {
                 when {
                     !onboarded -> OnboardingScreen { AppServices.files.changed() }
-                    locked && !recovering -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                        PasscodeForm("Unlock Pandora", "Use your vault passcode to continue.", lockBusy, lockError, { lock.unlock(it) }, if (AppServices.vault.status().biometricEnabled) ({ lock.biometric() }) else null, { app.navigator.open(Destination("vault", extra = "reset")) })
-                    }
+                    locked && !recovering -> LockScreen("Pandora", "Locked", "App lock · uses your vault passcode", lockBusy, lockError, { lock.unlock(it) },
+                        if (AppServices.vault.status().biometricEnabled) ({ lock.biometric() }) else null, onForgot = { app.navigator.open(Destination("vault", extra = "reset")) })
                     else -> key(destination.encode()) {
                         when (destination.screen) {
                             "home" -> HomeScreen(app)

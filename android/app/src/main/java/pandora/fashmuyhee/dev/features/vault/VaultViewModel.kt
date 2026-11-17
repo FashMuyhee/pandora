@@ -62,11 +62,17 @@ internal class VaultViewModel(private val mode: String) : ViewModel() {
             }
             else -> work {
                 val result = AppServices.vault.unlockWithPasscode(pin).await()
-                require(result == UnlockResult.OK) { when (result) { UnlockResult.BLOCKED -> "Too many attempts. Wait before trying again."; UnlockResult.NOTREADY -> "Restore access with your recovery phrase."; else -> "Incorrect passcode" } }
+                require(result == UnlockResult.OK) { attemptMessage(result, AppServices.vault.status().failedAttempts.toInt()) }
                 oldPin = pin
                 afterUnlock(app)
             }
         }
+    }
+    /** Creates the vault with a six-digit passcode (and fingerprint when chosen), then shows its recovery phrase. */
+    fun create(pin: String, biometric: Boolean) = work {
+        require(pin.matches(Regex("\\d{6}"))) { "Enter six digits." }
+        val words = AppServices.vault.create(pin, biometric).await()
+        state.value = state.value.copy(stage = "phrase", words = words.toList(), biometric = biometric)
     }
     /** Returns from choosing a new passcode to the recovery words, keeping nothing typed. */
     fun backToPhrase() { recoveryWords = emptyList(); state.value = state.value.copy(stage = "recover", error = "") }

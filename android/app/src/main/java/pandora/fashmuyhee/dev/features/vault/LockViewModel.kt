@@ -38,7 +38,7 @@ internal class LockViewModel : ViewModel() {
         try {
             val result = AppServices.vault.verifyPasscode(pin).await()
             if (result == UnlockResult.OK) locked.value = false
-            else error.value = when (result) { UnlockResult.BLOCKED -> "Too many attempts. Try again after the waiting period."; UnlockResult.NOTREADY -> "Use your recovery phrase to reset the passcode."; else -> "Incorrect passcode" }
+            else error.value = attemptMessage(result, AppServices.vault.status().failedAttempts.toInt())
         } catch (e: Exception) { error.value = e.message ?: "Couldn't verify passcode" }
         finally { busy.value = false }
     }

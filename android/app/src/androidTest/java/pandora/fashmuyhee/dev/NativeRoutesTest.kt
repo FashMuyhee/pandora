@@ -172,4 +172,23 @@ class NativeRoutesTest {
         assertTrue(folder.listFiles()!!.isEmpty())
         assertFalse(AppServices.vault.status().exists)
     }
+
+    @Test fun vaultSetupAndLockScreenUseTheKeypad() {
+        Assume.assumeFalse("Don't alter a vault already present on the emulator", VaultStore.exists())
+        createdVault = true
+        open(""); await("Create your vault")
+        compose.onNodeWithText("6 more digits").assertIsNotEnabled()
+        keypad("1234"); await("2 more digits")
+        keypad("56"); await("Passcode set. You can change it later in Settings.")
+        compose.onAllNodesWithText("Unlock with fingerprint").fetchSemanticsNodes().let { if (it.isNotEmpty()) compose.onNodeWithText("Unlock with fingerprint").performClick() }
+        compose.onNodeWithText("Continue").performClick(); await("STEP 2 OF 2")
+        compose.onNodeWithText("I wrote it down on paper").performScrollTo().performClick()
+        compose.onNodeWithText("Continue").performClick(); await("Your private space")
+        compose.onNodeWithContentDescription("Lock vault").performClick()
+        // The keypad view prompts for the passcode; the fingerprint view (when enabled) shows the locked status instead.
+        compose.waitUntil(15_000) { listOf("Enter your 6-digit passcode", "Use passcode").any { compose.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() } }
+        if (compose.onAllNodesWithText("Use passcode").fetchSemanticsNodes().isNotEmpty()) compose.onNodeWithText("Use passcode").performClick()
+        keypad("000000"); await("Wrong passcode · 4 tries left")
+        keypad("123456"); await("Your private space")
+    }
 }

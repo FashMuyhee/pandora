@@ -74,12 +74,9 @@ import pandora.fashmuyhee.dev.ui.*
         "deleteUnlock" -> VaultKeypadUnlock("Delete vault", "Enter your passcode to delete the vault.", state, model, app)
         "delete" -> DeleteVaultScreen(state, model, app)
         "recoveryUnlock" -> VaultKeypadUnlock("Recovery phrase", "Enter your passcode to show the 24 words.", state, model, app)
-        else -> Column {
-            Row(Modifier.fillMaxWidth().padding(12.dp)) { RoundAction("back", "Back", { app.navigator.back() }) }
-            PasscodeForm(when (state.stage) { "setup" -> "Set up your vault"; "confirm", "newConfirm", "recoverConfirm" -> "Confirm passcode"; "newPin", "recoverPin" -> "New passcode"; else -> "Unlock vault" },
-                if (state.stage == "setup") "Choose six digits for your encrypted private files." else "Enter your six-digit passcode.", state.busy, state.error, { model.submit(it, app, onRecovered) },
-                if (state.stage == "unlock" && state.biometric) ({ model.biometric(app) }) else null, if (state.stage == "unlock") model::forgot else null)
-        }
+        "setup", "confirm" -> VaultSetupScreen(state, model) { app.navigator.back() }
+        else -> LockScreen("Vault", "Private files · locked", "AES-256 · hidden from gallery · screenshots blocked", state.busy, state.error, { model.submit(it, app, onRecovered) },
+            if (state.biometric) ({ model.biometric(app) }) else null, { app.navigator.back() }, model::forgot)
     }
     if (exportDialog) AlertDialog({ exportDialog = false }, title = { Text("Move out of Vault") }, text = { OutlinedTextField(exportFolder, { exportFolder = it }, label = { Text("Destination folder") }) }, confirmButton = { TextButton({ exportDialog = false; model.export(exportFolder, app) }) { Text("Move out") } }, dismissButton = { TextButton({ exportDialog = false }) { Text("Cancel") } })
     if (shred) AlertDialog({ shred = false }, title = { Text("Shred ${state.selected.size} files?") }, text = { Text("These encrypted files cannot be restored.") }, confirmButton = { TextButton({ shred = false; model.shred(app) }) { Text("Shred") } }, dismissButton = { TextButton({ shred = false }) { Text("Cancel") } })

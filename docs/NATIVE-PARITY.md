@@ -51,7 +51,7 @@ The RN source in `src/` is the reference. Status: ✅ matched, 🟡 partly, ❌ 
 | PDF viewer | RN: document header, occurrence search/highlights, shared list zoom with vertical scrolling, page pill and floating rendered thumbnail strip | ✅ (source compared; emulator search, zoom, thumbnail and page-jump checks) |
 | Text/code viewer | RN: document header, language/encoding/wrap toolbar, occurrence search, Markdown preview and floating status/Edit/Save | ✅ (source compared; emulator find/edit/save/discard, encoding, external-change and theme checks) |
 | APK viewer | RN: identity and metadata chips, expandable permission preview, signature and fixed Extract/Open/Install footer | ✅ (source compared; emulator identity, permission list and signature checks) |
-| Vault | Screenshots blocked (FLAG_SECURE) on both; compare by hand | — |
+| Vault | Compared by source (screenshots blocked on both). 1.15.0: RN lock screen for vault and app lock (fingerprint first when on, keypad, "Wrong passcode · N tries left", live wait countdown), single-entry setup with fingerprint switch and the three vault facts. Native keeps "Forgot passcode?" on the app lock | 🟡 browser layout not yet re-compared |
 
 Every RN route now has a native screen. Onboarding has the Choose folders step (1.12.0) and the
 notifications step. In 1.13.0:
@@ -103,5 +103,5 @@ notifications step. In 1.13.0:
 
 ## Next, in order
 
-Check the form sheets on a device; compare the vault browser and unlock with RN by hand. The onboarding welcome and
+Check the form sheets on a device; re-compare the vault browser layout with RN. The onboarding welcome and
 access pages still use the earlier native layout rather than RN's collage and value list.
