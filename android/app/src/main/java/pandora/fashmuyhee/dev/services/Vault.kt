@@ -141,6 +141,25 @@ internal class Vault(private val context: Context) {
     }
   }
 
+  /**
+   * Deletes the whole vault: header, index, encrypted files and this phone's key wraps. Refuses
+   * unless the vault is unlocked and empty, so callers restore or remove every file first.
+   */
+  fun destroy(): NativeTask<Boolean> {
+    val ctx = context
+    return NativeTask.async {
+      synchronized(VaultStore) {
+        val k = VaultStore.keys ?: throw TaskFailure("locked")
+        check(VaultStore.readIndex(k).length() == 0) { "Restore or remove every file before deleting the vault" }
+        lock()
+        check(!VaultStore.dir.exists() || VaultStore.dir.deleteRecursively()) { "Couldn't delete the vault folder" }
+        VaultStore.deleteLocal(ctx)
+        runCatching { VaultCrypto.deleteBiometricKey() }
+      }
+      true
+    }
+  }
+
   fun lock() {
     VaultStore.keys = null
     VaultStore.wipeCaches(context)

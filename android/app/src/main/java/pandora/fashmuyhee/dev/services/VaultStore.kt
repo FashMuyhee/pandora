@@ -29,6 +29,9 @@ internal object VaultStore {
   private val header: File get() = File(dir, "vault.json")
   private val indexFile: File get() = File(dir, "index.pvi")
   private fun local(ctx: Context) = File(ctx.filesDir, "pandora-vault.json")
+
+  /** Removes this phone's passcode / fingerprint wraps, used only when the whole vault is deleted. */
+  fun deleteLocal(ctx: Context) { local(ctx).delete() }
   fun openDir(ctx: Context) = File(ctx.cacheDir, "vault-open")
   fun thumbDir(ctx: Context) = File(ctx.cacheDir, "vault-thumbs")
 

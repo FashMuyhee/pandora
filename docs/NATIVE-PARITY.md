@@ -66,6 +66,9 @@ notifications step. In 1.13.0:
   current passcode (that path called `changePasscode` with an empty old passcode and always failed).
 - Device tests for change, recovery and reset skip when the emulator already holds a vault, as the
   existing vault round-trip test does; their UI is also covered by a render-only test.
+- 1.14.0 adds Delete vault (Security & vault → Delete vault, a native addition requested by the owner):
+  passcode or fingerprint, then restore every file to the folder it came from (default) or shred them,
+  then a confirmation. The vault is removed only once its index is empty; app lock turns off with it.
 
 ## Notes
 

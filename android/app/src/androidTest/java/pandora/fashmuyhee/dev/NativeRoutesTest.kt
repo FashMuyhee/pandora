@@ -132,4 +132,44 @@ class NativeRoutesTest {
         compose.onNodeWithText("Continue").assertIsEnabled().performClick()
         assertTrue(done)
     }
+
+    private fun vaultWithFile(): File = runBlocking {
+        vault("123456")
+        val source = File(folder, "secret.txt").apply { writeText("private words") }
+        assertEquals(UnlockResult.OK, AppServices.vault.unlockWithPasscode("123456").await())
+        val id = AppServices.vault.startImport(arrayOf(source.path))
+        repeat(200) { if (AppServices.archives.getTask(id)?.state == TaskState.DONE) return@repeat; Thread.sleep(50) }
+        AppServices.vault.lock()
+        assertFalse(source.exists())
+        source
+    }
+    private fun deleteVaultThroughSettings(choice: String?) {
+        open("delete"); await("Enter your passcode to delete the vault.")
+        keypad("123456"); await("Restore 1 file")
+        if (choice != null) compose.onNodeWithText(choice).performClick()
+        // The title and the footer button both read "Delete vault"; the button is the last one.
+        compose.onAllNodesWithText("Delete vault").onLast().performClick()
+        await("Delete the vault?")
+        compose.onAllNodesWithText(if (choice == null) "Delete vault" else "Shred and delete").onLast().performClick()
+        compose.waitUntil(20_000) { !VaultStore.exists() }
+        createdVault = false
+    }
+
+    @Test fun deletingTheVaultRestoresItsFilesToWhereTheyCameFrom() {
+        val source = vaultWithFile()
+        AppServices.settings.update("settings.security", "appLock", true)
+        deleteVaultThroughSettings(null)
+        compose.waitUntil(10_000) { source.isFile }
+        assertEquals("private words", source.readText())
+        assertFalse(AppServices.vault.status().exists)
+        assertFalse(AppServices.settings.obj("settings.security").optBoolean("appLock"))
+    }
+
+    @Test fun deletingTheVaultCanShredItsFilesInstead() {
+        val source = vaultWithFile()
+        deleteVaultThroughSettings("Shred 1 file")
+        assertFalse(source.exists())
+        assertTrue(folder.listFiles()!!.isEmpty())
+        assertFalse(AppServices.vault.status().exists)
+    }
 }

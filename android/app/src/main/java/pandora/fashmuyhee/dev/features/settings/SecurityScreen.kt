@@ -41,7 +41,8 @@ private val lockAfter = listOf("Instantly" to "right away", "1 min" to "after 1 
                 SettingsRow("vault", if (status.exists) "Open vault" else "Create vault", if (status.exists) "AES-256 · ${vaultState.removePrefix("vault ")}" else "Private, encrypted files", { vault() }, last = !hasVault)
                 if (hasVault) {
                     SettingsRow("lock", "Change vault passcode", if (status.passcodeChangedMs > 0) "Last changed ${formatDate(status.passcodeChangedMs.toLong())}" else "Six digits", { vault("change") })
-                    SettingsRow("document", "Recovery phrase", if (status.phraseShownMs > 0) "24 words · shown ${formatDate(status.phraseShownMs.toLong())}" else "24 words · keep offline", { vault("recovery") }, last = true)
+                    SettingsRow("document", "Recovery phrase", if (status.phraseShownMs > 0) "24 words · shown ${formatDate(status.phraseShownMs.toLong())}" else "24 words · keep offline", { vault("recovery") })
+                    SettingsRow("trash", "Delete vault", "Restore or shred its files, then remove it", { vault("delete") }, last = true)
                 }
             }
             Text("If you forget the passcode and lose the recovery phrase, vault files cannot be opened. Not by us, not by anyone.",

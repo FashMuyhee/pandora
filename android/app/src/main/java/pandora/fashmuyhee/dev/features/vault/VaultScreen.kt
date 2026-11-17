@@ -37,6 +37,7 @@ import pandora.fashmuyhee.dev.ui.*
     val page = when {
         mode == "change" && state.stage in setOf("unlock", "newPin", "newConfirm") -> "change"
         mode == "recovery" && state.stage == "unlock" -> "recoveryUnlock"
+        mode == "delete" && state.stage == "unlock" -> "deleteUnlock"
         else -> state.stage
     }
     when (page) {
@@ -70,6 +71,8 @@ import pandora.fashmuyhee.dev.ui.*
         "phrase" -> RecoveryPhraseScreen(state.words, setup = mode != "recovery", { model.savedPhrase(app) }, { app.navigator.back() })
         "recover", "recoverPin", "recoverConfirm" -> VaultRestoreScreen(state, model, forgot = mode == "reset" || AppServices.vault.status().ready, { app.navigator.back() }, onRecovered)
         "change" -> ChangePasscodeScreen(state, model, app)
+        "deleteUnlock" -> VaultKeypadUnlock("Delete vault", "Enter your passcode to delete the vault.", state, model, app)
+        "delete" -> DeleteVaultScreen(state, model, app)
         "recoveryUnlock" -> VaultKeypadUnlock("Recovery phrase", "Enter your passcode to show the 24 words.", state, model, app)
         else -> Column {
             Row(Modifier.fillMaxWidth().padding(12.dp)) { RoundAction("back", "Back", { app.navigator.back() }) }

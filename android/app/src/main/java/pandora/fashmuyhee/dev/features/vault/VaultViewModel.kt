@@ -87,9 +87,28 @@ internal class VaultViewModel(private val mode: String) : ViewModel() {
             "change" -> state.value = state.value.copy(stage = "newPin")
             "recovery" -> state.value = state.value.copy(stage = "phrase", words = AppServices.vault.recoveryPhrase().await().toList())
             "biometric" -> { val enabled = !AppServices.vault.status().biometricEnabled; check(AppServices.vault.setBiometric(enabled).await()) { "Fingerprint unlock wasn't changed" }; app.message(if (enabled) "Fingerprint unlock enabled" else "Fingerprint unlock disabled"); app.navigator.back() }
+            "delete" -> { state.value = state.value.copy(stage = "delete"); load() }
             "disableAppLock" -> { AppServices.settings.update("settings.security", "appLock", false); app.navigator.back() }
             else -> { state.value = state.value.copy(stage = "browser"); load() }
         }
+    }
+    /**
+     * Deletes the vault. With [restore], every file is first decrypted back into the folder it came
+     * from (Download when that folder is gone), under a free name so nothing is overwritten; otherwise
+     * the files are shredded. App lock uses the vault passcode, so it is turned off too.
+     */
+    fun deleteVault(restore: Boolean, app: AppViewModel) = work {
+        val ids = AppServices.vault.list().await().map { it.id }
+        if (ids.isNotEmpty()) {
+            if (restore) waitTask(AppServices.vault.startExport(ids.toTypedArray(), "")) else AppServices.vault.remove(ids.toTypedArray()).await()
+        }
+        check(AppServices.vault.list().await().isEmpty()) { "Some files are still in the vault, so it wasn't deleted" }
+        check(AppServices.vault.destroy().await()) { "Couldn't delete the vault" }
+        AppServices.settings.update("settings.security", "appLock", false)
+        AppServices.files.changed()
+        state.value = VaultUi(stage = "setup")
+        app.message(when { ids.isEmpty() -> "Vault deleted"; restore -> "Vault deleted · ${pandora.fashmuyhee.dev.files.plural(ids.size, "file")} restored"; else -> "Vault deleted · ${pandora.fashmuyhee.dev.files.plural(ids.size, "file")} shredded" })
+        app.navigator.back()
     }
     fun savedPhrase(app: AppViewModel) { state.value = state.value.copy(words = emptyList(), stage = "browser"); if (mode == "recovery") app.navigator.back() else load() }
     private fun load() = work { state.value = state.value.copy(items = AppServices.vault.list().await().toList()) }
