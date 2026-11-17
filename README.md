@@ -22,56 +22,67 @@ Pandora is an offline file manager for Android. It shows what's on your phone at
 
 ## Tech stack
 
-- [Expo](https://expo.dev) SDK 57 with React Native 0.86 (New Architecture) and Expo Router
-- TypeScript with the React Compiler
-- [Nitro Modules](https://nitro.margelo.com) bridging to native code:
-  - `native-core/`: a C++ engine for walking, indexing, searching, sorting, hashing (duplicates), transfers and trash, with its own test suite
-  - `modules/pandora-core/`: the Nitro module that exposes the engine plus Kotlin services (storage access, MediaStore, Wi-Fi server, vault)
-- FlashList for long lists, Reanimated for motion
+- Kotlin and Jetpack Compose for the Android application, with native saved navigation.
+- Kotlin file listing, a SQLite search index, cancellable duplicate hashing and an ordered
+  copy/move queue with foreground notifications.
+- Media3 for video, background audio and lock-screen controls; Android PdfRenderer for PDF.
+- The existing Tink vault, zip4j/Commons Compress archives and local Wi-Fi server, called
+  directly from Kotlin services without a JavaScript bridge.
+- The existing MMKV id and JSON keys, vault encryption and per-volume trash formats.
+
+The APK contains no Expo, React Native, Hermes or Nitro runtime. Node and Metro are not
+needed to build or run the native application.
 
 ## Project layout
 
 ```
-src/
-  app/            routes (Expo Router)
-  components/     shared UI (ui/, dock/, sheet/, ...)
-  features/       one folder per feature: components, hooks, utils, services
-  lib/            app-wide helpers
-  theme/          palettes, accents, tokens, ThemeProvider
-native-core/      C++ file engine + tests
-modules/          pandora-core Nitro module (C++ / Kotlin)
-docs/             implementation plan and design references
+android/app/src/main/java/pandora/fashmuyhee/dev/
+  features/       Compose screens and feature ViewModels
+  ui/             theme, shared controls, dock and file-location headers
+  files/          Kotlin index, search, mutations, trash and transfer queue
+  services/       Android storage, vault, archives, PDFs, apps and Wi-Fi
+  data/           compatible persisted settings and backup format
+  navigation/     saved route and tab stacks
+android/app/src/test/          filesystem and geometry tests
+android/app/src/androidTest/   emulator UI and data-compatibility tests
+docs/                         existing design references
+src/, modules/, native-core/  previous implementation retained as migration reference
 ```
 
 Coding conventions, the versioning rule and screen patterns are in [AGENTS.md](AGENTS.md).
 
 ## Getting started
 
-Requirements: Node, the Android SDK, and an Android device or emulator with USB debugging. Pandora uses native modules, so it runs as a development build, not in Expo Go.
+Requirements: JDK 17, the Android SDK, and an Android device or emulator with USB debugging.
+Set `ANDROID_HOME` to your SDK directory. Android Studio is not required.
 
 ```bash
-npm install
-npx expo run:android          # build and install a development build
-npx expo start --dev-client   # start Metro for an installed dev build
+./android/gradlew -p android assembleDebug
+./android/gradlew -p android installDebug
+adb shell am start -n pandora.fashmuyhee.dev/.MainActivity
 ```
 
-Release APK (arm64):
+The debug APK is `android/app/build/outputs/apk/debug/app-debug.apk`. It uses the existing
+development keystore. Production release builds require the owner's release-signing configuration.
+To compile a release artifact:
 
 ```bash
-CI=1 npx expo prebuild --platform android --no-install
-cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
+./android/gradlew -p android assembleRelease
 ```
 
-The APK is written to `android/app/build/outputs/apk/release/app-release.apk`.
+Run one native build at a time. `android/` is now source-controlled application code;
+do not run Expo prebuild, which would overwrite it.
 
 ## Checks
 
 ```bash
-npx tsc --noEmit   # typecheck
-npx expo lint      # lint
+./android/gradlew -p android testDebugUnitTest lintDebug
+./android/run-emulator-tests.sh  # builds, installs, tests and launches on the emulator
+npm run typecheck   # retained TypeScript reference
+npm run lint        # retained TypeScript reference
 ```
 
-Native engine tests:
+Previous C++ engine tests remain available for comparison:
 
 ```bash
 cmake -S native-core -B native-core/build && cmake --build native-core/build
@@ -80,4 +91,6 @@ cmake -S native-core -B native-core/build && cmake --build native-core/build
 
 ## Versioning
 
-Every feature or fix bumps the version (`major.minor.patch`) in `app.json` and `package.json`, and Android's `versionCode` goes up by 1. See [AGENTS.md](AGENTS.md#versioning-project-rule--always-follow).
+Every feature or fix bumps the version (`major.minor.patch`) in `app.json` and `package.json`,
+and Android's `versionCode` goes up by 1. Gradle reads the version directly from `app.json`.
+See [AGENTS.md](AGENTS.md#versioning).

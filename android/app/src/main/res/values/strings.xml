@@ -1,0 +1,7 @@
+<resources>
+  <string name="app_name">Pandora</string>
+  <string name="expo_system_ui_user_interface_style" translatable="false">automatic</string>
+  <string name="pandora_shortcut_wifi_short" translatable="false">Wi-Fi transfer</string>
+  <string name="pandora_shortcut_wifi_long" translatable="false">Share files over Wi-Fi</string>
+  <string name="expo_splash_screen_resize_mode" translatable="false">contain</string>
+</resources>

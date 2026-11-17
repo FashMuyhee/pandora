@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+  <shortcut
+      android:shortcutId="wifi-transfer"
+      android:enabled="true"
+      android:icon="@drawable/pandora_ic_wifi_shortcut"
+      android:shortcutShortLabel="@string/pandora_shortcut_wifi_short"
+      android:shortcutLongLabel="@string/pandora_shortcut_wifi_long">
+    <intent
+        android:action="android.intent.action.VIEW"
+        android:targetPackage="pandora.fashmuyhee.dev"
+        android:targetClass="pandora.fashmuyhee.dev.MainActivity"
+        android:data="pandora://wifi" />
+  </shortcut>
+</shortcuts>

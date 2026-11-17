@@ -1,0 +1,57 @@
+# Native parity audit
+
+Side-by-side comparison of the Expo build (1.7.0, Pixel 8) and the native Kotlin build
+(1.8.0, emulator), both 1080×2400 at 345 dpi, dark theme, mint, comfortable density.
+The RN source in `src/` is the reference. Status: ✅ matched, 🟡 partly, ❌ open.
+
+## Shared primitives (affect every screen)
+
+| Gap | RN reference | Status |
+| --- | --- | --- |
+| Back button is a filled, bordered circle | `components/ui/BackButton.tsx`: transparent 44 dp, chevron only | ✅ |
+| Stacked pages show a subtitle and no eyebrow | Settings pages: "Settings" eyebrow above the large title, no subtitle | ✅ |
+| Grouped rows have bare accent icons, no separators | `ListRow` + `IconWell`: raised 36 dp well, neutral icon, hairline separators, chevron | ✅ |
+| Section titles inside cards | `SectionLabel` (inset): tertiary callout label above a bordered `Group` | ✅ |
+| Choices rendered as pill chips | `Segmented`: full-width track with a sliding accent thumb | ✅ |
+| Theme lacks per-kind tints, `pressed`, `success`, category `free`/`other` | `theme/palettes.ts` | ✅ |
+| Text pluralisation "1 items" | `formatCount` + "1 item" | ✅ |
+| Sizes "329.0 KB", dates "Oct 23, 2026" | `lib/format.ts`: "329 KB", "23 Oct", "09:14", "3 h ago" | ✅ |
+| Icon set missing palette, sdCard, chip, gallery… | `components/ui/Icon.tsx` `iconPaths` (now generated 1:1) | ✅ |
+
+## Screens
+
+| Screen | Differences | Status |
+| --- | --- | --- |
+| Home | Category tiles lack full-bleed newest photo/video with scrim, play badge and Documents' newest-file chip; quick chips are Material AssistChips without counts; Recent is a list instead of three preview cards with "10 h ago"; Favourites hidden when empty (RN shows hint); Pinned rows should be icon + name + location hint; legend lacks sizes and "Other" | ✅ |
+| Files (folder) | Filter chips lack counts and use different set (RN: All, Folders n, Images n, Videos n, Docs n, Apps n, Archives n); extra breadcrumb at root; no "+" FAB beside the dock; "1 items" | ✅ |
+| Clean | RN: "Ready to free" figure + bar, Duplicates scan card, one grouped list (Large files, Old downloads, Installed APKs, Screenshots, Thumbnail caches) with mono sizes and chevrons, single "Clean N" button. Native: checkbox cards and a "Move to Trash" card | ✅ |
+| Tools | RN: grid/list segmented toggle, analyzer card with mini treemap, "Scanned … · N files", mono used figure; bordered tiles with icon wells; Operations full width. Native: hamburger, plain tiles | ✅ |
+| Settings | RN: section labels (General, Privacy & power, Data), Storage access row with status dot, Wi-Fi transfer row, AI "Soon" row, version on About, footer note | ✅ |
+| Appearance | RN: theme preview cards, accent swatches with preview (hex, slider, chip, FAB), segmented Motion and Density with hints | ✅ |
+| Files & trash | RN: Trash / Browsing / Thumbnails sections, segmented auto-empty and sort, Open trash row, cache meter with "Clear cache" | ✅ |
+| Storage analyzer | RN: "Analyzer" with scanned eyebrow, big figure, bar + legend, "What's using space" rows with bars, Biggest folders with bars. Native: treemap/sunburst | ❌ |
+| Apps | RN: Tools / Apps eyebrow, search + sort buttons, usage-access card with button, User/System segmented counts, expandable rows with mono size | ❌ |
+| Wi-Fi transfer | RN: status line, QR + PIN + network card, URL copy row, Activity list, Start server button. Native: a single switch | ❌ |
+| Trash | RN: Tools / Trash eyebrow, size figure with Empty trash, retention picker, Recently deleted list with "Deletes in n days" | 🟡 (not compared with data) |
+| Operations | RN: Tools eyebrow, "Nothing running" dashed card | ❌ |
+| Duplicates | RN: explainer + Scan button before scanning | 🟡 |
+| Large files | RN: Size sort chip + type chips with counts (both now shared with folders); header and rows not yet compared | 🟡 |
+| Vault | Screenshots blocked (FLAG_SECURE) on both; compare by hand | — |
+
+Routes with no native screen yet: `receive` (share inbox), `settings/passcode`,
+`vault/recovery`, `vault/reset`, onboarding `folders` and `notifications` steps.
+
+## Notes
+
+- Clean keeps the native delete review sheet before moving files to Trash (AGENTS.md requires
+  the existing confirmation flow), where the RN build moves them straight away with an Undo.
+- "Thumbnail caches" on Clean is now the system `.thumbnails` folders, as in RN; Pandora's own
+  preview cache stays under Settings › Files & trash.
+- Emulator verification: launch with `adb shell am start -W -n pandora.fashmuyhee.dev/.MainActivity`.
+  Launching through `monkey` sometimes leaves SystemUI's splash window stuck over the app.
+
+## Next, in order
+
+Security, Backup, About; Storage analyzer; Apps; Wi-Fi transfer; Trash; Operations;
+Duplicates; Large files (category); file action sheets and viewers; onboarding; then the
+missing routes above.

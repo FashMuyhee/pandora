@@ -1,0 +1,118 @@
+package pandora.fashmuyhee.dev.features.vault
+
+import androidx.lifecycle.*
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.*
+import pandora.fashmuyhee.dev.*
+import pandora.fashmuyhee.dev.services.*
+
+/** Native vault state: credentials and decrypted keys stay in service memory, never saved navigation. */
+internal data class VaultUi(val stage: String = "unlock", val items: List<VaultItem> = emptyList(), val words: List<String> = emptyList(), val busy: Boolean = false, val error: String = "", val filter: String = "All", val selected: Set<String> = emptySet(), val biometric: Boolean = false, val task: String = "")
+
+/** Preserves vault setup, recovery, biometric unlock and encrypted-file operations. */
+internal class VaultViewModel(private val mode: String) : ViewModel() {
+    val state = MutableStateFlow(VaultUi())
+    private var firstPin = ""
+    private var oldPin = ""
+    private var recoveryWords = emptyList<String>()
+    init { resume() }
+    /** Revalidates the session after background locking before showing cached file names. */
+    fun resume() {
+        val status = AppServices.vault.status()
+        val stage = when {
+            mode == "reset" -> "recover"
+            !status.exists -> "setup"
+            !status.ready -> "recover"
+            status.unlocked && mode.isBlank() -> "browser"
+            else -> "unlock"
+        }
+        if (state.value.stage !in setOf("phrase", "confirm", "newPin", "newConfirm", "recoverPin", "recoverConfirm")) state.value = state.value.copy(stage = stage, biometric = status.biometricEnabled)
+        if (stage == "browser") load()
+    }
+    fun filter(value: String) { state.value = state.value.copy(filter = value, selected = emptySet()) }
+    fun select(id: String) { state.value = state.value.copy(selected = if (id in state.value.selected) state.value.selected - id else state.value.selected + id) }
+    fun clearSelection() { state.value = state.value.copy(selected = emptySet()) }
+    fun forgot() { state.value = state.value.copy(stage = "recover", error = "") }
+    fun recovery(phrase: String) {
+        val words = phrase.trim().lowercase().split(Regex("\\s+"))
+        if (words.size != 24) { state.value = state.value.copy(error = "Enter all 24 recovery words in order."); return }
+        recoveryWords = words; state.value = state.value.copy(stage = "recoverPin", error = "")
+    }
+    /** Confirms new passcodes before changing any encrypted key wrapper. */
+    fun submit(pin: String, app: AppViewModel, onRecovered: () -> Unit = {}) {
+        if (!pin.matches(Regex("\\d{6}"))) { state.value = state.value.copy(error = "Enter six digits."); return }
+        when (state.value.stage) {
+            "setup", "newPin", "recoverPin" -> {
+                firstPin = pin
+                state.value = state.value.copy(stage = when (state.value.stage) { "setup" -> "confirm"; "newPin" -> "newConfirm"; else -> "recoverConfirm" }, error = "")
+            }
+            "confirm", "newConfirm", "recoverConfirm" -> {
+                if (pin != firstPin) { state.value = state.value.copy(error = "Passcodes don't match. Try again."); return }
+                work {
+                    when (state.value.stage) {
+                        "confirm" -> { val words = AppServices.vault.create(pin, false).await(); state.value = state.value.copy(stage = "phrase", words = words.toList()) }
+                        "newConfirm" -> { check(AppServices.vault.changePasscode(oldPin, pin).await() == UnlockResult.OK) { "Couldn't change passcode" }; oldPin = ""; app.message("Passcode changed"); app.navigator.back() }
+                        else -> { check(AppServices.vault.recover(recoveryWords.toTypedArray(), pin).await()) { "The recovery phrase didn't match this vault" }; recoveryWords = emptyList(); onRecovered(); state.value = state.value.copy(stage = "browser"); load() }
+                    }
+                    firstPin = ""
+                }
+            }
+            else -> work {
+                val result = AppServices.vault.unlockWithPasscode(pin).await()
+                require(result == UnlockResult.OK) { when (result) { UnlockResult.BLOCKED -> "Too many attempts. Wait before trying again."; UnlockResult.NOTREADY -> "Restore access with your recovery phrase."; else -> "Incorrect passcode" } }
+                oldPin = pin
+                afterUnlock(app)
+            }
+        }
+    }
+    fun biometric(app: AppViewModel) = work { if (AppServices.vault.unlockWithBiometric("Unlock vault").await()) afterUnlock(app) }
+    private suspend fun afterUnlock(app: AppViewModel) {
+        when (mode) {
+            "change" -> state.value = state.value.copy(stage = "newPin")
+            "recovery" -> state.value = state.value.copy(stage = "phrase", words = AppServices.vault.recoveryPhrase().await().toList())
+            "biometric" -> { val enabled = !AppServices.vault.status().biometricEnabled; check(AppServices.vault.setBiometric(enabled).await()) { "Fingerprint unlock wasn't changed" }; app.message(if (enabled) "Fingerprint unlock enabled" else "Fingerprint unlock disabled"); app.navigator.back() }
+            "disableAppLock" -> { AppServices.settings.update("settings.security", "appLock", false); app.navigator.back() }
+            else -> { state.value = state.value.copy(stage = "browser"); load() }
+        }
+    }
+    fun savedPhrase(app: AppViewModel) { state.value = state.value.copy(words = emptyList(), stage = "browser"); if (mode == "recovery") app.navigator.back() else load() }
+    private fun load() = work { state.value = state.value.copy(items = AppServices.vault.list().await().toList()) }
+    fun lock() { AppServices.vault.lock(); state.value = VaultUi(stage = "unlock", biometric = AppServices.vault.status().biometricEnabled) }
+    fun importFiles(paths: List<String>, app: AppViewModel) = work {
+        val id = AppServices.vault.startImport(paths.toTypedArray()); waitTask(id)
+        paths.filter { !java.io.File(it).exists() }.forEach { AppServices.settings.remap(it, null) }
+        AppServices.storage.scanPaths(paths.toTypedArray()); AppServices.files.changed(); app.message("Files moved into Vault")
+        state.value = state.value.copy(items = AppServices.vault.list().await().toList(), task = "")
+    }
+    fun open(item: VaultItem, app: AppViewModel) = work {
+        val path = AppServices.vault.openCopy(item.id).await()
+        check(path.isNotBlank()) { "Couldn't decrypt this file" }
+        app.open(pandora.fashmuyhee.dev.files.fileItem(java.io.File(path)))
+    }
+    fun share(app: AppViewModel) = work {
+        val paths = state.value.selected.map { AppServices.vault.openCopy(it).await() }.filter { it.isNotBlank() }
+        withContext(Dispatchers.Main) { app.external { AppServices.storage.shareFiles(paths.toTypedArray()) } }
+    }
+    fun export(folder: String, app: AppViewModel) = work {
+        val id = AppServices.vault.startExport(state.value.selected.toTypedArray(), folder); waitTask(id)
+        state.value = state.value.copy(items = AppServices.vault.list().await().toList(), selected = emptySet(), task = "")
+        AppServices.files.changed(); app.message("Moved out of Vault")
+    }
+    fun shred(app: AppViewModel) = work {
+        AppServices.vault.remove(state.value.selected.toTypedArray()).await()
+        state.value = state.value.copy(items = AppServices.vault.list().await().toList(), selected = emptySet()); app.message("Files removed from Vault")
+    }
+    private suspend fun waitTask(id: String) {
+        state.value = state.value.copy(task = id)
+        while (true) {
+            val task = AppServices.archives.getTask(id) ?: error("Operation is no longer available")
+            if (task.state != TaskState.RUNNING) { check(task.state == TaskState.DONE) { task.error.ifBlank { "Operation cancelled" } }; break }
+            delay(200)
+        }
+    }
+    private fun work(block: suspend () -> Unit) = viewModelScope.launch {
+        state.value = state.value.copy(busy = true, error = "")
+        try { block() } catch (e: CancellationException) { throw e } catch (e: Exception) { state.value = state.value.copy(error = e.message ?: "Couldn't access the vault") }
+        finally { state.value = state.value.copy(busy = false) }
+    }
+}

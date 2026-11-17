@@ -1,7 +1,7 @@
 {
   "name": "pandora",
   "main": "expo-router/entry",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "dependencies": {
     "@expo-google-fonts/geist": "^0.4.2",
     "@expo-google-fonts/geist-mono": "^0.4.3",
@@ -50,8 +50,12 @@
     "typescript": "~6.0.3"
   },
   "scripts": {
-    "start": "expo start --dev-client",
-    "android": "expo run:android",
+    "start": "adb shell am start -n pandora.fashmuyhee.dev/.MainActivity",
+    "android": "./android/gradlew -p android installDebug",
+    "build:android": "./android/gradlew -p android assembleDebug",
+    "lint:android": "./android/gradlew -p android lintDebug",
+    "test:android": "./android/run-emulator-tests.sh",
+    "legacy:start": "expo start --dev-client",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
     "test:native": "cmake -S native-core -B native-core/build -DCMAKE_BUILD_TYPE=Debug && cmake --build native-core/build && ./native-core/build/native_core_tests"

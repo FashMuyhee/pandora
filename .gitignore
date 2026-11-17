@@ -40,7 +40,12 @@ example
 
 # generated native folders
 /ios
-/android
+/android/.gradle/
+/android/.kotlin/
+/android/build/
+/android/app/build/
+/android/local.properties
+/android/captures/
 native-core/build/
 
 # Native module build outputs
