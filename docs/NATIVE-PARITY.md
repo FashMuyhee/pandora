@@ -54,7 +54,7 @@ The RN source in `src/` is the reference. Status: ✅ matched, 🟡 partly, ❌ 
 | Vault | Screenshots blocked (FLAG_SECURE) on both; compare by hand | — |
 
 Routes with no native screen yet: `receive` (share inbox), `settings/passcode`,
-`vault/recovery`, `vault/reset`, onboarding `folders` step. The native notifications step exists.
+`vault/recovery`, `vault/reset`. Onboarding now has the Choose folders step (1.12.0) and the notifications step.
 
 ## Notes
 
@@ -89,4 +89,5 @@ Routes with no native screen yet: `receive` (share inbox), `settings/passcode`,
 
 ## Next, in order
 
-Check the form sheets on a device; vault; onboarding; then the missing routes above.
+Check the form sheets on a device; vault; then the missing routes above. The onboarding welcome and
+access pages still use the earlier native layout rather than RN's collage and value list.
