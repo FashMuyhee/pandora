@@ -114,5 +114,7 @@ internal fun collectionTitle(kind: String) = mapOf("photos" to "Photos", "videos
 internal fun sourceOf(path: String): String = when {
     path.contains("com.whatsapp.w4b") -> "WhatsApp Business"; path.contains("WhatsApp", true) || path.contains("com.whatsapp") -> "WhatsApp"
     path.contains("/DCIM/Camera/") -> "Camera"; path.contains("/Download/") -> "Downloads"
+    // A file at the top of a volume would otherwise be labelled with the volume's last segment ("0").
+    File(path).parent == AppServices.files.root -> "Internal"
     else -> File(path).parentFile?.name ?: "Storage"
 }

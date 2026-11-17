@@ -4,7 +4,8 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import androidx.compose.ui.focus.*
 import androidx.compose.ui.*
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.*
@@ -16,9 +17,12 @@ import androidx.compose.ui.unit.*
  *
  * @param leading Visual before the text, such as a kind tile.
  * @param trailing Content after the text, such as a locked extension pill or a clear button.
+ * @param autoFocus Takes focus (and opens the keyboard) when first shown, as form sheets do.
  */
 @Composable internal fun FieldBox(value: String, onChange: (String) -> Unit, label: String, modifier: Modifier = Modifier, placeholder: String = "", invalid: Boolean = false,
-    onDone: () -> Unit = {}, leading: (@Composable () -> Unit)? = null, trailing: (@Composable () -> Unit)? = null) {
+    onDone: () -> Unit = {}, leading: (@Composable () -> Unit)? = null, trailing: (@Composable () -> Unit)? = null, autoFocus: Boolean = false) {
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(autoFocus) { if (autoFocus) runCatching { focus.requestFocus() } }
     val c = LocalPandoraColors.current
     val ring = if (invalid) c.danger else c.accent
     val shape = RoundedCornerShape(16.dp)
@@ -27,7 +31,7 @@ import androidx.compose.ui.unit.*
         leading?.invoke()
         Box(Modifier.weight(1f)) {
             if (value.isEmpty()) androidx.compose.material3.Text(placeholder, style = PandoraType.body.copy(fontSize = 16.sp), color = c.tertiary)
-            BasicTextField(value, onChange, Modifier.fillMaxWidth().semantics { contentDescription = label }, singleLine = true, textStyle = PandoraType.body.copy(fontSize = 16.sp, color = c.text),
+            BasicTextField(value, onChange, Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = label }, singleLine = true, textStyle = PandoraType.body.copy(fontSize = 16.sp, color = c.text),
                 cursorBrush = SolidColor(c.accent), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { onDone() }))
         }
         trailing?.invoke()

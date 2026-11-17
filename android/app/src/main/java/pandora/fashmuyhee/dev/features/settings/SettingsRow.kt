@@ -24,5 +24,5 @@ import pandora.fashmuyhee.dev.ui.*
         }
         if (value != null) Text(value, style = PandoraType.code.copy(fontSize = 13.sp), color = c.secondary)
         if (soon) Pill("Soon", subtle = true)
-    }, chevron = onClick != null, onClick = onClick, dimmed = soon, minHeight = 66.dp, last = last, label = "$title, $sub${if (soon) ", coming soon" else ""}")
+    }, chevron = onClick != null, onClick = onClick, dimmed = soon, minHeight = 66.dp, last = last, label = if (soon) "$title, $sub, coming soon" else null)
 }

@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.*
  * @param last Last row of its group, drawn without a separator.
  * @param dimmed Faded for features that are not built yet.
  * @param onClick Makes the row pressable; without it the row is static.
+ * @param label Spoken description that replaces the row's text, only when the text alone would mislead (a "Soon" row).
  */
 @Composable internal fun ListRow(
     title: String, subtitle: String? = null, leading: (@Composable () -> Unit)? = null, trailing: (@Composable RowScope.() -> Unit)? = null,
@@ -29,7 +30,8 @@ import androidx.compose.ui.unit.*
     val separator = c.separator
     Row(Modifier.fillMaxWidth().heightIn(min = minHeight).alpha(if (dimmed) .6f else 1f)
         .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
-        .clearAndSetSemantics { contentDescription = label ?: listOfNotNull(title, subtitle).joinToString(", "); if (onClick != null) role = Role.Button }
+        // Merged rather than replaced, so the row keeps its visible text for TalkBack and for tests.
+        .semantics(mergeDescendants = true) { if (label != null) contentDescription = label; if (onClick != null) role = Role.Button }
         .drawBehind { if (!last) drawRect(separator, Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx())) }
         .padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         leading?.invoke()

@@ -38,7 +38,7 @@ class NativeUiTest {
     @Test fun allDockTabsAndSettingsDestinationsWork() {
         listOf("Files", "Clean", "Tools", "Home").forEach { label -> compose.onNodeWithContentDescription(label).performClick(); compose.waitForIdle() }
         compose.onNodeWithContentDescription("Settings").performClick()
-        listOf("Appearance", "Files & trash", "Security & vault", "Backup & restore", "About Pandora").forEach { section ->
+        listOf("Appearance", "Files & trash", "Security & vault", "Backup of settings", "About").forEach { section ->
             compose.onNodeWithText(section).performClick(); compose.waitForIdle()
             compose.onNodeWithContentDescription("Back").performClick(); compose.waitForIdle()
         }
@@ -92,6 +92,8 @@ class NativeUiTest {
             File(folder, name).outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
             bitmap.recycle()
         }
+        // The viewer follows the folder's default Recent sort, so make "first" the newer file.
+        File(folder, "second.png").setLastModified(System.currentTimeMillis() - 60_000)
         navigate(Destination("viewer", File(folder, "first.png").path))
         compose.waitUntil(10_000) { compose.onAllNodesWithText("1 of 2", substring = true).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithContentDescription("first.png").performTouchInput { swipeLeft() }

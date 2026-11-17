@@ -34,7 +34,7 @@ internal fun locationLabel(folder: String): String {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Name", style = PandoraType.callout, color = c.secondary)
             val tile = c.kind(if (folder) "folder" else "doc")
-            FieldBox(name, { name = it.take(255) }, "Name", placeholder = if (folder) "Folder name" else "notes.txt", invalid = check.blocked, onDone = ::submit,
+            FieldBox(name, { name = it.take(255) }, "Name", placeholder = if (folder) "Folder name" else "notes.txt", invalid = check.blocked, onDone = ::submit, autoFocus = true,
                 leading = { IconWell(if (folder) "folder" else "document", 32.dp, 10.dp, tile.bg, tile.fg, iconSize = 18.dp) },
                 trailing = if (name.isNotEmpty()) ({ IconWell("close", 24.dp, 12.dp, c.border, c.text, Modifier.clickable { name = "" }.semantics { contentDescription = "Clear name" }, iconSize = 12.dp, strokeWidth = 2.4f) }) else null)
             NameHint(check, name.length)

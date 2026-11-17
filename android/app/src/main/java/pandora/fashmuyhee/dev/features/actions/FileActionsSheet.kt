@@ -15,7 +15,7 @@ private data class SheetAction(val key: String, val label: String, val icon: Str
     GroupCard(padded = false, bordered = false) {
         actions.forEachIndexed { i, a ->
             ListRow(a.label, leading = { PandoraIcon(a.icon, color = if (a.danger) c.danger else c.text) }, trailing = { if (a.hint != null) Text(a.hint, style = PandoraType.callout, color = c.tertiary) },
-                chevron = a.hint == null, onClick = { onRun(a.key) }, minHeight = 50.dp, last = i == actions.lastIndex, danger = a.danger, label = listOfNotNull(a.label, a.hint).joinToString(", "))
+                chevron = a.hint == null, onClick = { onRun(a.key) }, minHeight = 50.dp, last = i == actions.lastIndex, danger = a.danger)
         }
     }
 }

@@ -17,6 +17,6 @@ internal class ImageViewModel(private val path: String) : ViewModel() {
             val view = ViewOptions.read(AppServices.settings.obj("view.folders").optJSONObject(parent) ?: AppServices.settings.obj("view.default"), false)
             val siblings = sortedFiles(AppServices.files.list(parent).filter { it.kind == "image" && (view.showHidden || !it.name.startsWith('.')) }, view)
             if (siblings.any { it.path == path }) images.value = siblings
-        }
+        }.onFailure { android.util.Log.w("Pandora", "Couldn't list images beside $path", it) }
     } }
 }

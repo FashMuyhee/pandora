@@ -35,7 +35,7 @@ import java.io.File
         SheetTitle(if (many) "Batch rename" else "Rename", selectionMeta(state.targets), mono = true, leading = { if (!many) FileThumbnail(first, Modifier.size(48.dp)) })
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row { Text(if (many) "Pattern" else "Name", Modifier.weight(1f), style = PandoraType.callout, color = c.secondary); if (!many) Text("${names[0].length}/255", style = PandoraType.code, color = c.tertiary) }
-            FieldBox(name, { name = it.take(255) }, if (many) "Pattern" else "Name", invalid = check.blocked && !check.ok, onDone = ::submit, trailing = if (!many && locked && ext.isNotEmpty()) ({
+            FieldBox(name, { name = it.take(255) }, if (many) "Pattern" else "Name", invalid = check.blocked && !check.ok, onDone = ::submit, autoFocus = true, trailing = if (!many && locked && ext.isNotEmpty()) ({
                 Row(Modifier.height(30.dp).background(c.raised, CircleShape).padding(horizontal = 10.dp).semantics(mergeDescendants = true) { contentDescription = "Extension .$ext locked" }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     PandoraIcon("lock", Modifier.size(14.dp), c.secondary, strokeWidth = 2f); Text(".$ext", style = PandoraType.code, color = c.secondary)
                 }
