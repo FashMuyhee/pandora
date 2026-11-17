@@ -1,39 +1,47 @@
 package pandora.fashmuyhee.dev.features.actions
 
-import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.*
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
-import androidx.compose.ui.*
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import pandora.fashmuyhee.dev.AppViewModel
 import pandora.fashmuyhee.dev.data.objects
+import pandora.fashmuyhee.dev.files.plural
 import pandora.fashmuyhee.dev.ui.*
 
-/** Applies existing coloured tags, and creates tags using the original tag model. */
+/** Longest tag name, as in the original. */
+private const val TAG_NAME_MAX = 24
+
+/** Tags sheet: apply tags to every chosen item and create new ones; changes save as you go. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable internal fun TagsSheet(state: ActionState, app: AppViewModel) {
+    val c = LocalPandoraColors.current
     val revision by app.settings.revision.collectAsState()
     val data = remember(revision) { app.settings.obj("files.tags") }
     var name by remember { mutableStateOf("") }
-    var color by remember { mutableStateOf("#6FE0CF") }
-    val colors = listOf("#6FE0CF", "#8E8CFF", "#8AB8FF", "#F5C04A", "#FF8F87", "#D5A6F0")
-    SheetFrame("Add tag", state, app::dismissSheet) {
-        data.optJSONArray("tags")?.objects()?.forEach { tag ->
-            val id = tag.optString("id")
-            val checked = state.targets.all { target -> data.optJSONArray("items")?.objects()?.find { it.optString("path") == target.path }?.optJSONArray("tags")?.let { values -> (0 until values.length()).any { values.optString(it) == id } } == true }
-            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { app.applyTag(id, !checked) }, verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(10.dp).background(runCatching { Color(android.graphics.Color.parseColor(tag.optString("color"))) }.getOrDefault(LocalPandoraColors.current.accent), CircleShape))
-                Text(tag.optString("name"), Modifier.weight(1f).padding(start = 12.dp))
-                Checkbox(checked, { app.applyTag(id, it) })
+    var color by remember { mutableStateOf(tagColors.first().second) }
+    val n = state.targets.size
+    val paths = state.targets.map { it.path }.toSet()
+    val tagged = (data.optJSONArray("items")?.objects() ?: emptyList()).filter { it.optString("path") in paths }
+        .flatMap { item -> item.optJSONArray("tags")?.let { a -> (0 until a.length()).map { a.optString(it) } } ?: emptyList() }.groupingBy { it }.eachCount()
+    val tags = data.optJSONArray("tags")?.objects() ?: emptyList()
+    val trimmed = name.trim()
+    val problem = if (name.isEmpty()) null else if (trimmed.isEmpty()) "Give the tag a name" else if (trimmed.length > TAG_NAME_MAX) "Keep it under $TAG_NAME_MAX characters"
+        else if (tags.any { it.optString("name").equals(trimmed, true) }) "$trimmed already exists" else null
+    fun create() { if (trimmed.isNotEmpty() && problem == null) { app.newTag(trimmed, color); name = "" } }
+    SheetFrame("", state, app::dismissSheet) {
+        SheetTitle("Tags", "${selectionMeta(state.targets)} · ${tags.count { tagged[it.optString("id")] == n }} on all", mono = true)
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row { Text("Your tags", Modifier.weight(1f), style = PandoraType.callout, color = c.secondary); Text(if (n == 1) "Tap to add or remove" else "Tap to apply to all $n", style = PandoraType.caption, color = c.tertiary) }
+            if (tags.isEmpty()) Text("No tags yet. Create one below.", style = PandoraType.caption, color = c.tertiary)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                tags.forEach { tag -> val id = tag.optString("id"); val count = tagged[id] ?: 0
+                    TagChip(tag.optString("name"), tagColor(tag.optString("color"), c.accent), count, n) { app.applyTag(id, count < n) }
+                }
             }
         }
-        OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text("New tag name") }, singleLine = true)
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { colors.forEach { hex ->
-            Box(Modifier.size(44.dp).background(Color(android.graphics.Color.parseColor(hex)), CircleShape).clickable { color = hex }, contentAlignment = Alignment.Center) { if (color == hex) PandoraIcon("check", color = Color.Black) }
-        } }
-        Button({ app.newTag(name, color); name = "" }, Modifier.fillMaxWidth(), enabled = name.isNotBlank()) { Text("Create tag") }
-        TextButton(app::dismissSheet, Modifier.fillMaxWidth()) { Text("Done") }
+        TagCreator(name, { name = it }, color, { color = it }, problem, ::create)
+        PandoraButton(app::dismissSheet, Modifier.fillMaxWidth()) { Text("Done · ${plural(n, "item")}") }
     }
 }

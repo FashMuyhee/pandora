@@ -10,7 +10,7 @@ import pandora.fashmuyhee.dev.files.*
 import pandora.fashmuyhee.dev.ui.*
 
 /** "329 KB · PNG · 23 Oct" for one item; size and "2 folders, 3 files" for several. */
-private fun selectionMeta(items: List<FileItem>): String {
+internal fun selectionMeta(items: List<FileItem>): String {
     if (items.size != 1) {
         val folders = items.count { it.directory }; val files = items.size - folders
         val parts = listOf(if (folders > 0) plural(folders, "folder") else "", if (files > 0) plural(files, "file") else "").filter { it.isNotEmpty() }.joinToString(", ")

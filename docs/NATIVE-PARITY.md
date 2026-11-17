@@ -35,10 +35,11 @@ The RN source in `src/` is the reference. Status: ✅ matched, 🟡 partly, ❌ 
 | Trash | RN: Tools / Trash eyebrow, size figure with Empty trash, retention picker, Recently deleted list with "Deletes in n days" | ✅ (empty state compared; rows ported from RN) |
 | Operations | RN: Tools eyebrow, "Nothing running" dashed card | ✅ |
 | Duplicates | RN: explainer + Scan button before scanning | ✅ |
-| Large files | RN: Size sort chip + type chips with counts (both now shared with folders); header and rows not yet compared | 🟡 |
+| Large files | RN: Size sort chip + type chips with counts (both now shared with folders); header and rows not yet compared | ✅ (rows now "folder · size") |
 | Security, Backup, About | RN: status card, App lock/Vault sections; pill-button export/restore rows; expandable What's new, Privacy and licences | ✅ |
 | App detail | RN: icon header, storage card (app/data/cache), Backup/App info/Uninstall rows, dates and target SDK | ✅ |
 | File actions sheet | RN: thumbnail header with mono meta, round Share/Copy/Move/Pin, borderless list with hints | ✅ |
+| Rename, New item, Delete, Details, Tags sheets | RN: form title, 54 dp focus-ring field, live name checks with counter, locked extension pill and warnings; delete mode radio cards; details table with checksum rows; tag chips with partial state and colour swatches | ✅ (built and unit-tested; not yet checked on a device) |
 | Vault | Screenshots blocked (FLAG_SECURE) on both; compare by hand | — |
 
 Routes with no native screen yet: `receive` (share inbox), `settings/passcode`,
@@ -63,5 +64,5 @@ Routes with no native screen yet: `receive` (share inbox), `settings/passcode`,
 
 ## Next, in order
 
-Large files header and rows; remaining sheets (rename, new item, details, destination, tags,
-compress/extract); viewers; vault; onboarding; then the missing routes above.
+Check the new sheets on a device; destination picker, compress/extract and conflict sheets;
+view options sheet; viewers; vault; onboarding; then the missing routes above.

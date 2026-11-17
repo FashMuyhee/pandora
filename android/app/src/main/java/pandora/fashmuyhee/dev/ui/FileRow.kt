@@ -28,7 +28,7 @@ import java.io.File
         FileThumbnail(item, Modifier.size(44.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(item.name, style = PandoraType.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(if (item.directory) (if (item.children >= 0) plural(item.children, "item") else "Folder") else "${formatBytes(item.size)} · ${if (showLocation) File(item.path).parentFile?.name ?: "Storage" else formatDate(item.modified)}", style = PandoraType.caption, color = c.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(if (item.directory) (if (item.children >= 0) plural(item.children, "item") else "Folder") else if (showLocation) "${(File(item.path).parent ?: "").removePrefix(AppServices.files.root).trim('/').ifBlank { "Internal" }} · ${formatBytes(item.size)}" else "${formatBytes(item.size)} · ${formatDate(item.modified)}", style = PandoraType.caption, color = c.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (selecting) Checkbox(selected, { onSelect() }, Modifier.size(44.dp))
         else IconButton(onMore, Modifier.size(44.dp).semantics { contentDescription = "Actions for ${item.name}" }) { PandoraIcon("more", color = c.secondary) }

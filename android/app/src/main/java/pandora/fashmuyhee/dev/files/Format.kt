@@ -70,3 +70,8 @@ private fun dayMonth(ms: Long, now: Long): String {
     val base = "${date.get(Calendar.DAY_OF_MONTH)} ${MONTHS[date.get(Calendar.MONTH)]}"
     return if (date.get(Calendar.YEAR) == year) base else "$base ${date.get(Calendar.YEAR)}"
 }
+
+/** Long date and time for the details sheet: "1 Oct 2026, 09:14". */
+internal fun formatDateTime(ms: Long): String = Calendar.getInstance().apply { timeInMillis = ms }.let {
+    String.format(Locale.US, "%d %s %d, %02d:%02d", it.get(Calendar.DAY_OF_MONTH), MONTHS[it.get(Calendar.MONTH)], it.get(Calendar.YEAR), it.get(Calendar.HOUR_OF_DAY), it.get(Calendar.MINUTE))
+}
