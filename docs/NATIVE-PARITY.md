@@ -103,5 +103,6 @@ notifications step. In 1.13.0:
 
 ## Next, in order
 
-Check the form sheets on a device; re-compare the vault browser layout with RN. The onboarding welcome and
+Re-compare the vault browser layout with RN. The form sheets (Rename, New item, Delete, Details,
+Tags) are checked on a device by `NativeSheetsTest`. The onboarding welcome and
 access pages still use the earlier native layout rather than RN's collage and value list.
